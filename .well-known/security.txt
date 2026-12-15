@@ -1,0 +1,10 @@
+# RFC 9116 Security Disclosure Policy -- FuturisticSoftwares
+# Owner: Cabin Castle | Engineering: Team White Hat x PinoyUnknown
+
+Contact: https://github.com/FuturisticSoftwares/FuturisticSoftwares.github.io/security/advisories/new
+Contact: https://futuristicsoftwares.github.io/contact.html
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://futuristicsoftwares.github.io/.well-known/security.txt
+Policy: https://futuristicsoftwares.github.io/security.html
+Hiring: https://futuristicsoftwares.github.io/about.html

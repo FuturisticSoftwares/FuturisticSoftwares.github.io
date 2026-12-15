@@ -1,0 +1,94 @@
+# ==============================================================================
+# FuturisticSoftwares.github.io — Zero-Leak Security .gitignore
+# Owner: Cabin Castle | Developer: Team White Hat x PinoyUnknown
+# ==============================================================================
+# CRITICAL SECURITY RULE:
+# NEVER commit secrets, credentials, API keys, tokens, license keys, serial keys,
+# databases, private certificates, or personal backups to a public repository.
+# ==============================================================================
+
+# --- Environment & Secret Files ---
+.env
+.env.*
+!.env.example
+*.secret
+*.secrets
+secrets/
+credentials/
+private/
+vault/
+*credential*
+*secret*.json
+*token*.json
+*apikey*
+*license-keys*
+*serial-keys*
+
+# --- Cryptographic Keys & Certificates ---
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*.der
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+*.ppk
+
+# --- Databases & Sensitive Data Dumps ---
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.mdb
+*.accdb
+*.csv.private
+accounts.*
+passwords.*
+users-export.*
+
+# --- Backend Admin Security Vault & Private CMS Drafts Database ---
+# NEVER commit admin hashes, TOTP secrets, audit logs, or private drafts!
+backend/.vault/
+backend/data/
+
+# --- Local Separated Backups & Standalone Web-Hosting Bundle ---
+# Kept strictly on your local machine so old backups & duplicate bundles are
+# never exposed publicly on futuristicsoftwares.github.io (prevents CWE-530
+# backup exposure and prevents Google AdSense duplicate-content penalties).
+backups/
+WEB-DOMAIN-HOSTING-PACKAGE/
+
+# --- Separated Ecosystem Sub-Projects (Maintained in Their Own Dedicated GitHub Repos!) ---
+# Excluded from FuturisticSoftwares.github.io so main website pushes contain website files ONLY.
+CyberDeckOS/
+CyberBrowser/
+TerminalDeck/
+TerminalDeck-WebUI/
+TerminalDeck-Python/
+VirtualDisplay/
+CyberKeyboard/
+CyberKeyboard-FloatingUI/
+*.iso
+*.iso.sha256
+*.vhdx
+*.vdi
+
+# --- OS, Editor & Build Artifacts ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+node_modules/
+.vscode/settings.json
+.idea/

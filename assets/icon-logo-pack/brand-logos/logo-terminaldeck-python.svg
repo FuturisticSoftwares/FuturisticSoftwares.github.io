@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="TerminalDeck-Python Logo">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb648"/>
+      <stop offset="100%" stop-color="#38ecff"/>
+    </linearGradient>
+  </defs>
+  <polygon points="128,20 222,74 222,182 128,236 34,182 34,74" fill="#030b16" stroke="url(#g)" stroke-width="6"/>
+  <path d="M84 96h64a22 22 0 0 1 22 22v10a22 22 0 0 1-22 22h-40a22 22 0 0 0-22 22v10h86" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="102" cy="112" r="7" fill="#ffb648"/><circle cx="154" cy="166" r="7" fill="#38ecff"/>
+</svg>

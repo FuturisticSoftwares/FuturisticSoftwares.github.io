@@ -1,0 +1,222 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Security Architecture &amp; Live Audit Portal — FuturisticSoftwares</title>
+  <meta name="description" content="Explore the zero-secret static defense architecture, live browser security diagnostics, SHA-256 local file verifier, and responsible disclosure policy of FuturisticSoftwares.">
+  <meta name="author" content="Cabin Castle — Team White Hat x PinoyUnknown">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/security.html">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/hud.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/universal-devices.css">
+  <link rel="stylesheet" href="assets/css/hud-widgets.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to security portal</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">NODE: PH-01 // CSP ENFORCED</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="index.html">
+        <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="security.html" aria-current="page"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="about.html"><span class="hud-nav__code">05</span> About</a>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-banner__box">
+          <div class="hud-eyebrow">Sector 04 // Zero-Secret Defense-in-Depth</div>
+          <h1>Security &amp; <span class="text-prism">Trust Architecture</span></h1>
+          <p class="hud-section-desc">
+            Transparent security overview for <strong>FuturisticSoftwares.github.io</strong>, engineered by
+            <strong>Team White Hat x PinoyUnknown</strong> under Owner <strong>Cabin Castle</strong>. Verify live
+            browser protections, compute offline SHA-256 checksums, and review our responsible disclosure protocol.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="grid-2">
+          <article class="hud-panel hud-panel--prism">
+            <div class="hud-panel__bar">
+              <span>LIVE RUNTIME VERIFICATION</span>
+              <button type="button" id="security-rerun-btn" class="hud-pill">RE-SCAN</button>
+            </div>
+            <h2>Active Browser Defense Matrix</h2>
+            <p>
+              The readouts below execute live against this document to verify zero inline scripts, strict CSP headers,
+              frozen configuration objects, and active DOM injection monitoring.
+            </p>
+            <div id="security-live-matrix" class="diag-list"></div>
+          </article>
+
+          <div class="hud-form">
+            <article class="hud-panel">
+              <div class="hud-panel__bar">
+                <span>ZERO-SECRET STATIC GUARANTEE</span>
+                <span class="hud-tag hud-tag--emerald">ROOT DEFENSE</span>
+              </div>
+              <h2>Why Credentials &amp; Databases Cannot Be Extracted Here</h2>
+              <ul class="inspector-list">
+                <li><strong>Zero Embedded Secrets:</strong> No API keys, private tokens, license keys, serial databases, account hashes, or passwords exist anywhere in this public website or repository.</li>
+                <li><strong>Strict Server Isolation:</strong> Administrative publishing runs behind a non-discoverable, SHA-256 identity-locked, scrypt + HttpOnly SameSite=Strict + CSRF + rate-limited vault isolated from all public bundles.</li>
+                <li><strong>Automated Pre-Publish Secret Shield:</strong> Every commit and release passes automated secret-pattern scanning via <code>scripts/security-audit.ps1</code> and GitHub Actions (<code>security-shield.yml</code>).</li>
+                <li><strong>Multi-Host Edge Hardening:</strong> Ships with production-hardened Apache <code>.htaccess</code>, Nginx TLS 1.3 config, Cloudflare/Netlify <code>_headers</code>, and Vercel <code>vercel.json</code> policies.</li>
+              </ul>
+            </article>
+
+            <article class="hud-panel">
+              <div class="hud-panel__bar">
+                <span>OFFLINE INTEGRITY TOOL // WEB CRYPTO API</span>
+                <span class="hud-tag hud-tag--accent">100% LOCAL</span>
+              </div>
+              <h3>Verify Downloaded Software (SHA-256)</h3>
+              <p>
+                Select any downloaded FuturisticSoftwares archive to compute its cryptographic SHA-256 fingerprint
+                locally inside your browser. Zero bytes are ever uploaded.
+              </p>
+              <label class="hud-label" for="sha256-file-input">Select Local Release Archive</label>
+              <input id="sha256-file-input" type="file" class="hud-input mt-xs">
+              <div id="sha256-output" class="hud-tag mt-sm">Awaiting local file selection...</div>
+            </article>
+          </div>
+        </div>
+
+        <article class="hud-panel mt-lg">
+          <div class="hud-panel__bar">
+            <span>RESPONSIBLE DISCLOSURE // RFC 9116</span>
+            <span class="hud-tag hud-tag--amber">WHITE HAT PROTOCOL</span>
+          </div>
+          <h2>Report a Security Vulnerability</h2>
+          <p>
+            Security researchers who identify a misconfiguration, broken integrity check, or vulnerability across any
+            <strong>FuturisticSoftwares</strong> property are encouraged to report it privately through GitHub Private
+            Vulnerability Reporting or our contact channel before public disclosure.
+          </p>
+          <div class="holo-card__actions">
+            <a href="https://github.com/FuturisticSoftwares/FuturisticSoftwares.github.io/security/advisories/new" class="hud-btn hud-btn--primary hud-btn--sm">Open GitHub Security Advisory ↗</a>
+            <a href=".well-known/security.txt" class="hud-btn hud-btn--sm">View security.txt</a>
+            <a href="about.html#contact-sector" class="hud-btn hud-btn--ghost hud-btn--sm">Contact Security Team</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="index.html">
+            <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp; Security Tools — <strong>Team White Hat x PinoyUnknown</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="index.html">01 // Command Deck</a></li>
+            <li><a href="gallery.html">02 // Crafts &amp; Gallery</a></li>
+            <li><a href="store.html">03 // Software Store</a></li>
+            <li><a href="security.html">04 // Security</a></li>
+            <li><a href="about.html">05 // About</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="security.html">Security Posture &amp; Audit</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="about.html#contact-sector">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">System Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="https://github.com/FuturisticSoftwares/FuturisticSoftwares.github.io">GitHub Repository ↗</a></li>
+            <li><a href=".well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span data-kinetic>© 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat x PinoyUnknown.</span>
+        <span data-kinetic>BUILD FS-OS REV 5.0 // AES-256-GCM VERIFIED</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/data/site-config.js" defer></script>
+  <script src="assets/data/projects.js" defer></script>
+  <script src="assets/data/store.js" defer></script>
+  <script src="assets/data/cms-published.js" defer></script>
+  <script src="assets/js/security-core.js" defer></script>
+  <script src="assets/js/holo-engine.js" defer></script>
+  <script src="assets/js/hud-shell.js" defer></script>
+  <script src="assets/js/kinetic-text.js" defer></script>
+  <script src="assets/js/network-telemetry.js" defer></script>
+  <script src="assets/js/world-ops.js" defer></script>
+  <script src="assets/js/source-guard.js" defer></script>
+  <script src="assets/js/security-page.js" defer></script>
+</body>
+</html>

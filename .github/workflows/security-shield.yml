@@ -1,0 +1,61 @@
+name: FuturisticSoftwares Security Shield
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  zero-leak-and-hardening-audit:
+    name: Zero-Leak Secret & Static Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify no forbidden secret or database files exist
+        run: |
+          FORBIDDEN=$(find . -maxdepth 4 \
+            -not -path './.git/*' \
+            \( -name '.env' -o -name '.env.*' -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.sqlite*' -o -name '*.db' -o -name '*.sql' \))
+          if [ -n "$FORBIDDEN" ]; then
+            echo "::error::Forbidden secret or database file detected:"
+            echo "$FORBIDDEN"
+            exit 1
+          fi
+          echo "OK: Zero forbidden credential/database files found."
+
+      - name: Scan source files for accidental secrets or credentials
+        run: |
+          PATTERN='(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|sk_live_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z\-_]{35}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|mongodb(\+srv)?://|postgres(ql)?://|mysql://)'
+          if grep -rnE --exclude-dir=.git --exclude-dir=.github --exclude-dir=vendor --exclude='security-audit.ps1' "$PATTERN" .; then
+            echo "::error::Potential secret or connection string detected! Remove immediately."
+            exit 1
+          fi
+          echo "OK: Zero leaked secret patterns detected."
+
+      - name: Audit JavaScript for dangerous XSS/injection sinks
+        run: |
+          if grep -rnE '(\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(|\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML\s*\()' assets/js/; then
+            echo "::error::Unsafe JavaScript sink detected in assets/js/"
+            exit 1
+          fi
+          echo "OK: Zero unsafe JavaScript sinks in assets/js/."
+
+      - name: Verify CSP & Referrer headers on all public HTML pages
+        run: |
+          for file in *.html; do
+            if ! grep -q 'http-equiv="Content-Security-Policy"' "$file"; then
+              echo "::error::Missing Content-Security-Policy meta tag in $file"
+              exit 1
+            fi
+            if ! grep -q 'name="referrer"' "$file"; then
+              echo "::error::Missing referrer meta tag in $file"
+              exit 1
+            fi
+          done
+          echo "OK: All HTML pages enforce CSP and Referrer policies."

@@ -1,0 +1,344 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Official Software Store &amp; Distribution Channels — FuturisticSoftwares</title>
+  <meta name="description" content="Official store links, commercial software licenses, Chrome Web Store extensions, HUD UI toolkits, and verified releases by FuturisticSoftwares (Cabin Castle).">
+  <meta name="author" content="Cabin Castle — Team White Hat x PinoyUnknown">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/store.html">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Official Software Store — FuturisticSoftwares">
+  <meta property="og:description" content="Access all verified FuturisticSoftwares storefronts, commercial software editions, browser extensions, and UI kits.">
+  <meta property="og:url" content="https://futuristicsoftwares.github.io/store.html">
+  <meta property="og:image" content="https://futuristicsoftwares.github.io/assets/img/og-banner.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/hud.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/universal-devices.css">
+  <link rel="stylesheet" href="assets/css/hud-widgets.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to software store</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">NODE: PH-01 // CSP ENFORCED</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="index.html">
+        <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="store.html" aria-current="page"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="about.html"><span class="hud-nav__code">05</span> About</a>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-banner__box">
+          <div class="hud-eyebrow" data-kinetic>Sector 03 // Official Distribution &amp; Commercial Licensing</div>
+          <h1><span data-kinetic>FuturisticSoftwares</span> <span class="text-prism" data-kinetic>Store Hub</span></h1>
+          <p class="hud-section-desc">
+            Central directory of every official website storefront, Chrome Web Store channel, verified GitHub Release
+            archive, and commercial software toolkit owned by <strong>Cabin Castle</strong> and engineered by
+            <strong>Team White Hat x PinoyUnknown</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="channels-heading">
+      <div class="container">
+        <div class="hud-section-head">
+          <div>
+            <div class="hud-eyebrow">Verified External Channels</div>
+            <h2 id="channels-heading">Official Storefront Directory</h2>
+            <p class="hud-section-desc">
+              All outbound links below are schema-verified and protected with strict <code>noopener noreferrer</code>
+              isolation. Checkout, billing, and digital license delivery occur exclusively on PCI-compliant storefronts.
+            </p>
+          </div>
+          <span class="hud-tag hud-tag--emerald">ZERO CARD DATA ON-SITE</span>
+        </div>
+
+        <div id="storefronts-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="catalog-heading">
+      <div class="container">
+        <div class="hud-section-head">
+          <div>
+            <div class="hud-eyebrow">Digital Catalog</div>
+            <h2 id="catalog-heading">Software Editions, UI Kits &amp; Services</h2>
+            <p class="hud-section-desc">
+              Filter software packages, Manifest V3 browser themes, holographic HUD source kits, or direct custom
+              engineering commissions.
+            </p>
+          </div>
+        </div>
+
+        <div class="hud-controls" role="region" aria-label="Filter store items">
+          <div class="hud-filter-group">
+            <button type="button" class="hud-filter-btn is-active" data-store-filter="all">All Editions</button>
+            <button type="button" class="hud-filter-btn" data-store-filter="software">Software &amp; Security</button>
+            <button type="button" class="hud-filter-btn" data-store-filter="kits">HUD UI Kits</button>
+            <button type="button" class="hud-filter-btn" data-store-filter="extensions">Browser Themes</button>
+            <button type="button" class="hud-filter-btn" data-store-filter="support">Custom Engineering</button>
+          </div>
+          <span class="hud-tag hud-tag--accent">VERIFIED RELEASES</span>
+        </div>
+
+        <div id="store-products-grid" class="grid-3"></div>
+
+        <section class="section" aria-labelledby="demo-assets-heading">
+          <div class="hud-section-head">
+            <div>
+              <div class="hud-eyebrow">Official Studio Media &amp; Brand Packages</div>
+              <h2 id="demo-assets-heading">Demo Showcase Reel, Store Banners &amp; HUD Icon/Logo Pack</h2>
+              <p class="hud-section-desc">
+                Explore official promo renders, HD demo video, 5 vector+PNG brand logos, and all 18 Tactical Wireframe
+                HUD Icons shared across <strong>FuturisticSoftwares</strong>, <strong>CyberDeckOS</strong>,
+                <strong>TerminalDeck</strong>, <strong>TerminalDeck-WebUI</strong>, and <strong>TerminalDeck-Python</strong>.
+              </p>
+            </div>
+            <span class="hud-tag hud-tag--accent">SVG + PNG + HD VIDEO</span>
+          </div>
+
+          <article class="hud-panel hud-panel--prism mb-md">
+            <div class="hud-panel__bar">
+              <span>ECOSYSTEM HD DEMO SHOWCASE // FUTURISTICSOFTWARES • CYBERDECKOS • TERMINALDECK</span>
+              <span class="hud-tag hud-tag--emerald">HD 720P REEL</span>
+            </div>
+            <div class="store-demo-media-wrap">
+              <video class="store-demo-video" controls muted loop playsinline preload="metadata" poster="assets/store-assets/store-hero-banner.png">
+                <source src="assets/store-assets/futuristicsoftwares-ecosystem-demo.webm" type="video/webm">
+                <source src="assets/store-assets/futuristicsoftwares-ecosystem-demo.mp4" type="video/mp4">
+              </video>
+            </div>
+          </article>
+
+          <div class="grid-3 mb-md">
+            <article class="hud-panel">
+              <div class="hud-panel__bar"><span>STORE ASSET 01</span><span class="hud-tag hud-tag--emerald">CYBERDECK OS</span></div>
+              <div class="store-demo-media-wrap mt-sm">
+                <img class="store-demo-img" src="assets/store-assets/cyberdeckos-store-card.png" alt="CyberDeckOS Sci-Fi Desktop Showcase" loading="lazy">
+              </div>
+              <h3 class="mt-sm">CyberDeckOS Virtual Display</h3>
+              <p class="mb-0">Debian KDE prototype aesthetic with Conky live telemetry, borderless SVG HUD icons, and embedded 3D Earth.</p>
+            </article>
+            <article class="hud-panel">
+              <div class="hud-panel__bar"><span>STORE ASSET 02</span><span class="hud-tag hud-tag--accent">TERMINALDECK</span></div>
+              <div class="store-demo-media-wrap mt-sm">
+                <img class="store-demo-img" src="assets/store-assets/terminaldeck-store-card.png" alt="TerminalDeck &amp; WebUI Holographic Command Deck" loading="lazy">
+              </div>
+              <h3 class="mt-sm">TerminalDeck &amp; WebUI</h3>
+              <p class="mb-0">Fixed-alignment tiling HUD drawers, PowerShell 7 / Python / npm / Git CLI bridge, and Mechanical RGB Keyboard.</p>
+            </article>
+            <article class="hud-panel">
+              <div class="hud-panel__bar"><span>STORE ASSET 03</span><span class="hud-tag hud-tag--emerald">WORLD 3D OSINT</span></div>
+              <div class="store-demo-media-wrap mt-sm">
+                <img class="store-demo-img" src="assets/store-assets/world-osint-3d-store-card.png" alt="God's Eye Real 3D Earth &amp; Cyber Warfare Showcase" loading="lazy">
+              </div>
+              <h3 class="mt-sm">God&#39;s Eye Real 3D Earth</h3>
+              <p class="mb-0">Live global cyber-attack trajectories, 322 CelesTrak orbital satellites, and real-time J2000 Solar System mapping.</p>
+            </article>
+          </div>
+
+          <article class="hud-panel mb-md">
+            <div class="hud-panel__bar">
+              <span>OFFICIAL ECOSYSTEM BRAND LOGOS (VECTOR SVG + 512 / 256 / 128 / 64 PNG)</span>
+              <span class="hud-tag hud-tag--accent">5 PROJECTS</span>
+            </div>
+            <div class="store-demo-logos mt-sm">
+              <div class="store-logo-tile">
+                <img src="assets/icon-logo-pack/brand-logos/logo-futuristicsoftwares.svg" alt="FuturisticSoftwares Brand Logo" loading="lazy">
+                <span class="store-logo-tile__name">FuturisticSoftwares</span>
+                <span class="store-logo-tile__sub">MAIN PLATFORM</span>
+              </div>
+              <div class="store-logo-tile">
+                <img src="assets/icon-logo-pack/brand-logos/logo-cyberdeckos.svg" alt="CyberDeckOS Brand Logo" loading="lazy">
+                <span class="store-logo-tile__name">CyberDeckOS</span>
+                <span class="store-logo-tile__sub">LINUX KDE OS</span>
+              </div>
+              <div class="store-logo-tile">
+                <img src="assets/icon-logo-pack/brand-logos/logo-terminaldeck.svg" alt="TerminalDeck Brand Logo" loading="lazy">
+                <span class="store-logo-tile__name">TerminalDeck</span>
+                <span class="store-logo-tile__sub">CORE CLI BRIDGE</span>
+              </div>
+              <div class="store-logo-tile">
+                <img src="assets/icon-logo-pack/brand-logos/logo-terminaldeck-webui.svg" alt="TerminalDeck-WebUI Brand Logo" loading="lazy">
+                <span class="store-logo-tile__name">TerminalDeck-WebUI</span>
+                <span class="store-logo-tile__sub">HOLO WEB DECK</span>
+              </div>
+              <div class="store-logo-tile">
+                <img src="assets/icon-logo-pack/brand-logos/logo-terminaldeck-python.svg" alt="TerminalDeck-Python Brand Logo" loading="lazy">
+                <span class="store-logo-tile__name">TerminalDeck-Python</span>
+                <span class="store-logo-tile__sub">PYTHON CLI</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>TACTICAL WIREFRAME HUD ICON PACK (18 SVG + GLOWING TRANSPARENT PNG ICONS)</span>
+              <span class="hud-tag hud-tag--emerald">BORDERLESS HUD STYLE</span>
+            </div>
+            <div class="store-hud-icon-grid mt-sm">
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-world-3d.png" alt="WORLD 3D HUD Icon" loading="lazy"><span>WORLD 3D</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-powershell-cli.png" alt="PowerShell CLI HUD Icon" loading="lazy"><span>PowerShell</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-filesystem.png" alt="File System HUD Icon" loading="lazy"><span>File System</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-programs.png" alt="PC Programs HUD Icon" loading="lazy"><span>PC Programs</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-net-scanner.png" alt="Net Scanner HUD Icon" loading="lazy"><span>Net Scanner</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-cyberpad.png" alt="CyberPad HUD Icon" loading="lazy"><span>CyberPad</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-sci-calc.png" alt="Sci-Calc HUD Icon" loading="lazy"><span>Sci-Calc</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-taskmgr.png" alt="Task Manager HUD Icon" loading="lazy"><span>Task Mgr</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-display-res.png" alt="Display Resolution HUD Icon" loading="lazy"><span>Display Res</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-sysmon.png" alt="SysMon HUD Icon" loading="lazy"><span>SysMon HUD</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-threats.png" alt="Threats HUD Icon" loading="lazy"><span>Threats HUD</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-satellites.png" alt="Satellites HUD Icon" loading="lazy"><span>Satellites</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-shield.png" alt="Shield HUD Icon" loading="lazy"><span>Shield HUD</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-start-os.png" alt="CyberDeckOS HUD Icon" loading="lazy"><span>CyberDeckOS</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-bg-media.png" alt="Background Media HUD Icon" loading="lazy"><span>BG Media</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-lock.png" alt="Lock Screen HUD Icon" loading="lazy"><span>OS Lock</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-wifi.png" alt="Wi-Fi Live HUD Icon" loading="lazy"><span>Wi-Fi Live</span></div>
+              <div class="store-hud-icon-item"><img src="assets/icon-logo-pack/hud-icons-png/hud-volume.png" alt="Audio SFX HUD Icon" loading="lazy"><span>Audio SFX</span></div>
+            </div>
+          </article>
+        </section>
+
+        <div class="fs-monetization-slot" data-slot="store-footer" aria-label="Advertisement slot">
+          <span class="fs-monetization-slot__label">Sponsored // Verified AdSense Slot</span>
+        </div>
+
+        <article class="hud-panel hud-panel--prism mt-lg">
+          <div class="hud-panel__bar">
+            <span>BUYER SECURITY PROTOCOL // ZERO-EXPOSURE COMMERCE</span>
+            <span class="hud-tag hud-tag--emerald">VERIFIED</span>
+          </div>
+          <h2>Why Checkout Runs Off-Site on Trusted Merchants</h2>
+          <p>
+            To uphold our maximum security standard, <strong>FuturisticSoftwares</strong> never stores
+            payment cards, customer passwords, private license key databases, or merchant API secret keys on its public
+            web pages. Purchases are processed directly by audited merchant platforms (such as Chrome Web Store,
+            Gumroad, Payhip, itch.io, or Ko-fi), protecting both customers and studio infrastructure from data breaches.
+          </p>
+          <p class="mb-0">
+            Always verify software archive integrity using our local client-side SHA-256 verifier on the
+            <a href="security.html">Security Portal</a>.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="index.html">
+            <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp;
+            Security Tools — <strong>Team White Hat x PinoyUnknown</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="index.html">01 // Command Deck</a></li>
+            <li><a href="gallery.html">02 // Crafts &amp; Gallery</a></li>
+            <li><a href="store.html">03 // Software Store</a></li>
+            <li><a href="security.html">04 // Security</a></li>
+            <li><a href="about.html">05 // About</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="security.html">Security Posture &amp; Audit</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="about.html#contact-sector">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">System Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="https://github.com/FuturisticSoftwares/FuturisticSoftwares.github.io">GitHub Repository ↗</a></li>
+            <li><a href=".well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span data-kinetic>© 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat x PinoyUnknown.</span>
+        <span data-kinetic>BUILD FS-OS REV 5.0 // AES-256-GCM VERIFIED</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/data/site-config.js" defer></script>
+  <script src="assets/data/projects.js" defer></script>
+  <script src="assets/data/store.js" defer></script>
+  <script src="assets/data/cms-published.js" defer></script>
+  <script src="assets/js/security-core.js" defer></script>
+  <script src="assets/js/holo-engine.js" defer></script>
+  <script src="assets/js/hud-shell.js" defer></script>
+  <script src="assets/js/kinetic-text.js" defer></script>
+  <script src="assets/js/network-telemetry.js" defer></script>
+  <script src="assets/js/world-ops.js" defer></script>
+  <script src="assets/js/source-guard.js" defer></script>
+  <script src="assets/js/store-app.js" defer></script>
+</body>
+</html>

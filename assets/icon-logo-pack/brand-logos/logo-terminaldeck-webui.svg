@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="TerminalDeck-WebUI Logo">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c58aff"/>
+      <stop offset="100%" stop-color="#38ecff"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="208" height="208" rx="18" fill="#030b16" stroke="url(#g)" stroke-width="6"/>
+  <rect x="44" y="48" width="54" height="160" fill="#c58aff" fill-opacity="0.14" stroke="#c58aff" stroke-width="3"/>
+  <rect x="108" y="48" width="104" height="96" fill="#38ecff" fill-opacity="0.12" stroke="#38ecff" stroke-width="3"/>
+  <rect x="108" y="154" width="104" height="54" fill="#c58aff" fill-opacity="0.14" stroke="url(#g)" stroke-width="3"/>
+  <circle cx="160" cy="96" r="26" fill="none" stroke="#38ecff" stroke-width="4"/>
+  <ellipse cx="160" cy="96" rx="38" ry="13" transform="rotate(-20 160 96)" fill="none" stroke="#c58aff" stroke-width="2.5"/>
+</svg>

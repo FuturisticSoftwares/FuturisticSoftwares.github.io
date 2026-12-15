@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>FS-VAULT // Secured Admin CMS — FuturisticSoftwares</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/fs-command-vault/admin.css">
+</head>
+<body>
+  <div class="vault-shell">
+    <!-- Top Vault Status Header -->
+    <header class="vault-header">
+      <div class="vault-brand">
+        <img src="/assets/img/logo-mark.svg" alt="HUD emblem" width="34" height="34">
+        <div>
+          <div class="vault-brand__title">FUTURISTICSOFTWARES // ADMIN VAULT v6.2</div>
+          <div class="vault-brand__sub">ZERO-TRUST CONTENT MANAGEMENT SYSTEM • WHITE HAT DEVELOPER</div>
+        </div>
+      </div>
+      <div class="vault-header__actions">
+        <a class="vbtn vbtn--ghost" href="/" target="_blank" rel="noopener noreferrer">Preview Live Site ↗</a>
+        <button id="vault-logout-btn" type="button" class="vbtn vbtn--danger" hidden>Lock &amp; Logout</button>
+      </div>
+    </header>
+
+    <!-- AUTH GATE (Auto-Hidden Completely Immediately Upon Login!) -->
+    <main id="vault-auth-screen" class="vault-auth-wrap" hidden>
+      <section class="vpanel vpanel--auth">
+        <div class="vpanel__bar">
+          <span id="auth-bar-label">ZERO-TRUST GATEWAY // IDENTITY LOCKED</span>
+          <span class="vbadge vbadge--ok">SCRYPT + AES-256 + CSRF</span>
+        </div>
+
+        <h1 id="auth-heading">Authenticate Admin Vault</h1>
+        <p id="auth-desc" class="vmuted">
+          Restricted exclusively to the authorized FuturisticSoftwares Developer/Admin identity.
+          All failed attempts are rate-limited and permanently logged.
+        </p>
+
+        <form id="vault-auth-form" class="vform" autocomplete="off">
+          <div class="vfield">
+            <label for="auth-email">Authorized Admin Email</label>
+            <input id="auth-email" name="email" type="email" class="vinput" required placeholder="Enter authorized developer email">
+          </div>
+
+          <div class="vfield">
+            <label for="auth-passphrase">Master Passphrase</label>
+            <input id="auth-passphrase" name="passphrase" type="password" class="vinput" required minlength="10" placeholder="Minimum 10 characters">
+          </div>
+
+          <div id="auth-confirm-wrap" class="vfield" hidden>
+            <label for="auth-passphrase-confirm">Confirm Master Passphrase</label>
+            <input id="auth-passphrase-confirm" name="passphrase_confirm" type="password" class="vinput" placeholder="Re-enter Master Passphrase">
+          </div>
+
+          <div id="auth-totp-wrap" class="vfield" hidden>
+            <label for="auth-totp">Authenticator 2FA Code (6 Digits)</label>
+            <input id="auth-totp" name="totpCode" type="text" inputmode="numeric" maxlength="6" class="vinput" placeholder="000000">
+          </div>
+
+          <div id="auth-feedback" class="vstatus" role="alert"></div>
+
+          <button id="auth-submit-btn" type="submit" class="vbtn vbtn--primary">Unlock Admin Vault</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- ONE-TIME RECOVERY CODE NOTICE -->
+    <section id="recovery-banner" class="vpanel vpanel--warn" hidden>
+      <div class="vpanel__bar">
+        <span>ONE-TIME EMERGENCY RECOVERY KEY — SAVE OFFLINE NOW</span>
+        <button id="dismiss-recovery-btn" type="button" class="vbtn vbtn--sm">I Saved It Safely</button>
+      </div>
+      <p>Store this recovery key in an offline password manager. It will not be displayed again:</p>
+      <code id="recovery-code-display" class="recovery-code"></code>
+    </section>
+
+    <!-- MAIN AUTHENTICATED CMS WORKSPACE -->
+    <main id="vault-workspace" class="vault-workspace" hidden>
+      <nav class="vault-tabs" aria-label="CMS sections">
+        <button type="button" class="vtab is-active" data-vtab="niches">01 // Content Niches &amp; Media</button>
+        <button type="button" class="vtab" data-vtab="appearance">02 // Theme, FX &amp; Sound Engine</button>
+        <button type="button" class="vtab" data-vtab="security">03 // Security Vault, 2FA &amp; Hosting Sync</button>
+      </nav>
+
+      <!-- TAB 1: CONTENT NICHES & MEDIA (SEPARATED BY WEBSITE PAGE TABS!) -->
+      <section id="tab-niches" class="vtab-panel">
+        <div class="stats-row" id="cms-stats-row"></div>
+
+        <!-- Per-Page Separation Sub-Tabs -->
+        <div class="page-subtabs" role="tablist" aria-label="Website Page Content Managers">
+          <button type="button" class="vchip is-active" data-page-tab="all">ALL PAGES</button>
+          <button type="button" class="vchip" data-page-tab="home">HOME / FEATURED</button>
+          <button type="button" class="vchip" data-page-tab="gallery">GALLERY (WEB / TEMPLATES / SOFTWARES / MOBILE / GRAPHICS)</button>
+          <button type="button" class="vchip" data-page-tab="store">STORE &amp; RELEASES</button>
+          <button type="button" class="vchip" data-page-tab="biodata">BIO DATA, SOCIALS &amp; BIOMETRICS (.PNG)</button>
+          <button type="button" class="vchip" data-page-tab="sitecontent">SITE TEXT, HEADLINES &amp; FOOTER</button>
+          <button type="button" class="vchip" data-page-tab="socials">SOCIAL MEDIA ICONS &amp; LOGOS</button>
+        </div>
+
+        <!-- Standard Content Niches View -->
+        <div id="page-niches-view">
+          <div class="vtoolbar">
+            <div class="vfilter-group">
+              <button type="button" class="vchip is-active" data-cms-filter="all">All Status</button>
+              <button type="button" class="vchip" data-cms-filter="published">Published Live</button>
+              <button type="button" class="vchip" data-cms-filter="draft">Drafts</button>
+              <button type="button" class="vchip" data-cms-filter="hidden">Hidden</button>
+            </div>
+            <div class="vtoolbar__right">
+              <select id="cms-cat-filter" class="vinput vinput--sm" aria-label="Filter by niche category">
+                <option value="all">All Categories</option>
+                <option value="templates">Website Theme &amp; Templates</option>
+                <option value="webapp">Web Applications</option>
+                <option value="softwares">Softwares</option>
+                <option value="desktop">Desktop Software</option>
+                <option value="mobile">Mobile Applications</option>
+                <option value="graphics">Graphics Designs (HUD / Streaming)</option>
+                <option value="security">Security Suite</option>
+                <option value="hud">HUD Systems</option>
+                <option value="extension">Browser Extensions</option>
+                <option value="embedded">Embedded &amp; Firmware</option>
+                <option value="custom">Custom Niche</option>
+              </select>
+              <input id="cms-search" type="search" class="vinput vinput--sm" placeholder="Filter content niches...">
+              <button id="cms-new-btn" type="button" class="vbtn vbtn--primary">+ New Content Niche</button>
+            </div>
+          </div>
+
+          <div id="cms-niches-list" class="niche-grid"></div>
+        </div>
+
+        <!-- Dedicated STOREFRONTS & STORE PRODUCTS Full Manager (/store.html) -->
+        <div id="page-store-view" hidden>
+          <article class="vpanel">
+            <div class="vpanel__bar">
+              <span>OFFICIAL STOREFRONT CHANNELS (/store.html)</span>
+              <button id="store-new-sf-btn" type="button" class="vbtn vbtn--primary vbtn--sm">+ Add Storefront Channel</button>
+            </div>
+            <p class="vmuted">Edit destination URLs, labels, descriptions, or hide/unhide any official storefront channel displayed on <code>/store.html</code>.</p>
+            <div id="store-storefronts-list" class="niche-grid"></div>
+          </article>
+
+          <article class="vpanel mt-md">
+            <div class="vpanel__bar">
+              <span>STORE SOFTWARE RELEASES, KITS &amp; PRODUCTS (/store.html)</span>
+              <button id="store-new-prod-btn" type="button" class="vbtn vbtn--primary vbtn--sm">+ Add Store Product / Release</button>
+            </div>
+            <p class="vmuted">Create, edit, upload verified showcase images, hide/unhide, or remove any product or service card on <code>/store.html</code>.</p>
+            <div id="store-products-list" class="niche-grid"></div>
+          </article>
+        </div>
+
+        <!-- Dedicated BIO DATA & Custom .PNG Biometrics Editor View -->
+        <div id="page-biodata-view" hidden>
+          <div class="vgrid-2">
+            <article class="vpanel">
+              <div class="vpanel__bar">
+                <span>BIO DATA PROFILE INFORMATION (/contact.html &amp; /about.html)</span>
+                <span class="vbadge vbadge--ok">ANIMATED HUD</span>
+              </div>
+              <form id="biodata-form" class="vform">
+                <div class="vgrid-2">
+                  <div class="vfield">
+                    <label for="bio-fullname">Owner / Full Name</label>
+                    <input id="bio-fullname" type="text" class="vinput" maxlength="80">
+                  </div>
+                  <div class="vfield">
+                    <label for="bio-alias">Developer Title / Alias</label>
+                    <input id="bio-alias" type="text" class="vinput" maxlength="80">
+                  </div>
+                </div>
+                <div class="vgrid-2">
+                  <div class="vfield">
+                    <label for="bio-unit">Developer Unit / Collective</label>
+                    <input id="bio-unit" type="text" class="vinput" maxlength="100">
+                  </div>
+                  <div class="vfield">
+                    <label for="bio-location">Node / Location</label>
+                    <input id="bio-location" type="text" class="vinput" maxlength="80">
+                  </div>
+                </div>
+                <div class="vgrid-2">
+                  <div class="vfield">
+                    <label for="bio-role">Primary Specialization</label>
+                    <input id="bio-role" type="text" class="vinput" maxlength="140">
+                  </div>
+                  <div class="vfield">
+                    <label for="bio-clearance">Clearance Badge</label>
+                    <input id="bio-clearance" type="text" class="vinput" maxlength="80">
+                  </div>
+                </div>
+                <div class="vfield">
+                  <label for="bio-summary">Bio Data Dossier Summary</label>
+                  <textarea id="bio-summary" class="vinput vtextarea" maxlength="1000"></textarea>
+                </div>
+                <div class="vfield">
+                  <label for="bio-skills">Animated HUD Progress Bars (Format: Skill Name | Percentage, one per line)</label>
+                  <textarea id="bio-skills" class="vinput vtextarea" placeholder="Web Platforms &amp; HUD Architecture | 99&#10;Desktop Software | 96&#10;Mobile Applications | 94"></textarea>
+                </div>
+                <div class="vfield">
+                  <label>Public Bio Data &amp; Biometric Visibility (Hide / Unhide Individual Elements)</label>
+                  <div class="vgrid-2">
+                    <label class="vcheck"><input id="vis-bio-section" type="checkbox" checked> Show Entire Bio Data Section</label>
+                    <label class="vcheck"><input id="vis-bio-avatar" type="checkbox" checked> Show Profile Avatar</label>
+                    <label class="vcheck"><input id="vis-bio-socials" type="checkbox" checked> Show Social Links Under Avatar</label>
+                    <label class="vcheck"><input id="vis-bio-skills" type="checkbox" checked> Show Skill Gauges</label>
+                    <label class="vcheck"><input id="vis-bio-fullbody" type="checkbox" checked> Show Full Body (.PNG)</label>
+                    <label class="vcheck"><input id="vis-bio-handprint" type="checkbox" checked> Show Handprint (.PNG)</label>
+                    <label class="vcheck"><input id="vis-bio-fingerprint" type="checkbox" checked> Show Fingerprint (.PNG)</label>
+                    <label class="vcheck"><input id="vis-bio-eyeiris" type="checkbox" checked> Show Eye Iris (.PNG)</label>
+                    <label class="vcheck"><input id="vis-bio-labels" type="checkbox" checked> Show Biometric Captions</label>
+                    <label class="vcheck"><input id="vis-bio-scanlines" type="checkbox" checked> Show Thin 1px Scan Lines</label>
+                  </div>
+                </div>
+                <button type="submit" class="vbtn vbtn--primary">Save Bio Data, Socials, Visibility &amp; Gauges Live</button>
+              </form>
+            </article>
+
+            <article class="vpanel">
+              <div class="vpanel__bar">
+                <span>CUSTOM .PNG BIOMETRIC WIREFRAME UPLOADER (BORDERLESS .PNG ONLY)</span>
+                <span class="vbadge vbadge--warn">AUTO-ANIMATED • HIDE/UNHIDE</span>
+              </div>
+              <p class="vmuted">
+                Upload transparent <strong>.PNG</strong> graphics for each biometric slot (rendered borderless with thin
+                laser scan lines on the public site) and instantly <strong>Hide / Unhide</strong> any slot below.
+              </p>
+              <div id="bio-slots-grid" class="bio-upload-grid"></div>
+            </article>
+          </div>
+
+          <!-- BIO DATA Clickable Social Media Links Manager (Displayed Directly Underneath Profile Avatar on /contact.html & /about.html) -->
+          <article id="bio-socials-panel" class="vpanel mt-md">
+            <div class="vpanel__bar">
+              <span>BIO DATA SOCIAL MEDIA ICONS / LOGOS (UNDER PROFILE AVATAR — AUTO-SYNCED WITH FOOTER)</span>
+              <span class="vbadge vbadge--ok">AUTO-SYNCED: ABOUT + ALL FOOTERS</span>
+            </div>
+            <p class="vmuted">
+              Click <strong>👁 SHOWING / 🚫 HIDDEN</strong> on any icon to show or hide it cleanly, upload a <strong>custom .PNG/.WEBP/.JPG logo</strong>, reorder with ↑/↓, or edit any URL —
+              automatically synced 1-to-1 across your <strong>BIO DATA Profile Avatar</strong> on <code>/about.html</code> and the <strong>Footer</strong> on every page.
+            </p>
+            <div id="bio-socials-editor" class="social-editor-list"></div>
+            <div class="vactions mt-sm">
+              <button id="bio-social-add-btn" type="button" class="vbtn vbtn--ghost vbtn--sm">+ Add Social Icon / Logo</button>
+              <button id="bio-social-copy-to-footer-btn" type="button" class="vbtn vbtn--ghost vbtn--sm">Sync These Icons to Website Footer</button>
+              <button id="bio-social-save-btn" type="button" class="vbtn vbtn--primary">Save Bio Data &amp; Social Icons Live</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Dedicated SITE TEXT, PAGE HEADLINES, FOOTER & FOOTER SOCIALS Editor View -->
+        <div id="page-sitecontent-view" hidden>
+          <form id="sitecontent-form" class="vform">
+            <div class="vgrid-2">
+              <article class="vpanel">
+                <div class="vpanel__bar">
+                  <span>GLOBAL BRAND, TOPBAR &amp; FOOTER TEXT CONTENTS</span>
+                  <span class="vbadge vbadge--ok">ALL PAGES LIVE</span>
+                </div>
+                <div class="vgrid-2">
+                  <div class="vfield">
+                    <label for="sc-brand-name">Website Brand Name</label>
+                    <input id="sc-brand-name" type="text" class="vinput" maxlength="64">
+                  </div>
+                  <div class="vfield">
+                    <label for="sc-brand-sub">Brand Subtitle</label>
+                    <input id="sc-brand-sub" type="text" class="vinput" maxlength="64">
+                  </div>
+                </div>
+                <div class="vgrid-2 mt-sm">
+                  <div class="vfield">
+                    <label for="sc-shield-label">Topbar Shield Pill Text</label>
+                    <input id="sc-shield-label" type="text" class="vinput" maxlength="48">
+                  </div>
+                  <div class="vfield">
+                    <label for="sc-node-tag">Topbar Right Node Status Text (blank = keep page default)</label>
+                    <input id="sc-node-tag" type="text" class="vinput" maxlength="64">
+                  </div>
+                </div>
+                <div class="vfield mt-sm">
+                  <label for="sc-footer-desc">Footer Studio Description Paragraph</label>
+                  <textarea id="sc-footer-desc" class="vinput vtextarea" maxlength="420"></textarea>
+                </div>
+                <div class="vgrid-2 mt-sm">
+                  <div class="vfield">
+                    <label for="sc-footer-copy">Footer Bottom Copyright Text</label>
+                    <input id="sc-footer-copy" type="text" class="vinput" maxlength="220">
+                  </div>
+                  <div class="vfield">
+                    <label for="sc-footer-build">Footer Bottom Build / Status Tag</label>
+                    <input id="sc-footer-build" type="text" class="vinput" maxlength="100">
+                  </div>
+                </div>
+              </article>
+
+              <article class="vpanel">
+                <div class="vpanel__bar">
+                  <span>PAGE HEADLINES, EYEBROWS &amp; TEXT CONTENT EDITOR</span>
+                  <span class="vbadge vbadge--warn">EVERY PAGE</span>
+                </div>
+                <p class="vmuted">
+                  Choose any page below to customize its eyebrow kicker, main H1 headline, and description text. Edits across all
+                  pages are saved together when you click Save below.
+                </p>
+                <div class="vfield">
+                  <label for="sc-page-select">Select Website Page to Edit</label>
+                  <select id="sc-page-select" class="vinput">
+                    <option value="index">01 // Home / Command Deck (index.html)</option>
+                    <option value="gallery">02 // Crafts, Softwares, Mobile &amp; Graphics (gallery.html)</option>
+                    <option value="store">03 // Official Store Hub (store.html)</option>
+                    <option value="about">04 // About Studio (about.html)</option>
+                    <option value="security">05 // Security Posture &amp; Audit (security.html)</option>
+                    <option value="contact">06 // Bio Data &amp; Contact Portal (contact.html)</option>
+                    <option value="privacy">07 // Privacy Policy (privacy-policy.html)</option>
+                    <option value="terms">08 // Terms of Service (terms.html)</option>
+                  </select>
+                </div>
+                <div class="vfield mt-sm">
+                  <label for="sc-page-eyebrow">Page Eyebrow / Kicker Label</label>
+                  <input id="sc-page-eyebrow" type="text" class="vinput" maxlength="160">
+                </div>
+                <div class="vfield mt-sm">
+                  <label for="sc-page-headline">Main Page Headline (H1 — first part)</label>
+                  <input id="sc-page-headline" type="text" class="vinput" maxlength="160">
+                </div>
+                <div id="sc-page-accent-wrap" class="vfield mt-sm">
+                  <label for="sc-page-accent">Headline Highlighted Accent (H1 — glowing prism part, optional)</label>
+                  <input id="sc-page-accent" type="text" class="vinput" maxlength="160">
+                </div>
+                <div class="vfield mt-sm">
+                  <label for="sc-page-desc">Main Page Lead / Description Paragraph</label>
+                  <textarea id="sc-page-desc" class="vinput vtextarea" maxlength="950"></textarea>
+                </div>
+                <div id="sc-page-cta-wrap" class="vgrid-2 mt-sm">
+                  <div class="vfield">
+                    <label for="sc-page-cta-headline">Home Gateway Card Headline</label>
+                    <input id="sc-page-cta-headline" type="text" class="vinput" maxlength="140">
+                  </div>
+                  <div class="vfield">
+                    <label for="sc-page-cta-text">Home Gateway Card Description</label>
+                    <input id="sc-page-cta-text" type="text" class="vinput" maxlength="500">
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <article id="footer-socials-panel" class="vpanel">
+              <div class="vpanel__bar">
+                <span>WEBSITE FOOTER SOCIAL MEDIA ICONS / LOGOS (AUTO-SYNCED WITH ABOUT PROFILE)</span>
+                <span class="vbadge vbadge--ok">AUTO-SYNCED: ALL FOOTERS + ABOUT</span>
+              </div>
+              <p class="vmuted">
+                <strong>Synced 1-to-1 with Bio Data Social Media Icons</strong>: any icon shown, hidden, edited, reordered, or uploaded here automatically matches both your <strong>About Profile (under Avatar)</strong> and every <strong>Website Footer</strong>.
+              </p>
+              <div id="footer-socials-editor" class="social-editor-list"></div>
+              <div class="vactions mt-sm">
+                <button id="footer-social-add-btn" type="button" class="vbtn vbtn--ghost vbtn--sm">+ Add Social Icon / Logo</button>
+                <button id="footer-social-copy-to-bio-btn" type="button" class="vbtn vbtn--ghost vbtn--sm">Sync These Icons to BIO DATA</button>
+                <button type="submit" class="vbtn vbtn--primary">Save All Site Text, Headlines, Footer &amp; Social Icons Live</button>
+              </div>
+            </article>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: ADVANCED THEMES (8 DARK & LIGHT THEMES), 3D EARTH FX & LOUD SOUND ENGINE -->
+      <section id="tab-appearance" class="vtab-panel" hidden>
+        <div class="vgrid-2">
+          <article class="vpanel">
+            <div class="vpanel__bar">
+              <span>SITE OPTICAL THEME SUITE (APPLIED TO ALL PAGES + 3D EARTH BACKGROUND)</span>
+              <span class="vbadge vbadge--ok">8 THEMES • ADMIN ONLY</span>
+            </div>
+            <h2>Select Public Website Theme</h2>
+            <p class="vmuted">
+              Choose from Dark Tactical HUD Themes or Light Themes (including <strong>Normal Light Theme</strong> and
+              <strong>Future-Lab Light</strong>). Theme colors automatically adapt the entire website AND the 3D Earth background.
+            </p>
+            <div class="vfield">
+              <label for="set-theme">Active Website Theme</label>
+              <select id="set-theme" class="vinput">
+                <optgroup label="Light Themes">
+                  <option value="normal-light">Normal Light Theme (Crisp Pure White + Cobalt HUD)</option>
+                  <option value="light">Future-Lab Light (Titanium-Ice Aerospace HUD)</option>
+                  <option value="solar-light">Solar Daylight Light (Warm Architectural Light HUD)</option>
+                  <option value="mint-light">Bio-Lab Mint Light (Clinical Cyber-Mint Light HUD)</option>
+                </optgroup>
+                <optgroup label="Dark Sci-Fi Themes">
+                  <option value="ice">Cryo Ice Dark (Holographic Cyan Default)</option>
+                  <option value="amber">Solar Amber Dark (Orbital Command Gold)</option>
+                  <option value="emerald">Phantom Emerald Dark (White-Hat Recon)</option>
+                  <option value="crimson">Crimson SOC Ops Dark (Red-Alert Defense)</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="vfield">
+              <label for="set-fx">Background 3D Earth Orbits &amp; Visual FX</label>
+              <select id="set-fx" class="vinput">
+                <option value="holo">Full 3D Earth Orbits, Satellites, Attack Arcs &amp; Scanlines</option>
+                <option value="calm">Calm Mode (Reduced Motion &amp; Subtle Optics)</option>
+              </select>
+            </div>
+            <div class="vfield">
+              <label for="set-ip-display">Public Visitor IP Feed Privacy Mode</label>
+              <select id="set-ip-display" class="vinput">
+                <option value="full">Display Full Visitor IP Nodes</option>
+                <option value="masked">Privacy-Masked Public IPs (GDPR / AdSense Safe)</option>
+              </select>
+            </div>
+          </article>
+
+          <article class="vpanel">
+            <div class="vpanel__bar">
+              <span>CYBERNETIC SOUND FX ENGINE (HIDDEN FROM PUBLIC SITE)</span>
+              <span class="vbadge vbadge--warn">TACTILE AUDIO</span>
+            </div>
+            <h2>Configure Website Sound FX</h2>
+            <p class="vmuted">
+              Control global HUD click, hover, modal, drawer, and terminal cyber-audio loudness across all public pages.
+            </p>
+            <div class="vfield">
+              <label for="set-sfx">Sound FX Profile</label>
+              <select id="set-sfx" class="vinput">
+                <option value="loud">Loud &amp; Noisy Cybernetic HUD (Recommended)</option>
+                <option value="standard">Standard Subtle HUD</option>
+                <option value="muted">Muted (Silent)</option>
+              </select>
+            </div>
+            <div class="vfield">
+              <label for="set-sfx-vol">Master Sound Gain (<span id="set-sfx-vol-label">78%</span>)</label>
+              <input id="set-sfx-vol" type="range" min="0.2" max="1" step="0.05" value="0.78" class="vrange">
+            </div>
+            <div class="vactions">
+              <button id="test-sfx-btn" type="button" class="vbtn vbtn--ghost">Test Loud Cyber Sound FX</button>
+              <button id="save-settings-btn" type="button" class="vbtn vbtn--primary">Apply Theme &amp; Audio Live</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 3: EXPANDED SECURITY VAULT, 2FA, CRYPTO METRICS & HOSTING SYNC -->
+      <section id="tab-security" class="vtab-panel" hidden>
+        <div id="sec-detail-grid" class="sec-detail-grid"></div>
+
+        <div class="vgrid-2">
+          <article class="vpanel">
+            <div class="vpanel__bar">
+              <span>RFC 6238 AUTHENTICATOR 2FA</span>
+              <span id="totp-status-badge" class="vbadge">CHECKING</span>
+            </div>
+            <h2>Two-Factor Hardware / App Guard</h2>
+            <p class="vmuted">
+              Bind Google Authenticator, Authy, or Bitwarden to require a rotating 6-digit TOTP code on every Admin login.
+            </p>
+            <div id="totp-setup-box" class="vform">
+              <div class="vfield">
+                <label>Authenticator Base32 Secret Key</label>
+                <code id="totp-secret-code" class="recovery-code">Loading...</code>
+              </div>
+              <div class="vfield">
+                <label for="totp-verify-code">Enter 6-Digit Code to Activate 2FA</label>
+                <input id="totp-verify-code" type="text" inputmode="numeric" maxlength="6" class="vinput" placeholder="123456">
+              </div>
+              <button id="enable-totp-btn" type="button" class="vbtn vbtn--primary">Enable 2FA Protection</button>
+            </div>
+            <div id="totp-disable-box" class="vform" hidden>
+              <div class="vfield">
+                <label for="totp-disable-pass">Master Passphrase (Required to Disable 2FA)</label>
+                <input id="totp-disable-pass" type="password" class="vinput" placeholder="Enter Master Passphrase">
+              </div>
+              <button id="disable-totp-btn" type="button" class="vbtn vbtn--danger">Disable 2FA</button>
+            </div>
+          </article>
+
+          <article class="vpanel">
+            <div class="vpanel__bar">
+              <span>AES-256-GCM &amp; WEB DOMAIN HOSTING SYNC</span>
+              <span class="vbadge vbadge--ok">CLOUDFLARE SAFE</span>
+            </div>
+            <h2>Publish to Web Domain Hosting Package</h2>
+            <p class="vmuted">
+              Every CMS save atomically generates both <code>assets/data/cms-published.js</code> and the
+              <strong>AES-256-GCM</strong> envelope (<code>assets/data/cms-encrypted.json</code>), with zero eval or
+              malware-style packers so Cloudflare, Google Safe Browsing, and all Web Domain Hosts trust your deployment.
+            </p>
+            <div class="vactions">
+              <button id="sync-hosting-btn" type="button" class="vbtn vbtn--primary">Rebuild Hosting Package Now</button>
+            </div>
+            <pre id="sync-hosting-log" class="vlog-box" hidden></pre>
+          </article>
+        </div>
+
+        <article class="vpanel mt-md">
+          <div class="vpanel__bar">
+            <span>LIVE SERVER SECURITY, SCRAPER BLOCKS &amp; ACCESS AUDIT LOG</span>
+            <button id="refresh-audit-btn" type="button" class="vbtn vbtn--sm">Refresh Log</button>
+          </div>
+          <div id="audit-log-table" class="audit-list"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- CONTENT NICHE EDITOR & MEDIA UPLOADER MODAL -->
+  <div id="niche-editor-modal" class="vmodal" hidden>
+    <div class="vmodal__win" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+      <div class="vpanel__bar">
+        <span id="editor-title">CONTENT NICHE EDITOR</span>
+        <button id="editor-close-btn" type="button" class="vbtn vbtn--danger vbtn--sm">CLOSE [ESC]</button>
+      </div>
+      <div class="vmodal__body">
+        <form id="niche-editor-form" class="vform">
+          <input id="ed-id" type="hidden">
+
+          <div class="vgrid-2">
+            <div class="vfield">
+              <label for="ed-title">Content Niche / Project Title *</label>
+              <input id="ed-title" type="text" class="vinput" required maxlength="110" placeholder="e.g. Custom Streaming HUD Overlay Pack">
+            </div>
+            <div class="vfield">
+              <label for="ed-code">HUD Code Tag</label>
+              <input id="ed-code" type="text" class="vinput" maxlength="24" placeholder="CRAFT-11">
+            </div>
+          </div>
+
+          <div class="vgrid-3">
+            <div class="vfield">
+              <label for="ed-subtitle">Subtitle / Hook</label>
+              <input id="ed-subtitle" type="text" class="vinput" maxlength="140">
+            </div>
+            <div class="vfield">
+              <label for="ed-category">Niche Category</label>
+              <select id="ed-category" class="vinput">
+                <option value="templates">Website Theme &amp; Templates</option>
+                <option value="webapp">Web Application</option>
+                <option value="softwares">Softwares</option>
+                <option value="desktop">Desktop Software</option>
+                <option value="mobile">Mobile Applications</option>
+                <option value="graphics">Graphics Designs (HUD / Streaming)</option>
+                <option value="security">Security Suite</option>
+                <option value="hud">HUD Systems</option>
+                <option value="extension">Browser Extensions</option>
+                <option value="embedded">Embedded &amp; Firmware</option>
+                <option value="custom">Custom Niche</option>
+              </select>
+            </div>
+            <div class="vfield">
+              <label for="ed-page-section">Target Page Tab</label>
+              <select id="ed-page-section" class="vinput">
+                <option value="gallery">Gallery Page</option>
+                <option value="home">Home / Featured</option>
+                <option value="store">Store Page</option>
+                <option value="about">About / Studio</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="vgrid-3">
+            <div class="vfield">
+              <label for="ed-platform">Platform</label>
+              <input id="ed-platform" type="text" class="vinput" maxlength="60" placeholder="Web / Mobile / OBS / Desktop">
+            </div>
+            <div class="vfield">
+              <label for="ed-status">Version / Badge</label>
+              <input id="ed-status" type="text" class="vinput" maxlength="32" placeholder="STABLE v1.0">
+            </div>
+            <div class="vfield">
+              <label for="ed-visibility">Visibility State</label>
+              <select id="ed-visibility" class="vinput">
+                <option value="visible">Visible (Shown when Published)</option>
+                <option value="hidden">Hidden (Concealed from Public Site)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="vgrid-3">
+            <div class="vfield">
+              <label for="ed-category-label">Custom Category Badge Label (optional)</label>
+              <input id="ed-category-label" type="text" class="vinput" maxlength="40" placeholder="Auto from Category (or enter custom)">
+            </div>
+            <div class="vfield">
+              <label for="ed-year">Release Year</label>
+              <input id="ed-year" type="text" class="vinput" maxlength="8" placeholder="2026">
+            </div>
+            <div class="vfield">
+              <label for="ed-blueprint">Fallback Blueprint Schematic</label>
+              <select id="ed-blueprint" class="vinput">
+                <option value="hud">HUD Interface</option>
+                <option value="template">Website &amp; App Template Layout</option>
+                <option value="radar">Cyber Radar</option>
+                <option value="network">Network Topology</option>
+                <option value="prism">Prism Optics</option>
+                <option value="globe">3D Globe</option>
+                <option value="chip">Microchip / Firmware</option>
+                <option value="pipeline">Automation Pipeline</option>
+                <option value="vault">Security Vault</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="vgrid-4">
+            <div class="vfield">
+              <label for="ed-accent">Card Accent Glow</label>
+              <select id="ed-accent" class="vinput">
+                <option value="cyan">Cyan</option>
+                <option value="emerald">Emerald</option>
+                <option value="amber">Amber Gold</option>
+              </select>
+            </div>
+            <div class="vfield">
+              <label for="ed-m-speed">Performance %</label>
+              <input id="ed-m-speed" type="text" class="vinput" maxlength="8" placeholder="98%">
+            </div>
+            <div class="vfield">
+              <label for="ed-m-security">Security %</label>
+              <input id="ed-m-security" type="text" class="vinput" maxlength="8" placeholder="100%">
+            </div>
+            <div class="vfield">
+              <label for="ed-m-stability">Stability %</label>
+              <input id="ed-m-stability" type="text" class="vinput" maxlength="8" placeholder="98%">
+            </div>
+          </div>
+
+          <div class="vfield">
+            <label for="ed-summary">Summary / Public Description</label>
+            <textarea id="ed-summary" class="vinput vtextarea" maxlength="900"></textarea>
+          </div>
+
+          <div class="vfield">
+            <label for="ed-architecture">System Architecture / Full Niche Content</label>
+            <textarea id="ed-architecture" class="vinput vtextarea" maxlength="1400"></textarea>
+          </div>
+
+          <div class="vgrid-2">
+            <div class="vfield">
+              <label for="ed-highlights">Key Highlights (one per line)</label>
+              <textarea id="ed-highlights" class="vinput vtextarea" placeholder="Feature 1&#10;Feature 2&#10;Feature 3"></textarea>
+            </div>
+            <div class="vfield">
+              <label for="ed-stack">Technology Stack Tags (comma-separated)</label>
+              <input id="ed-stack" type="text" class="vinput" placeholder="HUD Layout, Streaming UI, Mobile App">
+              <label class="vcheck mt-sm">
+                <input id="ed-featured" type="checkbox">
+                <span>Feature this content niche on Landing Page</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="vgrid-3">
+            <div class="vfield">
+              <label for="ed-store">Store / Release Link</label>
+              <input id="ed-store" type="text" class="vinput" placeholder="store.html">
+            </div>
+            <div class="vfield">
+              <label for="ed-repo">GitHub Repo Link</label>
+              <input id="ed-repo" type="text" class="vinput" placeholder="https://github.com/FuturisticSoftwares">
+            </div>
+            <div class="vfield">
+              <label for="ed-demo">Live Demo / Page Link</label>
+              <input id="ed-demo" type="text" class="vinput" placeholder="gallery.html">
+            </div>
+          </div>
+
+          <div id="ed-media-section" class="media-zone">
+            <div class="vpanel__bar">
+              <span>MEDIA ATTACHMENTS (MULTI-FILE IMAGES &amp; VIDEOS — MAGIC-BYTE VERIFIED)</span>
+              <span class="vbadge vbadge--ok">PNG • JPG • WEBP • GIF • MP4 • WEBM</span>
+            </div>
+            <div id="ed-media-dropzone" class="media-dropzone">
+              <span>Drag &amp; drop images or videos here, or select one or multiple files below (works for both new &amp; existing niches):</span>
+              <div class="vactions">
+                <input id="ed-media-file" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" class="vinput">
+                <button id="ed-media-upload-btn" type="button" class="vbtn vbtn--primary">Upload Selected Media</button>
+              </div>
+              <div id="ed-media-pending-note" class="vmuted" hidden></div>
+            </div>
+            <div id="ed-media-gallery" class="media-preview-grid"></div>
+          </div>
+
+          <div class="vactions vactions--end">
+            <button id="ed-save-draft-btn" type="button" class="vbtn vbtn--ghost">Save as Draft (Private)</button>
+            <button id="ed-publish-btn" type="submit" class="vbtn vbtn--primary">Publish Live to Website</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- STOREFRONT & STORE PRODUCT EDITOR MODAL -->
+  <div id="store-editor-modal" class="vmodal" hidden>
+    <div class="vmodal__win" role="dialog" aria-modal="true" aria-labelledby="store-ed-title">
+      <div class="vpanel__bar">
+        <span id="store-ed-title">STORE EDITOR</span>
+        <button id="store-ed-close-btn" type="button" class="vbtn vbtn--danger vbtn--sm">CLOSE [ESC]</button>
+      </div>
+      <div class="vmodal__body">
+        <form id="store-editor-form" class="vform">
+          <input id="st-id" type="hidden">
+          <input id="st-kind" type="hidden">
+
+          <div class="vgrid-2">
+            <div class="vfield">
+              <label for="st-name">Name / Title *</label>
+              <input id="st-name" type="text" class="vinput" required maxlength="100">
+            </div>
+            <div class="vfield">
+              <label for="st-code" id="st-code-label">Badge / SKU</label>
+              <input id="st-code" type="text" class="vinput" maxlength="36">
+            </div>
+          </div>
+
+          <div class="vgrid-3">
+            <div class="vfield">
+              <label for="st-sub" id="st-sub-label">Subtitle / Tier</label>
+              <input id="st-sub" type="text" class="vinput" maxlength="120">
+            </div>
+            <div class="vfield">
+              <label for="st-status" id="st-status-label">Status / Price Label</label>
+              <input id="st-status" type="text" class="vinput" maxlength="36">
+            </div>
+            <div class="vfield">
+              <label for="st-vis">Visibility</label>
+              <select id="st-vis" class="vinput">
+                <option value="visible">Visible Live</option>
+                <option value="hidden">Hidden</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="st-prod-extra" class="vgrid-3" hidden>
+            <div class="vfield">
+              <label for="st-cat">Store Category</label>
+              <select id="st-cat" class="vinput">
+                <option value="software">Software</option>
+                <option value="kits">UI &amp; HUD Kits</option>
+                <option value="templates">Website Theme &amp; Templates</option>
+                <option value="extensions">Browser Extensions</option>
+                <option value="mobile">Mobile Applications</option>
+                <option value="graphics">Graphics Designs</option>
+                <option value="support">Services / Support</option>
+              </select>
+            </div>
+            <div class="vfield">
+              <label for="st-cat-lbl">Category Display Label</label>
+              <input id="st-cat-lbl" type="text" class="vinput" maxlength="40">
+            </div>
+            <div class="vfield">
+              <label for="st-delivery">Delivery Format</label>
+              <input id="st-delivery" type="text" class="vinput" maxlength="80">
+            </div>
+          </div>
+
+          <div class="vgrid-2">
+            <div class="vfield">
+              <label for="st-url">Destination Store / Action URL *</label>
+              <input id="st-url" type="text" class="vinput" required maxlength="300" placeholder="https://... or contact.html">
+            </div>
+            <div class="vfield">
+              <label for="st-cta">Button / Storefront Label</label>
+              <input id="st-cta" type="text" class="vinput" maxlength="48">
+            </div>
+          </div>
+
+          <div class="vfield">
+            <label for="st-desc">Description / Summary</label>
+            <textarea id="st-desc" class="vinput vtextarea" maxlength="600"></textarea>
+          </div>
+
+          <div id="st-features-wrap" class="vfield" hidden>
+            <label for="st-features">Product Features (one per line)</label>
+            <textarea id="st-features" class="vinput vtextarea"></textarea>
+          </div>
+
+          <div id="st-img-wrap" class="media-zone" hidden>
+            <div class="vpanel__bar">
+              <span>PRODUCT SHOWCASE IMAGE (OPTIONAL — MAGIC-BYTE VERIFIED)</span>
+              <span class="vbadge vbadge--ok">PNG • JPG • WEBP • GIF</span>
+            </div>
+            <div class="vactions">
+              <input id="st-img-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="vinput">
+              <button id="st-img-upload-btn" type="button" class="vbtn vbtn--primary vbtn--sm">Upload Product Image</button>
+              <button id="st-img-clear-btn" type="button" class="vbtn vbtn--danger vbtn--sm" hidden>Remove Image</button>
+            </div>
+            <div id="st-img-preview" class="media-preview-grid"></div>
+          </div>
+
+          <div class="vactions vactions--end">
+            <button type="submit" class="vbtn vbtn--primary">Save Live to Store Page</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="vault-toast" class="vtoast" role="status" aria-live="polite"></div>
+
+  <script src="/fs-command-vault/admin.js" defer></script>
+</body>
+</html>

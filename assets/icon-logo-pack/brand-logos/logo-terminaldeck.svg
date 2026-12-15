@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="TerminalDeck Logo">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38ecff"/>
+      <stop offset="100%" stop-color="#c58aff"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="34" width="208" height="188" rx="14" fill="#030b16" stroke="url(#g)" stroke-width="6"/>
+  <line x1="24" y1="74" x2="232" y2="74" stroke="#38ecff" stroke-opacity="0.5" stroke-width="3"/>
+  <circle cx="52" cy="54" r="6" fill="#ff4d6d"/><circle cx="74" cy="54" r="6" fill="#ffb648"/><circle cx="96" cy="54" r="6" fill="#6aff9c"/>
+  <path d="M62 114l44 32-44 32M118 178h70" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="square"/>
+</svg>

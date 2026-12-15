@@ -1,0 +1,377 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>About — FuturisticSoftwares | White Hat Developer &amp; Cabin Castle (PinoyUnknown)</title>
+  <meta name="description" content="Unified Studio Dossier, Animated Bio Data Profile, and Direct Communications for FuturisticSoftwares (Founder &amp; Owner: Cabin Castle (PinoyUnknown), Dev: Team White Hat).">
+  <meta name="author" content="Cabin Castle (PinoyUnknown) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/about.html">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="About FuturisticSoftwares — Cabin Castle (PinoyUnknown) &amp; Team White Hat">
+  <meta property="og:description" content="Software craftsmanship, defensive cybersecurity engineering, and holographic HUD interface design.">
+  <meta property="og:url" content="https://futuristicsoftwares.github.io/about.html">
+  <meta property="og:image" content="https://futuristicsoftwares.github.io/assets/img/og-banner.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/hud.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/universal-devices.css">
+  <link rel="stylesheet" href="assets/css/hud-widgets.css">
+</head>
+<body data-page="about">
+  <a class="skip-link" href="#main-content">Skip to about studio</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">NODE: PH-01 // CSP ENFORCED</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="index.html">
+        <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="about.html" aria-current="page"><span class="hud-nav__code">05</span> About</a>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-banner__box">
+          <div class="hud-eyebrow">Sector 05 // Studio Dossier &amp; Engineering Identity</div>
+          <h1>About <span class="text-prism">FuturisticSoftwares</span></h1>
+          <p class="hud-section-desc">
+            Independent software craftsmanship, ethical white-hat security engineering, and tactile holographic HUD
+            design led by Founder &amp; Owner <strong>Cabin Castle (PinoyUnknown)</strong> and the Dev unit
+            <strong>Team White Hat</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- Live Animated Sci-Fi BIO DATA Profile -->
+        <div data-biodata-mount class="mb-md"></div>
+
+        <div class="identity-matrix mt-lg">
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>BRAND IDENTITY</span>
+              <span class="hud-tag hud-tag--accent">OFFICIAL</span>
+            </div>
+            <h3>FuturisticSoftwares</h3>
+            <p class="mb-0">
+              Primary software engineering brand unifying web applications, security scanners, desktop GUIs, browser
+              extensions, and holographic HUD interface frameworks.
+            </p>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>ENGINEERING UNIT</span>
+              <span class="hud-tag hud-tag--emerald">DEV</span>
+            </div>
+            <h3>Team White Hat</h3>
+            <p class="mb-0">
+              White Hat Dev collective focused on defensive tooling, clean static web architectures,
+              automation software, and transparent responsible engineering.
+            </p>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>FOUNDER &amp; OWNER</span>
+              <span class="hud-tag hud-tag--amber">LEAD</span>
+            </div>
+            <h3>Cabin Castle (PinoyUnknown)</h3>
+            <p class="mb-0">
+              Architect, founder, and owner behind FuturisticSoftwares, overseeing product direction, interface craftsmanship,
+              versioned releases, and security governance.
+            </p>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>MISSION BRIEF // WHY WE BUILD</span>
+              <span class="hud-panel__bar-meta">DOSSIER 04-A</span>
+            </div>
+            <h2>Bridging High-Craft Sci-Fi UX with Hardened Engineering</h2>
+            <p>
+              Most modern websites force a false tradeoff: either visually ambitious interfaces that crawl on mobile
+              devices and leak user data through bloated scripts, or barebones static pages that lack identity and
+              precision. <strong>FuturisticSoftwares</strong> was built to break that compromise.
+            </p>
+            <p>
+              Every project in our portfolio is engineered from first principles — clean semantic markup, GPU-friendly
+              holographic HUD visuals, deterministic keyboard workflows, and zero-secret security architecture. Whether
+              building a Linux firewall control GUI, a Manifest V3 browser theme, a vulnerability scanner, or an embedded
+              display animation engine, we prioritize speed, clarity, and user privacy.
+            </p>
+            <p class="mb-0">
+              As an ethical security-first Dev unit (<strong>Team White Hat</strong>), all security software
+              we develop is strictly intended for authorized defensive auditing, system hardening, and educational
+              research.
+            </p>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>TECHNICAL STACK // CORE DOMAINS</span>
+              <span class="hud-panel__bar-meta">DOSSIER 04-B</span>
+            </div>
+            <h2>Core Engineering Disciplines</h2>
+            <ul class="inspector-list">
+              <li><strong>Web &amp; HUD Engineering:</strong> Semantic HTML5, CSS3 Custom Property Systems, Responsive Grid Layouts, Canvas2D, SVG Blueprints, Vanilla ES6+ &amp; PWA architecture.</li>
+              <li><strong>Defensive Web Security:</strong> Content Security Policy (CSP), HTTP Hardening Headers, OWASP surface analysis, zero-secret CI pipelines, RFC 9116 disclosure standards.</li>
+              <li><strong>Desktop &amp; Automation Software:</strong> Python desktop GUIs, Linux firewall &amp; network tunnel interfaces, deterministic QA automation workflows.</li>
+              <li><strong>Browser Ecosystem:</strong> Privacy-respecting Manifest V3 Chromium extensions &amp; calibrated developer themes published via official stores.</li>
+              <li><strong>Embedded &amp; Hardware Interfaces:</strong> Compact C/C++ micro-display telemetry animations and portable hardware utilities.</li>
+            </ul>
+            <div class="holo-card__actions">
+              <a href="gallery.html" class="hud-btn hud-btn--primary hud-btn--sm">Browse Full Gallery</a>
+              <a href="security.html" class="hud-btn hud-btn--ghost hud-btn--sm">Read Security Posture</a>
+            </div>
+          </article>
+        </div>
+
+        <article class="hud-panel mt-lg">
+          <div class="hud-panel__bar">
+            <span>CHRONOLOGY // PLATFORM MILESTONES</span>
+            <span class="hud-panel__bar-meta">VERSIONED HISTORY</span>
+          </div>
+          <h2>Platform Evolution</h2>
+          <div class="timeline-hud mt-md">
+            <div class="timeline-node">
+              <div class="timeline-node__year">PHASE 01 // FOUNDATION</div>
+              <h3>Security Tooling &amp; Desktop Utilities</h3>
+              <p class="mb-0">
+                Established core Python automation tools, custom firewall &amp; VPN interface prototypes, and web
+                vulnerability auditing experiments under Team White Hat.
+              </p>
+            </div>
+            <div class="timeline-node">
+              <div class="timeline-node__year">PHASE 02 // ECOSYSTEM EXPANSION</div>
+              <h3>Chrome Web Store Extensions, World Maps &amp; Embedded Firmware</h3>
+              <p class="mb-0">
+                Expanded into Manifest V3 browser themes, geospatial telemetry interfaces, and compact micro-controller
+                HUD display animations across multiple hardware targets.
+              </p>
+            </div>
+            <div class="timeline-node">
+              <div class="timeline-node__year">PHASE 03 // 2026 — UNIFIED PLATFORM</div>
+              <h3>FuturisticSoftwares.github.io &amp; Secured Admin CMS</h3>
+              <p class="mb-0">
+                Launched the unified holographic HUD portfolio, crafts blueprint gallery, official multi-channel
+                store hub, hardened Admin CMS backend, automated backup ledger, and portable web hosting bundle.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Combined Sector 06 // Animated Bio Data Dossier & Direct Communications -->
+        <div id="contact-sector" class="page-banner__box mt-lg">
+          <div class="hud-eyebrow" data-kinetic>Sector 06 // Animated Bio Data Dossier &amp; Direct Communications</div>
+          <h2><span data-kinetic>Direct Communications &amp;</span> <span class="text-prism" data-kinetic>Contact Portal</span></h2>
+          <p class="hud-section-desc">
+            Reach out directly to Founder &amp; Owner <strong>Cabin Castle (PinoyUnknown)</strong> (Dev: <strong>Team White Hat</strong>)
+            for custom websites, desktop softwares, mobile applications, graphics HUD designs, or responsible security advisories.
+          </p>
+        </div>
+
+        <div class="grid-2 mt-lg">
+          <article class="hud-panel hud-panel--prism">
+            <div class="hud-panel__bar">
+              <span>ZERO-LEAK DISPATCH COMPOSER</span>
+              <span class="hud-tag hud-tag--emerald">NO PUBLIC DB</span>
+            </div>
+            <h2>Compose Verified Inquiry</h2>
+            <p>
+              This composer formats your message locally in your browser without storing personal data in an exposed
+              database, and launches your email client addressed directly to the developer.
+            </p>
+
+            <form id="fs-contact-form" class="hud-form" novalidate>
+              <div class="hud-hp-field" aria-hidden="true">
+                <label for="website_hp">Leave blank</label>
+                <input id="website_hp" name="website_hp" type="text" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="hud-field">
+                <label class="hud-label" for="sender_email">Your Email Address</label>
+                <input id="sender_email" name="sender_email" type="email" class="hud-input" maxlength="120" required placeholder="e.g. your.email@example.com">
+              </div>
+
+              <div class="hud-field">
+                <label class="hud-label" for="topic">Transmission Category</label>
+                <select id="topic" name="topic" class="hud-input">
+                  <option value="Software Inquiry">Software / Custom Build Inquiry</option>
+                  <option value="Store &amp; Licensing Support">Store &amp; Licensing Support</option>
+                  <option value="Security Vulnerability Report">Security Vulnerability Report</option>
+                  <option value="Partnership &amp; Collaboration">Partnership &amp; Collaboration</option>
+                  <option value="Privacy / GDPR Request">Privacy / GDPR Request</option>
+                </select>
+              </div>
+
+              <div class="hud-field">
+                <label class="hud-label" for="message">Message Brief</label>
+                <textarea id="message" name="message" class="hud-input hud-textarea" maxlength="1800" required placeholder="Describe your software goals, project scope, or security advisory details..."></textarea>
+              </div>
+
+              <div id="contact-status-box" class="hud-tag" role="status" aria-live="polite">
+                Ready to compose — Launch Mail Client sends directly to n0ns3ns31988@gmail.com.
+              </div>
+
+              <div class="holo-card__actions">
+                <button type="submit" class="hud-btn hud-btn--primary hud-btn--sm">Launch Mail Client</button>
+                <button type="button" id="contact-gmail-btn" class="hud-btn hud-btn--sm">Open in Gmail Web</button>
+                <button type="button" id="contact-copy-btn" class="hud-btn hud-btn--ghost hud-btn--sm">Copy Formatted Packet</button>
+              </div>
+            </form>
+          </article>
+
+          <div class="hud-form">
+            <article class="hud-panel">
+              <div class="hud-panel__bar">
+                <span>OFFICIAL PUBLIC CHANNELS</span>
+                <span class="hud-tag hud-tag--accent">VERIFIED</span>
+              </div>
+              <h2>Direct Studio Endpoints</h2>
+              <ul class="inspector-list">
+                <li><strong>Founder &amp; Owner:</strong> Cabin Castle (PinoyUnknown)</li>
+                <li><strong>Engineering Unit (Dev):</strong> Team White Hat</li>
+                <li><strong>Direct Developer Email:</strong> <a href="mailto:n0ns3ns31988@gmail.com">n0ns3ns31988@gmail.com</a></li>
+                <li><strong>GitHub Repository:</strong> <a href="https://github.com/FuturisticSoftwares/FuturisticSoftwares.github.io">FuturisticSoftwares.github.io ↗</a></li>
+                <li><strong>Security Advisories:</strong> <a href="https://github.com/FuturisticSoftwares/FuturisticSoftwares.github.io/security/advisories/new">GitHub Private Advisory ↗</a></li>
+                <li><strong>Typical Response Window:</strong> 24–48 Hours (UTC+8)</li>
+              </ul>
+            </article>
+
+            <article class="hud-panel">
+              <div class="hud-panel__bar">
+                <span>PRIVACY REMINDER</span>
+                <span class="hud-tag hud-tag--amber">ZERO CREDENTIALS</span>
+              </div>
+              <h3>Never Send Passwords or Private Keys</h3>
+              <p class="mb-0">
+                FuturisticSoftwares will never ask for your account passwords, recovery seeds, API secrets, or payment
+                card numbers via email or chat. For responsible vulnerability disclosures, please use GitHub's encrypted
+                Private Security Advisory channel linked above.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="index.html">
+            <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp; Security Tools — Dev: <strong>Team White Hat</strong> (Founder &amp; Owner: <strong>Cabin Castle (PinoyUnknown)</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="index.html">01 // Command Deck</a></li>
+            <li><a href="gallery.html">02 // Crafts &amp; Gallery</a></li>
+            <li><a href="store.html">03 // Software Store</a></li>
+            <li><a href="security.html">04 // Security</a></li>
+            <li><a href="about.html">05 // About</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="security.html">Security Posture &amp; Audit</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="about.html#contact-sector">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">System Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="https://github.com/FuturisticSoftwares/FuturisticSoftwares.github.io">GitHub Repository ↗</a></li>
+            <li><a href=".well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span data-kinetic>© 2026 FuturisticSoftwares • Owned by Cabin Castle (PinoyUnknown) • Engineered by Team White Hat.</span>
+        <span data-kinetic>BUILD FS-OS REV 5.0 // AES-256-GCM VERIFIED</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/data/site-config.js" defer></script>
+  <script src="assets/data/projects.js" defer></script>
+  <script src="assets/data/store.js" defer></script>
+  <script src="assets/data/cms-published.js" defer></script>
+  <script src="assets/js/security-core.js" defer></script>
+  <script src="assets/js/holo-engine.js" defer></script>
+  <script src="assets/js/hud-shell.js" defer></script>
+  <script src="assets/js/kinetic-text.js" defer></script>
+  <script src="assets/js/network-telemetry.js" defer></script>
+  <script src="assets/js/world-ops.js" defer></script>
+  <script src="assets/js/source-guard.js" defer></script>
+  <script src="assets/js/biodata-app.js" defer></script>
+  <script src="assets/js/contact-app.js" defer></script>
+</body>
+</html>

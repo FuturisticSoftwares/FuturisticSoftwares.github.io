@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="FuturisticSoftwares Logo">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38ecff"/>
+      <stop offset="100%" stop-color="#6aff9c"/>
+    </linearGradient>
+  </defs>
+  <polygon points="128,20 222,74 222,182 128,236 34,182 34,74" fill="#030b16" stroke="url(#g)" stroke-width="6"/>
+  <polygon points="128,44 200,85 200,171 128,212 56,171 56,85" fill="none" stroke="#38ecff" stroke-opacity="0.4" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <path d="M88 92h80M88 92v72M88 128h56M140 128l30 36" fill="none" stroke="url(#g)" stroke-width="11" stroke-linecap="square"/>
+  <circle cx="176" cy="92" r="7" fill="#6aff9c"/>
+</svg>

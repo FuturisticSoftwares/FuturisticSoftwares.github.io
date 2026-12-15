@@ -1,0 +1,127 @@
+{
+  "studio": "FuturisticSoftwares (Team White Hat // Cabin Castle / PinoyUnknown)",
+  "version": "11.1.0",
+  "storeAssets": [
+    "cyberdeckos-store-card.png",
+    "futuristicsoftwares-ecosystem-demo.mp4",
+    "futuristicsoftwares-ecosystem-demo.webm",
+    "hud-icon-pack-store-card.png",
+    "store-hero-banner.png",
+    "terminaldeck-store-card.png",
+    "world-osint-3d-store-card.png"
+  ],
+  "imageAssets": [
+    "og-cyberdeckos.png",
+    "og-futuristicsoftwares.png",
+    "og-terminaldeck-python.png",
+    "og-terminaldeck-webui.png",
+    "og-terminaldeck.png",
+    "wallpaper-cyberdeck-nebula-4k.png"
+  ],
+  "brandLogos": [
+    "logo-futuristicsoftwares",
+    "logo-cyberdeckos",
+    "logo-terminaldeck",
+    "logo-terminaldeck-webui",
+    "logo-terminaldeck-python"
+  ],
+  "hudIcons": [
+    {
+      "id": "hud-world-3d",
+      "label": "WORLD 3D",
+      "color": "#6aff9c"
+    },
+    {
+      "id": "hud-powershell-cli",
+      "label": "PowerShell CLI",
+      "color": "#6aff9c"
+    },
+    {
+      "id": "hud-filesystem",
+      "label": "File System",
+      "color": "#38ecff"
+    },
+    {
+      "id": "hud-programs",
+      "label": "PC Programs",
+      "color": "#38ecff"
+    },
+    {
+      "id": "hud-net-scanner",
+      "label": "Net Scanner",
+      "color": "#38ecff"
+    },
+    {
+      "id": "hud-cyberpad",
+      "label": "CyberPad",
+      "color": "#38ecff"
+    },
+    {
+      "id": "hud-sci-calc",
+      "label": "Sci-Calc",
+      "color": "#ffb648"
+    },
+    {
+      "id": "hud-taskmgr",
+      "label": "Task Manager",
+      "color": "#6aff9c"
+    },
+    {
+      "id": "hud-display-res",
+      "label": "Display Res",
+      "color": "#ffb648"
+    },
+    {
+      "id": "hud-sysmon",
+      "label": "SysMon HUD",
+      "color": "#38ecff"
+    },
+    {
+      "id": "hud-threats",
+      "label": "Threats HUD",
+      "color": "#ff4d6d"
+    },
+    {
+      "id": "hud-satellites",
+      "label": "Satellites HUD",
+      "color": "#38ecff"
+    },
+    {
+      "id": "hud-shield",
+      "label": "Shield HUD",
+      "color": "#6aff9c"
+    },
+    {
+      "id": "hud-start-os",
+      "label": "CyberDeckOS",
+      "color": "#38ecff"
+    },
+    {
+      "id": "hud-bg-media",
+      "label": "BG Media",
+      "color": "#c58aff"
+    },
+    {
+      "id": "hud-lock",
+      "label": "OS Lock",
+      "color": "#ffb648"
+    },
+    {
+      "id": "hud-wifi",
+      "label": "Wi-Fi Live",
+      "color": "#6aff9c"
+    },
+    {
+      "id": "hud-volume",
+      "label": "Audio SFX",
+      "color": "#38ecff"
+    }
+  ],
+  "repositories": [
+    "FuturisticSoftwares.github.io",
+    "CyberDeckOS",
+    "TerminalDeck",
+    "TerminalDeck-WebUI",
+    "TerminalDeck-Python"
+  ]
+}

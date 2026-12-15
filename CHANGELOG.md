@@ -1,0 +1,754 @@
+# Changelog
+
+All notable releases and architectural updates to **FuturisticSoftwares.github.io** are documented here.
+Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
+
+---
+
+## [11.2.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v11.2.0_cyberdeckos-professional-v1-debian13-trixie-live-build-cyberbrowser-ai-and-guides_2026-12-14/`
+
+### Added
+- **CyberDeckOS PROFESSIONAL v1.0.0 Foundation (`CyberDeckOS/` — Preserving `debian-kde-prototype/` & `assets/` intact):**
+  - Added production **Debian 13 (`trixie`) KDE Plasma** `live-build/` ISO builder (`build-cyberdeckos-iso.sh`) with BIOS+UEFI `iso-hybrid`, 3 build profiles (`core`, `full`, `pro-studio`), 7 layered package manifests (4 GB RAM `zram`, VirtualBox Guest Additions, Python 3/Node/npm/Go/Git/Arduino/PlatformIO, curated OSINT/SecOps suite, WireGuard/OpenVPN/Tor, Local-First AI, and Steam/Proton/Wine + Kdenlive/OBS), and 3 automated chroot hooks.
+  - Added **CyberBrowser** (`apps/cyberbrowser/` — cross-platform Linux + Windows isolated launchers, hardened managed privacy policy, and strict-CSP futuristic HUD start page).
+  - Added **Local-First Agentic AI** (`ai-local/cyberdeck-ai.py` + localhost-only Ollama bootstrapper), **Dynamic-NIC Conky HUD**, **4-Theme KDE Switcher**, **Calamares Installer Branding**, and **TerminalDeck Integration** (`apps/terminaldeck-integration/`).
+  - Added hardened `.gitignore`, LF-enforced `.gitattributes`, `SECURITY.md`, `CHANGELOG.md`, `versions/v1.0.0/`, `scripts/audit-cyberdeckos-repo.ps1`, `scripts/setup-buildlab-vm.ps1`, and complete guides (`BUILDLAB-DEBIAN13.md`, `INSTALL-VIRTUALBOX.md`, `RASPBERRY-PI-IOT-ROADMAP.md`).
+
+---
+
+## [11.1.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v11.1.0_store-assets-image-assets-hud-icon-logo-pack-demo-videos-and-vdisplay-polish_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Complete Studio Store-Assets, Image-Assets, Brand Logos, Tactical HUD Icon Pack & HD Demo Videos Across All 5 Projects:**
+  - Generated 5 studio-grade store & showcase banners (`store-hero-banner.png`, `cyberdeckos-store-card.png`, `terminaldeck-store-card.png`, `world-osint-3d-store-card.png`, `hud-icon-pack-store-card.png`) + `wallpaper-cyberdeck-nebula-4k.png` + 5 GitHub OpenGraph social preview banners (`1280×640`).
+  - Generated **5 official vector SVG + multi-resolution transparent PNG (`512/256/128/64px`) Brand Logos** (`FuturisticSoftwares`, `CyberDeckOS`, `TerminalDeck`, `TerminalDeck-WebUI`, `TerminalDeck-Python`) and **all 18 Tactical Wireframe HUD Icons** (`.svg` + glowing `256px` transparent `.png`) + visual contact sheet (`icon-pack-contact-sheet.png`) + `manifest.json`.
+  - Rendered **5 animated HD 720p Demo Showcase Videos (`.mp4` + browser-native `.webm`)** and distributed dedicated `store-assets/`, `image-assets/`, `icons-logos/`, and `demo/` packages into `assets/`, `CyberDeckOS/assets/`, `TerminalDeck/assets/`, `TerminalDeck-WebUI/assets/`, and `TerminalDeck-Python/assets/`.
+  - Added the interactive **Demo Showcase Reel, Store Banners, Brand Logos & 18 Tactical HUD Icons Gallery** directly into [store.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/store.html) & [pages.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/pages.css).
+- **Virtual Screen Display Minimalist Polish ([hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js)):**
+  - Removed duplicated `FULL` and `HIDE` buttons from the Virtual OS bottom taskbar tray (kept cleanly once in the top Virtual Monitor bezel).
+  - Removed `"DEBIAN KDE PROTOTYPE"` labels from the Virtual Screen Display bezel, boot overlay, and Conky fallback text.
+  - Added live main-website WebGL 3D Earth + real-time red-line cyber attack topology directly into the Flashing Intro background at 60 FPS with increased vertical Matrix falling text speed, and set `vdisplay` Linux booting sequence duration to 13.5 seconds.
+
+---
+
+## [11.0.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v11.0.0_cyberdeckos-virtual-os-fixed-docking-conky-linux-boot-git-npm-updater-and-4-repos_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Fixed-Alignment Auto-Fit Drag & Drop HUD Panel Docking ([assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css)):**
+  - Dragging and dropping any Cyberdeck HUD panel drawer (`rail`, `center`, `main`, `bottom`) displays a live glowing target slot preview (`.cmd-dropzone-preview` — `LEFT SLOT`, `CENTER STAGE`, `RIGHT SLOT`, `TOP/BOTTOM TELEMETRY STRIP`) and **automatically snaps, docks, and auto-fits** every panel flush into pixel-aligned fixed grid alignment immediately upon drop (zero overlapping or off-screen drift!).
+  - Cleaned up the **Mechanical RGB Keyboard** header by removing the inline RGB mode pill, `⚙ RGB`, and `⇅ TOP/BTM` (all RGB lighting controls remain cleanly inside **`⚙ SETTINGS`**; keyboard never docks at top and magnetizes cleanly across both the main Cyberdeck and Virtual Screen Display windows).
+- **Flashing Intro Splash Cleanup & Realistic 3D Earth Specular Polish ([assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css)):**
+  - Removed the background boxes and borders from `.cmd-boot-link` social links underneath `FUTURISTIC SOFTWARES` and added `earth-specular.jpg` ocean highlight reflection + crisper Rayleigh atmospheric Fresnel rim to match the main website's photorealistic 3D Earth.
+- **CyberDeckOS Virtual Screen Display Overhaul — Real 3D Globe, Linux Boot, Conky HUD, Resolution, Volume/Wi-Fi Tray, Borderless Icons & All WORLD Tools ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css)):**
+  - Fixed `FS_WORLD.mountInVirtualDisplay()` so embedded **`WORLD 3D`** always boots into the **Real 3D Spherical Earth Globe (`satellite-3d`)** instead of 2D offline radar, and exposed **all `WORLD` OSINT & Cyber Warfare tools** (`Cyber Warfare`, `Live Incidents`, `Live Sites / Gov`, `Cyber Archive`, `Global OSINT Search`, `Deep URL Scanner`, `Analytics`, `Reports`, `Layers`) inside the Virtual OS Start Menu & Right-Click Context Menu.
+  - Fixed custom uploaded `.mp4`/`.webm`/`.png`/`.jpg`/`.jpeg` Virtual Screen backgrounds (`has-custom-bg` clears opaque presets, sets muted/loop/autoplay attributes before `src` with `loadeddata` playback trigger, `95%` default opacity).
+  - Removed square box borders/backgrounds from all desktop icons (`.cmd-vicon`) so every Tactical SVG HUD icon floats cleanly and borderlessly over wallpapers/videos.
+  - Added an authentic **Debian KDE CyberDeckOS Linux Booting Sequence (`#cmd-vboot-overlay`)** on Virtual Display launch & `REBOOT OS`.
+  - Added a right-side transparent **Conky Telemetry HUD (`.cmd-vconky`)** displaying live local/UTC clock, date, OS/Kernel/Uptime, CPU/RAM bars, Wi-Fi/NIC IPv4/ISP, 322 Live Satellites, and Cyber IOCs.
+  - Added **Display Resolution & Adjustments (`vdisplay-cfg`)** (`AUTO`, `2560×1440`, `1920×1080`, `1600×900`, `1366×768`, `1280×720`, UI Scale, Brightness, Contrast, Night Light, Conky toggle) and real OS System Tray popovers for **Master Audio Volume (`🔊`)** and **Wi-Fi / Network Telemetry (`WI-FI LIVE`)** plus live Date & Timestamp.
+- **Full Developer CLI Execution & Automated GitHub/npm Cyberdeck Repo Updater with Pre-Update Backups ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js)):**
+  - Extended `/api/admin/terminal/exec` to `60s` timeout / `2MB` buffer and auto-routed `python`, `pip`, `node`, `npm`, `npx`, `git`, `gh`, `winget`, `docker`, etc. across both Terminal Deck & Virtual Screen OS.
+  - Added authenticated `POST /api/admin/terminal/update-repos` (`update github`, `update npm`, `update all`, `backup repos`, and `↻ UPDATE GIT/NPM` buttons in both Terminal Deck & Virtual Screen) that automatically creates a SHA-256 verified backup snapshot in `backups/repos/` before pulling/syncing updates from `https://github.com/FuturisticSoftwares/TerminalDeck` and `https://github.com/FuturisticSoftwares/TerminalDeck-WebUI` and applying them across the Virtual Screen.
+- **Scaffolded 4 Dedicated Project Repositories Inside Workspace:**
+  - Created [`TerminalDeck/`](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/TerminalDeck), [`TerminalDeck-WebUI/`](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/TerminalDeck-WebUI), [`TerminalDeck-Python/`](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/TerminalDeck-Python), and [`CyberDeckOS/`](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/CyberDeckOS) (Debian + KDE Plasma prototype with `packages.list`, `cyberdeck-hud.conkyrc`, `kde-theme/metadata.json`, and `build-live-iso.sh`), all blocked from public web serving in `BLOCKED_TOP_DIRS` and included in versioned SHA-256 backups.
+
+---
+
+## [10.3.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v10.3.0_magnetic-hud-snap-virtual-os-world3d-custom-bg-media-and-tactical-svg-icons_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Real Magnetic HUD Panel Snapping & Drag-and-Drop Re-Docking ([assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css)):**
+  - Dragging any undocked HUD Panel Drawer (`rail`, `center`, `main`, `bottom`, `keyboard`) now magnetically locks (`18px` snap threshold, `6px` seam) onto adjacent edges of other visible HUD panels & viewport boundaries with live glowing neon alignment snap guides (`.cmd-snap-guide`), and supports drag-and-drop directly onto another docked column header (`.is-drop-target`) to swap & re-dock seamlessly.
+- **Full Virtual Operating System Inside Virtual Screen Display (`FS-OS MONITOR-01`) + Live Embedded `WORLD 3D` ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js)):**
+  - Added `FS_WORLD.mountInVirtualDisplay()` & `unmountFromVirtualDisplay()` so the full **God's Eye Real 3D Earth & Cyber Warfare OSINT (`WORLD`)** runs live inside a draggable, resizable, minimizable, maximizable OS window right inside the Virtual Screen Display (with `ResizeObserver` live WebGL map resizing and one-click `⬈ POP OUT`).
+  - Added real OS capabilities inside Virtual Screen Display: **Right-Click Desktop Context Menu** (`WORLD 3D`, `PowerShell`, `Task Manager`, `Change BG Media`, `Tile Side-by-Side`, `Show Desktop`, `Full Screen`, `Lock Screen`), **Live OS Task Manager (`vtaskmgr`)**, **Magnetic Window-to-Window Snapping**, **OS Aero-Snap (Left 50% / Right 50% / Top Maximize preview)**, **Double-Click Titlebar Maximize**, and **Virtual OS Lock Screen**.
+  - Replaced all generic emoji icons in the Virtual Screen Display with **100% custom realistic wireframe Tactical Vector SVG HUD Icons (`buildHudSvgIcon`)** featuring corner target brackets and neon glow styling.
+- **Custom Background Image (`.png/.jpg/.jpeg/.webp/.gif`) & Looping Background Video (`.mp4/.webm`) for Virtual Screen Display ([assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css), all root HTML CSP headers):**
+  - Added IndexedDB-persisted **`🖼 BG MEDIA`** Background Studio supporting local `.mp4`/`.webm` looping muted videos and `.png`/`.jpg`/`.jpeg`/`.webp`/`.gif` images with brightness/opacity slider, `Cover`/`Contain` fit mode, Play/Pause video, preset wallpapers, and `media-src 'self' blob:` CSP support across all pages.
+- **PowerShell Virtual App UTF-8 Banner, `help` -> `Get-Help` Mapping & Web Scanner Field Fix ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js)):**
+  - Unified the Virtual Screen's PowerShell App to render crisp UTF-8 emerald `$PROFILE` block art & 2-line crimson/cyan prompts identically to the main PowerShell stage, mapped bare `help` -> `Get-Help` in non-interactive host PowerShell, and fixed `/api/public/osint-scan` real field display (`hostname`, `network.primaryIp`, `httpStatus`, `headers.server`, `network.isp`, `network.realLocationLabel`).
+
+---
+
+## [10.2.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v10.2.0_dynamic-pwsh-profile-modular-dock-panels-matrix-splash-and-virtual-display_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Conditional Dynamic Host PowerShell `$PROFILE` Detection ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css)):**
+  - Upgraded `findBestPowerShellExe()` to probe Windows Store/MSIX `pwsh.exe` via `where.exe` so real host **PowerShell 7.7.1** executes cleanly.
+  - Upgraded `/api/admin/terminal/pwsh-state` and the Cyberdeck PowerShell console to dynamically render a host machine's real custom `$PROFILE` banner & prompt **ONLY when `Test-Path $PROFILE` detects a custom profile on that computer** (`hasCustomProfile: true`), while cleanly showing authentic **Stock PowerShell** (`PS <cwd>>`) on any visitor/machine without a custom PowerShell profile.
+- **Modular Arrangeable, Drag-to-Undock, Resizable HUD Panels & Mechanical Gaming RGB Keyboard ([assets/css/hud.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud.css), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js)):**
+  - Every Cyberdeck HUD panel drawer (`Hardware & Launcher Rail`, `Center Workspace Stage`, `Interactive Command Deck`, `Bottom Live Telemetry Strip`) AND the Floating Keyboard are now **draggable, resizable (`resize: both` with persisted dimensions), drag-to-auto-undockable (>22px header drag), column-swappable (`◀`/`▶`), and multi-slot dockable (`TOP` / `BOTTOM` / `FLOAT`)**, with automatic zero-gap grid expansion and one-click **`⊞ RESET`** (`reset-layout`).
+  - Added a real **Mechanical Gaming Keyboard RGB Visual Lighting Engine** animating EVERY keycap with 3D tactile press travel, radial keypress shockwave ripples, RGB chassis strip, and **7 customizable RGB modes** (`Rainbow Wave`, `Reactive Ripple`, `Breathing Pulse`, `Matrix Rain`, `Cyber Plasma`, `Starlight Twinkle`, `Static Custom`, plus `Off`), live quick-cycle pill, and a dedicated **`04 // MECHANICAL GAMING RGB KEYBOARD LIGHTING ENGINE`** customizer in **`⚙ SETTINGS`** (presets, dual RGB color pickers, wave speed, LED brightness, keycap style, and reactive ripple toggle).
+- **Pre-Access Cinematic Text-Flashing + Rotating 3D Earth + Matrix Falling White-Word Splash ([assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js)):**
+  - Plays before entering `TERMINAL DECK // FS-OS // CYBERDECK v10.2.0` (on login, first authorized deck open, `intro`/`reboot`, or `▶ INTRO` button).
+  - Features kinetic flashing **`FUTURISTIC SOFTWARES`**, **`TERMINALDEC // FS-OS // CYBERDECK UI`**, clickable links (`https://github.com/FuturisticSoftwares` & `https://www.instagram.com/pinoyunknown`), animated progress bar, full-screen sci-fi background with **Rotating 3D Earth** & HUD calibration rings, and **Matrix Falling Text** interwoven with bright **WHITE randomized words** (`"Futuristic Softwares"`, `"Team White Hat Dev"`, `"White Hat Dev"`, `"PinoyUnknown"`, `"127.0.0.1"`).
+- **Optional Full-Screen Virtual Screen Display (`📺 V-DISPLAY`) Desktop Environment ([assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js)):**
+  - Added an optional real-computer-style **Virtual Screen Display** inside the Cyberdeck UI that supports **Embedded Mode**, **`⛶ FULL MODE` (`100vw × 100vh`)**, and **`HIDE ×`** (via topbar `📺 V-DISPLAY`, tab, or `vdisplay [full|hide]`).
+  - Runs multiple concurrent draggable, resizable, minimizable, maximizable OS windows right inside the Virtual Display: **Apps** (`PowerShell`, `File Explorer`, `PC Programs`, `Web Scanner`, `CyberPad`, safe CSP-compliant `Sci-Calc`) and **Live HUD Panel Drawers** (`SysMon HUD`, `Cyber Threats HUD`, `3D Satellites HUD`, `Zero-Leak Shield HUD`), complete with Desktop Icons, Wallpaper Switcher, Start Menu (`⊞ FS-OS START`), and OS Taskbar!
+
+---
+
+## [10.1.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v10.1.0_synced-bio-footer-social-visibility-and-nav-order-04-security-05-about_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Fixed
+- **1-to-1 Synced Social Media Icons/Logos & Visual Show/Hide Controls ([backend/cms-store.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/cms-store.mjs), [backend/admin-ui/admin.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.js), [backend/admin-ui/admin.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.html), [backend/admin-ui/admin.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.css), [assets/js/network-telemetry.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/network-telemetry.js)):**
+  - Upgraded the Admin Vault social icon editor with clear **`👁 SHOWING` / `🚫 HIDDEN`** toggle buttons and dashed dimmed hidden-row previews.
+  - Unified `bioData.socialLinks` and `siteContent.socialLinks` with automatic two-way sync on every Admin save, and updated `getPublishedFooterSocials()` to use the unified Bio Data visibility & social list so hiding/showing/reordering/uploading any social icon in the Admin Vault stays 100% identical across both **`/about.html` (under Profile Avatar)** and **all page footers**.
+- **Navigation Order Updated to `04 Security` -> `05 About` Across All Pages ([index.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/index.html), [gallery.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/gallery.html), [store.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/store.html), [security.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/security.html), [about.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/about.html), [privacy-policy.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/privacy-policy.html), [terms.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/terms.html)):**
+  - Reordered primary header navigation and footer navigation sectors across all 7 root pages so `04 Security` precedes `05 About` (updating sector eyebrows to `Sector 04` on `security.html` and `Sector 05` on `about.html`).
+
+---
+
+## [10.0.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v10.0.0_whitehatdev-pwsh7-edex-intro-touch-keyboard-and-real-solar-belts_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **WhiteHatDev Custom PowerShell 7 (`pwsh.exe`) Console, Banner & 2-Line Prompt ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css)):**
+  - Automatically detects and executes real host **PowerShell 7 (`pwsh.exe`, e.g., `7.7.1`)** before falling back to Windows PowerShell 5.1.
+  - Styled the PowerShell stage in dark acrylic terminal glass featuring the 3D mint-green **`WHITEHATDEV`** block ASCII banner, `instagram.com/pinoyunknown`, live `[ USER ] / [ SYSTEM ] / [ SHELL ] / [ STATUS ]` telemetry block, real profile load time, and exact 2-line crimson/cyan prompt (`┌──F*ckTh3Syst3m(USER@SYSTEM)-[C:\path]` / `└─$`).
+- **Next-Gen eDEX-Inspired Cyberdeck OS, Cinematic Boot Intro, Per-Core CPU Equalizer & Floating Touch Keyboard:**
+  - Added skippable **Cinematic Kernel Boot Intro** (`#hud-cmd-boot-intro`, `intro` / `reboot` CLI command, auto-skipped in Eco Mode) with spinning dual-ring holographic reticle and staggered module verification log.
+  - Added real **Per-Core CPU Equalizer Bar Chart** in the Left Hardware Rail powered by live `os.cpus()` per-thread deltas from `/api/admin/terminal/sysinfo`.
+  - Added **`[⌨ KEYBOARD]`** toggle button right in the uppermost Top Navigation Bar (`#hud-cmd-topbar`) + `keyboard` / `kbd` CLI command launching a **draggable, touchscreen-ready Floating Sci-Fi QWERTY + Terminal Macro Keyboard (`#hud-cmd-keyboard`)** that types directly into whichever console input is focused (Main Terminal or WhiteHatDev PowerShell 7) and reactively illuminates keys on physical key presses.
+- **Realistic NASA JPL J2000 Solar System & Dedicated Orbital Belt Zones Across ALL 3D Maps ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added true eccentric Keplerian orbital ellipses, **Main Asteroid Belt (`2.20–3.20 AU`, 240 rocky asteroids + Ceres)**, **Kuiper Belt (`30.0–50.0 AU`, 200 icy objects + eccentric Pluto)**, multi-band Saturn Cassini Division rings, Jupiter Great Red Spot + 4 Galilean moons, Mars polar ice cap glint, directional Sun illumination shading, and **4 Dedicated Non-Overlapping Orbital Belt Zone Panels** (`BELT 01`–`BELT 04`) clickable for full astronomical telemetry.
+
+---
+
+## [9.3.1] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v9.3.1_accurate-country-real-location-anycast-cdn-resolver_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Fixed
+- **Accurate Real Country & Agency HQ Location Lock (Eliminates Anycast CDN Canada/US Mis-Locks!) ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added unified `isGlobalAnycastCdnProvider()` + `resolveAccurateSiteRealLocation()` across `/api/public/country-websites`, `/api/public/incident-investigate`, and `/api/public/osint-scan`.
+  - Philippine websites (`.gov.ph`, `.edu.ph`, `.com.ph`, and national portals protected by Cloudflare, CloudFront, Akamai, Fastly, or Imperva Anycast CDNs) now accurately pin, target-lock, and route live attack red lines directly to their **real physical coordinates inside the Philippines** (e.g., Camp Crame Quezon City for `pnp.gov.ph`, Diliman Quezon City for `dict.gov.ph`, Intramuros Manila for `comelec.gov.ph`, Malacañang Manila for `www.gov.ph`) instead of Cloudflare's Canadian/US corporate IP registry coordinates — while still transparently noting the Anycast CDN edge IP & registry in the telemetry card.
+  - Clicking any website in `🌍 COUNTRY SITES` now expands its dossier and locks the 3D Earth camera straight onto its real in-country location with an active target pin.
+
+---
+
+## [9.3.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v9.3.0_fullscreen-5panel-cyberdeck-os-real-pwsh-settings-update-and-fast-country-sites_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Fixed
+- **Full-Screen 5-Panel Lightning-Fast Sci-Fi Cyberdeck OS ([assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/css/hud.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud.css), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css)):**
+  - Expands across **100% of the screen (`100vw × 100vh`)** upon Admin unlock with 5 dedicated, zero-overlap CSS Grid panels:
+    1. **Dedicated Uppermost Top Navigation Container (`#hud-cmd-topbar`)** permanently anchored at the very top of the viewport with all 9 module tabs (`◈ SYSMON`, `⚡ POWERSHELL`, `📁 DIRECTORY`, `🚀 PROGRAMS`, `🌐 NET / IP`, `🛰 SATELLITES`, `⚔ THREATS`, `🔍 SCAN / AUDIT`, `⚙ SETTINGS`), live clock, `[↻ UPDATE]`, `[AUTH HOST]`, `[◀ RAIL]`, `[▼ DOCK]`, `[🌍 WORLD]`, and `[ESC]` — guaranteed never overlapped or blocked.
+    2. **Left Hardware Gauges & Quick Program Launcher Rail (`#hud-cmd-left-rail`)** with live SVG circular CPU/RAM gauges, throttled 20 FPS dual-trace oscilloscope, orbital/threat/world status counters, and 12-tile PC program quick launcher.
+    3. **Center Stage Workspace (`#hud-cmd-companion`)** housing authentic PowerShell/CMD console, universal PC programs catalog, host directory explorer, live satellites/threats/scan views, and the Settings Studio.
+    4. **Right Interactive Terminal Console (`#hud-cmd-main-win`)** capped at 220 DOM lines for sustained lightning-fast responsiveness.
+    5. **Bottom Full-Width Multi-Stream HUD Telemetry Dock (`#hud-cmd-bottom-dock`)** displaying live global threats, host shell/launcher history, and FS-OS kernel/update status simultaneously.
+- **Authentic Real Windows PowerShell State, Console UI & Banner Inside Terminal Deck ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js)):**
+  - Added `GET /api/admin/terminal/pwsh-state` and upgraded `POST /api/admin/terminal/exec` with real persistent working-directory state (`PS C:\...>`), genuine Microsoft Windows PowerShell banner, real `$PSVersionTable` version/edition/ExecutionPolicy/PID readout, classic `#012456` PowerShell console interface with inline interactive prompt input, and authentic `#0c0c0c` Windows CMD toggle.
+- **Independent Cyberdeck Configuration Studio (`settings` / `config` / `⚙ SETTINGS`):**
+  - Persisted in `localStorage` (`fs_cyberdeck_prefs_v9`) with **8 built-in Cyberdeck Themes**, **Font Size (`10px`–`18px`)**, **Font Text / Typeface (5 fonts)**, **Font Color swatches + custom color picker**, **HUD Accent Glow color picker**, **Panel Opacity**, **Line Density**, **Cursor Style (`Block`/`Underline`/`Beam`)**, **Eco Lightning Speed Mode**, **CRT Scanline Overlay**, **Audio SFX**, **Auto-Scroll**, and panel rail/dock toggles — plus CLI commands `theme <name>` & `fontsize <px>`.
+- **Live `update` Self-Sync Command & Universal Localhost Program Launcher (`GET /api/public/deck-manifest`, `GET /api/admin/terminal/programs`, upgraded `POST /api/admin/terminal/launch`):**
+  - Added `update` / `fs-update` / `[↻ UPDATE]` to synchronize manifest version, 322 live satellites, 109+ cyber threats, PowerShell state, and indexed PC programs in parallel.
+  - Added real Windows Start Menu `.lnk` shortcut discovery + 30+ built-in system tools + safe `where.exe` executable lookup behind strict localhost-only Admin Vault + CSRF zero-trust enforcement so `open <any program>` / `run <any program>` / `programs` can launch real installed PC programs.
+- **Fixed Hanging Timeout Bug on `/api/public/gov-monitor` & `/api/public/country-websites` ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs)):**
+  - Added hard `3.4s` outer `Promise.race` ceilings and non-blocking `r.body.cancel().catch(() => {})` on every portal probe so all 31 Philippine websites & 18 global countries resolve cleanly with real DNS IPv4, batch Server GeoIP, and live attack red lines in ~3–4 seconds without hanging.
+
+---
+
+## [9.2.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v9.2.0_admin-only-world-gate-and-full-v9-suite_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Hardened
+- **Exclusive Admin-Only `WORLD` Security Gate Locked to Terminal Deck ([assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - The **`WORLD`** edge dock tab remains visibly displayed on the left edge of every page with a subtle locked indicator (`.is-locked`), while strictly blocking all access to the `WORLD // God's Eye 3D Earth & Cyber OSINT` drawer (UI click, `FS_WORLD.open()`, `FS_WORLD.toggle()`, `FS_WORLD.setMode()`) until Admin clearance is verified inside the **FS-OS Terminal Deck (`Ctrl+K`)**.
+  - Replaced legacy plaintext terminal checks with **WebCrypto Salted SHA-256 verification** (`verifyTerminalDirective`) so the secret admin unlock directive is never stored in plaintext in client JS, never echoed (always masked as `********`), and never saved in terminal command history.
+  - Clicking the locked `WORLD` tab triggers a crisp `tty-deny` SFX, displays a zero-leak `FS-SHIELD` toast, and opens the locked Terminal Deck for immediate Admin authentication; executing `logout` immediately revokes tab clearance, closes `WORLD` if open, and re-locks the `WORLD` tab.
+  - Tab-scoped `sessionStorage` clearance persists smoothly across internal page navigation during an active Admin session and resets automatically when the tab closes.
+
+---
+
+## [9.1.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v9.1.0_all-country-websites-server-geoip-redlines-and-3d-globe-lock_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Fixed
+- **Strict Real 3D Spherical Earth Lock (Never Flattens to Flat Earth!) ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Locked `applyGlobeProjection()` and the `[GLB]` / `[3D]` camera rail buttons to strictly maintain MapLibre's spherical `projection: { type: 'globe' }` across every map mode so the 3D Earth never accidentally switches to a flat Mercator map.
+- **All-Country Websites Real Server GeoIP & Live Under-Attack Animated RED-LINE Monitor ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added `GET /api/public/country-websites?cc=<CODE>` monitoring real government, banking, telco, university, media & cyber-defense websites across **19 countries/blocs** (starting with **31 real Philippine websites** `.gov.ph` / `.edu.ph` / `.com.ph` plus `US`, `SG`, `JP`, `GB`, `AU`, `KR`, `DE`, `FR`, `CA`, `IN`, `ID`, `MY`, `TH`, `VN`, `BR`, `AE`, `ZA`, and `EU`), resolving real live DNS IPv4, batch **real Server GeoIP coordinates**, ISP/ASN, HTTP/WAF status, and active under-attack / live threat-feed matches.
+  - Added **`🌍 COUNTRY SITES`** selector tab inside `🌐 LIVE SITES` and **`LAYER 3B`** on the 3D Earth plotting every country website at its real Server Geo-Location Coordinates with flashing `⚠ UNDER ATTACK` indicators and live **animated crimson RED LINES** connecting real Website Server Geo-Locations ↔ real Attacker Geo-Locations.
+- **Cyberdeck Header Flex-Lock & Full 322-Satellite Sync ([assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js)):**
+  - Locked `flex-shrink: 0` on Companion Deck header/telemetry/tab bars and connected `liveSatellites` feed (`322` live CelesTrak craft).
+
+---
+
+## [9.0.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v9.0.0_agentic-dual-pane-scifi-cyberdeck-terminal-host-bridge_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Original Dual-Pane Sci-Fi Agentic Cyberdeck Terminal (`Ctrl+K`) ([assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/css/hud.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud.css), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css)):**
+  - Upgraded the Command Deck into a **Dual-Pane Holographic Cyberdeck**: when unlocked via hidden operator directive (never exposed in UI, help, or history), a **Pop-Out Companion Telemetry & Execution HUD Drawer** (`#hud-cmd-companion`) opens across the left/center screen with an **animated sci-fi oscilloscope & orbital grid background canvas** (`#cmd-deck-bg-canvas`) while the main terminal remains open on the right.
+  - Added **7 synchronized companion display modules** that automatically pop open & update whenever commands execute (`◈ SYSMON` / `neofetch`, `⚡ HOST SHELL` PowerShell/CMD live stdout stream, `📁 DIRECTORY` real main-computer drive & folder explorer, `🌐 NET / IP` network & NIC matrix, `🛰 SATELLITES` 322 live craft table, `⚔ THREATS` 109+ live attacks matrix, and `🔍 SCAN / AUDIT`).
+  - Added a built-in **Agentic Intent Router** understanding natural-language & direct commands (`open google browser`, `open powershell`, `run powershell <cmd>`, `open cmd`, `show my files`, `check cpu and ram`, `show live threats`, `list satellites`, `scan <domain>`, `agent <task>`) plus direct `FS-OS AGENTIC` / `PWSH HOST` / `CMD HOST` shell mode toggles.
+- **Zero-Trust Localhost-Only Admin Cyberdeck Host Bridge ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs)):**
+  - Added 4 hardened endpoints (`GET /api/admin/terminal/sysinfo`, `GET /api/admin/terminal/fs`, `POST /api/admin/terminal/exec`, `POST /api/admin/terminal/launch`) strictly locked behind **5 Zero-Trust layers**: loopback socket (`127.0.0.1`/`::1`), `localhost` `Host` header, active Admin Vault cryptographic HttpOnly session, `X-FS-CSRF` + Same-Origin validation, safety footgun guard & audit logging (`backend/.vault/audit.log`).
+  - Supports real live main-computer CPU/RAM/NIC hardware telemetry, interactive Windows drive & directory browsing, live PowerShell & CMD execution rendered directly inside the Companion HUD Drawer, and allowlisted native desktop app launching (`chrome` / Google browser, `edge`, `firefox`, `powershell`, `cmd`, `explorer`, `notepad`, `calc`, `code`, `taskmgr`, `paint`) — completely inaccessible to public internet visitors and absent from static web-hosting packages.
+
+---
+
+## [8.4.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v8.4.0_jpl-j2000-real-solar-system-all-continent-redline-cyber-attacks_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Real-Time NASA JPL J2000 Heliocentric Solar System Ephemeris, Planet Callout Lower-Thirds & Distant Galaxies ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Replaced decorative orbits with a true pure-JS **NASA JPL Standish J2000 Keplerian Ephemeris Solver** (`solveRealTimeSolarEphemeris`) computing real-time Julian Date (`JD`), heliocentric/geocentric ecliptic longitudes (`λ°`), exact Earth distances (`AU` & `million km`), light-travel delays, and real-time lunar phase & distance for **Sun, Mercury, Venus, Earth, Moon, Mars, Jupiter, Saturn, Uranus, and Neptune** (strictly moving at real astronomical velocities — zero artificial fast motion!).
+  - Enabled full zoom-out (`minZoom: 0` + `☀ Solar System` quick jump) so zooming all the way out unveils the complete real-time Solar System alignment on concentric logarithmic Keplerian rings (plus subtle distant Andromeda M31, Triangulum M33 & LMC galaxies and parent-planet companion moons), while zooming in pushes distant planets naturally far away into deep outer space.
+  - Added minimalist **HUD Callout Leader-Lines + Lower-Third Style Telemetry Strips** for every planet and clickable astronomical dossiers in `#world-click-inspector`.
+- **Live Real-Time Synchronized Date & Timestamp Clock Inside 3D Earth UI ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Added compact real-time `#world-live-clock` (`YYYY-MM-DD • HH:MM:SS LOC • HH:MM:SS UTC`, updating every 1s) directly in the `GOD'S EYE // CYBER WARFARE OSINT & REAL 3D EARTH` top panel bar.
+- **All-Continent Global Animated RED LINE Cyber Attacks Across ALL 7 3D Map Modes ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Expanded live threat aggregation to up to **130 real-time unique attacking IPs** across **SANS ISC DShield (`36`)**, **Blocklist.de Brute-Force / Apache / SSH (`54`)**, **Abuse.ch Feodo Botnet C2 (`18`)**, **PhishStats (`16`)**, and **Ransomware.live (`14`)**, batch-geolocated via parallel GeoIP chunks and routed across 13 real distributed global telemetry sensor hubs spanning **North America, South America, Europe, Africa, Middle East, South/East/Southeast Asia, and Oceania**.
+  - Enabled continuous animated glowing RED LINE great-circle attack topology arcs, clickable red segments, dual packet beams, and max-zoom (`z19`) crimson vector rays across **ALL 7 3D Earth & Map view modes**.
+
+---
+
+## [8.3.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v8.3.0_outer-space-solar-system-real-archive-linux-terminal-cyber-redlines_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Outer Space, Deep Multi-Spectral Starfield & Animated Solar System Environment Across ALL `WORLD` Maps ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Mounted a synchronized `<canvas id="world-space-bg">` behind MapLibre's transparent 3D globe canvas across all 7 map modes with 420 multi-spectral twinkling stars, tilted Milky Way cosmic dust band, radiant `SOL // G2V STAR` corona flare, lunar orbit, and all 8 Solar System planets (`Mercury`, `Venus`, `Moon`, `Mars`, `Jupiter`, `Saturn` with rings, `Uranus`, `Neptune`) synced with 3D camera parallax (plus a toggle in `OSINT LAYERS & SECTORS`).
+- **Continuous Animated RED LINE Attack Network Topology & Dual-End Forensic Attribution Across `Cyber Warfare`, `[CYBER WARFARE]`, `[LIVE INCIDENTS]` & `[LIVE SITES]` ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Upgraded `fetchLiveCyberThreats()` with parallel passive **Shodan InternetDB** enrichment (`hostnames`, `open ports`, `OS/server CPEs`, `CVEs`, `tags`) for real live Attackers and Targets.
+  - Activated full glowing animated RED LINE great-circle attack topology arcs, clickable red vector segments, dual-direction packet telemetry, and max-zoom (`z19`) geodesic crimson vector rays whenever in `Cyber Warfare Live Threat Map` mode OR when `[CYBER WARFARE]`, `[LIVE INCIDENTS]`, or `[LIVE SITES]` drawers are open.
+  - Added **`🔍 FORENSIC ATTRIBUTE (ATTACKER INFO)`** buttons directly inside `[LIVE SITES]` cards launching the full 5-section CERT Forensic Investigation module (RIR WHOIS, BGP Upstream Transit, RDAP, Shodan OS/Server/Ports/CVEs, and MITRE/CISA/Ransomware.live Threat-Actor Dossier).
+- **Real-World `[ARCHIVE]` Engine — Website Data Breaches, Data Leaks, Defacements, DDoS, Ransomware & Cybersecurity News ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added `GET /api/public/cyber-archive` (10-min cached) aggregating real live public feeds from **Have I Been Pwned Public Breach Registry** (verified website data breaches & leaks metadata), **BleepingComputer**, **The Hacker News**, **Hackread**, **SecurityWeek**, **Ransomware.live v2**, and **CISA KEV**, merged seamlessly with the historical defacements & major cyberattacks archive in an expandable drawer with 6 category tabs, non-focus-losing live search, `PUBLISHED REPORT ↗` links, `LOCATE ON 3D MAP`, and `INVESTIGATE DOMAIN`.
+- **Smooth Slide+Fade Linux Terminal Command Deck (`Ctrl+K`) with Hidden `login admin` Gate & Sound FX ([assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/css/hud.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud.css), [assets/css/components.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/components.css)):**
+  - Converted `FS-OS // INTERACTIVE COMMAND DECK` into a smooth slide+fade-in/fade-out right-side Linux terminal drawer with exact boot banner (`FuturisticSoftwares :: FS-OS // TERMINAL REV 3.0 initialized.`, `Operator: Team White Hat`, `> Terminal Access..`), subtle CRT scanlines, blinking cursor, animated PAM unlock sequence, custom WebAudio Linux keystroke/boot/unlock/deny SFX, hidden `login admin` operator shell unlock (never shown in UI, buttons, help, or history), and 36 unlocked Linux & OSINT commands (`neofetch`, `uname -a`, `ls -la`, `cat`, `ps`, `dmesg`, `ifconfig`, `netstat`, `sha256`, `base64`, `world`, `archive`, `incidents`, `logout`, etc.).
+- **HUD Refinements & Source Shield Upgrade ([index.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/index.html), [assets/js/source-guard.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/source-guard.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Centered and slimmed `#edge-tab-cmd` (`30px` flush above `STATS`), renamed `[OSINT PANEL]` → `OSINT`, moved `[FULL VIEW]` (`⛶`) into `.world-camera-rail` directly above `[+]` / `[-]`, removed `"7-Eleven"` from search placeholders/presets, updated `index.html` topbar label exclusively to `WhiteHatDev // Secured Websites!`, and upgraded `source-guard.js` with standards-compliant docked Browser DevTools Menu detection & reversible `FS-SHIELD` protected viewport lock.
+
+---
+
+## [8.2.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v8.2.0_compact-cmd-deck-above-stats-and-3d-orbital-satellite-planes_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Minimal `[CMD DECK Ctrl+K]` Repositioned Above `[STATS]` ([index.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/index.html), [gallery.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/gallery.html), [store.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/store.html), [about.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/about.html), [security.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/security.html), [privacy-policy.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/privacy-policy.html), [terms.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/terms.html), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Removed the `CMD DECK Ctrl+K` button from the top navigation bar across all 7 root pages and consolidated it into a sleek, minimal HUD-styled button (`#edge-tab-cmd`, `.hud-edge-tab--cmd`) at the top of the right-side edge dock directly above **`STATS`** and **`DEFENSE`**.
+- **True 3D Orbital Space Planes & All 322 Live Space Satellites Around the Rotating 3D Earth ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/js/holo-engine.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/holo-engine.js)):**
+  - Built a 1:1 camera-calibrated 3D space projector (`buildGlobeSpaceProjector`) in `WORLD` 3D Globe Mode (`zoom < 5.2`) rendering all **322 real-time CelesTrak space satellites** floating in their true 3D orbital altitude shells (**LEO** `1.07–1.15`, **MEO GPS** `1.24`, **GEO Clarke Belt** `1.37`) with full 3D inclined orbital plane rings (Equatorial GEO Weather Belt, ISS `51.6°`, Tiangong `41.5°`, Hubble `28.5°`, NOAA/Landsat/Sentinel polar planes, GPS MEO planes), vertical 3D nadir drop-beams, exact 3D Earth-sphere occlusion, and a new **`⟳` 3D Auto-Rotate** toggle on `.world-camera-rail`.
+  - Upgraded the main website background rotating WebGL 3D Earth (`holo-engine.js`) to sync `/api/public/osint-feeds` and project all **322 live CelesTrak space satellites** and full 3D orbital planes in real time locked 1:1 with Earth's rotation.
+
+---
+
+## [8.1.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v8.1.0_mitre-cisa-threat-actor-dossiers-public-attacker-intel-stix21_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Documented MITRE ATT&CK / CISA Threat-Actor & Live Ransomware.live Group Intelligence ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs)):**
+  - Added `DOCUMENTED_THREAT_ACTORS` covering 18 documented cybercrime groups and botnet families (`Play`, `LockBit`, `Akira`, `Qilin`, `RansomHub`, `Medusa`, `BlackSuit`, `Cl0p`, `BianLian`, `INC Ransom`, `DragonForce`, `Emotet`, `QakBot`, `Dridex`, `Pikabot`, `Bumblebee`, `TrickBot`, `Mirai`) with verified **MITRE ATT&CK Group/Software IDs**, aliases, operational models, documented exploited CVEs, primary MITRE TTPs, targeted sectors, and official **CISA / FBI / Europol Joint Advisory** references.
+  - Added 15-minute cached live **`fetchRansomwareGroupIntel()`** querying `https://api.ransomware.live/v2/group/<slug>` (strictly stripping HTML and redacting `.onion` URIs) so emerging groups automatically resolve live descriptions, tools, TTPs, and CVEs.
+- **Deep Public Attacker Telemetry & PTR Domain Registrar Pivot ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs)):**
+  - Expanded attacker IP forensics (strictly public IPs, SSRF-protected) to surface full **Shodan InternetDB** hostnames, software/OS CPEs, compromise tags, and CVEs; full **SANS ISC DShield** sensor profiles (cloud provider, AS IPv4 size, honeypot weblog hits, threat-feed categories, first/last seen dates); and automatic **Attacker Reverse-PTR Domain ICANN Registrar & Abuse Hotline RDAP** lookups.
+- **Section `05 // DOCUMENTED THREAT-ACTOR / MALWARE PROFILE` & OASIS STIX 2.1 SIEM Export ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Rendered Section `05` (MITRE ATT&CK / CISA / Ransomware.live v2 profile) inside `#world-forensic-dossier` and `📄 EXPORT CERT BRIEF (.TXT)`.
+  - Added 1-click **`🛡 STIX 2.1`** export (`buildStix21Bundle`) generating standards-compliant OASIS STIX 2.1 JSON bundles (`identity`, `indicator`, `attack-pattern`, `intrusion-set`, `infrastructure`, `relationship`) ready for MISP, OpenCTI, Microsoft Sentinel, Splunk, and QRadar.
+
+---
+
+## [8.0.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v8.0.0_lawful-rir-rdap-bgp-tor-infrastructure-attribution_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Lawful Public Infrastructure Attribution & Legal Escalation Engine ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs)):**
+  - **Live Official Tor Exit Node Verification (`warmTorExitNodesCache`):** Synchronizes the live official Tor Project bulk exit list (`check.torproject.org/torbulkexitlist`, ~1,342 exit IPs) for instant Tor exit relay detection across `/api/public/cyber-threats`, `/api/public/incident-investigate`, and `/api/public/incident-check`.
+  - **Official Corporate RIR WHOIS & Upstream BGP Transit Tracing (`fetchGlobalIpForensics`):** Queries live RIPEstat WHOIS (`ARIN`/`RIPE`/`APNIC`/`LACNIC`/`AFRINIC`) and BGP ASN Neighbours to surface verified corporate organization name, NetName, corporate HQ address, official RIR corporate abuse desk email & abuse hotline phone, NOC contacts, and top upstream Tier-1 BGP transit carriers (`AS1299`, `AS3356`, `AS174`, `AS2914`, etc.).
+  - **Official ICANN Domain Registrar RDAP & Public DNS Pivot (`fetchDomainRdapAndDnsPivot`):** Bootstraps live IANA DNS RDAP (`data.iana.org/rdap/dns.json`) to retrieve official ICANN Registrar name, Registrar Abuse Desk email & hotline phone, registration/expiry dates, plus strictly public DNS records (`NS`, `MX`, `SPF` includes/`ip4`, `DMARC`, `SOA` hostmaster) — working even on domains behind Cloudflare or reverse proxies.
+  - **Transparent Shield Layer & Lawful Custodian Notice (`shieldLayer`):** Explicitly classifies Cloudflare Anycast/WAF edges, CDN reverse proxies, VPN/Proxy nodes, Tor Exit relays, and Cloud/VPS hosts, and provides clear lawful legal-process escalation guidance (subpoena/preservation order/MLAT custodian) without attempting unlawful proxy bypass or private personal doxxing.
+- **Upgraded `[LIVE STATS]`, `[CYBER WARFARE]` & `[LIVE INCIDENTS]` UI ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Added **Infrastructure Shield Layer Breakdown** (`Tor Exit Relays`, `VPS / Cloud`, `CDN / ISP Nodes`) and clickable **Real Hostile ISPs & ASNs Leaderboard** to `[CYBER WARFARE]` → **`[LIVE STATS]`**, plus 1-click **`🔍 FORENSIC ATTRIBUTE (RIR / BGP / RDAP)`** pivot buttons on live threat rows.
+  - Enriched `#world-forensic-dossier`, `CHECK TARGET`, and **`📄 EXPORT CERT BRIEF (.TXT)`** with RIR Org/HQ, Upstream BGP Transits, Official RIR Abuse/NOC Hotlines & Emails, ICANN Registrar & Abuse Hotline, Public DNS Pivot, and Lawful Custodian Notices, with `z-index: 34` unobstructed rendering.
+
+---
+
+## [7.9.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.9.0_cert-agency-live-incident-forensic-investigation-dossier_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Government / CERT-Grade Live Cyber Incident Forensic Investigation Engine ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs)):**
+  - Added **`POST /api/public/incident-investigate`** and upgraded **`POST /api/public/incident-check`** with SSRF-protected dual-end (Target + Attacker) passive forensic enrichment:
+    - **Real Target & Attacker Locations:** Live GeoIP City, Region/State, Country, 6-decimal Lat/Lon, Timezone, and Network Class (`Data-Center/VPS`, `Proxy/VPN`, `Mobile Carrier`, `Commercial/Residential ISP`).
+    - **Real ISP, ASN, BGP CIDR Prefix & Official RIR Abuse Contact Emails:** Live global RIR lookup via RIPEstat (`ARIN`, `RIPE`, `APNIC`, `LACNIC`, `AFRINIC`) returning exact routed BGP CIDR prefixes and official ISP abuse takedown desk emails (`abuse@...`) + reverse PTR hostnames.
+    - **Passive Operating System & Server Fingerprinting (`inferPassiveOsAndServer`):** Combines live HTTP response headers, TLS certificate issuer/protocol, and Shodan InternetDB passive CPEs/ports/CVEs with explicit provenance (`PASSIVE SHODAN CPE MATCH`, `PASSIVE HTTP HEADER INFERENCE`, or `HARDENED / MASKED`).
+    - **Detailed Attack Methods & Purpose / Objective Intelligence (`buildForensicAttackIntelligence`):** Structured MITRE ATT&CK technique/tactic mapping, kill-chain stage, step-by-step technical execution mechanics, observed live IOCs, strategic motive & primary objective of the attack, target operational impact assessment, and numbered Government/CERT incident response & abuse escalation actions.
+- **Interactive CERT Forensic Dossier UI in `⚡ LIVE INCIDENTS` ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Clicking any live cyber incident card (`🔍 FORENSIC INVESTIGATE`) or running **`CHECK TARGET`** now opens the structured 4-section **CERT / Agency Forensic Investigation Dossier** (`01 // TARGET`, `02 // ATTACKER`, `03 // ATTACK METHODS & MITRE ATT&CK`, `04 // PURPOSE / OBJECTIVE & CERT RESPONSE`) with **`🎯 LOCATE TARGET`**, **`⚡ LOCATE ATTACKER`**, **`📄 EXPORT CERT BRIEF (.TXT)`**, **`{ } JSON`**, and **`DEEP URL SCAN`** buttons.
+
+---
+
+## [7.8.1] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.8.1_gallery-website-theme-and-templates-category_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added
+- **`Website Theme & Templates` Gallery Category & Full Admin CMS Publishing Support ([gallery.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/gallery.html), [assets/js/gallery-app.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/gallery-app.js), [backend/cms-store.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/cms-store.mjs), [backend/admin-ui/admin.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.html), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js)):**
+  - Added the **`Website Theme & Templates`** (`templates`) filter tab on `gallery.html` (plus direct `?category=templates` deep-link support and custom empty-state notice ready for manual publishing).
+  - Added a dedicated responsive **`Website & App Template Layout`** (`template`) holographic wireframe CAD fallback schematic in `gallery-app.js`.
+  - Enabled full manual publishing, editing, filtering, and image/video uploads under **`Website Theme & Templates`** in `/fs-command-vault` (`#cms-cat-filter`, `#ed-category`, `#ed-blueprint`, `#st-cat`, and `backend/cms-store.mjs` category validation allowlists), plus the `templates` command in the `Ctrl+K` Command Deck.
+
+---
+
+## [7.8.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.8.0_about-identity-bigger-incidents-drawer-live-space-satellites_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **About Navigation & Studio Identity Updates ([about.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/about.html), [index.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/index.html), [gallery.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/gallery.html), [store.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/store.html), [security.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/security.html), [privacy-policy.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/privacy-policy.html), [terms.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/terms.html), [assets/data/site-config.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/data/site-config.js)):**
+  - Updated the `04` primary navigation button and footer sector links across all pages from `About & Contact` to **`About`** only.
+  - Updated **`ENGINEERING UNIT`** to **`Team White Hat`** (`DEV` badge) and **`FOUNDER & OWNER`** to **`Cabin Castle (PinoyUnknown)`** across `about.html`, Bio Data defaults, and CMS synced metadata.
+- **Enlarged `[LIVE INCIDENTS]` Drawer with Smooth Hide/Unhide & Expand Controls ([assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Substantially enlarged `.world-incidents-drawer` (`min(520px)` wide × `min(640px)` tall default + **`⤢` / `⤡`** expand toggle up to `740px` × full viewport height) with clean scrollable flex layout and crisper typography so target verdicts and live attacked websites/domains/IPs are easy to read while scrolling.
+  - Hardened clicking **`⚡ LIVE INCIDENTS`** to cleanly slide-up (unhide) and slide-down (hide) with full `visibility: hidden` + `aria-expanded` state sync.
+- **Real-Time Live Space Satellites in Orbit & Atmosphere with Custom Identity Icons ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added 30-minute cached keyless **CelesTrak NORAD GP JSON** orbital ingestion (`stations`, `weather`, `science`, `resource`, `gps-ops`) returning live real-time spacecraft across **Space Stations (`ISS (ZARYA)`, `CSS (TIANHE)`)**, **Weather Monitoring Satellites (`NOAA-15/18/19/20/21`, `GOES-16/18/19`, `Himawari-8/9`, `Meteosat`, `MetOp`, `Suomi NPP`, `FY`, `GK-2A`)**, **NASA / Space Science (`Hubble HST`, `Terra`, `Aqua`, `Aura`, `Landsat 8/9`, `PACE`, `SWOT`, `GRACE-FO`, `ICESat-2`)**, **Earth Observation (`ESA Sentinel`, `JAXA ALOS`, `ISRO`)**, and all **32 GPS navigation satellites**.
+  - Implemented pure-JS **Keplerian + J2 Nodal Precession + IAU 1982 GMST** real-time orbital propagator in `assets/js/world-ops.js` (plus pinpoint `api.wheretheiss.at` ISS override), custom category-specific satellite identity silhouettes/icons (`ISS` 4-wing solar truss, `Weather` dish + atmospheric scan wave, `NASA` optical telescope + blue wings, `ESA/EO` SAR radar boom, `GPS` diamond nav core), live 90-minute orbital ground-track arcs, `SATS` counter chip, `LAYERS` constellation filter bar, and full live satellite search/trace integration.
+
+---
+
+## [7.7.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.7.0_exact-rooftop-tracking-196-countries-passive-audit-unified-about_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **Pinpoint Rooftop / Exact Building & Live Device Tracking (`WORLD // GOD'S EYE`) ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Upgraded `POST /api/public/osint-search` to pull ArcGIS **`DisplayX`/`DisplayY` true rooftop/building coordinates**, `Addr_type` precision grades (`ROOFTOP / POI ±10m`, `STREET EXACT ±25m`), strict score/relevance filtering to eliminate city-center false hits, tighter `~11m` (`toFixed(4)`) deduplication, direct **6-decimal WGS84 coordinate reverse-geocoding** (`14.554721, 121.024418`), and SSRF-safe **public IPv4 GeoIP + PTR tracing**.
+  - Added unified client-side live device/telemetry instant matching across MeshCore repeaters, Meshtastic nodes, GPS trackers, ADS-B aircraft callsigns/hex, GPS trains, ISS, live traffic CCTV, 5G/4G/RF towers, major airports/seaports/terminals, verified landmarks, and live cyber threat nodes.
+  - Upgraded the tracked reticle to a 1:1 exact bullseye crosshair with 6-decimal WGS84 readout, `ROOFTOP LOCK` (`z17.5`), and 1-click **`COPY COORDS`** button.
+- **Complete 196-Country Global Locator Dropdown ([assets/data/world-countries.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/data/world-countries.js), [backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added all 195 UN sovereign nations + Taiwan to the `◎ OSINT SEARCH RESULTS // LIVE MAP LOCATOR` country dropdown, backed by dynamic multi-region hub grids for every country worldwide.
+- **Enhanced Passive Deep Defensive URL Security Auditor (`URL SCAN`) ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added purely passive defensive posture checks on the single fetched entry response + public DNS/TLS: DNS **CAA**, standard RFC 9116 `/.well-known/security.txt` & RFC 9309 `/robots.txt` policy checks, passive `Set-Cookie` hardening flag inspection (`Secure`/`HttpOnly`/`SameSite`, zero cookie values exposed), CORS & Cross-Origin isolation header checks, passive homepage HTML hygiene (mixed content, external scripts missing SRI, plaintext HTTP forms, unsafe `target="_blank"`), prioritized **`07 // WEAKNESSES & REMEDIATION`** fixes, and **`EXPORT AUDIT JSON`**.
+- **Unified `about.html` (Combined `about.html` + `contact.html`) & Direct Email Dispatch Composer ([about.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/about.html), [contact.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/contact.html), [assets/js/contact-app.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/contact-app.js), [assets/data/site-config.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/data/site-config.js)):**
+  - Combined `Sector 04 // Studio Dossier & Engineering Identity`, `BIO DATA // VERIFIED DEVELOPER PROFILE`, Brand/Unit/Owner matrix, Mission Brief, Technical Stack, Chronology, and `Sector 06 // Animated Bio Data Dossier & Direct Communications` (`ZERO-LEAK DISPATCH COMPOSER`, `OFFICIAL PUBLIC CHANNELS`, `PRIVACY REMINDER`) onto one unified `about.html` page with the compact 3D Earth + interactive Sci-Fi HUD background.
+  - Updated primary navigation across all pages to 5 clean sectors (`04 About & Contact`), turned `contact.html` into a clean redirect to `about.html#contact-sector`, changed the composer's first field to **Your Email Address**, fixed `mailto:` recipient formatting so **`Launch Mail Client`** addresses `n0ns3ns31988@gmail.com` directly, and added **`Open in Gmail Web`** + **`Copy Formatted Packet`** helpers.
+
+---
+
+## [7.6.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.6.0_global-terminals-airports-ports-and-all-branches-search_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added
+- **Worldwide Public Terminals, Airports & Seaports Layer Across ALL Map Modes ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added toggleable **`World Terminals, Airports & Seaports`** layer (`terminalsPorts`) rendering across every online map mode (`z7`–`z19` planetary GPU vector layers from OpenFreeMap OpenMapTiles) and full-globe / **0-Net Offline Tactical Radar** (`z1`–`z19` major global hubs):
+    - **Airports & Runways Worldwide:** Airport runways/taxiways (`aeroway`), all global airfields & airports (`aerodrome_label` with `✈ IATA` labels), plus 40 clickable major international airports spanning all 6 continents.
+    - **Public Transit Terminals, Seaports & Ferry Ports Worldwide:** Every bus terminal, train/metro/LRT/MRT station, tram hub, ferry terminal, and seaport/harbor (`poi` color-coded emerald for bus terminals, amber for rail/metro stations, cyan for seaports & ferry hubs), plus 34 clickable major world seaports, canal hubs, and mega-terminals (including PITX, Araneta Busport, Port of Manila, Batangas/Cebu/Davao Ports, Singapore, Shanghai, Rotterdam, Busan, Tokyo, LA/Long Beach, Hamburg, Dover, Grand Central, Shinjuku).
+- **High-Density Multi-Grid ALL-BRANCHES Discovery Engine & Exact Branch Counter ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Upgraded `POST /api/public/osint-search` with batched dense multi-grid sweeps for **ANY business company, chain (e.g. `7-Eleven`), terminal, port, or facility** across **25 countries** (19 regional hubs across all 17 Philippine regions, 13 US hubs, 10 Japan hubs, etc.), a **3×3 (9-point) `WHOLE AREA / CITY` viewport quadrant grid**, and an **18-hub `GLOBAL WORLD` sweep** — returning up to **1,000 deduplicated real branches** with exact Country, Region/Province/State, and City/Municipality counts.
+  - Made every Country, Region/Province/State, and City count chip **clickable to filter both the branch list and 3D map pins simultaneously**, added **`CSV` & `JSON` export**, smooth pagination (`LOAD MORE BRANCHES`), and added quick presets (`7-Eleven`, `Bus Terminal`, `Airport`, `Seaport`, `Train Station`, `Hospital`, `Police Station`, `Military Base`, `Gas Station`, `Bank`).
+  - Fixed horizontal overflow on `#world-gov-drawer` so all 4 KPI tiles fit symmetrically with zero horizontal clipping.
+
+---
+
+## [7.5.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.5.0_worldwide-public-roads-transit-and-train-rail-routes_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added
+- **Worldwide Public Road Routes, Public Transit & Train Rail Routes Across ALL Map Modes ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added `ensureGlobalTransportAndRailLayers()` & `syncGlobalTransportLayerVisibility()` injecting keyless GPU-accelerated OpenMapTiles planetary vector layers (`https://tiles.openfreemap.org/planet`, zero new CSP domains) across **every online map mode** (`Real 3D Earth`, `Cyber Warfare Dark 3D`, `Tactical Dark 3D`, `Dark Cyber Streets`, `OpenFreeMap 3D`, `OpenStreetMap`):
+    - **Public Roads & Expressways Worldwide (`z4`–`z19`):** Motorways, expressways, trunk/primary national highways, secondary/tertiary arterials, minor city streets, and crisp road/highway route labels (`Noto Sans Regular`).
+    - **Public Road & Water Transportation Routes Worldwide:** Dedicated BRT busways and public ferry sea routes rendered in crisp dashed emerald (`#2ef2a4`).
+    - **All Worldwide Train Railways, Subways, Light Rail (MRT/LRT), Trams & Monorails (`z4`–`z19`):** Double-layered high-contrast dark rail bed + color-coded tracks (`#ffb648` Heavy Rail, `#ff64c8` Subway/Metro, `#38ecff` Light Rail/MRT/LRT, `#2ef2a4` Tram, `#c58aff` Monorail) + crisp dashed white railroad sleeper cross-ties + rail line labels.
+  - Added local transcontinental world highway & global railway trunk GeoJSON corridors (`WORLD_TRUNK_ROADS_GEO` & `WORLD_TRUNK_RAILS_GEO`) spanning all 6 inhabited continents so global road and rail arteries display cleanly at full-globe zooms (`z1`–`z5.8`) and on **100% Offline Tactical Cyber Radar (0-Net)**.
+  - Fully synchronized with `LAYERS` toggles (`World Public Roads, Transit & Highways` and `World Train Rails, Metro & Live Trains`) and excluded from NVG green tint so roads and rail lines stay razor-sharp in Night-Vision mode.
+
+---
+
+## [7.4.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.4.0_minimal-live-attacked-websites-gov-monitor_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Upgraded
+- **Minimal Live Attacked Websites & Official Gov Monitor HUD Drawer (`🌐 LIVE SITES`) ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Removed the `[PH (.GOV.PH)]` filter button completely in favor of a sleek, unified global live monitor.
+  - Upgraded `GET /api/public/gov-monitor` to aggregate real-time attacked websites across the entire live internet from multiple verified keyless threat feeds (**`Ransomware.live Victims`**, **`Global Cyberattacks LIVE`**, **`OpenPhish LIVE`**, **`PhishStats LIVE`**, and **24 live official global government HTTPS/WAF probes**), returning deduplicated, safely defanged real-live attacked domains, targets, attack vectors, countries, timestamps, and coordinates.
+  - Redesigned the HUD drawer into a clean minimal high-density interface with a 1-line live sync strip, 4 compact KPI tiles (`Attacked`, `Breach`, `Phish/Hijack`, `Gov Online`), minimal filter tabs (`LIVE SITES`, `BREACH`, `PHISH`, `GOV`, `CRITICAL`), focus-preserving live search, and expandable 2-line HUD cards with 1-click **`MAP`**, **`7-SRC VERIFY`**, and **`URL SCAN`** actions.
+
+---
+
+## [7.3.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.3.0_circular-earth-glow-about-hud-fx-social-cms_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Upgraded
+- **100% Seamless Circular 3D Earth Outer Glow & Dual-Layer Volumetric Clouds ([assets/js/holo-engine.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/holo-engine.js)):**
+  - Expanded the WebGL Earth atmospheric quad (`1.14` → `1.58`) with a smooth circular radial fade window (`smoothstep(1.52, 1.0, r)^2`) reaching exact `0.000` alpha well inside the quad bounds — completely eliminating any faint square glow clipping edges.
+  - Upgraded the real-time cloud shader with dual-layer drifting volumetric clouds, soft surface cloud shadows cast onto continents and oceans, day/night atmospheric tinting, and clean spherical limb falloff.
+- **Interactive Sci-Fi HUD Background & Compact 3D Earth on `about.html` ([assets/js/holo-engine.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/holo-engine.js), [about.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/about.html)):**
+  - Automatically scales the 3D Earth into a sleek upper-right orbital display (`R = 0.165`) on `about.html` and layers rich interactive pointer-reactive Sci-Fi HUD animations across the background: perspective tactical grid with soft pointer aura, counter-rotating multi-ring orbital reticle dials with 24 azimuth ticks and radar sweep, 34 floating constellation nodes with dynamic laser links to the cursor, live cursor reticle telemetry (`HUD.PTR`), bottom-left dual-channel animated FFT spectrum + oscilloscope waveform, and diagonal telemetry streams.
+- **Full Dynamic Social Media Icon / Logo CMS Manager in Back-End (`/fs-command-vault`) ([backend/security-policy.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/security-policy.mjs), [backend/cms-store.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/cms-store.mjs), [backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [backend/admin-ui/admin.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.html), [backend/admin-ui/admin.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.css), [backend/admin-ui/admin.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.js), [assets/js/network-telemetry.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/network-telemetry.js), [assets/js/biodata-app.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/biodata-app.js)):**
+  - Added `POST /api/admin/socials/icon-upload` (authenticated, CSRF-guarded, binary magic-byte verified `.PNG`/`.JPG`/`.WebP`/`.GIF` up to 2 MB) so the Admin can upload custom icon/logo images for any social link or pick from **20 built-in vector platform icons** (`GitHub`, `Facebook`, `X`, `YouTube`, `Instagram`, `TikTok`, `LinkedIn`, `Discord`, `Telegram`, `Twitch`, `Reddit`, `WhatsApp`, `Threads`, `Spotify`, `Behance`, `Dribbble`, `Medium`, `Pinterest`, `Email (mailto:)`, `Website / Custom`).
+  - Added live icon/logo thumbnail preview, `+ Add Social Icon / Logo`, `Remove`, `↑`/`↓` reorder, `Upload Logo` / `×` reset, `Visible` toggle, destination URL (`https://...` & `mailto:...`), dedicated `SOCIAL MEDIA ICONS & LOGOS` quick tab, and 1-click `Sync Website Footer ↔ BIO DATA` mirroring (up to 20 icons; removing all icons persists cleanly without reverting).
+
+---
+
+## [7.2.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.2.0_gov-status-monitor-defacements-archive-nationwide-search_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added
+- **Official Government Websites Live Status & Under-Attack Monitor (`🏛 GOV STATUS`) ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Added `GET /api/public/gov-monitor` probing **24 official government portals live** (`10` Philippine `.gov.ph` agencies + `14` global national & cyber defense portals including `gov.ph`, `dict.gov.ph`, `pnp.gov.ph`, `comelec.gov.ph`, `doh.gov.ph`, `whitehouse.gov`, `cisa.gov`, `gov.uk`, `ncsc.gov.uk`, `bsi.bund.de`, `gov.sg`, `csa.gov.sg`, `digital.go.jp`, `canada.ca`, `europa.eu`, `nato.int`, `un.org`) for live HTTPS availability, latency, WAF/edge detection, Cloudflare Under-Attack / disruption signals, DNS IPv4, and real-time threat-feed cross-checks, plus a live worldwide government-sector incident alert strip and 1-click **`LOCATE MAP`** + **`7-SOURCE CHECK`** handoff.
+- **Major Cyber Attacks & Historical Website Defacements Archive HUD Drawer (`📜 ARCHIVE`) ([assets/data/world-osint-poi.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/data/world-osint-poi.js), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added a dedicated searchable, filterable HUD drawer (`ALL`, `DEFACEMENTS`, `MAJOR ATTACKS`, `GOV & INFRA`, `SUPPLY / RANSOM`, `LIVE TODAY`) containing **24 richly documented real-world historical website defacements (`12`) and landmark major cyber attacks (`12`)** from 1996–2024 (including DOJ/CIA 1996, NYT 1998, Code Red 2001, Twitter/Baidu DNS Hijack 2009, LulzSec 2011, PH `.gov.ph` Mass Defacements 2013, SEA 2013, Malaysia Airlines 2015, TV5Monde 2015, FDLP 2020, Ukraine 70+ `.gov.ua` WhisperGate 2022, Stuxnet, Sony Wiper, Ukraine Power Grid, Mirai 1.2 Tbps Dyn DDoS, PH COMELEC, WannaCry, NotPetya, SolarWinds, Colonial Pipeline, Log4Shell, PhilHealth Medusa, and MOVEit Cl0p) plus today's live disclosures, expandable full forensic summaries/impacts/defenses, `LOCATE ON 3D MAP`, and `EXPORT JSON`.
+
+### Upgraded
+- **True Whole-Country & Global Multi-Region OSINT Search (`WHOLE COUNTRY` | `GLOBAL WORLD` | `THIS AREA`) ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Replaced single-call capital-biased search with parallel multi-region distributed GIS sweeps (`ArcGIS World GeocodeServer` + `OpenStreetMap Nominatim`) across **all regions & provinces of 15 selectable countries** (e.g., 8 nationwide Philippine hubs spanning Northern Luzon, Central Luzon, NCR/CALABARZON, Bicol, Western Visayas, Central/Eastern Visayas, and Northern/Southern Mindanao) and **8 continental global hubs**, returning up to **280 accurately deduplicated nationwide/worldwide locations** with Country, Region/Province/State, and City/Municipality count chips and automatic full-country/world map framing.
+
+---
+
+## [7.1.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.1.0_live-incident-target-checker-and-clean-search-presets_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added
+- **Real-Time Website / URL / Host / IP Live Under-Attack Checker inside `⚡ LIVE INCIDENTS` ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Added SSRF-safe `POST /api/public/incident-check` verifying any public website URL, domain, hostname, defanged IOC, or IPv4 in parallel across **7 live authoritative sources**: all 6 live active cyber feeds (`SANS ISC DShield`, `PhishStats LIVE`, `Ransomware.live v2`, `Abuse.ch Feodo`, `Blocklist.de`), direct `Ransomware.live v2` victim domain search, `PhishStats LIVE` host/IP check, `SANS ISC DShield` IP lookup, `Blocklist.de` live IP reports, `Shodan InternetDB` open ports/CVEs/compromise tags, and live HTTP edge availability / Cloudflare Under-Attack / disruption probe.
+  - Upgraded the **`⚡ LIVE INCIDENTS`** search/filter bar into a dual-mode live filter + **`CHECK TARGET`** verifier displaying an instant color-coded verdict (`UNDER ATTACK / ACTIVE CYBER INCIDENT DETECTED`, `ELEVATED EXPOSURE`, or `CLEAN`), all live alert signals, 7-source status pills, **`LOCATE ON 3D MAP`**, and **`DEEP URL SCAN`** handoff.
+
+### Cleaned
+- **Clean Professional OSINT Search Presets ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):** Removed `Jollibee` from the `QUICK GLOBAL / AREA OSINT SEARCH` preset buttons and search placeholder (replaced with `Government`, keeping full open-ended chain/brand search capability whenever typed manually).
+
+---
+
+## [7.0.0] — 2026-12-14
+
+**Backup Snapshot Folder:** `backups/v7.0.0_cyber-warfare-dossiers-offline-3d-gis-incidents-search_2026-12-14/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added
+- **NEW Auto-Updating Floating HUD Panel Drawer — `⚡ LIVE INCIDENTS` (`LIVE ATTACKED WEBSITES, DOMAINS & IPs`) ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Automatically displays and updates a real-time searchable, filterable list (`ALL LIVE`, `WEBSITES / DOMAINS`, `RANSOMWARE`, `PHISHING URLs`, `ATTACKED IPs`) of live websites, domains, IP addresses, and servers encountering active cyber attacks from all 6 authoritative feeds (`SANS ISC DShield`, `PhishStats LIVE`, `Ransomware.live v2`, `Abuse.ch Feodo`, `Blocklist.de`, `CISA KEV`), complete with 1-click **`EXPORT CSV`** and `OSINT LAYERS & SECTORS` Hide/Unhide toggle.
+- **Expanded Cyber-Warfare Methods, Offensive vs. Defensive Comparison, Visual Infographic, Threat-Actor Topologies & Military Doctrine ([assets/data/world-osint-poi.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/data/world-osint-poi.js), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added the **`DOCTRINE & TOOLS`** tab inside `⚔ CYBER WARFARE` with 4 switchable modes: **Methods & Tools** (all 7 expanded cyber-warfare attack categories, Categorized Chart table, Offensive vs. Defensive comparison overview + side-by-side matrix), **Visual Infographic** (7-pillar threat spectrum bars + 5-stage Red Kill-Chain vs. Blue Defense topology flow), **Threat Actors** (5 threat-actor tiers with network topologies & countermeasures), and **Military Doctrine** (Multi-Domain Cyberspace Operations, 3 pillars, and Hub-and-Spoke / P2P Mesh / Fast-Flux / Purdue ICS topologies) — cleanly hideable/unhideable via `Cyber Doctrine, Methods & Infographic` in `OSINT LAYERS & SECTORS`.
+- **Global & Area Multi-Branch / Facility OSINT Search + NEW Left-Side `SEARCH RESULTS` HUD Panel Drawer ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Added `POST /api/public/osint-search` combining parallel live OpenStreetMap `Photon` + `Nominatim` search with smart OSM tag detection (`military`, `police`, `fire_station`, `hospital`, `fuel`, `airport`, `train station`, `casino`, `mall`, etc.) and `GLOBAL` vs `THIS AREA` scope.
+  - Displays exact location/branch counts (e.g., `Jollibee`, `military base`, `police station`, `hospital`, `gas station`), Country & City count breakdowns, quick OSINT search presets, clickable result cards, and simultaneous glowing green pins on the 3D Earth.
+- **Authentic 100% Offline 3D Vector GIS Map (`Offline Tactical Cyber Radar • 0-Net`) ([assets/data/world-offline-geo.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/data/world-offline-geo.js), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Replaced crude 14-polygon 2D continent drawings with genuine public-domain **Natural Earth 50m GIS Vector GeoJSON** (`228` accurate sovereign countries/archipelagos, `82` major lakes, `227` country labels, `280` real capitals & major cities, and exact `15°` geographic graticule + Equator/Tropics) rendered natively inside hardware-accelerated **MapLibre GL 3D Globe / Flat Vector Engine** with ZERO internet dependency (`0-Net`) plus subtle animated tactical radar compass sweep overlay.
+
+### Upgraded
+- **Auto-Activate Full Cyber Warfare View + Persistent Max-Zoom (`z19`) Selected Attack RED LINE Geodesic Network Topology ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs)):**
+  - Switching to **`Cyber Warfare Live Threat Map (Norse/Radware Dark 3D)`** now automatically activates all live cyber threat layers & categories, opens `⚔ CYBER WARFARE`, **`⚡ LIVE INCIDENTS`**, and `OSINT PANEL`, sets wide global threat view, polls live feeds, and expands the top forensic attack dossier automatically.
+  - Clicking ANY attack node locks its **accurate 3D Spherical Great-Circle RED LINE Network Topology** so it stays ALWAYS visible even at **full max zoom-in (`z19`)**, projecting a crisp local great-circle azimuth vector ray with animated attack pulses, distance (km), bearing (°), and complete forensic attacker/target/domain/IP/server/SSL/MITRE/methodology/mitigation dossiers.
+- **Ultra-Detailed Deep Passive `URL SCAN` Intelligence ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Upgraded `POST /api/public/osint-scan` and the `URL SCAN` panel with 6 structured passive sections: Network/IP/PTR Server Name/ISP/Org/ASN/GeoIP (`+ LOCATE SERVER ON 3D MAP`), Web Server & Version / Backend Program / Inferred OS / Device Class / Honest RFC 826 Layer-2 MAC note / Tech pills, Live TLS/SSL Handshake Certificate Telemetry, Full Passive DNS (`A/AAAA/CNAME/NS/MX/SOA/SPF/DMARC`), 10-Point Security Grade (`A+`–`F`), and Observed HTTP Headers.
+- **Categorized Minimalist `OSINT LAYERS & SECTORS` HUD Buttons + Crisp Global City/Street/Capital/Region Labels + Enriched Live Mesh/GPS Counters & Transport Routes:**
+  - Rebuilt `OSINT LAYERS & SECTORS` into 5 sorted tactical categories with sleek minimalist counted HUD buttons (`ALL ON` / `MINIMAL`), elevated real-time MeshCore/Meshtastic/GPS live counters in `OSINT PANEL`, boosted city/street/capital/region/state vector & reference label clarity across all maps, and enriched 14 public road/expressway/busway corridors with operator, vehicle type, and lane telemetry.
+
+---
+
+## [6.2.0] — 2026-12-13
+
+**Backup Snapshot Folder:** `backups/v6.2.0_realistic-3d-earth-strict-zoom-culling-live-osint_2026-12-13/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Fixed
+- **Exact `unproject(project(P))` Front-Surface Ray Check + Strict 3D Back-of-Earth & Max-Zoom Culling ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Replaced the old `z < 3.4`-only hemisphere guard with continuous zoom-adaptive 3D spherical visibility (`prepareFrameCamera()`, `dot >= minDot` enforced at EVERY zoom level from globe `z1.5` to max street zoom `z19`), exact `mapInstance.getBounds()` viewport clipping (`z >= 3.8`), AND mathematically exact **`mapInstance.unproject(mapInstance.project([lon, lat]))` ray-hit verification** — guaranteeing ZERO indicators from the opposite side of Earth can ever bleed through at any zoom, pitch, or antimeridian crossing.
+  - Automatically suppresses transcontinental Network Topology subsea trunks, cross-continent cyber arcs, and orbital satellites at city/street/max zoom (`z >= 7.5`), guards polyline vertices against screen-jumping, and enforces tight spatial collision decluttering at all zoom levels.
+- **Full-Capability Content Niche & Storefronts/Products Admin CMS ([backend/cms-store.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/cms-store.mjs), [backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [backend/admin-ui/admin.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.html), [backend/admin-ui/admin.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.js), [assets/js/store-app.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/store-app.js)):**
+  - Enabled **always-visible multi-file & drag-and-drop image/video uploading** (works immediately when creating new niches AND editing existing niches), **`★ Set Cover`** thumbnail selection, **`↑`/`↓` Reordering**, **`Duplicate`**, Category filtering, and full field editing (`categoryLabel`, `year`, `blueprintType`, `accent`, `metrics.speed/security/stability`, newline-safe highlights).
+  - Added full **`STORE & RELEASES`** CMS manager inside `/fs-command-vault` to create, edit, hide/unhide, delete, and upload verified showcase images for ALL Storefront Channels and Store Products rendered live on `/store.html`.
+
+### Upgraded
+- **Photorealistic 3D Rotating Satellite Earth Background on Main Website ([assets/js/holo-engine.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/holo-engine.js), `assets/img/earth-realistic.jpg`, `assets/img/earth-specular.jpg`, `assets/img/earth-clouds.png`):**
+  - Replaced the crude 8-polygon wireframe continents with a GPU-accelerated WebGL photorealistic raycasted 3D satellite Earth rendered from self-hosted public-domain NASA Blue Marble (`2048×1024`) imagery, ocean specular glint, drifting cloud cover, directional sunlight, and Rayleigh atmospheric limb glow (with graceful Canvas2D texture fallback).
+  - Mathematically aligned 1:1 with real lat/lon country beacons, behind-Earth occluded orbital satellites, and live verified threat feeds from `/api/public/cyber-threats`, adapting seamlessly to all 8 Dark & Light CMS themes.
+- **100% Realistic Live Cyber Warfare & Live OSINT Panel — Zero Simulated/Fake Data ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Removed all simulated target websites (`CYBER_TARGET_HUBS`), fake fallback attacks, fake fallback flights, fake seeded reports, fake time-interval multipliers, and hardcoded analytics percentages.
+  - Wired **6 real, authoritative, live keyless feeds** in `/api/public/cyber-threats`: **SANS ISC DShield** (live attacking IPs, real target/packet counts, live Top Attacked Ports, Infocon), **PhishStats LIVE** (real defanged phishing URLs, IPs, threat scores, UTC timestamps), **Ransomware.live v2** (live disclosed ransomware groups, victims, sectors, data sizes — `.onion` links stripped), **Abuse.ch Feodo Tracker** (live Botnet C2 infrastructure), **Blocklist.de LIVE** (48h brute-force login & Apache/web exploit attackers), and **CISA KEV LIVE** (`cisa.gov` actively exploited CVEs).
+  - Upgraded the **`OSINT PANEL`** (`LIVE OSINT`, `URL SCAN`, `ANALYTICS`, `REPORTS`) to stream strictly real live OSINT feeds (live cyber threats, ISS telemetry, USGS earthquakes, NASA EONET natural hazards, ADS-B aircraft, live US Amtrak & Finland VR trains, live MeshCore & Meshtastic nodes, live Singapore LTA traffic cameras, passive DNS/header audit, real live feed metrics, and real user-filed cases).
+
+---
+
+## [6.1.0] — 2026-12-13
+
+**Backup Snapshot Folder:** `backups/v6.1.0_clean-maps-site-text-cms-biodata-socials_2026-12-13/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Removed & Cleaned
+- **Hidden All Map Vendor Attribution Badges ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):** Disabled `attributionControl` (`false`) in MapLibre GL and hid `.maplibregl-ctrl-attrib`, `.maplibregl-ctrl-logo`, and bottom attribution containers across every map mode so `"Esri World Imagery"`, `"OpenFreeMap OpenMapTiles Data from OpenStreetMap"`, `"Esri Dark Gray Canvas"`, and `"OpenStreetMap contributors"` indicators no longer clutter the bottom of any map.
+- **Removed `MAPSCII (Interactive Braille World)` Mode:** Completely removed MAPSCII from the WORLD map selector, DOM, renderer, and stylesheet.
+
+### Added & Enhanced
+- **Full Back-End CMS Editor for Brand Text, Footer Text, Footer Social Media URLs & Every Page's Headlines/Text ([backend/cms-store.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/cms-store.mjs), [backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [backend/admin-ui/admin.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.html), [backend/admin-ui/admin.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.js), [assets/js/hud-shell.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/hud-shell.js), [assets/js/network-telemetry.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/network-telemetry.js)):**
+  - Added `SITE TEXT, HEADLINES, FOOTER & SOCIALS` tab inside `/fs-command-vault` backed by authenticated + CSRF-protected `PUT /api/admin/site-content`.
+  - Allows live editing of Brand Name/Subtitle, Topbar labels, Footer description/copyright/build tag, up to 12 Footer Social Media icon destination URLs (`github`, `facebook`, `x`, `youtube`, `instagram`, `tiktok`, `linkedin`, `discord`, `telegram`, `twitch`, `reddit`, `website`), and the eyebrow, main H1 headline, glowing prism accent, and lead description of **all 8 pages** (`index.html`, `gallery.html`, `store.html`, `about.html`, `security.html`, `contact.html`, `privacy-policy.html`, `terms.html`) using strict zero-`innerHTML` `.textContent` hydration before kinetic text loops start.
+- **Clickable BIO DATA Social Media Links (10 Default / Up to 12 Icons) Underneath Profile Avatar ([assets/js/biodata-app.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/biodata-app.js), [assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css), [backend/admin-ui/admin.html](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.html)):**
+  - Displays a clean 5-column clickable HUD social icon grid directly underneath the **BIO DATA Profile Avatar** on `/contact.html` and `/about.html`, fully editable (Add/Edit/Remove/Hide up to 12 icons + `Show Social Links Under Avatar` toggle) in `/fs-command-vault`.
+- **Enhanced BIO DATA Typography & Readability ([assets/css/hud-widgets.css](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/css/hud-widgets.css)):**
+  - Upgraded BIO DATA heading, summary paragraph (`1.05rem`, `line-height: 1.75`, crisp primary ink), metadata key/value grid (`1rem` bold values, accent uppercase labels), skill labels (`0.88rem`), and biometric captions with a subtle dark-theme readability halo over the live 3D Earth background (automatically disabled on light themes).
+
+---
+
+## [6.0.0] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v6.0.0_cyber-warfare-osint-hud-border-zero-drift_2026-12-08/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Fixed
+- **Zero-Drift Exact GPS Alignment & Zero-Overlap Decluttering ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - Bound overlay redraw synchronously to MapLibre's `render` event with sub-pixel canvas offset alignment so markers stay mathematically locked to exact GPS coordinates during zoom-in, zoom-out, pan, and pitch.
+  - Added strict 3D Globe horizon limb culling (`dot > 0.14`), spatial clustering into clean numbered HUD hexagons at orbital zoom (`z < 6`), and label bounding-box collision rejection so Real 3D Earth stays clean with zero overlapping icons or labels.
+
+### Added & Upgraded
+- **Real-Time Live Cyber Warfare Intelligence Engine & Separate `⚔ CYBER WARFARE` Panel Drawer ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js), [assets/data/world-osint-poi.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/data/world-osint-poi.js)):**
+  - Same-origin `/api/public/cyber-threats` aggregating live **SANS ISC DShield Top Attacking IPs**, **SANS Infocon Alert Level**, **Abuse.ch Feodo Botnet C2 IPs**, real-time **GeoIP Country/City/ISP/ASN/Coordinates**, and live **CISA KEV Exploited Vulnerabilities**.
+  - Dedicated collapsible **`⚔ CYBER WARFARE`** drawer with individual **Hide/Unhide Attack-Type Toggles** (`DDoS`, `Phishing`, `Ransomware`, `Botnet C2`, `Credential Stuffing`, `Supply Chain`), **Live Statistics Interval (`1M`/`5M`/`1H`/`24H`)**, Top Attacking Countries % bars, **Types of Cyber Attacks Explained**, **Recent Major Data Breaches (2025–2026)** table, **Live CISA KEV**, and a dedicated **`Cyber Warfare Live Threat Map (Norse/Radware Dark 3D)`** mode.
+- **Transparent 2K Main Map HUD Border & Animated HUD Assets (`assets/hud-pack/world-map-border-hud.png` + SVGs):** Converted `Hacking_tracking_system_HUD_layout_2e0628f5_2K.PNG` into a 100% alpha-transparent HUD map frame + integrated additional lightweight HUD SVGs from `Project-HUD-Layouts`.
+- **Relocated Optics Rail & Smart `NVG` Excluding Public Roads:** Moved `[STD] [NVG] [FLIR] [CRT]` directly underneath `[+] [-] [3D] [GLB] [RST]`. In `NVG` mode, WebGL paint properties tint base terrain/satellite night-vision green **while explicitly excluding Public Roads, Expressways & Street Labels** for clear real-display road visibility.
+- **Public Roads, Expressways, Traffic Monitoring, Train Station Routing & Exact Real-World POIs with HUD Icons ([assets/data/world-osint-poi.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/data/world-osint-poi.js)):** Added exact GPS locations & custom HUD icons for Expressways/Arterials (EDSA, Skyway 3, SLEX, NLEX, C5, Roxas Blvd, CAVITEX, Shuto, PIE, I-95) with live moving transit vehicles, Train Stations (MRT-3/LRT-1/LRT-2/PNR/Shinkansen/Eurostar/Amtrak/KTX), Casinos (**Okada Manila**, **Solaire**, **City of Dreams**, **Newport World**), Malls, Landmarks, Parks, Hotels/Condos, Hospitals, Police Stations, Fire Departments, Military Bases, Government Agencies, Airports, PAGASA Weather Sensors, and ISPs/IXPs/Exact IP Cores.
+- **Upgraded Accurate `Offline Tactical Cyber Radar (0-Net)`:** Full interactive drag-pan + scroll-zoom, exact lat/lon coordinate grid, polar azimuth rings (`000°–360°`), archipelago coastlines, and rotating radar sweep cone.
+
+---
+
+## [5.1.1] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v5.1.1_persistent-admin-sessions-upload-fix_2026-12-08/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Fixed
+- **Admin Vault Persistent Sessions & Upload Auth Fix ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [backend/security-policy.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/security-policy.mjs), [backend/admin-ui/admin.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/admin-ui/admin.js)):**
+  - Persisted the HMAC session signing key (`backend/.vault/session-secret.key`) and active authenticated sessions (`backend/.vault/sessions.json`, mode `0600`, gitignored) with a **24-hour rolling session TTL** so Developer/Admin sessions survive server restarts and never randomly fail with `Unauthorized. Active admin session required.` when uploading Bio Data `.PNG` avatars/biometrics or content niche media.
+  - Added automatic `HTTP 401` session-expiry detection in `admin.js` (returns cleanly to the unlock prompt) + automatic `HTTP 403` CSRF token refresh across tabs.
+  - Raised verified media upload ceilings to **25 MB** for images (`.PNG`, `.JPG`, `.WebP`, `.GIF`) and **100 MB** for videos (`.MP4`, `.WebM`).
+- **RainViewer Weather Radar Street-Zoom Fix ([assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):** Capped RainViewer raster source `maxzoom: 6` so MapLibre smoothly scales precipitation radar down to street level (`z19`) without showing `"Zoom Level Not Supported"` tiles.
+
+---
+
+## [5.1.0] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v5.1.0_live-meshcore-meshtastic-amtrak-weather-webcams_2026-12-08/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added & Upgraded
+- **10 Real-Time Keyless Global OSINT Live Feeds Aggregated via Same-Origin `/api/public/osint-feeds` ([backend/server.mjs](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/backend/server.mjs), [assets/js/world-ops.js](file:///c:/Project-PinoyUnknown/FuturisticSoftwares.github.io/assets/js/world-ops.js)):**
+  - **Live Public MeshCore Nodes (`map.meshcore.dev/api/v1/nodes`)** — Real-world live MeshCore Repeaters, Room Servers & Companions with exact coordinates & live global network count.
+  - **Live Public Meshtastic LoRa Nodes (`meshmap.net/nodes.json`)** — Real-world 10,000+ live global Meshtastic nodes (prioritizing PH/Asia-Pacific + global distribution) with exact coordinates, hardware model, role, altitude & battery.
+  - **Live US/North America Trains (`api-v3.amtraker.com/v3/trains`) + Live Finland VR Trains (`rata.digitraffic.fi`)** + 14 animated global rail corridors (Manila MRT/LRT, Shinkansen, Eurostar, TGV, ICE, KTX, China HSR, Singapore MRT, India Vande Bharat, NSW XPT).
+  - **WorldEye.app Live Weather Radar Layer (`api.rainviewer.com` + `tilecache.rainviewer.com`)** — Toggleable real-time global precipitation radar directly on top of the 3D Earth Globe & street maps.
+  - **WorldEye.app Live Public Traffic Webcams (`api.data.gov.sg/v1/transport/traffic-images`)** — Exact camera coordinates with **live 1080p traffic camera snapshot previews** inside the bottom-left animated click-inspector HUD.
+  - **Animated RF Tower Coverage Pulse** when clicking any 5G NR / 4G LTE / 3G UMTS Cellsite, Radio Tower, MeshCore, or Meshtastic node.
+- **Enhanced Keyless Dark 3D Street Maps (8 Map Modes Total):** Upgraded `Dark 3D Streets` to crisp high-contrast **OpenFreeMap Fiord** + added instant keyless **Esri Dark Gray Canvas + Roads (`Dark Cyber Streets`)** + **Obsidian Dark 3D**.
+- **Pure `.PNG` Default Avatar & Extra Admin Biometric Hide/Unhide Toggles:** Added transparent `assets/img/bio-avatar.png` plus `showBiometricLabels` and `showScanLines` toggles in Admin CMS.
+
+---
+
+## [5.0.0] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v5.0.0_cyber-gods-eye-osint-minimal-png-bio_2026-12-08/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Fixed
+- **Replaced Broken Carto Dark Map ("API KEY REQUIRED"):** Completely replaced Carto raster tiles with **100% Free, Keyless OpenFreeMap Dark 3D Vector Streets (`tiles.openfreemap.org/styles/dark`)** and **OpenFreeMap Fiord Tactical Slate (`tiles.openfreemap.org/styles/fiord`)** — verified zero API-key watermarks across all 7 map modes.
+
+### Added & Upgraded
+- **Ultra-Minimal Borderless `BIO DATA` & `.PNG`-Only Biometrics (`/contact.html`, `/about.html`, `assets/js/biodata-app.js`, `assets/css/hud-widgets.css`, `backend/cms-store.mjs`, `backend/admin-ui/`):**
+  - Removed outer panels, dark boxes, and card borders around the biometric verification array so all 4 biometrics (`Full Body 3D Rotation`, `Handprint`, `Fingerprint`, `Eye Iris`) float cleanly as transparent **`.PNG`** graphics (`assets/img/bio-*.png` defaults or custom Admin-uploaded `.PNG`s) with **ultra-thin `1px` crisp laser scan lines**.
+  - Added individual **Admin CMS Hide / Unhide visibility controls** (`showBioSection`, `showAvatar`, `showSkills`, `showFullBody`, `showHandprint`, `showFingerprint`, `showEyeIris`) inside Tab `01 -> BIO DATA & BIOMETRICS (.PNG)`.
+- **Minimal Cyber God's Eye OSINT, Advance-Tracker & WorldEye.app Command Center (`assets/js/world-ops.js`, `backend/server.mjs`):**
+  - **7 Keyless Map Modes:** `Real 3D Earth (Esri Satellite + Street Labels)`, `Dark 3D Streets (OpenFreeMap Dark)`, `Tactical Slate 3D (OpenFreeMap Fiord)`, `OpenFreeMap 3D (Liberty Buildings)`, `OpenStreetMap (Live Global Streets)`, **`MAPSCII` (Interactive Zoomable/Pannable Unicode Braille World)**, and `Offline Tactical Cyber Radar (0-Net)`.
+  - **WorldEye.app Cockpit Optics Modes:** 1-click **`STD`**, **`NVG` (Night Vision)**, **`FLIR` (Thermal Infrared)**, and **`CRT` (Tactical Scanline)** filters.
+  - **Synchronized Real-Time Animations Across ALL Maps (Master `ANIM: ON/OFF` + 10 Individual Toggleable Layers in Collapsible `LAYERS` Drawer):**
+    - Real-Time **Cyber Attacks & DDoS** (glowing red arcs + pulsing impact shockwaves)
+    - **Network Topology** (subsea fiber & animated BGP packets)
+    - **GPS, Meshtastic & MeshCore Devices Tracker + Live Counters** (`GPS`, `MESHTASTIC`, `MESHCORE` LoRa `915/868/433MHz` nodes & repeaters)
+    - **Real-Time Trains & Global Rail Routes** (Live Finland Digitraffic VR trains + animated Manila MRT/LRT, Shinkansen, Eurostar, TGV, ICE, Amtrak, KTX, China HSR, Singapore MRT, India Vande Bharat, NSW XPT)
+    - **5G / 4G / 3G Cellsite Towers & Radio Towers / Frequencies** (`5G NR n78/n257`, `4G LTE B3/B28`, `3G UMTS`, FM/AM Broadcast, Aviation VHF `121.5 MHz`, Marine VHF Ch 16 `156.8 MHz`, HF Time Signal)
+    - **WorldEye.app Live Feeds:** Real-Time **ADS-B Flights**, **Maritime AIS Ships**, **USGS Earthquakes**, **NASA EONET Wildfires/Storms/Volcanoes**, **Orbital Satellites + Live ISS**, and **Public Global Webcams**.
+  - **Bottom-Left Animated Click-to-Inspect HUD:** Clicking ANY object/device/tower/train/flight/attack on ANY map triggers animated typewriter/kinetic small-text details (`ID`, `Coordinates`, `MGRS`, `Frequency/Band/Speed/Status`) with 1-click `LOCK ZOOM` and `+ FILE REPORT`.
+  - **Advance-Tracker Lower-Third Live Tactical Bar** + **Right Collapsible OSINT Suite (`FEED` | `URL SCAN` | `ANALYTICS` | `REPORTS`):**
+    - Hardened same-origin `/api/public/osint-feeds` live proxy, SSRF-hardened passive `/api/public/osint-scan` URL/Domain Security Auditor (DNS + HTTP Security Headers + 0–100 Grade), OSINT Analytics Dashboard with JSON/Markdown briefing export, and Cyber Attack Investigation & Incident Reporting System (`/api/public/osint-reports`).
+
+---
+
+## [4.1.0] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v4.1.0_real-3d-earth-world-streets_2026-12-08/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added
+- **Real 3D Earth Globe & Street-Level Zoom Inside Draggable `WORLD` Window (`assets/js/world-ops.js`, self-hosted `assets/vendor/maplibre/maplibre-gl.js` v5.1.0):**
+  - **5 Switchable Global Map Modes:** `Real 3D Earth (Satellite + Street Labels)` (keyless Esri World Imagery + Transportation & Place Boundaries on a real WebGL 3D Globe zooming from space `z1.7` down to individual streets `z19`), `OpenFreeMap 3D (Streets & 3D Buildings)`, `Tactical Dark Streets 3D (Carto Dark)`, `OpenStreetMap (Live Global Streets)`, and `Offline Tactical Cyber Radar (0-Net)`.
+  - **Advance-Tracker Style Tactical HUD Controls:** Keyless street/city/landmark `TRACK` search (Nominatim), quick-jump hub pills (`World (3D)`, `Manila (PH)`, `Tokyo`, `London`, `New York`, `Singapore`, `Seoul`, `Sydney`, `★ ISS Live`), live floating camera/zoom rail (`+`, `−`, `3D` tilt, `GLB` globe/flat toggle, `RST` reset), **`FULL VIEW`** maximize button, collapsible **`TOGGLE INTEL`** panel for edge-to-edge full-view 3D Earth, live real-time **ISS (ZARYA)** satellite tracking (`api.wheretheiss.at`), center precision reticle, and live bottom-left tactical coordinates/pitch/zoom HUD strip.
+- Updated strict CSP across all 9 HTML pages and server configs (`.htaccess`, `_headers`, `vercel.json`, `scripts/nginx-security.conf`) to keep `script-src 'self'` while allowlisting verified keyless map tile & live ISS/Nominatim endpoints.
+
+---
+
+## [4.0.0] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v4.0.0_edge-drawers-world-biodata-aes256_2026-12-08/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Fixed
+- Fixed Admin Vault login/initialization container remaining visible after authentication by enforcing `[hidden] { display: none !important; }` in `backend/admin-ui/admin.css`.
+
+### Added
+- **Left & Right Edge Collapsible HUD Drawers (`assets/js/world-ops.js`, `assets/js/network-telemetry.js`, `assets/css/hud-widgets.css`):**
+  - **Right Edge:** Collapsible minimal **`STATS`** drawer (`ORBITAL NETWORK MONITOR // REAL-TIME STATS` with animated 24-bar visualizer, exact real-time UTC timestamps, detailed viewer node info, and **`PREV` / `NEXT`** pagination) + collapsible **`DEFENSE`** drawer (`DEFENSE MATRIX // VERIFIED`).
+  - **Left Edge:** **`TERMINAL CMD DECK [Ctrl+K]`** (expanded to 22 interactive commands including `ip`, `satellites`, `threats`, `world`, `stats`, `defense`, `graphics`, `mobile`, `softwares`, `biodata`, `sha256 <text>`) + **`WORLD`** tab launching a full **Draggable 3D World Cyber-Operations Window** with switchable intelligence layers (Red Cyber Attacks & DDoS, Orbital Satellites, Network Topology / ISP / IP, Strategic / GPS Zones, Public Sky / City Nodes).
+- **Enhanced 3D Earth Background (`assets/js/holo-engine.js`):** Added glowing **Red Cyber-Attack Arcs & Pulsing Red Impact Dots**, real public orbital satellites (`ISS (ZARYA)`, `STARLINK-3142`, `GPS IIF-12`, `NOAA-20`, `SENTINEL-2A`), highlighted live Viewer IP banner, and dynamic color adaptation across all 8 Dark & Light themes.
+- **Sci-Fi Animated Biometric `BIO DATA` Suite (`assets/js/biodata-app.js` on `/contact.html` & `/about.html`):** Profile Avatar frame, Developer Bio Data dossier, animated HUD skill progress gauges, and 4 looping biometric wireframe scanners (3D Rotating Full-Body Wireframe, Handprint Laser Scan, Fingerprint Ridge Scan, Spinning Eye Iris) — all editable with custom **`.PNG` uploads** inside the Admin CMS (`01 // Content Niches & Media -> BIO DATA & BIOMETRICS`).
+- **Expanded Admin CMS (`backend/admin-ui/`):**
+  - Per-page content separation tabs (`ALL PAGES`, `HOME / FEATURED`, `GALLERY`, `STORE`, `BIO DATA & BIOMETRICS`).
+  - Expanded to **8 Themes** (`Normal Light Theme`, `Future-Lab Light`, `Solar Daylight Light`, `Bio-Lab Mint Light`, `Cryo Ice Dark`, `Solar Amber`, `Phantom Emerald`, `Crimson SOC Ops`) applied globally + to the 3D Earth background.
+  - Deep security telemetry metrics inside Tab `03 // Security Vault, 2FA & Hosting Sync`.
+- **Expanded `/gallery.html` Categories & Compatible HUD Assets:** Added **`Graphics Designs`** (custom HUD & Streaming Layouts featuring lightweight SVG overlays from `Project-HUD-Layouts` in `assets/hud-pack/`), **`Softwares`**, and **`Mobile Applications`**.
+- **Cloudflare & Web-Hosting-Safe Source Protection (`assets/js/source-guard.js` + `backend/security-policy.mjs`):** Standards-based W3C Web Crypto **`AES-256-GCM`** payload integrity envelope, automated CLI scraper User-Agent blocking (`curl`/`wget`/`HTTrack` blocked while allowing Googlebot, Google AdSense & Cloudflare), clean public shortcut deterrents, and updated AUP compliance clauses in `terms.html` & `privacy-policy.html`.
+
+---
+
+## [3.0.0] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v3.0.0_3d-earth-telemetry-kinetic-universal_2026-12-08/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added
+- **Real 3D Earth Orbits & Global Network Topology Background (`assets/js/holo-engine.js`):** 3D rotating Earth globe with authentic continent outlines, 12 labeled global country nodes, 4 inclined 3D orbital satellites with laser downlinks, streaming inter-continental network communication packets, and live orbital HUD display of `FuturisticSoftwares.github.io` IPv4 + live Viewer Node IP.
+- **Live Visitor IP Telemetry & Animated Stats (`GET /api/public/telemetry`, `assets/js/network-telemetry.js`):** Live DNS IPv4 resolution of `FuturisticSoftwares.github.io`, animated count-up visit & unique node odometers, 24-bar animated network waveform, live visited viewer IP node feed with OS/device detection, and Admin CMS privacy-masking switch (`Full` / `Masked`).
+- **Looping Sci-Fi Kinetic Text Engine (`assets/js/kinetic-text.js`):** Smooth continuous randomized animations (`typewriter`, `matrix decode`, `laser swipe`, `fade`, `crossfade`, `glitch-lock`) across headlines, headers, craft titles, and the footer signature.
+- **Compact HUD Social Media Icons:** Clickable monochrome chamfered HUD social icons in the footer across every page (`assets/data/site-config.js` → `socialLinks`).
+- **Universal Multi-Device & Multi-OS Adaptive Layer (`assets/css/universal-devices.css`):** Full viewport-safe responsive fit from **WearOS (`<= 340px`)** and all Mobile/Foldable screens through Tablets, Chromebooks, 4K Desktops, and **SmartTV / WebOS (`>= 1920px` with D-Pad focus rings)**.
+
+### Changed
+- Rewrote the main hero messaging in `index.html` to speak authentically as a full-package **FuturisticSoftwares** White Hat Developer showcasing completed **Crafts, Arts, Builds, Websites, Desktop Software Applications & Mobile Apps** while welcoming client services.
+
+---
+
+## [2.0.0] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v2.0.0_cms-bgcore-light-hud_2026-12-08/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added
+- **Zero-Trust Secured Back-End CMS (`backend/server.mjs`, `backend/security-policy.mjs`, `backend/cms-store.mjs`, `backend/admin-ui/`):**
+  - Identity-locked exclusively to the authorized Developer/Admin SHA-256 hash (zero plaintext admin email in code), salted `scrypt` Master Passphrase vault (`backend/.vault/`), RFC 6238 Authenticator 2FA, `HttpOnly; SameSite=Strict` HMAC sessions, CSRF protection, and IP brute-force lockout + security audit log.
+  - Complete Content Niche management: Publish New, Modify, Hide/Unhide, Save Draft, Delete/Remove, and Magic-Byte Verified Image/Video Uploads (`PNG`, `JPG`, `WebP`, `GIF`, `MP4`, `WebM`).
+  - Admin-only Website Appearance & Audio Engine controls + 1-click Web Hosting Package sync.
+- **Future-Lab Light Theme (`[data-hud-theme="light"]`):** Clean titanium-ice light aerospace HUD theme managed exclusively via Admin CMS.
+- **Loud & Noisy Cybernetic Sound FX Engine:** Multi-oscillator + bandpass-filtered noise burst Web Audio HUD click, hover, modal, and terminal sound effects controlled from Admin CMS.
+- Added [docs/ADMIN-CMS-HOSTING-GUIDE.md](docs/ADMIN-CMS-HOSTING-GUIDE.md).
+
+### Changed
+- Projected the 3D **Geodesic Hologram Core** directly into the full-viewport background canvas (`#holo-bg-canvas`) across all pages and removed the standalone Holo-Core card from the main Hero section.
+- Removed Theme, Visual FX, and Sound FX buttons from the public website interface (moved exclusively into the secured Admin CMS).
+- Updated brand subtitle across all pages to **`WHITE HAT DEVELOPER`** underneath **`FUTURISTICSOFTWARES`** and redesigned `assets/img/logo-mark.svg` and `assets/img/favicon.svg` into pure monochrome optical HUD emblems.
+- Removed literal `"Year-3000"` text mentions across all public pages while preserving and elevating the futuristic HUD aesthetic.
+
+---
+
+## [1.0.2] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v1.0.2_localhost-preview-server_2026-12-08/`
+
+### Added
+- Zero-dependency hardened localhost preview server (`scripts/local-server.mjs`) and 1-command launcher (`scripts/start-local-preview.ps1`) serving the website at `http://127.0.0.1:8765/` (`http://localhost:8765/`) with UTF-8 headers, custom `404.html` routing, production-mirrored security headers, and local blocking of `backups/`, `.git/`, `scripts/`, and sensitive extensions.
+
+---
+
+## [1.0.1] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v1.0.1_verified-qa-polish_2026-12-08/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Fixed & Verified (Live Desktop + Mobile QA)
+- Improved mobile header scaling (`<= 720px` and `<= 400px`) so the brand badge, `Ctrl+K` Command Deck trigger, and `≡` mobile drawer button fit cleanly with zero horizontal clipping on `390px` viewports.
+- Enabled full multi-line text wrapping in desktop Holo-Core 2x2 telemetry readouts so `Team White Hat x PinoyUnknown` and `Zero Secrets • Zero DB Surface` display completely without ellipsis truncation.
+- Enhanced modal keyboard accessibility so `Escape` reliably closes every floating HUD window (`Blueprint Inspector`, `Command Deck`, and `Security Monitor`) with automatic focus management.
+- Standardized `.well-known/security.txt` comment header to pure ASCII to prevent charset mojibake on default plain-text static hosts.
+
+---
+
+## [1.0.0] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v1.0.0_year3000-launch_2026-12-08/`  
+**Hosting Package Sync:** `WEB-DOMAIN-HOSTING-PACKAGE/`
+
+### Added
+- **Year-3000 Holographic HUD Design System** (`assets/css/tokens.css`, `base.css`, `hud.css`, `components.css`, `pages.css`) with chamfered frames, corner reticles, floating HUD windows, and 3 switchable optical themes (`Cryo Ice`, `Solar Amber`, `Phantom Emerald`).
+- **60fps Holographic Engine** (`assets/js/holo-engine.js`) featuring an interactive 3D-projected geodesic wireframe core, ambient spatial lattice canvas, specular 3D card tilt physics, reduced-motion compliance, and auto-pause on inactive tabs.
+- **Interactive HUD Shell & Agentic Command Deck** (`assets/js/hud-shell.js`): `Ctrl+K` command console, live stardate UTC telemetry bar, live FPS & scroll depth gauge, opt-in Web Audio tactile SFX, live Security Diagnostics drawer, and GDPR/CCPA Cookie Consent banner.
+- **Complete Multi-Page Website**:
+  - `index.html` — Command Deck Landing Page & Featured Software Releases
+  - `gallery.html` — Searchable, category-filterable Crafts & Projects Gallery with vector CAD schematics & HUD Project Blueprint Inspector
+  - `store.html` — Official Multi-Channel Storefront Hub (Chrome Web Store, GitHub Releases, Gumroad, Payhip, itch.io, Ko-fi) & filterable software catalog
+  - `about.html` — Brand dossier for **FuturisticSoftwares**, **Team White Hat x PinoyUnknown**, and Owner **Cabin Castle**
+  - `security.html` — Live browser defense diagnostics + local offline Web Crypto SHA-256 release verifier
+  - `privacy-policy.html` — AdSense, GDPR & CCPA/CPRA compliant Privacy Policy
+  - `terms.html` — Terms of Service & Ethical White-Hat Security Usage rules
+  - `contact.html` — Zero-leak client-side dispatch composer with honeypot & cooldown protection
+  - `404.html` — Custom Year-3000 HUD error recovery page
+- **Defense-in-Depth Security Suite**:
+  - Client runtime `assets/js/security-core.js` (deep-frozen catalogs, strict URL sanitizer, zero `innerHTML`/`eval`, `noopener noreferrer`, active DOM injection sentinel)
+  - Hardened `.gitignore`, `.htaccess` (Apache), `_headers` (Cloudflare/Netlify), `vercel.json` (Vercel), `scripts/nginx-security.conf` (Nginx), `.well-known/security.txt`, and `SECURITY.md`
+  - Automated local auditor (`scripts/security-audit.ps1`) and GitHub Actions workflow (`.github/workflows/security-shield.yml`)
+- **Monetization & SEO Infrastructure**: `robots.txt`, `sitemap.xml`, `ads.txt` template, `manifest.webmanifest`, JSON-LD structured data, Open Graph metadata, and dormant CLS-safe AdSense slots.
+- **Backup & Portable Hosting Tooling**: `scripts/create-backup.ps1` (separated dated backup folders + SHA-256 manifests) and `scripts/build-hosting-package.ps1` (standalone `WEB-DOMAIN-HOSTING-PACKAGE/` bundle).
+- **Full Documentation Suite**: `README.md`, `CHANGELOG.md`, `SECURITY.md`, and 5 detailed operational guides in `docs/`.
+
+---
+
+## [0.0.0] — 2026-12-08
+
+**Backup Snapshot Folder:** `backups/v0.0.0_initial-repo_2026-12-08/`
+
+### Baseline
+- Initial GitHub repository commit (`d96094e`) containing a 1-line `README.md`. Preserved untouched inside `backups/v0.0.0_initial-repo_2026-12-08/`.
