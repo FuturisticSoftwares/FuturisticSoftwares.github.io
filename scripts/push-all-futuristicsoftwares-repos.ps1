@@ -38,9 +38,13 @@ if ($GitUserName) {
   Write-Host "[OK] Updated global git user.name -> $GitUserName" -ForegroundColor Green
 }
 
-Write-Host "[1/3] Running Zero-Leak Security Audit..." -ForegroundColor Cyan
+Write-Host "[1/3] Running Universal Zero-Leak Security Audits..." -ForegroundColor Cyan
 powershell -ExecutionPolicy Bypass -File "$root\scripts\security-audit.ps1"
-if ($LASTEXITCODE -ne 0) { throw "Security audit failed — push aborted!" }
+if ($LASTEXITCODE -ne 0) { throw "Website security audit failed — push aborted!" }
+if (Test-Path "$root\scripts\audit-all-workspace-projects.ps1") {
+  powershell -ExecutionPolicy Bypass -File "$root\scripts\audit-all-workspace-projects.ps1"
+  if ($LASTEXITCODE -ne 0) { throw "Workspace-wide zero-leak audit failed — push aborted!" }
+}
 
 Write-Host "[2/3] Pushing clean website to FuturisticSoftwares/FuturisticSoftwares.github.io..." -ForegroundColor Cyan
 Invoke-GitChecked @('push', '-u', 'origin', 'main')
@@ -48,13 +52,18 @@ Write-Host "[PUSHED] FuturisticSoftwares/FuturisticSoftwares.github.io (main)" -
 
 Write-Host "[3/3] Pushing separated ecosystem repositories..." -ForegroundColor Cyan
 $pushMap = @(
-  @{ Name='CyberBrowser';             Src="$root\CyberBrowser";             Url='https://github.com/FuturisticSoftwares/CyberBrowser.git';             Msg='Release CyberBrowser v2.0.0 — Tactical Privacy, OSINT & Agentic AI Browser' },
+  @{ Name='CyberBrowser';             Src="$root\CyberBrowser";             Url='https://github.com/FuturisticSoftwares/CyberBrowser.git';             Msg='Sync CyberBrowser v2.1.0 — Bing Default, Partner Invite, Universal Updater' },
+  @{ Name='CyberConky';               Src="$root\CyberConky";               Url='https://github.com/FuturisticSoftwares/CyberConky.git';               Msg='Sync CyberConky v2.0 — Collapsible Drawer, Floating WebRadio, Crypto/FX & Mesh HUD' },
+  @{ Name='CyberDeckOS-PlasmaStyle';  Src="$root\CyberDeckOS-PlasmaStyle";  Url='https://github.com/FuturisticSoftwares/CyberDeckOS-PlasmaStyle.git';  Msg='Sync CyberDeckOS-PlasmaStyle — Custom HUD Plasma Desktop Theme' },
+  @{ Name='CyberDeckOS-ColorScheme';  Src="$root\CyberDeckOS-ColorScheme";  Url='https://github.com/FuturisticSoftwares/CyberDeckOS-ColorScheme.git';  Msg='Sync CyberDeckOS-ColorScheme — 8 Tactical CyberDeckOS KDE Color Schemes' },
+  @{ Name='CyberDeckOS-SplashScreen'; Src="$root\CyberDeckOS-SplashScreen"; Url='https://github.com/FuturisticSoftwares/CyberDeckOS-SplashScreen.git'; Msg='Sync CyberDeckOS-SplashScreen — Animated QML Boot SplashScreen' },
+  @{ Name='CyberDeck-PUBLIC-CCTV';    Src="$root\CyberDeck-PUBLIC-CCTV";    Url='https://github.com/FuturisticSoftwares/CyberDeck-PUBLIC-CCTV.git';    Msg='Sync CyberDeck-PUBLIC-CCTV — Open Legal Municipal Traffic & Weather Camera Viewer' },
   @{ Name='TerminalDeck-WebUI';       Src="$root\TerminalDeck-WebUI";       Url='https://github.com/FuturisticSoftwares/TerminalDeck-WebUI.git';       Msg='Update TerminalDeck-WebUI v2.0.0 — WHITEHATDEV HUD & GitHub Sync' },
   @{ Name='TerminalDeck';             Src="$root\TerminalDeck";             Url='https://github.com/FuturisticSoftwares/TerminalDeck.git';             Msg='Release TerminalDeck Core CLI & Store Assets' },
   @{ Name='TerminalDeck-Python';      Src="$root\TerminalDeck-Python";      Url='https://github.com/FuturisticSoftwares/TerminalDeck-Python.git';      Msg='Release TerminalDeck-Python CLI & Telemetry Suite' },
   @{ Name='CyberKeyboard';            Src="$root\CyberKeyboard";            Url='https://github.com/FuturisticSoftwares/CyberKeyboard.git';            Msg='Release CyberKeyboard v1.0.0 — Mechanical Gaming RGB Floating UI' },
   @{ Name='CyberKeyboard-FloatingUI'; Src="$root\CyberKeyboard-FloatingUI"; Url='https://github.com/FuturisticSoftwares/CyberKeyboard-FloatingUI.git'; Msg='Release CyberKeyboard-FloatingUI v1.0.0 — Mechanical Gaming RGB Touch Deck' },
-  @{ Name='VirtualDisplay';           Src="$root\VirtualDisplay";           Url='https://github.com/FuturisticSoftwares/VirtualDisplay.git';           Msg='Release VirtualDisplay v1.0.0 — FS-OS Virtual Screen Display HUD' }
+  @{ Name='VirtualDisplay';           Src="$root\VirtualDisplay";           Url='https://github.com/FuturisticSoftwares/VirtualDisplay.git';           Msg='Sync VirtualDisplay v1.1.0 — FS-OS Virtual Screen Display HUD' }
 )
 
 $stageBase = Join-Path $env:TEMP 'fs-gh-sync-stage'
