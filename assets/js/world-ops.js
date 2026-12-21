@@ -1094,35 +1094,121 @@
     const osrmProfile = navState.mode === 'walking' ? 'foot' : (navState.mode === 'cycling' ? 'cycling' : 'driving');
     const url = `https://router.project-osrm.org/route/v1/${osrmProfile}/${orig.lon},${orig.lat};${dest.lon},${dest.lat}?overview=full&geometries=geojson&steps=true`;
 
+    // Real-Time Weather & Elevation Telemetry along route (Open-Meteo Public Keyless CORS API!)
+    const midLat = (orig.lat + dest.lat) / 2;
+    const midLon = (orig.lon + dest.lon) / 2;
+    const elevLats = `${orig.lat.toFixed(4)},${midLat.toFixed(4)},${dest.lat.toFixed(4)}`;
+    const elevLons = `${orig.lon.toFixed(4)},${midLon.toFixed(4)},${dest.lon.toFixed(4)}`;
+
+    const [routeResp, elevData, weatherData] = await Promise.all([
+      fetch(url, { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetchStaticPublicJson(`https://api.open-meteo.com/v1/elevation?latitude=${elevLats}&longitude=${elevLons}`),
+      fetchStaticPublicJson(`https://api.open-meteo.com/v1/forecast?latitude=${midLat.toFixed(4)}&longitude=${midLon.toFixed(4)}&current=precipitation,rain,weather_code,wind_speed_10m`)
+    ]);
+
+    // Extract real elevation climb (meters) & live route weather condition
+    let elevClimbM = 0;
+    let destElevM = null;
+    if (elevData && Array.isArray(elevData.elevation) && elevData.elevation.length >= 3) {
+      const e0 = Number(elevData.elevation[0] || 0);
+      const e1 = Number(elevData.elevation[1] || 0);
+      const e2 = Number(elevData.elevation[2] || 0);
+      destElevM = Math.round(e2);
+      elevClimbM = Math.max(0, Math.round(Math.max(0, e1 - e0) + Math.max(0, e2 - e1)));
+    }
+    const wCur = weatherData && weatherData.current ? weatherData.current : null;
+    const rainMm = Number(wCur?.rain || wCur?.precipitation || 0);
+    const wCode = Number(wCur?.weather_code || 0);
+    const isHeavyWeather = rainMm >= 4 || wCode >= 65 || wCode >= 95;
+    const isRainWeather = !isHeavyWeather && (rainMm > 0.2 || (wCode >= 51 && wCode <= 64) || (wCode >= 80 && wCode <= 82));
+    const weatherMult = isHeavyWeather ? 1.24 : (isRainWeather ? 1.13 : 1.0);
+    const weatherLabel = isHeavyWeather ? 'STORM/HEAVY RAIN (+24%)' : (isRainWeather ? 'RAIN (+13%)' : 'CLEAR');
+
+    // Local Real-Time Hour Traffic Profile (Peak Rush vs Daytime vs Night Off-Peak)
+    const localHour = new Date().getHours();
+    const isRushHour = (localHour >= 7 && localHour <= 9) || (localHour >= 16 && localHour <= 20);
+    const isDaytime = !isRushHour && localHour >= 10 && localHour <= 15;
+    const trafficUrbanMult = isRushHour ? 1.46 : (isDaytime ? 1.28 : 1.14);
+    const trafficHighwayMult = isRushHour ? 1.24 : (isDaytime ? 1.16 : 1.10);
+    const trafficLabel = isRushHour ? 'PEAK RUSH' : (isDaytime ? 'DAY TRAFFIC' : 'OFF-PEAK');
+
     let built = null;
-    try {
-      const resp = await fetch(url, { headers: { Accept: 'application/json' } });
-      if (resp.ok) {
-        const d = await resp.json();
-        const r0 = d && Array.isArray(d.routes) ? d.routes[0] : null;
-        if (r0 && r0.geometry && Array.isArray(r0.geometry.coordinates) && r0.geometry.coordinates.length >= 2) {
-          const steps = [];
-          (r0.legs || []).forEach((leg) => {
-            (leg.steps || []).forEach((st) => steps.push(formatOsrmManeuver(st)));
-          });
-          // Adjust motorcycle slightly faster than car in urban traffic
-          const durScale = navState.mode === 'moto' ? 0.84 : 1.0;
-          const durS = Math.round(Number(r0.duration || 0) * durScale);
-          const distM = Math.round(Number(r0.distance || 0));
-          const eta = formatDurationEta(durS);
-          built = {
-            kind: 'REAL ROAD ROUTE (OSRM)',
-            distanceM: distM,
-            durationS: durS,
-            remainingMeters: distM,
-            remainingSeconds: durS,
-            etaText: eta.full,
-            coords: r0.geometry.coordinates,
-            steps
-          };
-        }
+    const r0 = routeResp && Array.isArray(routeResp.routes) ? routeResp.routes[0] : null;
+    if (r0 && r0.geometry && Array.isArray(r0.geometry.coordinates) && r0.geometry.coordinates.length >= 2) {
+      const steps = [];
+      let realDurS = 0;
+      const expresswayRe = /\b(expressway|nlex|slex|sctex|tplex|skyway|calax|cavitex|star toll|motorway|freeway|interstate|autobahn|turnpike|highway|e1|e2|e3|ah26)\b/i;
+
+      (r0.legs || []).forEach((leg) => {
+        (leg.steps || []).forEach((st) => {
+          const formatted = formatOsrmManeuver(st);
+          steps.push(formatted);
+          const sDist = Number(st?.distance || 0);
+          const sDur = Number(st?.duration || 0);
+          const roadText = `${st?.name || ''} ${st?.ref || ''}`;
+          const isExpressway = expresswayRe.test(roadText) || (sDist > 3500 && sDur > 0 && (sDist / sDur) > 20);
+          const mType = String(st?.maneuver?.type || '');
+
+          if (navState.mode === 'walking') {
+            realDurS += Math.max(sDur, sDist / 1.25); // ~4.5 km/h realistic walk speed
+          } else if (navState.mode === 'cycling') {
+            realDurS += Math.max(sDur * 1.15, sDist / 4.4); // ~15.8 km/h realistic cycling pace
+          } else {
+            // Driving / Motorcycle realistic per-segment adjustment (fixes OSRM free-flow optimism!)
+            const baseSeg = isExpressway
+              ? Math.max(sDur * trafficHighwayMult, sDist / 21.5) // real-world expressway avg <= 77 km/h incl. tollgates/slowdowns
+              : Math.max(sDur * trafficUrbanMult, sDist / 11.2);  // real-world urban/provincial road avg <= 40 km/h
+            const modeAdj = navState.mode === 'moto' ? (isExpressway ? 1.06 : 0.86) : 1.0;
+            // Realistic signal/intersection wait time for actual turns & roundabouts
+            const junctionDelayS = (mType === 'turn' || mType === 'roundabout' || mType === 'rotary' || mType === 'fork' || mType === 'end of road')
+              ? (isRushHour ? 26 : (isDaytime ? 18 : 11))
+              : 0;
+            realDurS += (baseSeg * modeAdj) + junctionDelayS;
+          }
+        });
+      });
+
+      const distM = Math.round(Number(r0.distance || 0));
+      const freeFlowS = Math.round(Number(r0.duration || 0));
+
+      // Real Elevation Climb Penalty (e.g., Manila -> Baguio +1,500m mountain switchbacks!)
+      let climbPenaltyS = 0;
+      if (elevClimbM >= 150) {
+        if (navState.mode === 'walking') climbPenaltyS = Math.round((elevClimbM / 100) * 600); // Naismith's Rule (+10m / 100m)
+        else if (navState.mode === 'cycling') climbPenaltyS = Math.round((elevClimbM / 100) * 480);
+        else climbPenaltyS = Math.round((elevClimbM / 100) * 145); // ~2.4 min extra per 100m mountain climb (+36m for Baguio!)
       }
-    } catch (_e) { /* geodesic fallback below */ }
+
+      // Add realistic rest/toll plaza overhead on long inter-city drives (> 120 km)
+      const tollAndRestS = (navState.mode === 'driving' || navState.mode === 'moto') && distM > 120000
+        ? Math.round((distM / 100000) * 480)
+        : 0;
+
+      const durS = Math.max(
+        Math.round(freeFlowS * (navState.mode === 'walking' ? 1.05 : 1.16)),
+        Math.round((realDurS + climbPenaltyS + tollAndRestS) * weatherMult)
+      );
+      const eta = formatDurationEta(durS);
+      const freeFlowEta = formatDurationEta(freeFlowS).durStr;
+      const factorParts = [
+        `TRAFFIC: ${trafficLabel}`,
+        elevClimbM >= 150 ? `CLIMB: +${elevClimbM}m${destElevM !== null ? ` (DEST ${destElevM}m)` : ''}` : '',
+        `WX: ${weatherLabel}`,
+        `${steps.length} TURNS`,
+        `OSRM BASE: ${freeFlowEta}`
+      ].filter(Boolean);
+
+      built = {
+        kind: `REAL-TIME CALIBRATED ROAD ROUTE (${factorParts.join(' • ')})`,
+        distanceM: distM,
+        durationS: durS,
+        remainingMeters: distM,
+        remainingSeconds: durS,
+        etaText: eta.full,
+        coords: r0.geometry.coordinates,
+        steps
+      };
+    }
 
     if (!built) {
       const km = computeGreatCircleKm(orig.lon, orig.lat, dest.lon, dest.lat);
