@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>CyberDeckOS PROFESSIONAL — Next-Gen Cyber Security, OSINT &amp; Agentic AI OS | FuturisticSoftwares</title>
+  <meta name="description" content="Explore CyberDeckOS PROFESSIONAL by FuturisticSoftwares (Cabin Castle / Team White Hat): next-gen OSINT, cybersecurity, developer, IoT, local AI, and gaming operating system with 4K themes, CyberBrowser, CyberConky, and Steam support.">
+  <meta name="author" content="Cabin Castle — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/cyberdeckos.html">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CyberDeckOS PROFESSIONAL — The Future Operating System for Cyber Security &amp; OSINT">
+  <meta property="og:description" content="Built by FuturisticSoftwares: 4GB RAM optimized, Kali/Parrot/Arch-class security tools, CyberBrowser v2.1, CyberConky HUD, CyberWorld 3D, CyberCloud9, Public CCTV, Chromium, Steam &amp; 1-Click GitHub Updates.">
+  <meta property="og:url" content="https://futuristicsoftwares.github.io/cyberdeckos.html">
+  <meta property="og:image" content="https://futuristicsoftwares.github.io/assets/store-assets/cyberdeckos-store-card.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/hud.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/universal-devices.css">
+  <link rel="stylesheet" href="assets/css/hud-widgets.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to CyberDeckOS showcase</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">CYBERDECKOS // v2.0.0 READY</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="index.html">
+        <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="cyberdeckos.html" aria-current="page"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <!-- Hero Banner -->
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-banner__box">
+          <div class="hud-eyebrow" data-kinetic>Sector 06 // Next-Generation Cyber Security, OSINT &amp; Agentic AI Operating System</div>
+          <h1><span data-kinetic>CyberDeckOS</span> <span class="text-prism" data-kinetic>PROFESSIONAL v2.0</span></h1>
+          <p class="hud-section-desc">
+            Engineered from the ground up by <strong>FuturisticSoftwares (Cabin Castle / Team White Hat)</strong> to be
+            the operating system operators, developers, ethical hackers, and creators choose for the future — uniting
+            <strong>4 GB RAM speed</strong>, <strong>Kali / Parrot / Arch-class security tools</strong>,
+            <strong>local-first Agentic AI</strong>, <strong>native Steam gaming</strong>, and a razor-sharp
+            <strong>holographic HUD desktop</strong> with zero telemetry and 100% Terms-of-Service compliance.
+          </p>
+          <div class="hud-btn-row mt-md">
+            <a class="hud-btn hud-btn--primary" href="https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest" target="_blank" rel="noopener noreferrer">Download Latest CyberDeckOS v2.0.0 ISO</a>
+            <a class="hud-btn hud-btn--ghost" href="https://github.com/FuturisticSoftwares/CyberDeckOS" target="_blank" rel="noopener noreferrer">Inspect Source on GitHub</a>
+            <a class="hud-btn hud-btn--ghost" href="#install-guide">VirtualBox &amp; PC Install Guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What CyberDeckOS Is & Why Security Experts Choose It -->
+    <section class="section" aria-labelledby="why-heading">
+      <div class="container">
+        <div class="hud-section-head">
+          <div>
+            <div class="hud-eyebrow">Mission Briefing // Clear Architecture</div>
+            <h2 id="why-heading">What Is CyberDeckOS &amp; Why Cyber Security Experts Use It</h2>
+            <p class="hud-section-desc">
+              No guesswork or bloated legacy setups. CyberDeckOS delivers a clean, hardened, boot-and-work workstation
+              pre-tuned for <strong>1920×1080 Full HD</strong>, auto-detected hardware drivers &amp; PipeWire audio,
+              and instant live updates directly from official FuturisticSoftwares GitHub repositories.
+            </p>
+          </div>
+          <span class="hud-tag hud-tag--emerald">4 GB RAM • ZERO BLOAT • TOS COMPLIANT</span>
+        </div>
+
+        <div class="grid-3">
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>01 // DEFENSIVE &amp; OSINT COMMAND</span><span class="hud-tag hud-tag--accent">EXPERT GRADE</span></div>
+            <h3 class="mt-sm">Built for Real Investigations</h3>
+            <p>Combines <strong>CyberWorld 3D</strong>, <strong>CyberCloud9</strong>, <strong>CyberDeck-PUBLIC-CCTV</strong>, <strong>SHOW-INFO</strong>, and curated network/web audit binaries into one clean <strong>CyberDeckOS-Tools</strong> application menu — all strictly compliant with platform Terms of Service and data privacy laws.</p>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>02 // SPEED &amp; AGENTIC AI</span><span class="hud-tag hud-tag--emerald">60% ZRAM TURBO</span></div>
+            <h3 class="mt-sm">Fast on 4 GB RAM &amp; Modern Rigs</h3>
+            <p>Disables background disk-thrashing indexers, runs `zstd` ZRAM memory compression, masks slow boot timers, and ships with <strong>Local-First Agentic AI</strong> (Ollama loopback integration) so you can analyze logs, code, and pages with zero cloud leaks.</p>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>03 // WORK, CREATE &amp; PLAY</span><span class="hud-tag hud-tag--accent">STEAM + DEV + IOT</span></div>
+            <h3 class="mt-sm">One OS for Every Mission</h3>
+            <p>Includes <strong>Python 3</strong>, <strong>Node.js/NPM</strong>, <strong>Go</strong>, <strong>Git</strong>, <strong>Arduino/ESP32 IoT serial permissions</strong>, <strong>CyberBrowser v2.1</strong>, <strong>Chromium</strong>, <strong>VirtualDisplay</strong>, <strong>CyberKeyboard RGB</strong>, and native <strong>Linux Steam</strong> gaming readiness.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Built-In Tools & Kali / Parrot / Arch Class Comparison -->
+    <section class="section" aria-labelledby="tools-heading">
+      <div class="container">
+        <div class="hud-section-head">
+          <div>
+            <div class="hud-eyebrow">CyberDeckOS-Tools // Curated Suite</div>
+            <h2 id="tools-heading">Pre-Installed Security, OSINT &amp; Custom FuturisticSoftwares Applications</h2>
+            <p class="hud-section-desc">
+              Organized cleanly inside the dedicated <strong>CyberDeckOS-Tools</strong> application menu alongside
+              industry-standard tools trusted across Kali Linux, Parrot Security OS, and Arch Linux.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>SIGNATURE CYBERDECK APPS</span><span class="hud-tag hud-tag--emerald">EXCLUSIVE</span></div>
+            <ul class="hud-list mt-sm">
+              <li><strong>CyberBrowser v2.1</strong> — Custom PyQt6 HUD browser, Bing default search, Privacy Shield, Ghost Tabs, WebRadio, SHOW-INFO, Local AI &amp; 1-Click Update</li>
+              <li><strong>CyberConky v2.0</strong> — Collapsible right-edge HUD with Animated Analog/Digital Clock, Crypto &amp; Forex ticker, Meshtastic/MeshCore/GPS, VPN &amp; Floating WebRadio</li>
+              <li><strong>CyberWorld 3D</strong> — Interactive 3D Earth, 322 Orbital Satellites &amp; Threat Map gated by <code>login admin &lt;user&gt;</code></li>
+              <li><strong>CyberCloud9</strong> — Defensive network topology mapper &amp; 38-point IP intelligence suite</li>
+              <li><strong>CyberDeck-PUBLIC-CCTV</strong> — Legal open government DOT &amp; municipal live traffic cameras</li>
+              <li><strong>VirtualDisplay &amp; CyberKeyboard RGB</strong> — Standalone Virtual Screen HUD &amp; Mechanical RGB Floating Keyboard</li>
+            </ul>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>SECURITY, OSINT &amp; PRIVACY</span><span class="hud-tag hud-tag--accent">KALI / PARROT CLASS</span></div>
+            <ul class="hud-list mt-sm">
+              <li><strong>Network &amp; Packet Analysis:</strong> <code>nmap</code>, <code>tshark</code>, <code>tcpdump</code>, <code>netcat-openbsd</code>, <code>socat</code>, <code>mtr</code>, <code>traceroute</code></li>
+              <li><strong>Web &amp; OSINT Recon:</strong> <code>ffuf</code>, <code>gobuster</code>, <code>nikto</code>, <code>whatweb</code>, <code>sherlock</code>, <code>dnsrecon</code>, <code>whois</code>, <code>exiftool</code>, <code>bind9-dnsutils</code></li>
+              <li><strong>Defense &amp; Hardening:</strong> <code>ufw</code> (default-deny), <code>fail2ban</code>, <code>firejail</code>, <code>apparmor</code>, <code>lynis</code></li>
+              <li><strong>Privacy Tunnels:</strong> <code>WireGuard</code>, <code>OpenVPN</code>, <code>Tor</code>, <code>proxychains4</code>, <code>macchanger</code></li>
+              <li><strong>Dual Browsers:</strong> Custom <strong>CyberBrowser v2.1</strong> + built-in <strong>Chromium</strong> with WebRadio Extension ready</li>
+            </ul>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>DEV, IOT, AUDIO, DRIVERS &amp; GAMING</span><span class="hud-tag hud-tag--emerald">FULL STACK</span></div>
+            <ul class="hud-list mt-sm">
+              <li><strong>Runtimes:</strong> Python 3 + PyQt6 + NetworkX, Node.js &amp; NPM, Go, Git, GCC/Build-Essential</li>
+              <li><strong>IoT / Boards:</strong> Pre-configured Arduino, ESP32, CP210x, CH340, FTDI, RP2040 udev rules + <code>picocom</code></li>
+              <li><strong>Auto Hardware &amp; Audio:</strong> Automatic hardware/firmware probe (`pciutils`, `usbutils`, Mesa OpenGL/Vulkan) + PipeWire/ALSA auto-unmuted audio</li>
+              <li><strong>Gaming Ready:</strong> Native Linux <strong>Steam</strong> launcher &amp; 32-bit/Mesa gaming graphics libraries pre-wired</li>
+              <li><strong>1-Click Universal Update:</strong> Pulls every app, HUD, theme, icon, cursor &amp; OS security patch live from GitHub</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Version-by-Version Release Timeline (LATEST-ONLY Downloadable!) -->
+    <section class="section" aria-labelledby="versions-heading">
+      <div class="container">
+        <div class="hud-section-head">
+          <div>
+            <div class="hud-eyebrow">Build Chronology // Strict Latest-Only Release Policy</div>
+            <h2 id="versions-heading">Version-by-Version Progress &amp; Official Download</h2>
+            <p class="hud-section-desc">
+              To ensure every user receives the latest security hardening, auto-detected drivers, and verified checksums,
+              <strong>only the latest release is available for download</strong>. Previous milestones remain archived for
+              engineering transparency only.
+            </p>
+          </div>
+          <span class="hud-tag hud-tag--emerald">LATEST-ONLY DOWNLOAD ENFORCED</span>
+        </div>
+
+        <div class="grid-2">
+          <article class="hud-panel hud-panel--prism">
+            <div class="hud-panel__bar">
+              <span>v2.0.0 (CURRENT LATEST RELEASE)</span>
+              <span class="hud-tag hud-tag--emerald">DOWNLOAD ACTIVE</span>
+            </div>
+            <h3 class="mt-sm">CyberDeckOS PROFESSIONAL v2.0.0 — Apex HUD &amp; Full Suite</h3>
+            <p>Auto-1920×1080 Full HD display lock, auto-detected drivers &amp; PipeWire audio, collapsible <strong>CyberConky v2.0</strong> (Animated Analog/Digital Clock, Crypto/Forex, Meshtastic/MeshCore/GPS, Floating WebRadio), <strong>CyberBrowser v2.1</strong> (Bing default + Rewards partner link + WebRadio + zero DevTools lockout), built-in <strong>Chromium</strong>, <strong>CyberCloud9</strong>, <strong>CyberDeck-PUBLIC-CCTV</strong>, <strong>CyberDeckOS-PlasmaStyle</strong>, <strong>8 Color Schemes</strong>, <strong>Animated SplashScreen</strong>, <strong>CyberDeckOS-Tools</strong> categorized menu, left-sorted HUD desktop icons, and Linux <strong>Steam</strong> support.</p>
+            <div class="hud-btn-row mt-sm">
+              <a class="hud-btn hud-btn--primary" href="https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest" target="_blank" rel="noopener noreferrer">Download Latest ISO (v2.0.0)</a>
+              <a class="hud-btn hud-btn--ghost" href="https://github.com/FuturisticSoftwares/CyberDeckOS" target="_blank" rel="noopener noreferrer">Verify SHA-256 &amp; Repo</a>
+            </div>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>v1.1.1 — Obsidian-Glass Conky &amp; Universal Updater</span><span class="hud-tag">ARCHIVED • NOT DOWNLOADABLE</span></div>
+            <p class="mt-sm mb-0">Introduced the universal 1-click GitHub sync engine (`cyberdeck-update all`), redesigned ARGB Conky glass telemetry, and expanded multi-repo ecosystem integration. <em>Superseded by v2.0.0.</em></p>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>v1.1.0 — Custom BIOS/UEFI UI, Animated Cursor &amp; Speed Boost</span><span class="hud-tag">ARCHIVED • NOT DOWNLOADABLE</span></div>
+            <p class="mt-sm mb-0">Removed all visible upstream distro labels, introduced custom CyberDeckOS BIOS/UEFI graphical boot menus, 8-frame animated <code>CyberDeck-Cursor</code>, locked 38-icon <code>CyberDeck-HUD</code> across 6 themes, Baloo disabled, and `whitehat / admin` auto-login. <em>Superseded by v2.0.0.</em></p>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>v1.0.0 — Genesis Hybrid Live ISO &amp; CyberBrowser v1</span><span class="hud-tag">ARCHIVED • NOT DOWNLOADABLE</span></div>
+            <p class="mt-sm mb-0">First bootable BIOS + UEFI hybrid `zstd` SquashFS release (`1.49 GiB`) with lean KDE Plasma 6, standalone PyQt6 CyberBrowser, bundled WORLD 3D Earth, `WHITEHATDEV` terminal banner, and WSL2 `\\wsl.localhost\CyberDeckOS` BuildLab. <em>Superseded by v2.0.0.</em></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4K Wallpapers & Built-In Themes Showcase -->
+    <section class="section" aria-labelledby="themes-heading">
+      <div class="container">
+        <div class="hud-section-head">
+          <div>
+            <div class="hud-eyebrow">Visual Identity // Locked CyberDeck-HUD Icons &amp; 8 Color Schemes</div>
+            <h2 id="themes-heading">Built-In 4K Wallpapers, Animated Splash &amp; Theme Collection</h2>
+            <p class="hud-section-desc">
+              Switch effortlessly between <strong>8 custom KDE Plasma 6 color schemes</strong>,
+              <strong>CyberDeckOS-PlasmaStyle</strong>, and <strong>6 generated 4K wallpapers</strong> via
+              <code>cyberdeck-theme</code> — while your custom <strong>CyberDeck-HUD</strong> application icons,
+              Kickoff emblem, and animated <strong>CyberDeck-Cursor</strong> stay locked automatically.
+            </p>
+          </div>
+          <span class="hud-tag hud-tag--accent">6 4K WALLPAPERS + 8 COLOR SCHEMES</span>
+        </div>
+
+        <div class="grid-3">
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>THEME 01 // DEFAULT</span><span class="hud-tag hud-tag--emerald">CRYO CYAN</span></div>
+            <div class="store-demo-media-wrap mt-sm"><img class="store-demo-img" src="assets/image-assets/cyberdeck-wallpapers/cyberdeck-cryo-earth.jpg" alt="CyberDeckOS Cryo Cyan 3D Earth Wallpaper" loading="lazy"></div>
+            <h3 class="mt-sm">Cryo Cyan Orbital Earth</h3>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>THEME 02</span><span class="hud-tag hud-tag--emerald">EMERALD MATRIX</span></div>
+            <div class="store-demo-media-wrap mt-sm"><img class="store-demo-img" src="assets/image-assets/cyberdeck-wallpapers/cyberdeck-emerald-matrix.jpg" alt="CyberDeckOS Emerald Matrix Radar Wallpaper" loading="lazy"></div>
+            <h3 class="mt-sm">Emerald Matrix Radar</h3>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>THEME 03</span><span class="hud-tag hud-tag--accent">ULTRAVIOLET</span></div>
+            <div class="store-demo-media-wrap mt-sm"><img class="store-demo-img" src="assets/image-assets/cyberdeck-wallpapers/cyberdeck-crimson-ultraviolet.jpg" alt="CyberDeckOS Ultraviolet Neural Core Wallpaper" loading="lazy"></div>
+            <h3 class="mt-sm">Ultraviolet Neural Core</h3>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>THEME 04</span><span class="hud-tag hud-tag--accent">OBSIDIAN GOLD</span></div>
+            <div class="store-demo-media-wrap mt-sm"><img class="store-demo-img" src="assets/image-assets/cyberdeck-wallpapers/cyberdeck-obsidian-gold.jpg" alt="CyberDeckOS Obsidian Gold Stealth Wallpaper" loading="lazy"></div>
+            <h3 class="mt-sm">Obsidian Gold Stealth</h3>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>THEME 05</span><span class="hud-tag hud-tag--accent">CYBER CRIMSON</span></div>
+            <div class="store-demo-media-wrap mt-sm"><img class="store-demo-img" src="assets/image-assets/cyberdeck-wallpapers/cyberdeck-cyber-crimson.jpg" alt="CyberDeckOS Cyber Crimson Planetary Horizon Wallpaper" loading="lazy"></div>
+            <h3 class="mt-sm">Cyber Crimson Horizon</h3>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>THEME 06 // DAYLIGHT LAB</span><span class="hud-tag hud-tag--emerald">TITANIUM LIGHT</span></div>
+            <div class="store-demo-media-wrap mt-sm"><img class="store-demo-img" src="assets/image-assets/cyberdeck-wallpapers/cyberdeck-titanium-light.jpg" alt="CyberDeckOS Titanium Daylight Lab Wallpaper" loading="lazy"></div>
+            <h3 class="mt-sm">Titanium Daylight Lab</h3>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Usage & Installation Guide -->
+    <section id="install-guide" class="section" aria-labelledby="install-heading">
+      <div class="container">
+        <div class="hud-section-head">
+          <div>
+            <div class="hud-eyebrow">Deployment &amp; Usage Manual</div>
+            <h2 id="install-heading">How to Install &amp; Run CyberDeckOS on PC or VirtualBox</h2>
+          </div>
+          <span class="hud-tag hud-tag--emerald">BIOS + UEFI HYBRID • 1920×1080 AUTO</span>
+        </div>
+
+        <div class="grid-3">
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>01 // VIRTUALBOX / VM SETUP</span><span class="hud-tag hud-tag--accent">RECOMMENDED TEST</span></div>
+            <ol class="hud-list mt-sm">
+              <li>Create a new <strong>Linux (64-bit)</strong> VM in Oracle VirtualBox and check <strong>Skip Unattended Installation</strong>.</li>
+              <li>Allocate <strong>4096 MB RAM</strong> (minimum), <strong>2+ CPUs</strong>, <strong>128 MB VMSVGA</strong> display, <strong>Enable EFI</strong>, <strong>NAT</strong> network, and a <strong>25 GB VDI</strong>.</li>
+              <li>Attach <code>CyberDeckOS.iso</code>, start the VM, and press <strong>Enter</strong> at the custom CyberDeckOS boot splash.</li>
+              <li>Desktop auto-logs in at <strong>1920×1080</strong> (manual login: <code>whitehat</code> / <code>admin</code>).</li>
+            </ol>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>02 // BARE-METAL PC / USB INSTALL</span><span class="hud-tag hud-tag--emerald">FULL WORKSTATION</span></div>
+            <ol class="hud-list mt-sm">
+              <li>Verify the downloaded ISO against its official <code>CyberDeckOS.iso.sha256</code> hash.</li>
+              <li>Flash onto an 8 GB+ USB drive using Rufus (DD mode), BalenaEtcher, or Ventoy.</li>
+              <li>Boot your Intel or AMD Ryzen PC from USB (both UEFI and Legacy BIOS supported).</li>
+              <li>Test live or double-click <strong>Install CyberDeckOS</strong> on the left desktop column to install permanently via Calamares.</li>
+            </ol>
+          </article>
+
+          <article class="hud-panel">
+            <div class="hud-panel__bar"><span>03 // ESSENTIAL OPERATOR COMMANDS</span><span class="hud-tag hud-tag--accent">QUICK USAGE</span></div>
+            <ul class="hud-list mt-sm">
+              <li><code>cyberdeck-update all</code> — 1-click update of all CyberDeckOS apps, CyberConky, themes &amp; packages from GitHub</li>
+              <li><code>cyberdeck-theme</code> — Switch across all 8 color schemes &amp; 6 4K wallpapers (icons stay locked)</li>
+              <li><code>cyberbrowser</code> / <code>chromium</code> — Launch CyberBrowser v2.1 or built-in Chromium</li>
+              <li><code>cyberdeck-world</code> — Open TerminalDeck &amp; type <code>login admin &lt;your-username&gt;</code> to unlock CyberWorld 3D</li>
+              <li><code>cybercloud9</code> / <code>cyberdeck-cctv</code> — Launch CyberCloud9 Suite or Public CCTV Monitor</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container hud-footer__inner">
+      <div>
+        <strong>FuturisticSoftwares</strong> // CyberDeckOS PROFESSIONAL • Owned by Cabin Castle • Team White Hat
+      </div>
+      <div class="hud-footer__links">
+        <a href="index.html">Command Deck</a>
+        <a href="store.html">Store</a>
+        <a href="security.html">Security</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/data/site-config.js" defer></script>
+  <script src="assets/data/cms-published.js" defer></script>
+  <script src="assets/js/security-core.js" defer></script>
+  <script src="assets/js/source-guard.js" defer></script>
+  <script src="assets/js/holo-engine.js" defer></script>
+  <script src="assets/js/kinetic-text.js" defer></script>
+  <script src="assets/js/hud-shell.js" defer></script>
+</body>
+</html>

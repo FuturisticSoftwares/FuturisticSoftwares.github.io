@@ -26,7 +26,7 @@ $AllPublicFiles = Get-ChildItem -Path $Root -Recurse -File | Where-Object {
   $_.FullName -notmatch '\\backend\\data\\' -and
   $_.FullName -notmatch '\\assets\\vendor\\' -and
   $_.FullName -notmatch '\\WEB-DOMAIN-HOSTING-PACKAGE\\' -and
-  $_.FullName -notmatch '\\(CyberDeckOS|CyberBrowser|CyberCloud9|TerminalDeck|TerminalDeck-WebUI|TerminalDeck-Python|VirtualDisplay|CyberKeyboard|CyberKeyboard-FloatingUI)\\'
+  $_.FullName -notmatch '\\(CyberDeckOS|CyberBrowser|CyberCloud9|CyberConky|CyberDeckOS-PlasmaStyle|CyberDeckOS-ColorScheme|CyberDeckOS-SplashScreen|CyberDeck-PUBLIC-CCTV|TerminalDeck|TerminalDeck-WebUI|TerminalDeck-Python|VirtualDisplay|CyberKeyboard|CyberKeyboard-FloatingUI)\\'
 }
 
 foreach ($file in $AllPublicFiles) {
