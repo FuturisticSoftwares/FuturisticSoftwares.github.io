@@ -17,9 +17,35 @@
   <link rel="stylesheet" href="/assets/css/components.css">
   <link rel="stylesheet" href="/assets/css/pages.css">
   <link rel="stylesheet" href="/assets/css/universal-devices.css">
+  <link rel="stylesheet" href="/assets/css/hud-widgets.css">
 </head>
 <body>
   <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="/index.html">
+        <img class="hud-brand__logo" src="/assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="/index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="/gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="/store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="/security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="/about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="/cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
 
   <main class="site-main">
     <section class="section">
@@ -38,6 +64,7 @@
             <a href="/index.html" class="hud-btn hud-btn--primary">Return to Command Deck</a>
             <a href="/gallery.html" class="hud-btn">Open Crafts Gallery</a>
             <a href="/store.html" class="hud-btn hud-btn--ghost">Visit Store Hub</a>
+            <a href="/cyberdeckos.html" class="hud-btn hud-btn--ghost">Explore CyberDeckOS</a>
           </div>
         </article>
       </div>
@@ -47,8 +74,10 @@
   <script src="/assets/data/site-config.js" defer></script>
   <script src="/assets/data/cms-published.js" defer></script>
   <script src="/assets/js/security-core.js" defer></script>
+  <script src="/assets/js/source-guard.js" defer></script>
   <script src="/assets/js/holo-engine.js" defer></script>
   <script src="/assets/js/hud-shell.js" defer></script>
   <script src="/assets/js/kinetic-text.js" defer></script>
+  <script src="/assets/js/network-telemetry.js" defer></script>
 </body>
 </html>
