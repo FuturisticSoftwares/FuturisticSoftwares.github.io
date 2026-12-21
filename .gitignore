@@ -54,9 +54,10 @@ passwords.*
 users-export.*
 
 # --- Backend Admin Security Vault & Private CMS Drafts Database ---
-# NEVER commit admin hashes, TOTP secrets, audit logs, or private drafts!
+# NEVER commit admin hashes, TOTP secrets, audit logs, local admin guides, or private drafts!
 backend/.vault/
 backend/data/
+HOW-TO-UPDATE-AND-PUBLISH-CMS.md
 
 # --- Local Separated Backups & Standalone Web-Hosting Bundle ---
 # Kept strictly on your local machine so old backups & duplicate bundles are
