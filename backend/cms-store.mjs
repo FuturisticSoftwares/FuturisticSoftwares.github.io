@@ -225,28 +225,28 @@ const DEFAULT_SITE_CONTENT = {
 };
 
 const DEFAULT_CYBERDECK_PAGE = {
-  topbarTag: 'CYBERDECKOS // v2.0.1 APEX TURBO',
+  topbarTag: 'CYBERDECKOS // v2.1.0 APEX ULTIMATE',
   hero: {
     eyebrow: 'Sector 06 // Next-Generation Cyber Security, OSINT & Agentic AI Operating System',
     headline: 'CyberDeckOS',
-    headlineAccent: 'PROFESSIONAL v2.0.1',
+    headlineAccent: 'PROFESSIONAL v2.1.0',
     description:
-      'Engineered from the ground up by FuturisticSoftwares (Cabin Castle / Team White Hat) to be the operating system operators, developers, ethical hackers, and creators choose for the future — uniting 4 GB RAM speed, Kali / Parrot / Arch-class security tools, zero-trust kernel hardening, auto-detected PipeWire audio & hardware drivers, local-first Agentic AI, native Steam gaming, and a razor-sharp holographic HUD desktop.',
+      'Engineered from the ground up by FuturisticSoftwares (Cabin Castle / Team White Hat) to be the operating system operators, developers, ethical hackers, and creators choose for the future — uniting 4 GB RAM speed, Kali / Parrot / Arch / Kodachi-class white-hat tools, LibreOffice, Arduino/IoT, Steam & Minecraft/Luanti gaming, zero-trust kernel hardening, auto-detected PipeWire audio, 16 themes + 10 wallpapers (incl. custom Sleep/Lock), SmartWatch CyberConky v2.3, standalone Floating RGB CyberKeyboard, and a razor-sharp holographic HUD desktop.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
-    downloadLabel: 'Download Latest CyberDeckOS v2.0.1 ISO',
+    downloadLabel: 'Download Latest CyberDeckOS v2.1.0 ISO',
     repoUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
     repoLabel: 'Inspect Source on GitHub',
     guideLabel: 'VirtualBox & PC Install Guide'
   },
   latestRelease: {
-    version: 'v2.0.1',
-    codename: 'Apex Turbo',
-    sizeLabel: '1.93 GiB (2,070,216,704 bytes) • Hybrid BIOS + UEFI (amd64)',
-    sha256: 'a28f78d342c2c0d07a7c65c3695a255633b9b103be04137c551ebe6e292e681e',
+    version: 'v2.1.0',
+    codename: 'Apex Ultimate',
+    sizeLabel: '2.50 GiB (2,684,354,560 bytes) • Hybrid BIOS + UEFI (amd64)',
+    sha256: '2131c9311fff13072b31364697bacadc7024513c4fa5e6ef3f74e6bbaaf3dc5f',
     summary:
-      'Auto-right-docked & draggable CyberConky v2.1 with ultra-compact 24×24 HUD buttons & Floating WebRadio, full auto-detected PipeWire/PulseAudio/WirePlumber/KDE-Audio stack (YouTube & media ready!), LZ4 ZRAM + EarlyOOM + VirtualBox guest smoothness, auto 1920×1080 Full HD, Chromium + WebRadio, native Linux Steam, CyberBrowser v2.1, CyberCloud9, Public CCTV, 8 Color Schemes, Animated SplashScreen, locked CyberDeck-HUD icons, and hardened kernel security.',
+      'Complete Apex Ultimate edition: PipeWire/WirePlumber/dbus-user-session audio reliability fix, always-transparent CyberConky v2.3 with top-bar mini buttons & 6 SmartWatch OS clock faces, standalone native PyQt6 Floating RGB CyberKeyboard (xdotool), cleaned CyberBrowser v2.2 with HUD SVG icon, auto-starting CyberWorld 3D (Landmarks, GPS Voice Navigator, Live Share & Website HQ/DC Locator), 16 Themes + 10 Wallpapers + dedicated Sleep/Lock/SDDM Wallpaper (ZERO Debian branding), LibreOffice, Arduino/IoT, Steam, Luanti/Minecraft, Anonsurf, Burp Suite & full Kali/Parrot SecOps suite.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
-    downloadLabel: 'Download Latest ISO (v2.0.1)',
+    downloadLabel: 'Download Latest ISO (v2.1.0)',
     verifyUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
     verifyLabel: 'Verify SHA-256 & Repo'
   },
@@ -304,12 +304,20 @@ const DEFAULT_CYBERDECK_PAGE = {
   },
   versions: [
     {
-      version: 'v2.0.1',
-      title: 'Apex Turbo — Auto Audio Drivers, Right-Docked Draggable CyberConky v2.1 & Speed Boost',
+      version: 'v2.1.0',
+      title: 'Apex Ultimate — SmartWatch CyberConky v2.3, Standalone RGB Keyboard, 16 Themes/10 Wallpapers, Steam, LibreOffice, Arduino, Minecraft & Full SecOps',
       status: 'LATEST • DOWNLOAD ACTIVE',
       isLatest: true,
       summary:
-        'Full PipeWire/PulseAudio/WirePlumber/KDE-Audio + auto PCI/USB audio driver probe (YouTube & media sound out of the box), auto-right-docked draggable CyberConky v2.1 with ultra-compact 24×24 mini buttons, Plasma X11 + VirtualBox guest smoothness, LZ4 ZRAM + EarlyOOM, hardened kernel sysctl, and clean left-column desktop icon layout.'
+        'Full PipeWire/WirePlumber/dbus-user-session audio reliability fix, always-transparent CyberConky v2.3 with 6 SmartWatch OS clock faces, standalone native PyQt6 Floating RGB CyberKeyboard, cleaned CyberBrowser v2.2 with HUD SVG icon, auto-starting CyberWorld 3D, 16 Themes + 10 Wallpapers + dedicated Sleep/Lock/SDDM wallpaper (ZERO Debian wallpapers), LibreOffice, Arduino/IoT, Steam, Luanti/Minecraft, Anonsurf, Burp Suite, Nmap, SQLMap & full Kali/Parrot SecOps suite.'
+    },
+    {
+      version: 'v2.0.1',
+      title: 'Apex Turbo — Auto Audio Drivers, Right-Docked Draggable CyberConky v2.1 & Speed Boost',
+      status: 'ARCHIVED • NOT DOWNLOADABLE',
+      isLatest: false,
+      summary:
+        'Full PipeWire/PulseAudio/WirePlumber/KDE-Audio + auto PCI/USB audio driver probe, right-docked draggable CyberConky v2.1, Plasma X11 + VirtualBox guest smoothness, LZ4 ZRAM + EarlyOOM, hardened kernel sysctl, and clean left-column desktop icon layout. Superseded by v2.1.0.'
     },
     {
       version: 'v2.0.0',
@@ -342,7 +350,11 @@ const DEFAULT_CYBERDECK_PAGE = {
     { badge: 'THEME 03', tag: 'ULTRAVIOLET', title: 'Ultraviolet Neural Core', image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-crimson-ultraviolet.jpg' },
     { badge: 'THEME 04', tag: 'OBSIDIAN GOLD', title: 'Obsidian Gold Stealth', image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-obsidian-gold.jpg' },
     { badge: 'THEME 05', tag: 'CYBER CRIMSON', title: 'Cyber Crimson Horizon', image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cyber-crimson.jpg' },
-    { badge: 'THEME 06 // DAYLIGHT LAB', tag: 'TITANIUM LIGHT', title: 'Titanium Daylight Lab', image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-titanium-light.jpg' }
+    { badge: 'THEME 06 // DAYLIGHT LAB', tag: 'TITANIUM LIGHT', title: 'Titanium Daylight Lab', image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-titanium-light.jpg' },
+    { badge: 'THEME 07 // NEW', tag: 'NEON TOKYO', title: 'Neon Tokyo Cyber Horizon', image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-neon-tokyo.jpg' },
+    { badge: 'THEME 08 // NEW', tag: 'COBALT ORBITAL', title: 'Cobalt Orbital Station', image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cobalt-orbital.jpg' },
+    { badge: 'THEME 09 // NEW', tag: 'SOLAR AMBER', title: 'Solar Amber Tactical Horizon', image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-solar-amber.jpg' },
+    { badge: 'SLEEP / LOCK / SDDM', tag: 'ORBITAL SHIELD', title: 'Custom Lock & Sleep Screen Shield', image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-lockscreen-sleep.jpg' }
   ],
   installGuide: {
     vmSteps: [
@@ -358,12 +370,12 @@ const DEFAULT_CYBERDECK_PAGE = {
       'Test live or double-click 12 Install CyberDeckOS on the left desktop column to install permanently with optional LUKS2 disk encryption.'
     ],
     commands: [
-      'cyberdeck-update all — 1-click update of all CyberDeckOS apps, CyberConky, audio, themes & packages from GitHub',
-      'cyberdeck-audio-init — Re-probe audio hardware drivers & set PipeWire/ALSA default sink to 85% unmuted',
-      'cyberdeck-theme — Switch across all 8 color schemes & 6 4K wallpapers (CyberDeck-HUD icons stay locked)',
-      'cyberbrowser / chromium — Launch CyberBrowser v2.1 or built-in Chromium with WebRadio extension',
-      'cyberdeck-world — Open TerminalDeck & type login admin <your-username> to unlock CyberWorld 3D',
-      'cybercloud9 / cyberdeck-cctv — Launch CyberCloud9 Suite or Legal Open Public CCTV Monitor'
+      'cyberdeck-update all — 1-click update of all CyberDeckOS apps, CyberConky v2.3, audio, 16 themes & packages from GitHub',
+      'cyberdeck-audio-init — Re-probe audio hardware drivers & start PipeWire/WirePlumber at 85% unmuted',
+      'cyberdeck-theme — Switch across all 16 themes, 15 color schemes & 10 wallpapers (CyberDeck-HUD icons & transparent CyberConky stay locked)',
+      'cyberbrowser / chromium / cyberkeyboard — Launch CyberBrowser v2.2, Chromium (WebRadio), or Standalone Floating RGB CyberKeyboard',
+      'anonsurf start / burpsuite / nmap / sqlmap — Launch Tor Anonsurf routing, Burp Suite Community & full White-Hat SecOps tools',
+      'libreoffice / arduino / steam / cyberdeck-minecraft — Launch Office Suite, Arduino IoT IDE, Steam Gaming or Luanti/Minecraft'
     ]
   }
 };
