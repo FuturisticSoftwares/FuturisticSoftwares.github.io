@@ -232,6 +232,7 @@
 
   let mapLibreReadyPromise = null;
   let poiDataReadyPromise = null;
+  let websiteInfraReadyPromise = null;
   let countriesDataReadyPromise = null;
   let offlineGeoReadyPromise = null;
   let offlineCanvasFallback = false;
@@ -1704,6 +1705,150 @@
       document.head.appendChild(script);
     });
     return poiDataReadyPromise;
+  }
+
+  function loadWebsiteInfraOnce() {
+    if (global.FS_WEBSITE_INFRA_REGISTRY) return Promise.resolve(global.FS_WEBSITE_INFRA_REGISTRY);
+    if (websiteInfraReadyPromise) return websiteInfraReadyPromise;
+    websiteInfraReadyPromise = new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = 'assets/data/website-infra-registry.js';
+      script.async = true;
+      script.onload = () => resolve(global.FS_WEBSITE_INFRA_REGISTRY || null);
+      script.onerror = () => resolve(null);
+      document.head.appendChild(script);
+    });
+    return websiteInfraReadyPromise;
+  }
+
+  function parseWebsiteDomainQuery(raw) {
+    const cleaned = String(raw || '').trim().toLowerCase()
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/.*$/, '')
+      .replace(/:\d+$/, '');
+    if (!cleaned || /\s/.test(cleaned)) return '';
+    if (/^\d{1,3}(\.\d{1,3}){1,3}$/.test(cleaned)) return '';
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(cleaned)) return '';
+    return cleaned.replace(/^www\./, '');
+  }
+
+  async function searchWebsiteInfraStatic(domain) {
+    await loadWebsiteInfraOnce();
+    const results = [];
+    const seen = new Set();
+    const pushInfra = (r) => {
+      if (!r || !Number.isFinite(r.lon) || !Number.isFinite(r.lat)) return;
+      const k = `${String(r.name).toLowerCase().slice(0, 24)}:${r.lat.toFixed(3)}:${r.lon.toFixed(3)}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      results.push(r);
+    };
+
+    const reg = global.FS_WEBSITE_INFRA_REGISTRY;
+    const known = reg && typeof reg.lookupWebsiteInfra === 'function' ? reg.lookupWebsiteInfra(domain) : null;
+    if (known && Array.isArray(known.sites)) {
+      known.sites.forEach((s, idx) => {
+        const isHq = s.role.includes('HEADQUARTERS') || s.role.includes('HQ');
+        pushInfra({
+          id: `WEB-INFRA-${idx + 1}`,
+          name: `${s.name} (${domain})`,
+          category: s.role,
+          address: s.address,
+          city: s.city,
+          state: s.state || '',
+          country: s.country,
+          lon: Number(Number(s.lon).toFixed(6)),
+          lat: Number(Number(s.lat).toFixed(6)),
+          precisionRank: isHq ? 5 : 4,
+          precisionLabel: isHq ? 'VERIFIED MAIN HQ (±10m)' : 'VERIFIED DATA CENTER / OFFICE',
+          score: isHq ? 120 : 112,
+          source: `Verified Infrastructure Registry (${known.org} • ${known.asn})`,
+          landmark: {
+            osmClass: 'infrastructure',
+            osmType: s.role.toLowerCase(),
+            operator: known.org,
+            website: `https://${domain}`,
+            description: `${s.info || ''} (${known.asn})`.trim()
+          }
+        });
+      });
+    }
+
+    // Real-Time CORS-Enabled DNS-over-HTTPS (Google DoH) + ipwho.is Live GeoIP/ASN for active Data Servers!
+    try {
+      const [aRes, mxRes] = await Promise.all([
+        fetchStaticPublicJson(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=A`),
+        fetchStaticPublicJson(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`)
+      ]);
+      const aIps = (Array.isArray(aRes?.Answer) ? aRes.Answer : [])
+        .filter((x) => x.type === 1 && /^\d{1,3}(\.\d{1,3}){3}$/.test(String(x.data || '')))
+        .map((x) => String(x.data).trim())
+        .slice(0, 3);
+      const geoList = await Promise.all(aIps.map((ip) =>
+        fetchStaticPublicJson(`https://ipwho.is/${encodeURIComponent(ip)}`).then((g) => ({ ip, g })).catch(() => null)
+      ));
+      geoList.filter(Boolean).forEach(({ ip, g }, idx) => {
+        if (!g || g.success === false || !Number.isFinite(Number(g.latitude)) || !Number.isFinite(Number(g.longitude))) return;
+        const asnStr = g.connection?.asn ? `AS${g.connection.asn}` : 'Public ASN';
+        const ispStr = SEC.sanitizeText(g.connection?.isp || g.connection?.org || 'Live Edge Server', 42);
+        pushInfra({
+          id: `WEB-DOH-${idx + 1}-${ip}`,
+          name: `${domain} → ${ip} [${ispStr}]`,
+          category: 'LIVE WEB / DATA SERVER',
+          address: `LIVE IP: ${ip} • ${asnStr} (${ispStr}) • ${g.city || ''}, ${g.region || ''}, ${g.country || ''}`,
+          city: SEC.sanitizeText(g.city || 'Server PoP', 48),
+          state: SEC.sanitizeText(g.region || '', 56),
+          country: SEC.sanitizeText(g.country || 'Global Network', 48),
+          lon: Number(Number(g.longitude).toFixed(6)),
+          lat: Number(Number(g.latitude).toFixed(6)),
+          precisionRank: 4,
+          precisionLabel: 'REAL-TIME LIVE DNS + GEOIP',
+          score: 115 - idx,
+          source: 'Google DoH + Live GeoIP/ASN',
+          landmark: {
+            osmClass: 'server',
+            osmType: 'live data server',
+            operator: `${ispStr} (${asnStr})`,
+            website: `https://${domain}`,
+            description: `Real-time active A-record server for ${domain}${Array.isArray(mxRes?.Answer) && mxRes.Answer.length ? ` • MX: ${String(mxRes.Answer[0].data || '').slice(0, 48)}` : ''}`
+          }
+        });
+      });
+    } catch (_e) { /* optional live DNS enrichment */ }
+
+    // If not in curated registry, also search Nominatim for "<brand> headquarters"
+    if (!known) {
+      const brand = domain.split('.')[0].replace(/[-_]+/g, ' ').trim();
+      if (brand.length >= 3) {
+        try {
+          const hqUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&extratags=1&namedetails=1&accept-language=en&limit=4&q=${encodeURIComponent(`${brand} headquarters`)}`;
+          const r = await fetch(hqUrl, { headers: { Accept: 'application/json' } });
+          if (r.ok) {
+            const rows = await r.json();
+            (Array.isArray(rows) ? rows : []).slice(0, 3).forEach((n, idx) => {
+              pushInfra({
+                id: `WEB-HQ-NOM-${idx + 1}`,
+                name: SEC.sanitizeText(n.name || `${brand.toUpperCase()} Headquarters`, 90),
+                category: 'CORPORATE HQ / OFFICE',
+                address: SEC.sanitizeText(n.display_name || '', 180),
+                city: SEC.sanitizeText(n.address?.city || n.address?.town || n.address?.state || 'Locality', 48),
+                state: SEC.sanitizeText(n.address?.state || '', 56),
+                country: SEC.sanitizeText(n.address?.country || 'Global', 48),
+                lon: Number(Number(n.lon).toFixed(6)),
+                lat: Number(Number(n.lat).toFixed(6)),
+                precisionRank: 3,
+                precisionLabel: 'DISCOVERED HQ / OFFICE (OSM)',
+                score: 105 - idx,
+                source: 'OpenStreetMap Corporate HQ Lookup',
+                landmark: extractNominatimLandmarkMeta(n)
+              });
+            });
+          }
+        } catch (_e2) { /* ignore */ }
+      }
+    }
+
+    return { known, results };
   }
 
   function loadWorldCountriesOnce() {
@@ -9208,8 +9353,8 @@
       body.appendChild(countrySel);
     }
 
-    // 2. Quick Business Branch, Terminal, Landmark & Pinned Locations Presets
-    const presets = ['Pinned Locations', 'Bus Terminal', 'Airport', 'Seaport', 'Train Station', 'Hospital', 'Police Station', 'Military Base', 'Landmark', 'Data Center'];
+    // 2. Quick Business Branch, Website HQ/Data Centers, Terminal, Landmark & Pinned Locations Presets
+    const presets = ['Pinned Locations', 'google.com', 'facebook.com', 'gov.ph', 'Airport', 'Seaport', 'Train Station', 'Hospital', 'Military Base', 'Data Center'];
     body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: `QUICK LANDMARK, PINNED LOCATIONS (${pinnedLocations.length}) & OSINT SEARCH` }));
     body.appendChild(
       SEC.el('div', { className: 'search-preset-grid' }, [
@@ -9878,6 +10023,25 @@
       mergeAndApplyResults(data);
       return;
     } catch (_err) {
+      // If user entered a website domain (e.g. google.com, facebook.com), resolve Main HQ + Data Centers + Live DNS Servers directly!
+      const staticDomain = parseWebsiteDomainQuery(q);
+      if (staticDomain) {
+        const infra = await searchWebsiteInfraStatic(staticDomain);
+        if (infra.results.length) {
+          mergeAndApplyResults({
+            query: staticDomain,
+            scope: 'global',
+            countryName: infra.known ? infra.known.org : staticDomain,
+            matchedTag: 'WEBSITE_INFRA',
+            viewCenter: [infra.results[0].lon, infra.results[0].lat],
+            viewZoom: infra.results.length > 3 ? 2.4 : 11.5,
+            hubsSwept: infra.results.length,
+            results: infra.results
+          });
+          return;
+        }
+      }
+
       // Graceful fallback to direct OpenStreetMap Nominatim (WITH full extratags + namedetails + addressdetails!)
       try {
         const nomParams = new URLSearchParams({
@@ -10798,10 +10962,10 @@
       ])
     ]);
 
-    // Clean Single-Line Top Bar (Multi-Branch Global/Area Landmark & Pinned Search + 7 Keyless Map Visual Modes)
+    // Clean Single-Line Top Bar (Website HQ/Data Center, Landmark, Pinned & Multi-Branch Search + 7 Keyless Map Visual Modes)
     const searchInput = SEC.el('input', {
       id: 'world-track-input', type: 'search', className: 'world-track-input',
-      placeholder: 'Search landmark, "pinned locations", exact GPS, IP, device, airport, port, street, or city...', autocomplete: 'off'
+      placeholder: 'Search website (google.com, facebook.com), landmark, "pinned locations", GPS, IP, or city...', autocomplete: 'off'
     });
     const trackForm = SEC.el('form', {
       className: 'world-track-form',

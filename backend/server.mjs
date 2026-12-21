@@ -23,6 +23,10 @@ import os from 'node:os';
 import path from 'node:path';
 import tls from 'node:tls';
 import { execFile, spawn, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+const _reqCjs = createRequire(import.meta.url);
+let WEBSITE_INFRA = { lookupWebsiteInfra: () => null };
+try { WEBSITE_INFRA = _reqCjs('../assets/data/website-infra-registry.js'); } catch (_e) { /* optional */ }
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -2249,6 +2253,177 @@ async function handlePublicOsintSearch(req, res) {
         byRegion: state ? [{ region: state, count: 1 }] : [],
         byCity: [{ city, count: 1 }],
         results: [rec], syncedAt: new Date().toISOString()
+      });
+    }
+  }
+
+  // MODE C: Direct Website / Domain Real-Time Server, Data Center & Corporate Headquarters OSINT Locator!
+  const domRaw = query.replace(/^https?:\/\//i, '').replace(/\/.*$/, '').replace(/:\d+$/, '').trim().toLowerCase();
+  if (!/\s/.test(domRaw) && /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domRaw) && !/^\d+(\.\d+){1,3}$/.test(domRaw)) {
+    const cleanDom = domRaw.replace(/^www\./, '');
+    const results = [];
+    const seen = new Set();
+    const pushInfra = (r) => {
+      if (!r || !Number.isFinite(r.lon) || !Number.isFinite(r.lat)) return;
+      const k = `${String(r.name).toLowerCase().slice(0, 24)}:${r.lat.toFixed(3)}:${r.lon.toFixed(3)}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      results.push(r);
+    };
+
+    // 1. Verified Corporate Main Headquarters, Regional HQs & Physical Hyperscale Data Centers
+    const known = WEBSITE_INFRA && typeof WEBSITE_INFRA.lookupWebsiteInfra === 'function'
+      ? WEBSITE_INFRA.lookupWebsiteInfra(cleanDom)
+      : null;
+    if (known && Array.isArray(known.sites)) {
+      known.sites.forEach((s, idx) => {
+        const isHq = s.role.includes('HEADQUARTERS') || s.role.includes('HQ');
+        pushInfra({
+          id: `WEB-INFRA-${idx + 1}`,
+          name: `${s.name} (${cleanDom})`,
+          category: s.role,
+          address: s.address,
+          city: s.city,
+          state: s.state || '',
+          country: s.country,
+          lon: Number(Number(s.lon).toFixed(6)),
+          lat: Number(Number(s.lat).toFixed(6)),
+          precisionRank: isHq ? 5 : 4,
+          precisionLabel: isHq ? 'VERIFIED MAIN HQ (±10m)' : 'VERIFIED DATA CENTER / OFFICE',
+          score: isHq ? 120 : 112,
+          source: `Verified Infrastructure Registry (${known.org} • ${known.asn})`,
+          landmark: {
+            osmClass: 'infrastructure',
+            osmType: s.role.toLowerCase(),
+            operator: known.org,
+            website: `https://${cleanDom}`,
+            description: `${s.info || ''} (${known.asn})`.trim()
+          }
+        });
+      });
+    }
+
+    // 2. REAL-TIME Live DNS Resolution (A Web Servers, MX Mail Servers, NS Authoritative DNS) -> Live GeoIP + ASN + PTR!
+    const [aIps, mxRecs, nsRecs] = await Promise.all([
+      dns.promises.resolve4(cleanDom).catch(() => []),
+      dns.promises.resolveMx(cleanDom).catch(() => []),
+      dns.promises.resolveNs(cleanDom).catch(() => [])
+    ]);
+    const srvTargets = [];
+    (aIps || []).slice(0, 4).forEach((ip) => srvTargets.push({ ip, role: 'LIVE WEB / DATA SERVER', host: cleanDom }));
+    const mxHosts = (mxRecs || []).slice(0, 2).map((m) => m.exchange).filter(Boolean);
+    const nsHosts = (nsRecs || []).slice(0, 2).filter(Boolean);
+    const extraResolves = await Promise.all([
+      ...mxHosts.map((h) => dns.promises.resolve4(h).then((ips) => ips[0] ? { ip: ips[0], role: 'LIVE MAIL / MX SERVER', host: h } : null).catch(() => null)),
+      ...nsHosts.map((h) => dns.promises.resolve4(h).then((ips) => ips[0] ? { ip: ips[0], role: 'LIVE DNS / NS SERVER', host: h } : null).catch(() => null))
+    ]);
+    extraResolves.filter(Boolean).forEach((t) => srvTargets.push(t));
+
+    const uniqueIps = [];
+    const ipSet = new Set();
+    srvTargets.forEach((t) => {
+      if (t.ip && !ipSet.has(t.ip) && !isPrivateOrBlockedIp(t.ip)) {
+        ipSet.add(t.ip);
+        uniqueIps.push(t);
+      }
+    });
+
+    const geoInfos = await Promise.all(uniqueIps.slice(0, 6).map(async (t) => {
+      const [geo, ptr] = await Promise.all([
+        fetchJsonWithTimeout(`http://ip-api.com/json/${encodeURIComponent(t.ip)}?fields=status,country,countryCode,regionName,city,lat,lon,isp,org,as,reverse`, {}, 4000).catch(() => null),
+        dns.promises.reverse(t.ip).catch(() => [])
+      ]);
+      return { t, geo, ptr: Array.isArray(ptr) && ptr[0] ? ptr[0] : '' };
+    }));
+
+    geoInfos.forEach(({ t, geo, ptr }, idx) => {
+      if (!geo || geo.status !== 'success' || !Number.isFinite(geo.lat) || !Number.isFinite(geo.lon)) return;
+      const city = cleanStr(geo.city || 'Server PoP', 48);
+      const state = cleanStr(geo.regionName || '', 56);
+      const country = cleanStr(geo.country || 'Global Network', 48);
+      pushInfra({
+        id: `WEB-SRV-${idx + 1}-${t.ip}`,
+        name: `${t.host} → ${t.ip} [${cleanStr(geo.isp || geo.org || 'Live Server', 36)}]`,
+        category: t.role,
+        address: cleanStr(`LIVE IP: ${t.ip} • ${geo.as || ''} • PTR: ${ptr || geo.reverse || 'N/A'} • ${city}, ${state}, ${country}`, 180),
+        city,
+        state,
+        country,
+        countryCode: cleanStr(geo.countryCode || '', 4).toUpperCase(),
+        lon: Number(Number(geo.lon).toFixed(6)),
+        lat: Number(Number(geo.lat).toFixed(6)),
+        precisionRank: 4,
+        precisionLabel: 'REAL-TIME LIVE DNS + GEOIP',
+        score: 115 - idx,
+        source: 'Real-Time DNS + Live GeoIP/ASN',
+        landmark: {
+          osmClass: 'server',
+          osmType: t.role.toLowerCase(),
+          operator: cleanStr(geo.org || geo.isp || '', 64),
+          website: `https://${cleanDom}`,
+          description: `Active ${t.role} resolved live via DNS (${t.ip} • ${geo.as || 'Public ASN'})`
+        }
+      });
+    });
+
+    // 3. For unlisted domains, also auto-search Nominatim for "<Brand> headquarters" so corporate main office is found!
+    if (!known) {
+      const brandLabel = cleanDom.split('.')[0].replace(/[-_]+/g, ' ').trim();
+      if (brandLabel.length >= 3) {
+        const nomHqUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&extratags=1&namedetails=1&accept-language=en&limit=4&q=${encodeURIComponent(`${brandLabel} headquarters`)}`;
+        const hqRows = await fetchJsonWithTimeout(nomHqUrl, {}, 4500).catch(() => []);
+        (Array.isArray(hqRows) ? hqRows : []).slice(0, 3).forEach((n, idx) => {
+          const addr = n.address || {};
+          pushInfra({
+            id: `WEB-HQ-OSM-${idx + 1}`,
+            name: cleanStr(n.name || `${brandLabel.toUpperCase()} Office / HQ`, 90),
+            category: 'CORPORATE HQ / OFFICE',
+            address: cleanStr(n.display_name || '', 180),
+            city: cleanStr(addr.city || addr.town || addr.state || 'Locality', 48),
+            state: cleanStr(addr.state || addr.region || '', 56),
+            country: cleanStr(addr.country || 'Global', 48),
+            lon: Number(Number(n.lon).toFixed(6)),
+            lat: Number(Number(n.lat).toFixed(6)),
+            precisionRank: 3,
+            precisionLabel: 'DISCOVERED HQ / OFFICE (OSM)',
+            score: 105 - idx,
+            source: 'OpenStreetMap Corporate HQ Lookup',
+            landmark: {
+              osmClass: cleanStr(n.class || 'office', 32),
+              osmType: cleanStr(n.type || 'headquarters', 32),
+              website: `https://${cleanDom}`,
+              description: `Corporate headquarters / office match for ${cleanDom}`
+            }
+          });
+        });
+      }
+    }
+
+    if (results.length) {
+      const cMap = new Map();
+      const rMap = new Map();
+      const ciMap = new Map();
+      results.forEach((r) => {
+        if (r.country) cMap.set(r.country, (cMap.get(r.country) || 0) + 1);
+        if (r.state) rMap.set(r.state, (rMap.get(r.state) || 0) + 1);
+        if (r.city) ciMap.set(r.city, (ciMap.get(r.city) || 0) + 1);
+      });
+      const primary = results[0];
+      return sendJson(res, 200, {
+        query: cleanDom,
+        scope: 'global',
+        country: null,
+        countryName: known ? known.org : cleanDom,
+        viewCenter: [primary.lon, primary.lat],
+        viewZoom: results.length > 3 ? 2.4 : 11.5,
+        matchedTag: 'WEBSITE_INFRA',
+        totalCount: results.length,
+        hubsSwept: results.length,
+        byCountry: [...cMap.entries()].sort((a, b) => b[1] - a[1]).map(([country, count]) => ({ country, count })),
+        byRegion: [...rMap.entries()].sort((a, b) => b[1] - a[1]).map(([region, count]) => ({ region, count })),
+        byCity: [...ciMap.entries()].sort((a, b) => b[1] - a[1]).map(([city, count]) => ({ city, count })),
+        results,
+        syncedAt: new Date().toISOString()
       });
     }
   }

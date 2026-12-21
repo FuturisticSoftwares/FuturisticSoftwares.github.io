@@ -1144,11 +1144,17 @@
   position: absolute;
   left: 0.65rem;
   bottom: 2.95rem;
-  z-index: 33;
+  z-index: 36;
   display: flex;
   align-items: center;
   gap: 0.32rem;
-  transition: left 0.22s ease;
+  transition: left 0.22s ease, top 0.22s ease;
+}
+
+.world-stage.is-warfare-trio .world-map-nav-dock {
+  top: 2.35rem;
+  bottom: auto;
+  left: calc(min(365px, calc(36% - 0.8rem)) + 1.05rem);
 }
 
 .world-map-nav-btn {
