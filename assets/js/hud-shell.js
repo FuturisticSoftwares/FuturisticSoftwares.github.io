@@ -6970,6 +6970,7 @@
     'about.html': 'about',
     'security.html': 'security',
     'contact.html': 'contact',
+    'cyberdeckos.html': 'cyberdeckos',
     'privacy-policy.html': 'privacy',
     'terms.html': 'terms'
   };

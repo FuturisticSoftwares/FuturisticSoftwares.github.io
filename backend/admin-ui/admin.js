@@ -231,6 +231,7 @@
     renderStoreManager();
     hydrateBioData();
     hydrateSiteContent();
+    hydrateCyberdeckPage();
     hydrateSettings();
     renderSecurityDetails();
     renderAuditLog();
@@ -783,6 +784,195 @@
       await loadCmsData();
     } catch (err) {
       toast(`Site text error: ${err.message}`);
+    }
+  }
+
+  /* ---------- CyberDeckOS Showcase Page, Destination Links & Wallpapers Editor ---------- */
+  function createCyberdeckWpRow(item = {}) {
+    const row = el('div', { className: 'social-row' });
+    const imgSrc = item.image || 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cryo-earth.jpg';
+    const preview = el('img', {
+      src: imgSrc.startsWith('http') || imgSrc.startsWith('/') ? imgSrc : `/${imgSrc}`,
+      alt: item.title || 'Wallpaper preview',
+      width: 56,
+      height: 32
+    });
+    preview.style.objectFit = 'cover';
+    preview.style.borderRadius = '3px';
+    preview.style.border = '1px solid rgba(56,236,255,0.4)';
+
+    const badgeIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.badge || 'THEME', placeholder: 'Badge (e.g. THEME 07)' });
+    const tagIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.tag || 'CYBERDECK', placeholder: 'Tag (e.g. CRYO CYAN)' });
+    const titleIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.title || '', placeholder: 'Wallpaper Title' });
+    const imgIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: imgSrc, placeholder: 'assets/uploads/... or https://...' });
+    imgIn.addEventListener('change', () => {
+      const v = imgIn.value.trim();
+      if (v) preview.src = v.startsWith('http') || v.startsWith('/') ? v : `/${v}`;
+    });
+
+    const fileIn = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif' });
+    fileIn.style.display = 'none';
+    const upBtn = el('button', {
+      type: 'button',
+      className: 'vbtn vbtn--ghost vbtn--sm',
+      text: 'Upload Image',
+      onClick: () => fileIn.click()
+    });
+    fileIn.addEventListener('change', async () => {
+      const f = fileIn.files && fileIn.files[0];
+      if (!f) return;
+      try {
+        toast('Uploading verified CyberDeckOS wallpaper...');
+        const buf = await f.arrayBuffer();
+        const res = await api('/api/admin/cyberdeck/wallpaper-upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: buf
+        });
+        imgIn.value = res.url;
+        preview.src = `/${res.url}`;
+        toast('Wallpaper uploaded! Click Save & Publish to update /cyberdeckos.html.');
+      } catch (err) {
+        toast(`Wallpaper upload blocked: ${err.message}`);
+      } finally {
+        fileIn.value = '';
+      }
+    });
+
+    const delBtn = el('button', {
+      type: 'button',
+      className: 'vbtn vbtn--danger vbtn--sm',
+      text: 'Remove',
+      onClick: () => row.remove()
+    });
+
+    row._getVal = () => ({
+      badge: badgeIn.value.trim(),
+      tag: tagIn.value.trim(),
+      title: titleIn.value.trim(),
+      image: imgIn.value.trim()
+    });
+
+    row.append(preview, badgeIn, tagIn, titleIn, imgIn, upBtn, fileIn, delBtn);
+    return row;
+  }
+
+  function createCyberdeckVerRow(item = {}) {
+    const row = el('div', { className: 'social-row' });
+    const verIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.version || '', placeholder: 'v2.x.x' });
+    verIn.style.maxWidth = '92px';
+    const titleIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.title || '', placeholder: 'Milestone Title' });
+    const sumIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.summary || '', placeholder: 'Summary of changes in this version...' });
+    const delBtn = el('button', {
+      type: 'button',
+      className: 'vbtn vbtn--danger vbtn--sm',
+      text: 'Remove',
+      onClick: () => row.remove()
+    });
+    row._getVal = () => ({
+      version: verIn.value.trim(),
+      title: titleIn.value.trim(),
+      summary: sumIn.value.trim()
+    });
+    row.append(verIn, titleIn, sumIn, delBtn);
+    return row;
+  }
+
+  function hydrateCyberdeckPage() {
+    const cd = state.cms && state.cms.cyberdeckPage;
+    if (!cd || !$('cyberdeck-form')) return;
+    $('cd-ed-topbar').value = cd.topbarTag || '';
+    $('cd-ed-eyebrow').value = cd.hero?.eyebrow || '';
+    $('cd-ed-head').value = cd.hero?.headline || '';
+    $('cd-ed-accent').value = cd.hero?.headlineAccent || '';
+    $('cd-ed-desc').value = cd.hero?.description || '';
+    $('cd-ed-dl-url').value = cd.hero?.downloadUrl || '';
+    $('cd-ed-dl-label').value = cd.hero?.downloadLabel || '';
+    $('cd-ed-repo-url').value = cd.hero?.repoUrl || '';
+    $('cd-ed-repo-label').value = cd.hero?.repoLabel || '';
+
+    $('cd-ed-ver').value = cd.latestRelease?.version || '';
+    $('cd-ed-codename').value = cd.latestRelease?.codename || '';
+    $('cd-ed-size').value = cd.latestRelease?.sizeLabel || '';
+    $('cd-ed-verify-url').value = cd.latestRelease?.verifyUrl || '';
+    $('cd-ed-sha256').value = cd.latestRelease?.sha256 || '';
+    $('cd-ed-latest-summary').value = cd.latestRelease?.summary || '';
+
+    $('cd-ed-mission-head').value = cd.mission?.heading || '';
+    $('cd-ed-mission-desc').value = cd.mission?.description || '';
+    $('cd-ed-sec-head').value = cd.security?.heading || '';
+
+    const wpBox = $('cd-wallpapers-editor');
+    wpBox.textContent = '';
+    (cd.wallpapers || []).forEach((w) => wpBox.appendChild(createCyberdeckWpRow(w)));
+
+    const verBox = $('cd-versions-editor');
+    verBox.textContent = '';
+    (cd.versions || []).forEach((v) => verBox.appendChild(createCyberdeckVerRow(v)));
+
+    $('cd-ed-vm-steps').value = (cd.installGuide?.vmSteps || []).join('\n');
+    $('cd-ed-pc-steps').value = (cd.installGuide?.pcSteps || []).join('\n');
+    $('cd-ed-commands').value = (cd.installGuide?.commands || []).join('\n');
+  }
+
+  async function saveCyberdeckPage(evt) {
+    if (evt) evt.preventDefault();
+    const wallpapers = Array.from($('cd-wallpapers-editor').children)
+      .map((r) => (typeof r._getVal === 'function' ? r._getVal() : null))
+      .filter((w) => w && w.title && w.image);
+    const versions = Array.from($('cd-versions-editor').children)
+      .map((r) => (typeof r._getVal === 'function' ? r._getVal() : null))
+      .filter((v) => v && v.version && v.title);
+    const dlUrl = $('cd-ed-dl-url').value.trim();
+    const repoUrl = $('cd-ed-repo-url').value.trim();
+    const ver = $('cd-ed-ver').value.trim() || 'v2.0.1';
+
+    try {
+      await api('/api/admin/cyberdeck', {
+        method: 'PUT',
+        json: {
+          topbarTag: $('cd-ed-topbar').value,
+          hero: {
+            eyebrow: $('cd-ed-eyebrow').value,
+            headline: $('cd-ed-head').value,
+            headlineAccent: $('cd-ed-accent').value,
+            description: $('cd-ed-desc').value,
+            downloadUrl: dlUrl,
+            downloadLabel: $('cd-ed-dl-label').value,
+            repoUrl,
+            repoLabel: $('cd-ed-repo-label').value
+          },
+          latestRelease: {
+            version: ver,
+            codename: $('cd-ed-codename').value,
+            sizeLabel: $('cd-ed-size').value,
+            sha256: $('cd-ed-sha256').value,
+            summary: $('cd-ed-latest-summary').value,
+            downloadUrl: dlUrl,
+            downloadLabel: `Download Latest ISO (${ver})`,
+            verifyUrl: $('cd-ed-verify-url').value.trim() || repoUrl,
+            verifyLabel: 'Verify SHA-256 & Repo'
+          },
+          mission: {
+            heading: $('cd-ed-mission-head').value,
+            description: $('cd-ed-mission-desc').value
+          },
+          security: {
+            heading: $('cd-ed-sec-head').value
+          },
+          wallpapers,
+          versions,
+          installGuide: {
+            vmSteps: $('cd-ed-vm-steps').value,
+            pcSteps: $('cd-ed-pc-steps').value,
+            commands: $('cd-ed-commands').value
+          }
+        }
+      });
+      toast('CyberDeckOS page destination links, descriptions, wallpapers & versions published live!');
+      await loadCmsData();
+    } catch (err) {
+      toast(`CyberDeckOS save error: ${err.message}`);
     }
   }
 
@@ -1393,6 +1583,28 @@
       });
     }
     $('sitecontent-form').addEventListener('submit', saveSiteContent);
+    if ($('cyberdeck-form')) {
+      $('cyberdeck-form').addEventListener('submit', saveCyberdeckPage);
+    }
+    if ($('cd-wp-add-btn')) {
+      $('cd-wp-add-btn').addEventListener('click', () => {
+        $('cd-wallpapers-editor').appendChild(createCyberdeckWpRow({
+          badge: `THEME 0${$('cd-wallpapers-editor').children.length + 1}`,
+          tag: 'CUSTOM',
+          title: 'New CyberDeckOS Wallpaper',
+          image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cryo-earth.jpg'
+        }));
+      });
+    }
+    if ($('cd-ver-add-btn')) {
+      $('cd-ver-add-btn').addEventListener('click', () => {
+        $('cd-versions-editor').appendChild(createCyberdeckVerRow({
+          version: 'v2.x.x',
+          title: 'New Milestone Release',
+          summary: 'Describe improvements in this version.'
+        }));
+      });
+    }
     $('sc-page-select').addEventListener('change', (e) => {
       storeFormIntoPage(siteDraftPage);
       siteDraftPage = e.target.value;
@@ -1429,10 +1641,11 @@
         document.querySelectorAll('[data-page-tab]').forEach((b) => b.classList.toggle('is-active', b === btn));
         const viewFor =
           state.pageTab === 'biodata' ? 'biodata'
+          : state.pageTab === 'cyberdeck' ? 'cyberdeck'
           : (state.pageTab === 'sitecontent' || state.pageTab === 'socials') ? 'sitecontent'
           : state.pageTab === 'store' ? 'store'
           : 'niches';
-        ['niches', 'store', 'biodata', 'sitecontent'].forEach((v) => {
+        ['niches', 'store', 'biodata', 'sitecontent', 'cyberdeck'].forEach((v) => {
           const view = $(`page-${v}-view`);
           if (!view) return;
           if (v === viewFor) view.removeAttribute('hidden');

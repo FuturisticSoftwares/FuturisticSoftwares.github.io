@@ -100,6 +100,7 @@
           <button type="button" class="vchip" data-page-tab="store">STORE &amp; RELEASES</button>
           <button type="button" class="vchip" data-page-tab="biodata">BIO DATA, SOCIALS &amp; BIOMETRICS (.PNG)</button>
           <button type="button" class="vchip" data-page-tab="sitecontent">SITE TEXT, HEADLINES &amp; FOOTER</button>
+          <button type="button" class="vchip" data-page-tab="cyberdeck">CYBERDECKOS PAGE, LINKS &amp; WALLPAPERS</button>
           <button type="button" class="vchip" data-page-tab="socials">SOCIAL MEDIA ICONS &amp; LOGOS</button>
         </div>
 
@@ -319,6 +320,7 @@
                     <option value="contact">06 // Bio Data &amp; Contact Portal (contact.html)</option>
                     <option value="privacy">07 // Privacy Policy (privacy-policy.html)</option>
                     <option value="terms">08 // Terms of Service (terms.html)</option>
+                    <option value="cyberdeckos">09 // CyberDeckOS Showcase (cyberdeckos.html)</option>
                   </select>
                 </div>
                 <div class="vfield mt-sm">
@@ -363,6 +365,159 @@
                 <button id="footer-social-add-btn" type="button" class="vbtn vbtn--ghost vbtn--sm">+ Add Social Icon / Logo</button>
                 <button id="footer-social-copy-to-bio-btn" type="button" class="vbtn vbtn--ghost vbtn--sm">Sync These Icons to BIO DATA</button>
                 <button type="submit" class="vbtn vbtn--primary">Save All Site Text, Headlines, Footer &amp; Social Icons Live</button>
+              </div>
+            </article>
+          </form>
+        </div>
+
+        <!-- Dedicated CYBERDECKOS SHOWCASE PAGE, DESTINATION LINKS & 4K WALLPAPERS MANAGER (/cyberdeckos.html) -->
+        <div id="page-cyberdeck-view" hidden>
+          <form id="cyberdeck-form" class="vform">
+            <div class="vgrid-2">
+              <article class="vpanel">
+                <div class="vpanel__bar">
+                  <span>CYBERDECKOS HERO, DESCRIPTIONS &amp; DESTINATION LINKS (/cyberdeckos.html)</span>
+                  <span class="vbadge vbadge--ok">LIVE HYDRATED</span>
+                </div>
+                <div class="vfield">
+                  <label for="cd-ed-topbar">Topbar Status Badge</label>
+                  <input id="cd-ed-topbar" type="text" class="vinput" maxlength="64">
+                </div>
+                <div class="vfield mt-sm">
+                  <label for="cd-ed-eyebrow">Hero Eyebrow / Sector Label</label>
+                  <input id="cd-ed-eyebrow" type="text" class="vinput" maxlength="180">
+                </div>
+                <div class="vgrid-2 mt-sm">
+                  <div class="vfield">
+                    <label for="cd-ed-head">Hero Headline (Main)</label>
+                    <input id="cd-ed-head" type="text" class="vinput" maxlength="120">
+                  </div>
+                  <div class="vfield">
+                    <label for="cd-ed-accent">Hero Headline (Glowing Accent)</label>
+                    <input id="cd-ed-accent" type="text" class="vinput" maxlength="120">
+                  </div>
+                </div>
+                <div class="vfield mt-sm">
+                  <label for="cd-ed-desc">Hero Main Description</label>
+                  <textarea id="cd-ed-desc" class="vinput vtextarea" maxlength="1200"></textarea>
+                </div>
+                <div class="vgrid-2 mt-sm">
+                  <div class="vfield">
+                    <label for="cd-ed-dl-url">Latest ISO Download Destination URL (HTTPS)</label>
+                    <input id="cd-ed-dl-url" type="url" class="vinput" maxlength="400" placeholder="https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest">
+                  </div>
+                  <div class="vfield">
+                    <label for="cd-ed-dl-label">Download Button Text</label>
+                    <input id="cd-ed-dl-label" type="text" class="vinput" maxlength="80">
+                  </div>
+                </div>
+                <div class="vgrid-2 mt-sm">
+                  <div class="vfield">
+                    <label for="cd-ed-repo-url">GitHub Source Destination URL (HTTPS)</label>
+                    <input id="cd-ed-repo-url" type="url" class="vinput" maxlength="400">
+                  </div>
+                  <div class="vfield">
+                    <label for="cd-ed-repo-label">GitHub Button Text</label>
+                    <input id="cd-ed-repo-label" type="text" class="vinput" maxlength="64">
+                  </div>
+                </div>
+              </article>
+
+              <article class="vpanel">
+                <div class="vpanel__bar">
+                  <span>LATEST RELEASE CARD, SHA-256 &amp; SECURITY OVERVIEW</span>
+                  <span class="vbadge vbadge--warn">LATEST-ONLY DOWNLOAD</span>
+                </div>
+                <div class="vgrid-2">
+                  <div class="vfield">
+                    <label for="cd-ed-ver">Latest Version</label>
+                    <input id="cd-ed-ver" type="text" class="vinput" maxlength="32" placeholder="v2.0.1">
+                  </div>
+                  <div class="vfield">
+                    <label for="cd-ed-codename">Release Codename</label>
+                    <input id="cd-ed-codename" type="text" class="vinput" maxlength="48" placeholder="Apex Turbo">
+                  </div>
+                </div>
+                <div class="vgrid-2 mt-sm">
+                  <div class="vfield">
+                    <label for="cd-ed-size">ISO Size &amp; Boot Label</label>
+                    <input id="cd-ed-size" type="text" class="vinput" maxlength="96">
+                  </div>
+                  <div class="vfield">
+                    <label for="cd-ed-verify-url">Verify SHA-256 Destination URL</label>
+                    <input id="cd-ed-verify-url" type="url" class="vinput" maxlength="400">
+                  </div>
+                </div>
+                <div class="vfield mt-sm">
+                  <label for="cd-ed-sha256">Verified ISO SHA-256 Checksum</label>
+                  <input id="cd-ed-sha256" type="text" class="vinput" maxlength="128">
+                </div>
+                <div class="vfield mt-sm">
+                  <label for="cd-ed-latest-summary">Latest Release Description / Highlights</label>
+                  <textarea id="cd-ed-latest-summary" class="vinput vtextarea" maxlength="1400"></textarea>
+                </div>
+                <div class="vgrid-2 mt-sm">
+                  <div class="vfield">
+                    <label for="cd-ed-mission-head">Mission Section Heading</label>
+                    <input id="cd-ed-mission-head" type="text" class="vinput" maxlength="160">
+                  </div>
+                  <div class="vfield">
+                    <label for="cd-ed-sec-head">Security Hardening Heading</label>
+                    <input id="cd-ed-sec-head" type="text" class="vinput" maxlength="160">
+                  </div>
+                </div>
+                <div class="vfield mt-sm">
+                  <label for="cd-ed-mission-desc">Mission Overview Description</label>
+                  <textarea id="cd-ed-mission-desc" class="vinput vtextarea" maxlength="800"></textarea>
+                </div>
+              </article>
+            </div>
+
+            <!-- 4K Wallpapers & Built-In Themes Manager with Live Upload -->
+            <article class="vpanel mt-md">
+              <div class="vpanel__bar">
+                <span>CYBERDECKOS 4K WALLPAPERS &amp; BUILT-IN THEMES GALLERY (ADD / EDIT / UPLOAD / REMOVE)</span>
+                <button id="cd-wp-add-btn" type="button" class="vbtn vbtn--primary vbtn--sm">+ Add Wallpaper / Theme</button>
+              </div>
+              <p class="vmuted">
+                Edit titles, theme badges, tags, or image URLs, or click <strong>Upload Image</strong> on any row to upload a verified
+                <code>.PNG / .JPG / .WebP</code> wallpaper directly to your website!
+              </p>
+              <div id="cd-wallpapers-editor" class="social-editor-list"></div>
+            </article>
+
+            <!-- Version-by-Version Progress Timeline Manager -->
+            <article class="vpanel mt-md">
+              <div class="vpanel__bar">
+                <span>VERSION-BY-VERSION TIMELINE (TOP ENTRY = DOWNLOADABLE LATEST; ALL OTHERS ARCHIVED)</span>
+                <button id="cd-ver-add-btn" type="button" class="vbtn vbtn--ghost vbtn--sm">+ Add Version Entry</button>
+              </div>
+              <div id="cd-versions-editor" class="social-editor-list"></div>
+            </article>
+
+            <!-- Install Guide & Operator Commands -->
+            <article class="vpanel mt-md">
+              <div class="vpanel__bar">
+                <span>INSTALLATION STEPS &amp; ESSENTIAL OPERATOR COMMANDS (ONE PER LINE)</span>
+                <span class="vbadge vbadge--ok">AUTO-FORMATTED</span>
+              </div>
+              <div class="vgrid-3">
+                <div class="vfield">
+                  <label for="cd-ed-vm-steps">VirtualBox / VM Setup Steps (1 per line)</label>
+                  <textarea id="cd-ed-vm-steps" class="vinput vtextarea"></textarea>
+                </div>
+                <div class="vfield">
+                  <label for="cd-ed-pc-steps">Bare-Metal PC / USB Steps (1 per line)</label>
+                  <textarea id="cd-ed-pc-steps" class="vinput vtextarea"></textarea>
+                </div>
+                <div class="vfield">
+                  <label for="cd-ed-commands">Essential Operator Commands (1 per line)</label>
+                  <textarea id="cd-ed-commands" class="vinput vtextarea"></textarea>
+                </div>
+              </div>
+              <div class="vactions mt-sm">
+                <button type="submit" class="vbtn vbtn--primary">Save &amp; Publish All CyberDeckOS Page Edits Live</button>
+                <a class="vbtn vbtn--ghost" href="/cyberdeckos.html" target="_blank" rel="noopener noreferrer">Open Live /cyberdeckos.html ↗</a>
               </div>
             </article>
           </form>

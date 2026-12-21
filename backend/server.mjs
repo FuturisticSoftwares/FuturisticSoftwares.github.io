@@ -5934,6 +5934,7 @@ async function handleAdminApi(req, res, pathname) {
       settings: db.settings,
       bioData: db.bioData,
       siteContent: db.siteContent,
+      cyberdeckPage: cmsStore.getCyberdeckPage(),
       storeCatalog: db.storeCatalog || { storefronts: [], products: [] },
       niches: db.niches,
       security: {
@@ -6023,6 +6024,37 @@ async function handleAdminApi(req, res, pathname) {
     const safeName = `social-icon-${crypto.randomUUID()}${check.ext}`;
     fs.writeFileSync(path.join(UPLOADS_DIR, safeName), rawBuf);
     appendAuditLog(VAULT_DIR, 'SOCIAL_ICON_UPLOADED', `Uploaded verified ${check.ext} custom social logo (${rawBuf.length}B)`, ip);
+    return sendJson(res, 201, { ok: true, url: `assets/uploads/${safeName}` });
+  }
+
+  // 5e. Update CyberDeckOS Showcase Page (Destination Links, Descriptions, Versions, Wallpapers & Security)
+  if (pathname === '/api/admin/cyberdeck' && method === 'PUT') {
+    try {
+      const body = await readJsonBody(req);
+      const cyberdeckPage = cmsStore.updateCyberdeckPage(body);
+      appendAuditLog(VAULT_DIR, 'CYBERDECK_PAGE_UPDATED', `Updated cyberdeckos.html (${cyberdeckPage.latestRelease.version}, ${cyberdeckPage.wallpapers.length} wallpapers)`, ip);
+      return sendJson(res, 200, { ok: true, cyberdeckPage });
+    } catch (err) {
+      return sendJson(res, 400, { error: err.message || 'Unable to update CyberDeckOS page.' });
+    }
+  }
+
+  // 5f. Upload Custom Verified CyberDeckOS Wallpaper / Theme Image (.PNG / .JPG / .WebP / .GIF, max 25 MB)
+  if (pathname === '/api/admin/cyberdeck/wallpaper-upload' && method === 'POST') {
+    let rawBuf;
+    try {
+      rawBuf = await readRequestBody(req, MAX_IMAGE_BYTES + 1024);
+    } catch (_err) {
+      return sendJson(res, 413, { error: 'Wallpaper image exceeds 25 MB limit.' });
+    }
+    const check = inspectMediaBuffer(rawBuf);
+    if (!check.valid || check.kind !== 'image') {
+      appendAuditLog(VAULT_DIR, 'CYBERDECK_WP_REJECTED', 'Rejected invalid CyberDeckOS wallpaper upload', ip);
+      return sendJson(res, 400, { error: 'Wallpaper must be a verified PNG, JPG, WebP, or GIF image.' });
+    }
+    const safeName = `cyberdeck-wp-${crypto.randomUUID()}${check.ext}`;
+    fs.writeFileSync(path.join(UPLOADS_DIR, safeName), rawBuf);
+    appendAuditLog(VAULT_DIR, 'CYBERDECK_WP_UPLOADED', `Uploaded verified ${check.ext} CyberDeckOS wallpaper (${rawBuf.length}B)`, ip);
     return sendJson(res, 201, { ok: true, url: `assets/uploads/${safeName}` });
   }
 
