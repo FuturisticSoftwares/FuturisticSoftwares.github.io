@@ -1095,15 +1095,15 @@
     const url = `https://router.project-osrm.org/route/v1/${osrmProfile}/${orig.lon},${orig.lat};${dest.lon},${dest.lat}?overview=full&geometries=geojson&steps=true`;
 
     // Real-Time Weather & Elevation Telemetry along route (Open-Meteo Public Keyless CORS API!)
-    const midLat = (orig.lat + dest.lat) / 2;
-    const midLon = (orig.lon + dest.lon) / 2;
-    const elevLats = `${orig.lat.toFixed(4)},${midLat.toFixed(4)},${dest.lat.toFixed(4)}`;
-    const elevLons = `${orig.lon.toFixed(4)},${midLon.toFixed(4)},${dest.lon.toFixed(4)}`;
+    const wxMidLat = (orig.lat + dest.lat) / 2;
+    const wxMidLon = (orig.lon + dest.lon) / 2;
+    const elevLats = `${orig.lat.toFixed(4)},${wxMidLat.toFixed(4)},${dest.lat.toFixed(4)}`;
+    const elevLons = `${orig.lon.toFixed(4)},${wxMidLon.toFixed(4)},${dest.lon.toFixed(4)}`;
 
     const [routeResp, elevData, weatherData] = await Promise.all([
       fetch(url, { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetchStaticPublicJson(`https://api.open-meteo.com/v1/elevation?latitude=${elevLats}&longitude=${elevLons}`),
-      fetchStaticPublicJson(`https://api.open-meteo.com/v1/forecast?latitude=${midLat.toFixed(4)}&longitude=${midLon.toFixed(4)}&current=precipitation,rain,weather_code,wind_speed_10m`)
+      fetchStaticPublicJson(`https://api.open-meteo.com/v1/forecast?latitude=${wxMidLat.toFixed(4)}&longitude=${wxMidLon.toFixed(4)}&current=precipitation,rain,weather_code,wind_speed_10m`)
     ]);
 
     // Extract real elevation climb (meters) & live route weather condition
