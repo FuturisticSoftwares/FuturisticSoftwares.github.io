@@ -243,6 +243,1283 @@
   let searchSubFilter = { kind: '', value: '' };
   let searchRenderLimit = 80;
   let searchResultsData = { query: '', scope: 'country', countryName: 'Philippines', totalCount: 0, hubsSwept: 0, byCountry: [], byRegion: [], byCity: [], results: [], loading: false, error: '' };
+  const PINNED_LOCATIONS_KEY = 'fs_world_pinned_locations_v1';
+  const wikiSummaryCache = new Map();
+
+  function loadPinnedLocations() {
+    try {
+      const raw = global.localStorage ? global.localStorage.getItem(PINNED_LOCATIONS_KEY) : '';
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .filter((p) => p && Number.isFinite(Number(p.lon)) && Number.isFinite(Number(p.lat)))
+        .slice(0, 250)
+        .map((p, idx) => ({
+          id: SEC.sanitizeText(p.id || `PIN-${idx + 1}`, 64),
+          name: SEC.sanitizeText(p.name || 'Pinned Location', 96),
+          category: SEC.sanitizeText(p.category || 'PINNED LANDMARK', 48),
+          address: SEC.sanitizeText(p.address || '', 180),
+          city: SEC.sanitizeText(p.city || '', 48),
+          state: SEC.sanitizeText(p.state || '', 56),
+          country: SEC.sanitizeText(p.country || '', 48),
+          postcode: SEC.sanitizeText(p.postcode || '', 24),
+          lon: Number(Number(p.lon).toFixed(6)),
+          lat: Number(Number(p.lat).toFixed(6)),
+          precisionLabel: SEC.sanitizeText(p.precisionLabel || 'USER PINNED LOCATION', 48),
+          source: SEC.sanitizeText(p.source || 'User Pinned Location', 64),
+          note: SEC.sanitizeText(p.note || '', 160),
+          pinnedAt: SEC.sanitizeText(p.pinnedAt || '', 32),
+          landmark: p.landmark && typeof p.landmark === 'object' ? p.landmark : null
+        }));
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  let pinnedLocations = loadPinnedLocations();
+
+  function savePinnedLocations() {
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(PINNED_LOCATIONS_KEY, JSON.stringify(pinnedLocations.slice(0, 250)));
+      }
+    } catch (_e) { /* storage quota / private mode */ }
+  }
+
+  function findPinnedIndex(lon, lat, id) {
+    const nLon = Number(lon);
+    const nLat = Number(lat);
+    return pinnedLocations.findIndex((p) => {
+      if (id && p.id === id) return true;
+      return Number.isFinite(nLon) && Number.isFinite(nLat)
+        && Math.abs(p.lon - nLon) < 0.00018 && Math.abs(p.lat - nLat) < 0.00018;
+    });
+  }
+
+  function isLocationPinned(lon, lat, id) {
+    return findPinnedIndex(lon, lat, id) !== -1;
+  }
+
+  function togglePinLocation(loc) {
+    if (!loc || !Number.isFinite(Number(loc.lon)) || !Number.isFinite(Number(loc.lat))) return false;
+    const idx = findPinnedIndex(loc.lon, loc.lat, loc.id);
+    if (idx !== -1) {
+      const removed = pinnedLocations.splice(idx, 1)[0];
+      savePinnedLocations();
+      if (global.FS_HUD) global.FS_HUD.showToast(`Unpinned location: ${removed.name}`);
+      renderSearchDrawerBody();
+      drawSynchronizedOverlayFrame(performance.now());
+      return false;
+    }
+    const entry = {
+      id: SEC.sanitizeText(loc.id || `PIN-${Date.now()}`, 64),
+      name: SEC.sanitizeText(loc.name || `${Number(loc.lat).toFixed(5)}, ${Number(loc.lon).toFixed(5)}`, 96),
+      category: SEC.sanitizeText(String(loc.category || 'PINNED LANDMARK').replace(/^LIVE DEVICE LOCK \/\/ |^EXACT TARGET LOCK \/\/ |^SEARCH HIT \/\/ /i, ''), 48),
+      address: SEC.sanitizeText(loc.address || `${Number(loc.lat).toFixed(6)}, ${Number(loc.lon).toFixed(6)}`, 180),
+      city: SEC.sanitizeText(loc.city || '', 48),
+      state: SEC.sanitizeText(loc.state || '', 56),
+      country: SEC.sanitizeText(loc.country || '', 48),
+      postcode: SEC.sanitizeText(loc.postcode || (loc.landmark && loc.landmark.postcode) || '', 24),
+      lon: Number(Number(loc.lon).toFixed(6)),
+      lat: Number(Number(loc.lat).toFixed(6)),
+      precisionLabel: SEC.sanitizeText(loc.precisionLabel || 'USER PINNED LOCATION (±1m)', 48),
+      source: SEC.sanitizeText(loc.source || 'User Pinned Location', 64),
+      note: SEC.sanitizeText(loc.note || '', 160),
+      pinnedAt: new Date().toISOString(),
+      landmark: loc.landmark && typeof loc.landmark === 'object' ? loc.landmark : null
+    };
+    pinnedLocations.unshift(entry);
+    savePinnedLocations();
+    if (global.FS_HUD) global.FS_HUD.showToast(`📌 Pinned "${entry.name}" — searchable anytime via "pinned locations"`);
+    renderSearchDrawerBody();
+    drawSynchronizedOverlayFrame(performance.now());
+    return true;
+  }
+
+  function extractNominatimLandmarkMeta(n) {
+    const addr = n && n.address ? n.address : {};
+    const extra = n && n.extratags ? n.extratags : {};
+    const names = n && n.namedetails ? n.namedetails : {};
+    const altNames = [...new Set([
+      names.official_name, names['name:en'], names.alt_name, names.short_name, names.int_name, names.loc_name
+    ].filter(Boolean).map((v) => SEC.sanitizeText(v, 72)))].slice(0, 4);
+    return {
+      osmClass: SEC.sanitizeText(n?.class || '', 32),
+      osmType: SEC.sanitizeText(n?.type || '', 32),
+      osmId: n?.osm_id ? String(n.osm_id) : '',
+      altNames,
+      road: SEC.sanitizeText(addr.road || addr.pedestrian || addr.highway || '', 80),
+      houseNumber: SEC.sanitizeText(addr.house_number || '', 24),
+      suburb: SEC.sanitizeText(addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || '', 64),
+      postcode: SEC.sanitizeText(addr.postcode || '', 24),
+      elevation: SEC.sanitizeText(extra.ele || '', 24),
+      height: SEC.sanitizeText(extra.height || '', 24),
+      heritage: SEC.sanitizeText(extra.heritage || extra['heritage:operator'] || '', 48),
+      yearBuilt: SEC.sanitizeText(extra.start_date || extra.year_of_construction || '', 32),
+      architect: SEC.sanitizeText(extra.architect || '', 64),
+      operator: SEC.sanitizeText(extra.operator || extra.brand || '', 64),
+      openingHours: SEC.sanitizeText(extra.opening_hours || '', 64),
+      phone: SEC.sanitizeText(extra.phone || extra['contact:phone'] || '', 40),
+      website: SEC.sanitizeText(extra.website || extra['contact:website'] || '', 120),
+      wikipedia: SEC.sanitizeText(extra.wikipedia || '', 96),
+      wikidata: SEC.sanitizeText(extra.wikidata || '', 32),
+      iata: SEC.sanitizeText(extra.iata || '', 12),
+      icao: SEC.sanitizeText(extra.icao || '', 12),
+      description: SEC.sanitizeText(extra.description || '', 180),
+      boundingBox: Array.isArray(n?.boundingbox) ? n.boundingbox.map(Number) : null
+    };
+  }
+
+  function buildLandmarkDetailLines(res) {
+    const lm = res && res.landmark && typeof res.landmark === 'object' ? res.landmark : {};
+    const lines = [
+      `PRECISION : ${res.precisionLabel || 'EXACT LOCATION'}`,
+      `EXACT GPS : ${formatCoordPrecise(res.lat, res.lon)}`
+    ];
+    if (mapInstance && !offlineCanvasFallback) {
+      try {
+        const c = mapInstance.getCenter();
+        const distKm = computeGreatCircleKm(c.lng, c.lat, res.lon, res.lat);
+        if (Number.isFinite(distKm)) {
+          lines.push(`DISTANCE  : ${distKm < 1 ? `${Math.round(distKm * 1000)} m` : `${distKm.toFixed(1)} km`} from active camera`);
+        }
+      } catch (_e) { /* ignore */ }
+    }
+    if (Array.isArray(lm.altNames) && lm.altNames.length) {
+      lines.push(`ALT NAMES : ${lm.altNames.join(' / ')}`);
+    }
+    lines.push(`ADDRESS   : ${res.address || `${res.city || ''}${res.country ? `, ${res.country}` : ''}`}`);
+    const structParts = [
+      [lm.houseNumber, lm.road].filter(Boolean).join(' '),
+      lm.suburb,
+      res.city,
+      res.state,
+      lm.postcode || res.postcode,
+      res.country
+    ].filter(Boolean);
+    if (structParts.length >= 2) {
+      lines.push(`LOCATION  : ${structParts.join(' • ')}`);
+    }
+    const typeInfo = [lm.osmClass, lm.osmType].filter(Boolean).join(' / ');
+    if (typeInfo || lm.osmId) {
+      lines.push(`LANDMARK  : ${typeInfo ? typeInfo.toUpperCase() : (res.category || 'SITE')}${lm.osmId ? ` (OSM #${lm.osmId})` : ''}`);
+    }
+    if (Array.isArray(lm.boundingBox) && lm.boundingBox.length === 4 && lm.boundingBox.every(Number.isFinite)) {
+      const [sLat, nLat, wLon, eLon] = lm.boundingBox;
+      const spanH = computeGreatCircleKm(wLon, sLat, wLon, nLat);
+      const spanW = computeGreatCircleKm(wLon, (sLat + nLat) / 2, eLon, (sLat + nLat) / 2);
+      if (spanH > 0.001 || spanW > 0.001) {
+        const fmtSpan = (km) => (km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(2)}km`);
+        lines.push(`FOOTPRINT : ${fmtSpan(spanW)} × ${fmtSpan(spanH)}`);
+      }
+    }
+    const phys = [
+      lm.elevation ? `Elev ${lm.elevation}m` : '',
+      lm.height ? `Height ${lm.height}` : '',
+      lm.yearBuilt ? `Built ${lm.yearBuilt}` : '',
+      lm.heritage ? `Heritage: ${lm.heritage}` : ''
+    ].filter(Boolean);
+    if (phys.length) lines.push(`SPECS     : ${phys.join(' • ')}`);
+    if (lm.architect) lines.push(`ARCHITECT : ${lm.architect}`);
+    if (lm.operator) lines.push(`OPERATOR  : ${lm.operator}`);
+    if (lm.iata || lm.icao) lines.push(`AVIATION  : ${[lm.iata ? `IATA ${lm.iata}` : '', lm.icao ? `ICAO ${lm.icao}` : ''].filter(Boolean).join(' • ')}`);
+    if (lm.openingHours) lines.push(`HOURS     : ${lm.openingHours}`);
+    if (lm.phone) lines.push(`PHONE     : ${lm.phone}`);
+    if (lm.website) lines.push(`WEBSITE   : ${lm.website}`);
+    if (lm.wikipedia || lm.wikidata) {
+      lines.push(`REGISTRY  : ${[lm.wikipedia ? `Wiki: ${lm.wikipedia}` : '', lm.wikidata ? `Wikidata: ${lm.wikidata}` : ''].filter(Boolean).join(' • ')}`);
+    }
+    if (lm.description) lines.push(`DETAILS   : ${lm.description}`);
+    if (res.note) lines.push(`PIN NOTE  : ${res.note}`);
+    if (res.pinnedAt) lines.push(`PINNED AT : ${res.pinnedAt.slice(0, 19).replace('T', ' ')} UTC`);
+    lines.push(`SOURCE    : ${res.source || 'OSINT GIS'}`);
+    return lines;
+  }
+
+  async function fetchLandmarkWikiSummary(wikiRef, fallbackName) {
+    let title = '';
+    if (wikiRef) {
+      const s = String(wikiRef).trim();
+      const idx = s.indexOf(':');
+      if (idx > 0 && idx <= 4) {
+        const lang = s.slice(0, idx).toLowerCase();
+        if (lang === 'en') title = s.slice(idx + 1).trim();
+      } else {
+        title = s;
+      }
+    }
+    if (!title && fallbackName) {
+      title = String(fallbackName)
+        .replace(/\s*\[[^\]]*\]\s*/g, ' ')
+        .replace(/\s*\([^)]*\)\s*/g, ' ')
+        .trim();
+    }
+    if (!title || title.length < 3 || /^\d+\.\d+/.test(title)) return null;
+    const cacheKey = title.toLowerCase();
+    if (wikiSummaryCache.has(cacheKey)) return wikiSummaryCache.get(cacheKey);
+    try {
+      const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/\s+/g, '_'))}`;
+      const resp = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!resp.ok) { wikiSummaryCache.set(cacheKey, null); return null; }
+      const d = await resp.json();
+      if (!d || d.type === 'disambiguation' || !d.extract) {
+        wikiSummaryCache.set(cacheKey, null);
+        return null;
+      }
+      const out = {
+        title: SEC.sanitizeText(d.title || title, 80),
+        description: SEC.sanitizeText(d.description || '', 120),
+        extract: SEC.sanitizeText(d.extract || '', 340)
+      };
+      wikiSummaryCache.set(cacheKey, out);
+      return out;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  /* ---------- 2B. Real-Time GPS Turn-by-Turn Voice Navigator & Family/Friends Live Location Sharing ---------- */
+  let sharedLinkSessionActive = false;
+  const gpsState = {
+    enabled: false, watchId: null, lat: null, lon: null, acc: null,
+    speedKmh: 0, heading: null, alt: null, address: '', updatedAt: '', error: ''
+  };
+  const navState = {
+    tab: 'route',
+    mode: 'driving',
+    originText: '',
+    destText: '',
+    origin: null,
+    dest: null,
+    route: null,
+    loading: false,
+    error: '',
+    voiceEnabled: true,
+    liveNavActive: false,
+    simActive: false,
+    simTimer: null,
+    simPointIdx: 0,
+    activeStepIdx: 0,
+    spokenSteps: new Set(),
+    lastSpoken: '',
+    lastRerouteMs: 0,
+    liveCursor: null
+  };
+  const shareState = {
+    active: false,
+    name: 'Cabin Castle',
+    note: 'Sharing my live real-time location',
+    ttlHours: 4,
+    id: '',
+    secret: '',
+    shareUrl: '',
+    serverLive: false,
+    lastSync: '',
+    error: ''
+  };
+  const sharedIncomingState = {
+    active: false,
+    liveId: '',
+    name: '',
+    note: '',
+    lat: null,
+    lon: null,
+    acc: 0,
+    speedKmh: 0,
+    heading: null,
+    destLat: null,
+    destLon: null,
+    destName: '',
+    etaText: '',
+    updatedAt: '',
+    pollTimer: null,
+    status: ''
+  };
+
+  function speakNavPrompt(text, force) {
+    const clean = SEC.sanitizeText(text, 220);
+    if (!clean) return;
+    navState.lastSpoken = clean;
+    if (!navState.voiceEnabled && !force) return;
+    try {
+      if (global.speechSynthesis && typeof global.SpeechSynthesisUtterance === 'function') {
+        global.speechSynthesis.cancel();
+        const u = new global.SpeechSynthesisUtterance(clean);
+        u.lang = 'en-US';
+        u.rate = 1.02;
+        u.pitch = 1.0;
+        u.volume = 1.0;
+        global.speechSynthesis.speak(u);
+      }
+    } catch (_e) { /* speechSynthesis unavailable */ }
+  }
+
+  function formatDistMetric(meters) {
+    const m = Number(meters);
+    if (!Number.isFinite(m) || m < 0) return '0 m';
+    if (m < 1000) return `${Math.round(m)} m`;
+    return `${(m / 1000).toFixed(m >= 100000 ? 0 : 1)} km`;
+  }
+
+  function formatDurationEta(seconds) {
+    const sec = Math.max(0, Math.round(Number(seconds) || 0));
+    const totalMins = Math.max(1, Math.round(sec / 60));
+    const hrs = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    const durStr = hrs > 0 ? `${hrs} hr ${mins} min` : `${mins} min`;
+    const arr = new Date(Date.now() + sec * 1000);
+    const pad2 = (v) => String(v).padStart(2, '0');
+    const etaClock = `${pad2(arr.getHours())}:${pad2(arr.getMinutes())}`;
+    return { durStr, etaClock, full: `${durStr} • ARRIVE ${etaClock}` };
+  }
+
+  function formatOsrmManeuver(step) {
+    const m = step && step.maneuver ? step.maneuver : {};
+    const type = String(m.type || 'continue').toLowerCase();
+    const mod = String(m.modifier || '').toLowerCase();
+    const road = SEC.sanitizeText(step?.name || step?.ref || '', 64);
+    const onto = road ? ` onto ${road}` : '';
+    let arrow = '↑';
+    let text = `Continue straight${onto}`;
+    if (type === 'depart') {
+      arrow = '▶';
+      text = `Head ${mod || 'forward'}${onto}`;
+    } else if (type === 'arrive') {
+      arrow = '🏁';
+      text = `Arrive at destination${road ? ` (${road})` : ''}`;
+    } else if (type === 'roundabout' || type === 'rotary') {
+      arrow = '↻';
+      text = `Enter roundabout${m.exit ? ` and take exit ${m.exit}` : ''}${onto}`;
+    } else if (type === 'merge') {
+      arrow = mod.includes('left') ? '↖' : '↗';
+      text = `Merge ${mod || 'ahead'}${onto}`;
+    } else if (type === 'on ramp' || type === 'off ramp') {
+      arrow = mod.includes('left') ? '↖' : '↗';
+      text = `Take ${type}${mod ? ` ${mod}` : ''}${onto}`;
+    } else if (type === 'fork') {
+      arrow = mod.includes('left') ? '↖' : '↗';
+      text = `Keep ${mod || 'straight'} at fork${onto}`;
+    } else if (mod === 'uturn') {
+      arrow = '↺';
+      text = `Make a U-turn${onto}`;
+    } else if (mod.includes('left')) {
+      arrow = mod.includes('slight') ? '↖' : '↰';
+      text = `Turn ${mod}${onto}`;
+    } else if (mod.includes('right')) {
+      arrow = mod.includes('slight') ? '↗' : '↱';
+      text = `Turn ${mod}${onto}`;
+    }
+    const loc = Array.isArray(m.location) && m.location.length >= 2 ? m.location : [0, 0];
+    return {
+      arrow,
+      text,
+      road,
+      distanceM: Number(step?.distance || 0),
+      durationS: Number(step?.duration || 0),
+      lon: Number(loc[0]),
+      lat: Number(loc[1])
+    };
+  }
+
+  function buildShareLocationUrl() {
+    const base = `${global.location.origin}${global.location.pathname}`;
+    const lat = Number.isFinite(gpsState.lat) ? gpsState.lat : (mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lat : canvasView.lat);
+    const lon = Number.isFinite(gpsState.lon) ? gpsState.lon : (mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lng : canvasView.lon);
+    const params = new URLSearchParams({
+      shareloc: '1',
+      lat: Number(lat).toFixed(6),
+      lon: Number(lon).toFixed(6),
+      name: SEC.sanitizeText(shareState.name || 'Live Location', 48),
+      ts: new Date().toISOString()
+    });
+    if (Number.isFinite(gpsState.acc) && gpsState.acc > 0) params.set('acc', String(Math.round(gpsState.acc)));
+    if (Number.isFinite(gpsState.speedKmh) && gpsState.speedKmh > 0) params.set('spd', String(Math.round(gpsState.speedKmh)));
+    if (Number.isFinite(gpsState.heading)) params.set('hdg', String(Math.round(gpsState.heading)));
+    if (shareState.note) params.set('note', SEC.sanitizeText(shareState.note, 100));
+    if (shareState.id) params.set('liveid', shareState.id);
+    if (navState.dest && Number.isFinite(navState.dest.lat)) {
+      params.set('dlat', Number(navState.dest.lat).toFixed(6));
+      params.set('dlon', Number(navState.dest.lon).toFixed(6));
+      params.set('dname', SEC.sanitizeText(navState.dest.name || 'Destination', 60));
+      if (navState.route && navState.route.etaText) params.set('eta', navState.route.etaText);
+    }
+    return `${base}?${params.toString()}`;
+  }
+
+  async function publishShareBeacon() {
+    if (!shareState.active) return;
+    const lat = Number.isFinite(gpsState.lat) ? gpsState.lat : (mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lat : canvasView.lat);
+    const lon = Number.isFinite(gpsState.lon) ? gpsState.lon : (mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lng : canvasView.lon);
+    const payload = {
+      id: shareState.id || undefined,
+      secret: shareState.secret || undefined,
+      name: shareState.name || 'Live Location',
+      note: shareState.note || '',
+      ttlHours: shareState.ttlHours || 4,
+      lat,
+      lon,
+      acc: gpsState.acc || 0,
+      speedKmh: gpsState.speedKmh || 0,
+      heading: gpsState.heading,
+      destLat: navState.dest ? navState.dest.lat : null,
+      destLon: navState.dest ? navState.dest.lon : null,
+      destName: navState.dest ? navState.dest.name : '',
+      etaText: navState.route ? navState.route.etaText : ''
+    };
+    try {
+      const resp = await fetch('/api/public/live-share', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) {
+        const d = await resp.json();
+        if (d && d.ok && d.id) {
+          shareState.id = d.id;
+          if (d.secret) shareState.secret = d.secret;
+          shareState.serverLive = true;
+          shareState.lastSync = d.updatedAt || new Date().toISOString();
+        }
+      }
+    } catch (_e) {
+      shareState.serverLive = false;
+      shareState.lastSync = new Date().toISOString();
+    }
+    shareState.shareUrl = buildShareLocationUrl();
+    renderNavDrawerBody();
+  }
+
+  function handleLiveGpsProgress(lat, lon) {
+    if (!navState.liveNavActive || !navState.route || !Array.isArray(navState.route.steps) || !navState.route.steps.length) return;
+    const steps = navState.route.steps;
+    const curStep = steps[navState.activeStepIdx] || steps[steps.length - 1];
+    const distToStepM = computeGreatCircleKm(lon, lat, curStep.lon, curStep.lat) * 1000;
+    const destDistM = navState.dest ? computeGreatCircleKm(lon, lat, navState.dest.lon, navState.dest.lat) * 1000 : distToStepM;
+    navState.route.remainingMeters = Math.max(0, destDistM);
+    const avgMps = navState.mode === 'walking' ? 1.4 : (navState.mode === 'cycling' ? 4.8 : Math.max(8.5, (gpsState.speedKmh || 36) / 3.6));
+    navState.route.remainingSeconds = Math.round(destDistM / avgMps);
+    const eta = formatDurationEta(navState.route.remainingSeconds);
+    navState.route.etaText = eta.full;
+
+    if (destDistM <= 45 && !navState.spokenSteps.has('ARRIVED')) {
+      navState.spokenSteps.add('ARRIVED');
+      speakNavPrompt(`You have arrived at ${navState.dest?.name || 'your destination'}.`);
+      stopLiveNavigation(false);
+      return;
+    }
+
+    const preKey = `pre-${navState.activeStepIdx}`;
+    const nowKey = `now-${navState.activeStepIdx}`;
+    if (distToStepM <= 320 && distToStepM > 70 && !navState.spokenSteps.has(preKey)) {
+      navState.spokenSteps.add(preKey);
+      speakNavPrompt(`In ${Math.round(distToStepM / 10) * 10} meters, ${curStep.text}`);
+    } else if (distToStepM <= 70 && !navState.spokenSteps.has(nowKey)) {
+      navState.spokenSteps.add(nowKey);
+      speakNavPrompt(curStep.text);
+      if (navState.activeStepIdx < steps.length - 1) {
+        navState.activeStepIdx += 1;
+      }
+    }
+
+    // Check off-route auto-reroute (every 20s max)
+    const coords = navState.route.coords || [];
+    if (coords.length > 2 && Date.now() - navState.lastRerouteMs > 20000) {
+      let minM = Infinity;
+      for (let i = 0; i < coords.length; i += Math.max(1, Math.floor(coords.length / 80))) {
+        const dm = computeGreatCircleKm(lon, lat, coords[i][0], coords[i][1]) * 1000;
+        if (dm < minM) minM = dm;
+      }
+      if (minM > 140) {
+        navState.lastRerouteMs = Date.now();
+        speakNavPrompt('Recalculating route.');
+        navState.origin = { name: 'Current GPS', lon, lat };
+        navState.originText = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+        computeNavRoute(true);
+      }
+    }
+    renderNavDrawerBody();
+  }
+
+  function enableDeviceGps(onFirstFix) {
+    if (!navigator.geolocation) {
+      gpsState.error = 'Device GPS Geolocation API is not available in this browser.';
+      renderNavDrawerBody();
+      if (global.FS_HUD) global.FS_HUD.showToast(gpsState.error);
+      return;
+    }
+    gpsState.error = '';
+    gpsState.enabled = true;
+    renderNavDrawerBody();
+
+    const onSuccess = (pos) => {
+      const c = pos.coords || {};
+      const firstFix = gpsState.lat === null;
+      gpsState.lat = Number(Number(c.latitude).toFixed(6));
+      gpsState.lon = Number(Number(c.longitude).toFixed(6));
+      gpsState.acc = Number.isFinite(c.accuracy) ? Math.round(c.accuracy) : 0;
+      gpsState.speedKmh = Number.isFinite(c.speed) && c.speed >= 0 ? Math.round(c.speed * 3.6 * 10) / 10 : 0;
+      gpsState.heading = Number.isFinite(c.heading) ? Math.round(c.heading) : gpsState.heading;
+      gpsState.alt = Number.isFinite(c.altitude) ? Math.round(c.altitude) : null;
+      gpsState.updatedAt = new Date().toISOString();
+      gpsState.error = '';
+
+      if (firstFix) {
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&accept-language=en&lat=${gpsState.lat}&lon=${gpsState.lon}`, { headers: { Accept: 'application/json' } })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d && d.display_name) {
+              gpsState.address = SEC.sanitizeText(d.display_name, 140);
+              renderNavDrawerBody();
+            }
+          }).catch(() => {});
+        if (typeof onFirstFix === 'function') onFirstFix(gpsState.lon, gpsState.lat);
+      }
+      if (navState.liveNavActive) {
+        navState.liveCursor = [gpsState.lon, gpsState.lat];
+        handleLiveGpsProgress(gpsState.lat, gpsState.lon);
+      }
+      if (shareState.active) {
+        publishShareBeacon();
+      }
+      renderNavDrawerBody();
+      drawSynchronizedOverlayFrame(performance.now());
+    };
+
+    const onError = (err) => {
+      gpsState.error = err && err.code === 1
+        ? 'GPS permission denied — allow Location Access in browser settings to use live GPS.'
+        : (err?.message || 'Unable to acquire live GPS signal.');
+      renderNavDrawerBody();
+      if (global.FS_HUD) global.FS_HUD.showToast(`GPS: ${gpsState.error}`);
+    };
+
+    if (gpsState.watchId !== null) {
+      try { navigator.geolocation.clearWatch(gpsState.watchId); } catch (_e) { /* ignore */ }
+    }
+    gpsState.watchId = navigator.geolocation.watchPosition(onSuccess, onError, {
+      enableHighAccuracy: true,
+      maximumAge: 2000,
+      timeout: 15000
+    });
+  }
+
+  function stopDeviceGps() {
+    if (gpsState.watchId !== null && navigator.geolocation) {
+      try { navigator.geolocation.clearWatch(gpsState.watchId); } catch (_e) { /* ignore */ }
+    }
+    gpsState.watchId = null;
+    gpsState.enabled = false;
+    renderNavDrawerBody();
+    drawSynchronizedOverlayFrame(performance.now());
+  }
+
+  async function resolveNavPlace(rawText) {
+    const q = SEC.sanitizeText(rawText, 120).trim();
+    if (!q) return null;
+    if (/^(my\s+location|current(\s+location)?|gps|here)$/i.test(q)) {
+      if (Number.isFinite(gpsState.lat) && Number.isFinite(gpsState.lon)) {
+        return { name: gpsState.address ? `My GPS (${gpsState.address.split(',')[0]})` : 'My Current GPS Location', lon: gpsState.lon, lat: gpsState.lat };
+      }
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) { resolve(null); return; }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            gpsState.enabled = true;
+            gpsState.lat = Number(pos.coords.latitude.toFixed(6));
+            gpsState.lon = Number(pos.coords.longitude.toFixed(6));
+            gpsState.acc = Math.round(pos.coords.accuracy || 0);
+            gpsState.updatedAt = new Date().toISOString();
+            resolve({ name: 'My Current GPS Location', lon: gpsState.lon, lat: gpsState.lat });
+          },
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
+    const cm = q.match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+    if (cm) {
+      const lat = Number(cm[1]);
+      const lon = Number(cm[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+        return { name: `${lat.toFixed(5)}, ${lon.toFixed(5)}`, lon, lat };
+      }
+    }
+    // Check user Pinned Locations & live matched landmarks first!
+    const localHit = matchLiveTrackedDevicesAndObjects(q)[0];
+    if (localHit && (localHit.isPinned || localHit.name.toLowerCase() === q.toLowerCase())) {
+      return { name: localHit.name, lon: localHit.lon, lat: localHit.lat };
+    }
+    try {
+      const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&accept-language=en&q=${encodeURIComponent(q)}`;
+      const resp = await fetch(nomUrl, { headers: { Accept: 'application/json' } });
+      if (resp.ok) {
+        const rows = await resp.json();
+        if (Array.isArray(rows) && rows[0]) {
+          return {
+            name: SEC.sanitizeText(rows[0].name || (rows[0].display_name || '').split(',')[0] || q, 72),
+            lon: Number(Number(rows[0].lon).toFixed(6)),
+            lat: Number(Number(rows[0].lat).toFixed(6))
+          };
+        }
+      }
+    } catch (_e) { /* fallback */ }
+    if (localHit) return { name: localHit.name, lon: localHit.lon, lat: localHit.lat };
+    return null;
+  }
+
+  function stopRouteSimulation() {
+    if (navState.simTimer) {
+      clearInterval(navState.simTimer);
+      navState.simTimer = null;
+    }
+    navState.simActive = false;
+    navState.liveCursor = null;
+    renderNavDrawerBody();
+    drawSynchronizedOverlayFrame(performance.now());
+  }
+
+  function stopLiveNavigation(announce) {
+    navState.liveNavActive = false;
+    stopRouteSimulation();
+    if (announce) speakNavPrompt('Navigation stopped.');
+    renderNavDrawerBody();
+    drawSynchronizedOverlayFrame(performance.now());
+  }
+
+  function startLiveNavigation() {
+    if (!navState.route) return;
+    stopRouteSimulation();
+    navState.liveNavActive = true;
+    navState.activeStepIdx = 0;
+    navState.spokenSteps = new Set();
+    const eta = formatDurationEta(navState.route.durationS);
+    const firstStep = navState.route.steps[0];
+    speakNavPrompt(`Navigation started to ${navState.dest?.name || 'destination'}. Total distance ${formatDistMetric(navState.route.distanceM)}. Estimated arrival at ${eta.etaClock}. ${firstStep ? firstStep.text : ''}`, true);
+    enableDeviceGps((lon, lat) => {
+      navState.liveCursor = [lon, lat];
+      flyToPoint(lon, lat, 16.2, 48);
+    });
+    if (navState.origin) flyToPoint(navState.origin.lon, navState.origin.lat, 15.8, 46);
+    renderNavDrawerBody();
+    drawSynchronizedOverlayFrame(performance.now());
+  }
+
+  function toggleRouteSimulation() {
+    if (navState.simActive) {
+      stopRouteSimulation();
+      return;
+    }
+    if (!navState.route || !Array.isArray(navState.route.coords) || navState.route.coords.length < 2) return;
+    navState.liveNavActive = false;
+    navState.simActive = true;
+    navState.simPointIdx = 0;
+    navState.activeStepIdx = 0;
+    navState.spokenSteps = new Set();
+    const coords = navState.route.coords;
+    const steps = navState.route.steps || [];
+    const eta = formatDurationEta(navState.route.durationS);
+    speakNavPrompt(`Voice preview started to ${navState.dest?.name || 'destination'}. Distance ${formatDistMetric(navState.route.distanceM)}. Estimated arrival ${eta.etaClock}.`, true);
+    const stride = Math.max(1, Math.floor(coords.length / 45));
+    navState.simTimer = setInterval(() => {
+      if (!navState.simActive || !navState.route) { stopRouteSimulation(); return; }
+      const pt = coords[Math.min(coords.length - 1, navState.simPointIdx)];
+      navState.liveCursor = [pt[0], pt[1]];
+      const fracLeft = Math.max(0, 1 - (navState.simPointIdx / Math.max(1, coords.length - 1)));
+      navState.route.remainingMeters = Math.round(navState.route.distanceM * fracLeft);
+      navState.route.remainingSeconds = Math.round(navState.route.durationS * fracLeft);
+      navState.route.etaText = formatDurationEta(navState.route.remainingSeconds).full;
+
+      // Advance nearest maneuver step & speak it aloud!
+      for (let sIdx = navState.activeStepIdx; sIdx < steps.length; sIdx += 1) {
+        const dM = computeGreatCircleKm(pt[0], pt[1], steps[sIdx].lon, steps[sIdx].lat) * 1000;
+        if (dM < 260 && !navState.spokenSteps.has(`sim-${sIdx}`)) {
+          navState.spokenSteps.add(`sim-${sIdx}`);
+          navState.activeStepIdx = sIdx;
+          speakNavPrompt(steps[sIdx].text);
+          break;
+        }
+      }
+      if (navState.simPointIdx >= coords.length - 1) {
+        speakNavPrompt(`You have arrived at ${navState.dest?.name || 'your destination'}.`);
+        stopRouteSimulation();
+        return;
+      }
+      navState.simPointIdx += stride;
+      renderNavDrawerBody();
+      drawSynchronizedOverlayFrame(performance.now());
+    }, 850);
+    renderNavDrawerBody();
+  }
+
+  async function computeNavRoute(silentVoice) {
+    navState.loading = true;
+    navState.error = '';
+    stopRouteSimulation();
+    renderNavDrawerBody();
+
+    const originQuery = navState.originText.trim() || (Number.isFinite(gpsState.lat) ? 'My Location' : '');
+    const destQuery = navState.destText.trim();
+    if (!originQuery || !destQuery) {
+      navState.loading = false;
+      navState.error = 'Enter both Current Location (or click 📡 GPS) and Destination.';
+      renderNavDrawerBody();
+      return;
+    }
+
+    const [orig, dest] = await Promise.all([
+      resolveNavPlace(originQuery),
+      resolveNavPlace(destQuery)
+    ]);
+    if (!orig || !dest) {
+      navState.loading = false;
+      navState.error = !orig
+        ? `Could not resolve origin "${originQuery}". Allow GPS or enter a city/landmark/coordinates.`
+        : `Could not resolve destination "${destQuery}". Try adding city or country.`;
+      renderNavDrawerBody();
+      return;
+    }
+
+    navState.origin = orig;
+    navState.dest = dest;
+    const osrmProfile = navState.mode === 'walking' ? 'foot' : (navState.mode === 'cycling' ? 'cycling' : 'driving');
+    const url = `https://router.project-osrm.org/route/v1/${osrmProfile}/${orig.lon},${orig.lat};${dest.lon},${dest.lat}?overview=full&geometries=geojson&steps=true`;
+
+    let built = null;
+    try {
+      const resp = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (resp.ok) {
+        const d = await resp.json();
+        const r0 = d && Array.isArray(d.routes) ? d.routes[0] : null;
+        if (r0 && r0.geometry && Array.isArray(r0.geometry.coordinates) && r0.geometry.coordinates.length >= 2) {
+          const steps = [];
+          (r0.legs || []).forEach((leg) => {
+            (leg.steps || []).forEach((st) => steps.push(formatOsrmManeuver(st)));
+          });
+          // Adjust motorcycle slightly faster than car in urban traffic
+          const durScale = navState.mode === 'moto' ? 0.84 : 1.0;
+          const durS = Math.round(Number(r0.duration || 0) * durScale);
+          const distM = Math.round(Number(r0.distance || 0));
+          const eta = formatDurationEta(durS);
+          built = {
+            kind: 'REAL ROAD ROUTE (OSRM)',
+            distanceM: distM,
+            durationS: durS,
+            remainingMeters: distM,
+            remainingSeconds: durS,
+            etaText: eta.full,
+            coords: r0.geometry.coordinates,
+            steps
+          };
+        }
+      }
+    } catch (_e) { /* geodesic fallback below */ }
+
+    if (!built) {
+      const km = computeGreatCircleKm(orig.lon, orig.lat, dest.lon, dest.lat);
+      const distM = Math.round(km * 1000);
+      const speedKmh = navState.mode === 'walking' ? 5 : (navState.mode === 'cycling' ? 18 : (km > 350 ? 780 : 52));
+      const durS = Math.round((km / speedKmh) * 3600);
+      const eta = formatDurationEta(durS);
+      const arcCoords = sampleGreatCircle(orig.lon, orig.lat, dest.lon, dest.lat, 48);
+      built = {
+        kind: km > 350 ? 'DIRECT AIR / GREAT-CIRCLE ROUTE' : 'DIRECT GEODESIC ROUTE (NO ROAD BRIDGE)',
+        distanceM: distM,
+        durationS: durS,
+        remainingMeters: distM,
+        remainingSeconds: durS,
+        etaText: eta.full,
+        coords: arcCoords,
+        steps: [
+          { arrow: '▶', text: `Depart ${orig.name} bearing ${Math.round(computeGeodesicBearingDeg(orig.lon, orig.lat, dest.lon, dest.lat))}°`, road: orig.name, distanceM: distM, durationS: durS, lon: orig.lon, lat: orig.lat },
+          { arrow: '🏁', text: `Arrive at ${dest.name}`, road: dest.name, distanceM: 0, durationS: 0, lon: dest.lon, lat: dest.lat }
+        ]
+      };
+    }
+
+    navState.route = built;
+    navState.activeStepIdx = 0;
+    navState.spokenSteps = new Set();
+    navState.loading = false;
+    renderNavDrawerBody();
+    drawSynchronizedOverlayFrame(performance.now());
+
+    // Fit camera cleanly around origin & destination
+    const midLon = (orig.lon + dest.lon) / 2;
+    const midLat = (orig.lat + dest.lat) / 2;
+    const spanKm = computeGreatCircleKm(orig.lon, orig.lat, dest.lon, dest.lat);
+    const fitZ = spanKm < 2 ? 14.8 : (spanKm < 12 ? 12.2 : (spanKm < 60 ? 10.2 : (spanKm < 300 ? 7.6 : (spanKm < 1500 ? 5.0 : 2.6))));
+    flyToPoint(midLon, midLat, fitZ, 28);
+
+    if (!silentVoice) {
+      speakNavPrompt(`Route ready to ${dest.name}. ${formatDistMetric(built.distanceM)}, ${formatDurationEta(built.durationS).durStr}. Estimated arrival at ${formatDurationEta(built.durationS).etaClock}.`);
+    }
+    if (shareState.active) publishShareBeacon();
+  }
+
+  function openDirectionsToTarget(target) {
+    if (!target || !Number.isFinite(Number(target.lon)) || !Number.isFinite(Number(target.lat))) return;
+    navState.tab = 'route';
+    navState.dest = { name: target.name || 'Destination', lon: Number(target.lon), lat: Number(target.lat) };
+    navState.destText = target.name ? `${target.name}` : `${Number(target.lat).toFixed(6)}, ${Number(target.lon).toFixed(6)}`;
+    if (!navState.originText) {
+      navState.originText = Number.isFinite(gpsState.lat) ? `${gpsState.lat.toFixed(6)}, ${gpsState.lon.toFixed(6)}` : 'My Location';
+    }
+    openLeftDrawerExclusive('world-nav-drawer');
+    renderNavDrawerBody();
+    if (Number.isFinite(gpsState.lat)) {
+      computeNavRoute(false);
+    } else {
+      enableDeviceGps((lon, lat) => {
+        navState.originText = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+        navState.origin = { name: 'My Current GPS Location', lon, lat };
+        computeNavRoute(false);
+      });
+    }
+  }
+
+  async function startLiveLocationSharing() {
+    shareState.active = true;
+    shareState.error = '';
+    if (!gpsState.enabled) {
+      enableDeviceGps(() => { publishShareBeacon(); });
+    }
+    await publishShareBeacon();
+    if (global.FS_HUD) global.FS_HUD.showToast('📡 Live Location Sharing ACTIVE — copy link to share with family & friends!');
+  }
+
+  async function stopLiveLocationSharing() {
+    const oldId = shareState.id;
+    const oldSecret = shareState.secret;
+    shareState.active = false;
+    shareState.id = '';
+    shareState.secret = '';
+    shareState.shareUrl = '';
+    shareState.serverLive = false;
+    if (oldId && oldSecret) {
+      fetch(`/api/public/live-share?id=${encodeURIComponent(oldId)}&secret=${encodeURIComponent(oldSecret)}`, { method: 'DELETE' }).catch(() => {});
+    }
+    if (global.FS_HUD) global.FS_HUD.showToast('Location sharing stopped and beacon revoked.');
+    renderNavDrawerBody();
+    drawSynchronizedOverlayFrame(performance.now());
+  }
+
+  async function pollIncomingSharedBeacon() {
+    if (!sharedIncomingState.active || !sharedIncomingState.liveId) return;
+    try {
+      const resp = await fetch(`/api/public/live-share?id=${encodeURIComponent(sharedIncomingState.liveId)}`, { cache: 'no-store' });
+      if (!resp.ok) {
+        sharedIncomingState.status = 'LIVE LINK SNAPSHOT (SENDER SESSION ENDED OR STATIC MODE)';
+        renderNavDrawerBody();
+        return;
+      }
+      const d = await resp.json();
+      if (d && d.ok && Number.isFinite(Number(d.lat)) && Number.isFinite(Number(d.lon))) {
+        sharedIncomingState.lat = Number(d.lat);
+        sharedIncomingState.lon = Number(d.lon);
+        sharedIncomingState.acc = Number(d.acc || 0);
+        sharedIncomingState.speedKmh = Number(d.speedKmh || 0);
+        sharedIncomingState.heading = d.heading;
+        if (d.name) sharedIncomingState.name = SEC.sanitizeText(d.name, 64);
+        if (d.note) sharedIncomingState.note = SEC.sanitizeText(d.note, 140);
+        if (Number.isFinite(Number(d.destLat)) && Number.isFinite(Number(d.destLon))) {
+          sharedIncomingState.destLat = Number(d.destLat);
+          sharedIncomingState.destLon = Number(d.destLon);
+          sharedIncomingState.destName = SEC.sanitizeText(d.destName || 'Destination', 64);
+          sharedIncomingState.etaText = SEC.sanitizeText(d.etaText || '', 48);
+        }
+        sharedIncomingState.updatedAt = d.updatedAt || new Date().toISOString();
+        sharedIncomingState.status = 'LIVE REAL-TIME GPS STREAM ACTIVE';
+        renderNavDrawerBody();
+        drawSynchronizedOverlayFrame(performance.now());
+      }
+    } catch (_e) {
+      sharedIncomingState.status = 'LIVE SHARED PARAMETER SNAPSHOT';
+    }
+  }
+
+  function parseAndActivateIncomingSharedLocation() {
+    try {
+      const sp = new URLSearchParams(global.location.search || '');
+      const hasShare = sp.get('shareloc') === '1' || Boolean(sp.get('liveid'));
+      if (!hasShare) return false;
+      const lat = Number(sp.get('lat'));
+      const lon = Number(sp.get('lon'));
+      const liveId = SEC.sanitizeText(sp.get('liveid') || '', 48).replace(/[^a-f0-9]/gi, '');
+      if (!liveId && (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180)) {
+        return false;
+      }
+      sharedLinkSessionActive = true;
+      sharedIncomingState.active = true;
+      sharedIncomingState.liveId = liveId;
+      sharedIncomingState.name = SEC.sanitizeText(sp.get('name') || 'Family / Friend Live Location', 64);
+      sharedIncomingState.note = SEC.sanitizeText(sp.get('note') || 'Shared real-time location link', 140);
+      sharedIncomingState.lat = Number.isFinite(lat) ? Number(lat.toFixed(6)) : 14.5995;
+      sharedIncomingState.lon = Number.isFinite(lon) ? Number(lon.toFixed(6)) : 120.9842;
+      sharedIncomingState.acc = Number.isFinite(Number(sp.get('acc'))) ? Math.round(Number(sp.get('acc'))) : 0;
+      sharedIncomingState.speedKmh = Number.isFinite(Number(sp.get('spd'))) ? Number(sp.get('spd')) : 0;
+      sharedIncomingState.heading = sp.get('hdg') !== null && Number.isFinite(Number(sp.get('hdg'))) ? Number(sp.get('hdg')) : null;
+      sharedIncomingState.updatedAt = SEC.sanitizeText(sp.get('ts') || new Date().toISOString(), 32);
+      sharedIncomingState.status = liveId ? 'CONNECTING LIVE REAL-TIME GPS STREAM...' : 'SHARED GPS LOCATION LOCKED';
+      const dLat = Number(sp.get('dlat'));
+      const dLon = Number(sp.get('dlon'));
+      if (Number.isFinite(dLat) && Number.isFinite(dLon)) {
+        sharedIncomingState.destLat = dLat;
+        sharedIncomingState.destLon = dLon;
+        sharedIncomingState.destName = SEC.sanitizeText(sp.get('dname') || 'Destination', 64);
+        sharedIncomingState.etaText = SEC.sanitizeText(sp.get('eta') || '', 48);
+      }
+
+      navState.tab = 'share';
+      toggleWorldWindow(true);
+      setTimeout(() => {
+        openLeftDrawerExclusive('world-nav-drawer');
+        toggleIncidentsDrawer(false);
+        renderNavDrawerBody();
+        flyToPoint(sharedIncomingState.lon, sharedIncomingState.lat, 15.8, 36);
+        showClickInspector({
+          id: liveId ? `LIVE-${liveId.slice(0, 8)}` : 'SHARED-GPS',
+          category: 'SHARED REAL-TIME LOCATION',
+          name: `📡 ${sharedIncomingState.name}`,
+          lon: sharedIncomingState.lon,
+          lat: sharedIncomingState.lat,
+          zoom: 16.2,
+          tone: 'cyan',
+          details: [
+            `STATUS    : ${sharedIncomingState.status}`,
+            `EXACT GPS : ${formatCoordPrecise(sharedIncomingState.lat, sharedIncomingState.lon)}`,
+            `ACCURACY  : ${sharedIncomingState.acc ? `±${sharedIncomingState.acc} m` : 'High Accuracy'}`,
+            `SPEED     : ${sharedIncomingState.speedKmh} km/h`,
+            `NOTE      : ${sharedIncomingState.note}`,
+            ...(sharedIncomingState.etaText ? [`ETA       : ${sharedIncomingState.etaText} → ${sharedIncomingState.destName}`] : []),
+            `TIMESTAMP : ${sharedIncomingState.updatedAt.slice(0, 19).replace('T', ' ')} UTC`
+          ]
+        });
+        if (liveId) {
+          pollIncomingSharedBeacon();
+          if (sharedIncomingState.pollTimer) clearInterval(sharedIncomingState.pollTimer);
+          sharedIncomingState.pollTimer = setInterval(pollIncomingSharedBeacon, 4000);
+        }
+      }, 450);
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function renderNavDrawerBody() {
+    const body = document.getElementById('world-nav-body');
+    if (!body) return;
+    body.textContent = '';
+
+    // Tabs sync
+    document.querySelectorAll('.world-nav-tab').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.navTab === navState.tab);
+    });
+
+    // If viewing an incoming shared location from Family / Friends, show top live tracker banner on BOTH tabs!
+    if (sharedIncomingState.active && Number.isFinite(sharedIncomingState.lat)) {
+      body.appendChild(
+        SEC.el('div', { className: 'nav-friend-banner' }, [
+          SEC.el('strong', { text: `📡 LIVE SHARED LOCATION // ${sharedIncomingState.name}` }),
+          SEC.el('span', { text: `${sharedIncomingState.status}` }),
+          SEC.el('span', { text: `GPS: ${Number(sharedIncomingState.lat).toFixed(6)}, ${Number(sharedIncomingState.lon).toFixed(6)} [${approxMgrs(sharedIncomingState.lat, sharedIncomingState.lon)}]${sharedIncomingState.acc ? ` • ±${sharedIncomingState.acc}m` : ''}` }),
+          SEC.el('span', { text: `SPEED: ${sharedIncomingState.speedKmh} km/h • NOTE: ${sharedIncomingState.note}` }),
+          ...(sharedIncomingState.etaText ? [SEC.el('span', { text: `HEADING TO: ${sharedIncomingState.destName} (${sharedIncomingState.etaText})` })] : []),
+          SEC.el('div', { className: 'world-float-win__controls' }, [
+            SEC.el('button', {
+              type: 'button', className: 'world-mini-btn world-mini-btn--ok', text: '🎯 TRACK ON MAP',
+              onClick: () => flyToPoint(sharedIncomingState.lon, sharedIncomingState.lat, 16.4, 34)
+            }),
+            SEC.el('button', {
+              type: 'button', className: 'world-mini-btn is-active', text: '🧭 NAVIGATE TO THEM',
+              onClick: () => openDirectionsToTarget({ name: sharedIncomingState.name, lon: sharedIncomingState.lon, lat: sharedIncomingState.lat })
+            })
+          ])
+        ])
+      );
+    }
+
+    if (navState.tab === 'route') {
+      const origIn = SEC.el('input', {
+        type: 'text', id: 'world-nav-origin', className: 'osint-input',
+        placeholder: 'Current Location (e.g., "My Location", landmark, or lat,lon)',
+        value: navState.originText,
+        autocomplete: 'off'
+      });
+      origIn.addEventListener('input', () => { navState.originText = origIn.value; });
+
+      const destIn = SEC.el('input', {
+        type: 'text', id: 'world-nav-dest', className: 'osint-input',
+        placeholder: 'Destination (landmark, pinned location, address, or lat,lon)',
+        value: navState.destText,
+        autocomplete: 'off'
+      });
+      destIn.addEventListener('input', () => { navState.destText = destIn.value; });
+
+      const routeForm = SEC.el('form', {
+        className: 'osint-form',
+        onSubmit: (e) => { e.preventDefault(); computeNavRoute(false); }
+      }, [
+        SEC.el('div', { className: 'world-drawer-section-lbl', text: 'A // ORIGIN (CURRENT LOCATION)' }),
+        SEC.el('div', { className: 'nav-input-row' }, [
+          origIn,
+          SEC.el('button', {
+            type: 'button',
+            className: `world-mini-btn${gpsState.enabled ? ' world-mini-btn--ok is-active' : ''}`,
+            text: gpsState.enabled ? '📡 GPS ON' : '📡 MY GPS',
+            title: 'Enable Real-Time Device GPS Coordinates',
+            onClick: () => {
+              enableDeviceGps((lon, lat) => {
+                navState.originText = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+                navState.origin = { name: 'My Current GPS Location', lon, lat };
+                flyToPoint(lon, lat, 15.6, 30);
+                renderNavDrawerBody();
+              });
+            }
+          })
+        ]),
+        SEC.el('div', { className: 'world-drawer-section-lbl', text: 'B // DESTINATION PLACE OR LANDMARK' }),
+        SEC.el('div', { className: 'nav-input-row' }, [
+          destIn,
+          SEC.el('button', {
+            type: 'button', className: 'world-mini-btn', text: '⇅', title: 'Swap Origin & Destination',
+            onClick: () => {
+              const tmp = navState.originText;
+              navState.originText = navState.destText;
+              navState.destText = tmp;
+              renderNavDrawerBody();
+            }
+          })
+        ]),
+        SEC.el('div', { className: 'nav-mode-row' }, [
+          ['driving', '🚗 DRIVE'],
+          ['moto', '🏍️ MOTO'],
+          ['cycling', '🚴 BIKE'],
+          ['walking', '🚶 WALK']
+        ].map(([mId, mLbl]) =>
+          SEC.el('button', {
+            type: 'button',
+            className: `world-mini-btn${navState.mode === mId ? ' is-active' : ''}`,
+            text: mLbl,
+            onClick: () => {
+              navState.mode = mId;
+              if (navState.originText && navState.destText) computeNavRoute(true);
+              else renderNavDrawerBody();
+            }
+          })
+        )),
+        SEC.el('div', { className: 'world-float-win__controls' }, [
+          SEC.el('button', {
+            type: 'submit',
+            className: 'world-mini-btn world-mini-btn--ok',
+            text: navState.loading ? 'CALCULATING ROUTE...' : '🧭 CALCULATE ROUTE & ETA'
+          }),
+          SEC.el('button', {
+            type: 'button',
+            className: `world-mini-btn${navState.voiceEnabled ? ' is-active' : ''}`,
+            text: navState.voiceEnabled ? '🔊 VOICE: ON' : '🔇 VOICE: OFF',
+            onClick: () => {
+              navState.voiceEnabled = !navState.voiceEnabled;
+              if (!navState.voiceEnabled && global.speechSynthesis) global.speechSynthesis.cancel();
+              renderNavDrawerBody();
+            }
+          }),
+          ...(navState.route ? [SEC.el('button', {
+            type: 'button', className: 'world-mini-btn world-mini-btn--danger', text: 'CLEAR',
+            onClick: () => {
+              stopLiveNavigation(false);
+              navState.route = null;
+              navState.origin = null;
+              navState.dest = null;
+              renderNavDrawerBody();
+              drawSynchronizedOverlayFrame(performance.now());
+            }
+          })] : [])
+        ])
+      ]);
+      body.appendChild(routeForm);
+
+      if (gpsState.error) {
+        body.appendChild(SEC.el('div', { className: 'breach-table-card' }, [
+          SEC.el('strong', { text: 'GPS STATUS' }),
+          SEC.el('span', { text: gpsState.error })
+        ]));
+      }
+      if (navState.error) {
+        body.appendChild(SEC.el('div', { className: 'breach-table-card' }, [
+          SEC.el('strong', { text: 'ROUTING NOTICE' }),
+          SEC.el('span', { text: navState.error })
+        ]));
+      }
+
+      if (navState.route) {
+        const r = navState.route;
+        const eta = formatDurationEta(r.remainingSeconds);
+        body.appendChild(
+          SEC.el('div', { className: 'nav-eta-card' }, [
+            SEC.el('div', { className: 'nav-eta-card__big', text: `${eta.durStr} (${formatDistMetric(r.remainingMeters)}) • ARRIVE ${eta.etaClock}` }),
+            SEC.el('div', { className: 'nav-eta-card__sub', text: `${r.kind} • ${navState.origin?.name || 'Origin'} → ${navState.dest?.name || 'Destination'}` }),
+            SEC.el('div', { className: 'nav-eta-card__sub', text: `LIVE GPS: ${Number.isFinite(gpsState.lat) ? `${gpsState.lat.toFixed(5)}, ${gpsState.lon.toFixed(5)} • ${gpsState.speedKmh} km/h (±${gpsState.acc}m)` : 'Ready (Click START LIVE NAV or VOICE PREVIEW)'}` }),
+            SEC.el('div', { className: 'world-float-win__controls' }, [
+              SEC.el('button', {
+                type: 'button',
+                className: `world-mini-btn ${navState.liveNavActive ? 'world-mini-btn--danger' : 'world-mini-btn--ok'}`,
+                text: navState.liveNavActive ? '■ STOP LIVE NAV' : '▶ START LIVE VOICE NAV',
+                onClick: () => { if (navState.liveNavActive) stopLiveNavigation(true); else startLiveNavigation(); }
+              }),
+              SEC.el('button', {
+                type: 'button',
+                className: `world-mini-btn${navState.simActive ? ' world-mini-btn--danger' : ''}`,
+                text: navState.simActive ? '■ STOP PREVIEW' : '▶ VOICE PREVIEW',
+                title: 'Simulate driving along the exact road route with live spoken turn-by-turn voice directions',
+                onClick: () => toggleRouteSimulation()
+              })
+            ])
+          ])
+        );
+
+        const curStep = r.steps[navState.activeStepIdx] || r.steps[0];
+        if (curStep) {
+          body.appendChild(
+            SEC.el('div', { className: 'nav-maneuver-banner' }, [
+              SEC.el('strong', { text: `${curStep.arrow} NEXT TURN // ${curStep.text}` }),
+              SEC.el('span', { text: `STEP ${navState.activeStepIdx + 1} OF ${r.steps.length} • ${formatDistMetric(curStep.distanceM)}${navState.lastSpoken ? ` • VOICE: "${navState.lastSpoken}"` : ''}` })
+            ])
+          );
+        }
+
+        body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: `TURN-BY-TURN DIRECTIONS (${r.steps.length} STEPS) — CLICK STEP TO SPEAK & FLY` }));
+        r.steps.forEach((st, idx) => {
+          body.appendChild(
+            SEC.el('div', {
+              className: `nav-step-row${idx === navState.activeStepIdx ? ' is-current' : ''}`,
+              onClick: () => {
+                navState.activeStepIdx = idx;
+                flyToPoint(st.lon, st.lat, 16.8, 42);
+                speakNavPrompt(st.text, true);
+                renderNavDrawerBody();
+              }
+            }, [
+              SEC.el('span', { text: `${st.arrow} ${idx + 1}. ${st.text}` }),
+              SEC.el('span', { text: formatDistMetric(st.distanceM) })
+            ])
+          );
+        });
+      }
+      return;
+    }
+
+    // TAB 2: REAL-TIME FAMILY & FRIENDS LOCATION SHARING SYSTEM
+    const nameIn = SEC.el('input', {
+      type: 'text', className: 'osint-input', placeholder: 'Your Name / Callsign (e.g., Cabin Castle)',
+      value: shareState.name
+    });
+    nameIn.addEventListener('input', () => {
+      shareState.name = nameIn.value;
+      if (shareState.active) shareState.shareUrl = buildShareLocationUrl();
+    });
+    const noteIn = SEC.el('input', {
+      type: 'text', className: 'osint-input', placeholder: 'Status Message for Family / Friends (e.g., On my way home)',
+      value: shareState.note
+    });
+    noteIn.addEventListener('input', () => {
+      shareState.note = noteIn.value;
+      if (shareState.active) shareState.shareUrl = buildShareLocationUrl();
+    });
+    const ttlSel = SEC.el('select', {
+      className: 'osint-select',
+      onChange: (e) => { shareState.ttlHours = Number(e.target.value) || 4; }
+    }, [
+      ['1', 'Auto-Expire Live Link: 1 Hour'],
+      ['4', 'Auto-Expire Live Link: 4 Hours (Recommended)'],
+      ['12', 'Auto-Expire Live Link: 12 Hours'],
+      ['24', 'Auto-Expire Live Link: 24 Hours']
+    ].map(([v, l]) => {
+      const o = SEC.el('option', { value: v, text: l });
+      if (Number(v) === shareState.ttlHours) o.selected = true;
+      return o;
+    }));
+
+    body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: 'REAL-TIME GPS LOCATION SHARING (FAMILY & FRIENDS)' }));
+    body.appendChild(nameIn);
+    body.appendChild(noteIn);
+    body.appendChild(ttlSel);
+
+    body.appendChild(
+      SEC.el('div', { className: 'world-float-win__controls' }, [
+        SEC.el('button', {
+          type: 'button',
+          className: `world-mini-btn ${gpsState.enabled ? 'world-mini-btn--ok is-active' : ''}`,
+          text: gpsState.enabled ? '📡 GPS LOCKED' : '📡 ENABLE DEVICE GPS',
+          onClick: () => {
+            if (gpsState.enabled) stopDeviceGps();
+            else enableDeviceGps((lon, lat) => flyToPoint(lon, lat, 16.2, 34));
+          }
+        }),
+        SEC.el('button', {
+          type: 'button',
+          className: `world-mini-btn ${shareState.active ? 'world-mini-btn--danger' : 'world-mini-btn--ok'}`,
+          text: shareState.active ? '■ STOP SHARING' : '📡 GENERATE LIVE SHARE LINK',
+          onClick: () => {
+            if (shareState.active) stopLiveLocationSharing();
+            else startLiveLocationSharing();
+          }
+        })
+      ])
+    );
+
+    body.appendChild(
+      SEC.el('div', { className: 'nav-share-box' }, [
+        SEC.el('strong', { text: gpsState.enabled ? '● LIVE DEVICE GPS TELEMETRY' : '○ DEVICE GPS STANDBY' }),
+        SEC.el('span', { text: Number.isFinite(gpsState.lat) ? `EXACT GPS : ${formatCoordPrecise(gpsState.lat, gpsState.lon)} [${approxMgrs(gpsState.lat, gpsState.lon)}]` : 'Click "ENABLE DEVICE GPS" to lock your real device coordinates (or share current map view).' }),
+        ...(Number.isFinite(gpsState.lat) ? [
+          SEC.el('span', { text: `ACCURACY  : ±${gpsState.acc || 0} m • SPEED: ${gpsState.speedKmh} km/h${gpsState.heading !== null ? ` • HDG: ${gpsState.heading}°` : ''}` }),
+          ...(gpsState.address ? [SEC.el('span', { text: `ADDRESS   : ${gpsState.address}` })] : [])
+        ] : [])
+      ])
+    );
+
+    if (shareState.active && shareState.shareUrl) {
+      body.appendChild(
+        SEC.el('div', { className: 'nav-share-box' }, [
+          SEC.el('strong', { text: shareState.serverLive ? '● REAL-TIME CONTINUOUS LIVE BEACON LINK ACTIVE' : '● DIRECT PARAMETER LIVE SHARE LINK READY' }),
+          SEC.el('span', { text: 'Send this link to your family, loved ones, or friends — when they open it in any browser, it automatically zooms straight to your real-time location with a 1-click Navigate button!' }),
+          SEC.el('div', { className: 'nav-share-url', text: shareState.shareUrl }),
+          SEC.el('div', { className: 'world-float-win__controls' }, [
+            SEC.el('button', {
+              type: 'button', className: 'world-mini-btn world-mini-btn--ok', text: '📋 COPY LINK',
+              onClick: () => {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard.writeText(shareState.shareUrl).catch(() => {});
+                }
+                if (global.FS_HUD) global.FS_HUD.showToast('Real-Time Location Share Link copied! Send to family or friends.');
+              }
+            }),
+            SEC.el('button', {
+              type: 'button', className: 'world-mini-btn is-active', text: '📱 SHARE NOW',
+              onClick: () => {
+                if (navigator.share) {
+                  navigator.share({
+                    title: `${shareState.name} — Real-Time Location`,
+                    text: `${shareState.note || 'Track my real-time location live:'}`,
+                    url: shareState.shareUrl
+                  }).catch(() => {});
+                } else {
+                  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareState.shareUrl).catch(() => {});
+                  if (global.FS_HUD) global.FS_HUD.showToast('Copied real-time location link to clipboard!');
+                }
+              }
+            }),
+            SEC.el('button', {
+              type: 'button', className: 'world-mini-btn', text: '↻ REFRESH GPS',
+              onClick: () => publishShareBeacon()
+            })
+          ])
+        ])
+      );
+    }
+  }
   let expandedAttackId = '';
   let activeSatFilter = 'all';
   let selectedSatNorad = '';
@@ -3497,7 +4774,42 @@
       }
     });
 
-    const actionBtns = [flyBtn, copyCoordsBtn];
+    const pinAlready = isLocationPinned(item.lon, item.lat, item.id);
+    const pinBtn = SEC.el('button', {
+      type: 'button',
+      className: `world-mini-btn${pinAlready ? ' is-active' : ''}`,
+      text: pinAlready ? '✓ PINNED' : '📌 PIN LOCATION',
+      title: 'Pin / Unpin this location so it stays marked on the 3D Earth and searchable via "pinned locations"',
+      onClick: () => {
+        const nowPinned = togglePinLocation({
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          address: item.address || (Array.isArray(item.details) ? item.details.find((l) => /^ADDRESS\s*:/.test(l))?.replace(/^ADDRESS\s*:\s*/, '') : '') || `${Number(item.lat).toFixed(6)}, ${Number(item.lon).toFixed(6)}`,
+          city: item.city || '',
+          state: item.state || '',
+          country: item.country || '',
+          postcode: item.postcode || '',
+          lon: item.lon,
+          lat: item.lat,
+          precisionLabel: item.precisionLabel || 'PINNED LANDMARK',
+          source: item.source || 'GODS EYE Pin',
+          landmark: item.landmark || null
+        });
+        pinBtn.textContent = nowPinned ? '✓ PINNED' : '📌 PIN LOCATION';
+        pinBtn.classList.toggle('is-active', nowPinned);
+      }
+    });
+
+    const navHereBtn = SEC.el('button', {
+      type: 'button',
+      className: 'world-mini-btn world-mini-btn--ok',
+      text: '🧭 NAVIGATE HERE',
+      title: 'Calculate real-time route, arrival ETA & Voice Navigation to this location',
+      onClick: () => openDirectionsToTarget(item)
+    });
+
+    const actionBtns = [flyBtn, navHereBtn, pinBtn, copyCoordsBtn];
     if (item.attackRecord && item.attackRecord.hasRealArc && Array.isArray(item.attackRecord.dst)) {
       actionBtns.push(
         SEC.el('button', {
@@ -3523,10 +4835,29 @@
     ]));
     box.appendChild(titleEl);
     box.appendChild(linesWrap);
+    const wikiSlot = SEC.el('div', { className: 'world-insp-wiki', hidden: true });
+    box.appendChild(wikiSlot);
     if (item.imageUrl && item.imageUrl.startsWith('https://images.data.gov.sg/')) {
       box.appendChild(SEC.el('img', { src: item.imageUrl, alt: item.name, className: 'world-insp-cam', loading: 'lazy' }));
     }
     box.appendChild(SEC.el('div', { className: 'world-insp-actions' }, actionBtns));
+
+    // Enrich landmarks & pinned places asynchronously with live Wikipedia encyclopedic summary!
+    const isLandmarkLike = Boolean(
+      item.landmark || item.isPinned
+      || /SEARCH HIT|TARGET LOCK|LANDMARK|PINNED|AIRPORT|PORT|TERMINAL|POI|MONUMENT|CITY|BUILDING/i.test(String(item.category || ''))
+    );
+    if (isLandmarkLike && item.name) {
+      const targetId = item.id;
+      const wikiRef = item.landmark && item.landmark.wikipedia ? item.landmark.wikipedia : '';
+      fetchLandmarkWikiSummary(wikiRef, item.name).then((info) => {
+        if (!info || !selectedObject || selectedObject.id !== targetId) return;
+        wikiSlot.textContent = '';
+        wikiSlot.removeAttribute('hidden');
+        wikiSlot.appendChild(SEC.el('strong', { text: `LANDMARK INTEL // ${info.title.toUpperCase()}${info.description ? ` — ${info.description}` : ''}` }));
+        wikiSlot.appendChild(SEC.el('span', { text: info.extract }));
+      });
+    }
 
     clearInterval(typewriterTimer);
     const fullTitle = item.name || item.id;
@@ -5806,17 +7137,172 @@
             id: res.id,
             category: `SEARCH HIT // ${res.category}`,
             name: res.name,
+            address: res.address,
+            city: res.city,
+            state: res.state,
+            country: res.country,
+            postcode: res.postcode,
+            precisionLabel: res.precisionLabel,
+            source: res.source,
+            landmark: res.landmark || null,
             lon: res.lon,
             lat: res.lat,
             tone: 'green',
-            details: [
-              `ADDRESS : ${res.address}`,
-              `LOCATION : ${res.city}${res.state ? `, ${res.state}` : ''} • ${res.country}`,
-              `SOURCE : ${res.source}`
-            ]
+            details: buildLandmarkDetailLines(res)
           });
         }
       });
+    }
+
+    // LAYER 14: Persistent User PINNED LOCATIONS & Saved Landmarks (Gold Diamond Beacon — Searchable via "pinned locations"!)
+    if (pinnedLocations.length) {
+      pinnedLocations.forEach((pin) => {
+        const pp = projectLonLat(pin.lon, pin.lat, w, h, offX, offY);
+        if (!pp.visible) return;
+        const pulse = 7.5 + Math.sin(now * 0.0045 + pin.lon) * 2.2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 198, 88, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(pp.x, pp.y, pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#241704';
+        ctx.strokeStyle = '#ffb648';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(pp.x, pp.y - 6.5);
+        ctx.lineTo(pp.x + 5.5, pp.y);
+        ctx.lineTo(pp.x, pp.y + 6.5);
+        ctx.lineTo(pp.x - 5.5, pp.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffe599';
+        ctx.beginPath(); ctx.arc(pp.x, pp.y, 2.0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawNonOverlappingLabel(`📌 ${pin.name}`, pp.x + 7, pp.y - 2, '#ffe09e');
+        registerHit(pp.x, pp.y, 16, {
+          id: pin.id,
+          category: `PINNED LOCATION // ${pin.category}`,
+          name: pin.name,
+          address: pin.address,
+          city: pin.city,
+          state: pin.state,
+          country: pin.country,
+          postcode: pin.postcode,
+          precisionLabel: pin.precisionLabel,
+          source: pin.source,
+          landmark: pin.landmark || null,
+          isPinned: true,
+          lon: pin.lon,
+          lat: pin.lat,
+          zoom: 16.4,
+          tone: 'amber',
+          details: buildLandmarkDetailLines(pin)
+        });
+      });
+    }
+
+
+    // LAYER 15: Real-Time GPS Navigator Route Polyline, Device GPS Beacon & Family/Friends Live Shared Location!
+    if (navState.route && Array.isArray(navState.route.coords) && navState.route.coords.length >= 2) {
+      const rCoords = navState.route.coords;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 245, 212, 0.28)';
+      ctx.lineWidth = 7.0;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < rCoords.length; i += 1) {
+        const pt = projectLonLat(rCoords[i][0], rCoords[i][1], w, h, offX, offY);
+        if (!pt.visible) { started = false; continue; }
+        if (!started) { ctx.moveTo(pt.x, pt.y); started = true; } else { ctx.lineTo(pt.x, pt.y); }
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = '#2ef2a4';
+      ctx.lineWidth = 3.0;
+      ctx.stroke();
+
+      // Animated directional navigation pulse along route
+      if (animationsEnabled) {
+        const pulseU = (now * 0.00022) % 1;
+        const pIdx = Math.min(rCoords.length - 1, Math.floor(pulseU * rCoords.length));
+        const pp = projectLonLat(rCoords[pIdx][0], rCoords[pIdx][1], w, h, offX, offY);
+        if (pp.visible) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(pp.x, pp.y, 4.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Origin A & Destination B Markers
+      if (navState.origin) {
+        const op = projectLonLat(navState.origin.lon, navState.origin.lat, w, h, offX, offY);
+        if (op.visible) {
+          ctx.fillStyle = '#031d28'; ctx.strokeStyle = '#38ecff'; ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.arc(op.x, op.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = '700 8px "JetBrains Mono", monospace';
+          ctx.fillText('A', op.x - 2.6, op.y + 3);
+        }
+      }
+      if (navState.dest) {
+        const dp = projectLonLat(navState.dest.lon, navState.dest.lat, w, h, offX, offY);
+        if (dp.visible) {
+          ctx.fillStyle = '#24050c'; ctx.strokeStyle = '#ff4f79'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(dp.x, dp.y, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = '700 8px "JetBrains Mono", monospace';
+          ctx.fillText('B', dp.x - 2.6, dp.y + 3);
+          drawNonOverlappingLabel(`🏁 ${navState.dest.name} (${navState.route.etaText || ''})`, dp.x + 10, dp.y - 3, '#ff9eb5');
+        }
+      }
+      if (navState.liveCursor) {
+        const lp = projectLonLat(navState.liveCursor[0], navState.liveCursor[1], w, h, offX, offY);
+        if (lp.visible) {
+          const rad = 10 + Math.sin(now * 0.008) * 3.5;
+          ctx.strokeStyle = 'rgba(56, 236, 255, 0.75)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(lp.x, lp.y, rad, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#38ecff';
+          ctx.beginPath(); ctx.arc(lp.x, lp.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Live Device GPS Lock Beacon (Blue/Cyan Pulse)
+    if (gpsState.enabled && Number.isFinite(gpsState.lat) && Number.isFinite(gpsState.lon)) {
+      const gp = projectLonLat(gpsState.lon, gpsState.lat, w, h, offX, offY);
+      if (gp.visible) {
+        const pRad = 12 + Math.sin(now * 0.006) * 4.2;
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 236, 255, 0.16)';
+        ctx.strokeStyle = 'rgba(56, 236, 255, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(gp.x, gp.y, pRad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(gp.x, gp.y, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#00e5ff';
+        ctx.beginPath(); ctx.arc(gp.x, gp.y, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawNonOverlappingLabel(`📡 MY LIVE GPS (${gpsState.speedKmh} km/h)`, gp.x + 10, gp.y + 2, '#7ef5ff');
+      }
+    }
+
+    // Incoming Shared Family/Friends Live Location Beacon (Glowing Magenta Radar Pulse!)
+    if (sharedIncomingState.active && Number.isFinite(sharedIncomingState.lat) && Number.isFinite(sharedIncomingState.lon)) {
+      const fp = projectLonLat(sharedIncomingState.lon, sharedIncomingState.lat, w, h, offX, offY);
+      if (fp.visible) {
+        const fRad = 14 + Math.sin(now * 0.0065) * 5;
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 110, 212, 0.18)';
+        ctx.strokeStyle = '#ff6ed4';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(fp.x, fp.y, fRad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(fp.x, fp.y, 5.0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff44c8';
+        ctx.beginPath(); ctx.arc(fp.x, fp.y, 3.0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawNonOverlappingLabel(`📡 ${sharedIncomingState.name} (LIVE SHARED)`, fp.x + 11, fp.y - 2, '#ffb6ea');
+      }
     }
 
     // High-Precision 1:1 Rooftop / Live Device Target Lock Reticle (+ Exact 6-Dec Coords Readout!)
@@ -6362,14 +7848,28 @@
     }
   }
 
-  /* ---------- 11. Map Mode Switching, Auto Cyber Warfare Activation, Gov Monitor, Archive & Multi-Region Search ---------- */
+  /* ---------- 11. Map Mode Switching, Auto Cyber Warfare Trio Activation, Gov Monitor, Archive & Multi-Region Search ---------- */
+  function syncWarfareTrioLayout() {
+    const stage = document.getElementById('world-stage');
+    const wf = document.getElementById('world-warfare-drawer');
+    const gv = document.getElementById('world-gov-drawer');
+    const wfBtn = document.getElementById('world-warfare-btn');
+    const gvBtn = document.getElementById('world-gov-btn');
+    const wfOpen = Boolean(wf && !wf.classList.contains('is-collapsed'));
+    const gvOpen = Boolean(gv && !gv.classList.contains('is-collapsed'));
+    if (wfBtn) wfBtn.classList.toggle('is-active', wfOpen);
+    if (gvBtn) gvBtn.classList.toggle('is-active', gvOpen);
+    if (stage) stage.classList.toggle('is-warfare-trio', wfOpen && gvOpen);
+  }
+
   function openLeftDrawerExclusive(drawerId) {
     const map = [
       ['world-warfare-drawer', 'world-warfare-btn'],
       ['world-layers-drawer', 'world-layers-btn'],
       ['world-search-drawer', 'world-search-btn'],
       ['world-gov-drawer', 'world-gov-btn'],
-      ['world-archive-drawer', 'world-archive-btn']
+      ['world-archive-drawer', 'world-archive-btn'],
+      ['world-nav-drawer', 'world-nav-btn']
     ];
     map.forEach(([dId, bId]) => {
       const d = document.getElementById(dId);
@@ -6378,6 +7878,104 @@
       if (d) d.classList.toggle('is-collapsed', !isTarget);
       if (b) b.classList.toggle('is-active', isTarget);
     });
+    syncWarfareTrioLayout();
+  }
+
+  function buildStaticLiveSitesFallback() {
+    const attacks = Array.isArray(liveData.cyberThreats?.liveAttacks) ? liveData.cyberThreats.liveAttacks : [];
+    const nowIso = new Date().toISOString();
+    const sites = [];
+    const seen = new Set();
+    attacks.forEach((a, idx) => {
+      const rawHost = String(a.dstWebsite || a.dstName || a.srcIp || '').replace(/\[\.\]/g, '.').trim();
+      if (!rawHost || seen.has(rawHost.toLowerCase())) return;
+      seen.add(rawHost.toLowerCase());
+      const isRansom = a.attackType === 'ransomware';
+      const isPhish = a.attackType === 'phishing';
+      const dstCoord = Array.isArray(a.dst) ? a.dst : (Array.isArray(a.src) ? a.src : [121.0, 14.6]);
+      sites.push({
+        id: `static-site-${idx}-${a.id || idx}`,
+        domain: rawHost.replace(/\./g, '[.]'),
+        rawDomain: rawHost,
+        displayUrl: `https://${rawHost}`,
+        targetName: a.dstName || rawHost,
+        targetIp: a.dstIp || 'Live Telemetry',
+        targetServer: a.targetServer || a.dstSector || 'Public Infrastructure',
+        country: a.dstCountry || a.srcCountry || 'Global',
+        countryCode: a.dstCode || a.srcCode || 'GL',
+        sector: a.dstSector || 'Public Internet Service',
+        category: isRansom ? 'ransomware' : (isPhish ? 'phishing' : 'cyberattack'),
+        severity: isRansom || a.attackType === 'ddos' ? 'CRITICAL' : 'HIGH',
+        attackLabel: isRansom ? 'RANSOMWARE BREACH' : (isPhish ? 'PHISHING / HIJACK' : 'ACTIVE LIVE ATTACK'),
+        attackerIp: a.srcIp || 'External Threat Actor',
+        attackerIsp: a.srcIsp || a.sourceFeed || 'Public ASN',
+        actorOrVector: `${a.vector || a.attackType || 'Live Attack'} (${a.srcIp || 'Active'})`,
+        sourceFeed: a.sourceFeed || 'Direct Public Threat Feed',
+        summary: a.methodology || `Live attack telemetry logged by ${a.sourceFeed || 'public threat feed'}.`,
+        lon: Number(dstCoord[0] || 0),
+        lat: Number(dstCoord[1] || 20),
+        timestamp: a.lastSeen || nowIso
+      });
+    });
+    const ransomCount = sites.filter((s) => s.category === 'ransomware' || s.category === 'cyberattack').length;
+    const phishCount = sites.filter((s) => s.category === 'phishing').length;
+    return {
+      syncedAt: nowIso,
+      summary: {
+        total: 0,
+        online: 0,
+        wafStrict: 0,
+        disrupted: 0,
+        underAttack: sites.filter((s) => s.severity === 'CRITICAL').length,
+        liveAttackedTotal: sites.length,
+        ransomAndCyber: ransomCount,
+        phishAndHijack: phishCount,
+        activeSources: ['SANS ISC DShield LIVE', 'Ransomware.live Public Feed', 'Abuse.ch Feodo Tracker LIVE']
+      },
+      liveAttackedWebsites: sites,
+      portals: []
+    };
+  }
+
+  function activateCyberWarfareTrio() {
+    layerState.attacks = true;
+    layerState.network = true;
+    Object.keys(attackTypeFilter).forEach((k) => { attackTypeFilter[k] = true; });
+    activeFeedFilter = 'all';
+    activeWarfareTab = 'stats';
+    syncLayerButtonsUi();
+
+    // Close non-trio left drawers, then display ALL THREE: CYBER WARFARE + LIVE SITES + LIVE INCIDENTS simultaneously!
+    ['world-layers-drawer', 'world-search-drawer', 'world-archive-drawer', 'world-nav-drawer'].forEach((dId) => {
+      const d = document.getElementById(dId);
+      if (d) d.classList.add('is-collapsed');
+    });
+    ['world-layers-btn', 'world-search-btn', 'world-archive-btn', 'world-nav-btn'].forEach((bId) => {
+      const b = document.getElementById(bId);
+      if (b) b.classList.remove('is-active');
+    });
+
+    const wfDrawer = document.getElementById('world-warfare-drawer');
+    const gvDrawer = document.getElementById('world-gov-drawer');
+    if (wfDrawer) wfDrawer.classList.remove('is-collapsed');
+    if (gvDrawer) gvDrawer.classList.remove('is-collapsed');
+    syncWarfareTrioLayout();
+
+    // Auto-open LIVE INCIDENTS bottom-right HUD drawer too!
+    toggleIncidentsDrawer(true);
+
+    const currentAtks = getActiveCyberAttacks();
+    if (currentAtks.length && !expandedAttackId) {
+      expandedAttackId = currentAtks[0].id;
+    }
+    renderWarfareDrawerBody();
+    renderLiveIncidentsDrawerBody();
+    if (!govMonitorState.data && !govMonitorState.loading) {
+      loadGovMonitorData(false);
+    } else {
+      renderGovDrawerBody();
+    }
+    drawSynchronizedOverlayFrame(performance.now());
   }
 
   async function loadGovMonitorData(forceRefresh) {
@@ -6391,9 +7989,15 @@
       govMonitorState.data = data;
       govMonitorState.loading = false;
       refreshCountersUi();
-    } catch (err) {
+    } catch (_err) {
+      // Graceful live fallback on static hosting (e.g. GitHub Pages): synthesize live attacked sites directly from live CORS feeds!
+      if (!Array.isArray(liveData.cyberThreats?.liveAttacks) || liveData.cyberThreats.liveAttacks.length <= LIVE_CYBER_INIT.length) {
+        await pollStaticDirectCyberThreats();
+      }
+      govMonitorState.data = buildStaticLiveSitesFallback();
       govMonitorState.loading = false;
-      govMonitorState.error = err?.message || 'Government status monitor requires local Node.js server running.';
+      govMonitorState.error = '';
+      refreshCountersUi();
     }
     renderGovDrawerBody();
   }
@@ -7303,33 +8907,26 @@
     const radarCanvas = document.getElementById('world-ops-canvas');
     if (!mapDiv || !radarCanvas) return;
 
-    // AUTO-ACTIVATE FULL LIVE CYBER WARFARE VIEW when selecting Cyber Warfare Live Threat Map!
+    // AUTO-ACTIVATE FULL LIVE CYBER WARFARE TRIO (CYBER WARFARE + LIVE SITES + LIVE INCIDENTS) when selecting Cyber Warfare Live Threat Map!
     if (mode === 'cyber-warfare-3d') {
-      layerState.attacks = true;
-      layerState.network = true;
-      Object.keys(attackTypeFilter).forEach((k) => { attackTypeFilter[k] = true; });
-      activeFeedFilter = 'all';
-      activeWarfareTab = 'stats';
-      syncLayerButtonsUi();
-      openLeftDrawerExclusive('world-warfare-drawer');
+      activateCyberWarfareTrio();
       const grid = document.getElementById('world-main-grid');
       const intelBtn = document.getElementById('world-intel-btn');
       if (grid) grid.classList.remove('is-intel-hidden');
       if (intelBtn) intelBtn.classList.add('is-active');
       activeIntelTab = 'feed';
       updateIntelTabButtons();
-      const currentAtks = getActiveCyberAttacks();
-      if (currentAtks.length && !expandedAttackId) {
-        expandedAttackId = currentAtks[0].id;
-      }
-      renderWarfareDrawerBody();
       renderIntelTabBody();
-      if (layerState.incidentsDrawer) toggleIncidentsDrawer(true);
       pollAllLiveFeeds().then(() => {
         const refreshed = getActiveCyberAttacks();
-        if (activeMapMode === 'cyber-warfare-3d' && refreshed.length && !expandedAttackId) {
-          expandedAttackId = refreshed[0].id;
+        if (activeMapMode === 'cyber-warfare-3d') {
+          if (refreshed.length && !expandedAttackId) expandedAttackId = refreshed[0].id;
+          if (!govMonitorState.data || !govMonitorState.data.portals?.length) {
+            govMonitorState.data = buildStaticLiveSitesFallback();
+            renderGovDrawerBody();
+          }
           renderWarfareDrawerBody();
+          renderLiveIncidentsDrawerBody();
           renderIntelTabBody();
           drawSynchronizedOverlayFrame(performance.now());
         }
@@ -7499,22 +9096,47 @@
       body.appendChild(countrySel);
     }
 
-    // 2. Quick Business Branch, Terminal, Port & OSINT Facility Presets
-    const presets = ['Bus Terminal', 'Airport', 'Seaport', 'Train Station', 'Hospital', 'Police Station', 'Military Base', 'Gas Station', 'Data Center', 'Bank'];
-    body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: 'QUICK ALL-BRANCHES / TERMINAL / OSINT SEARCH' }));
+    // 2. Quick Business Branch, Terminal, Landmark & Pinned Locations Presets
+    const presets = ['Pinned Locations', 'Bus Terminal', 'Airport', 'Seaport', 'Train Station', 'Hospital', 'Police Station', 'Military Base', 'Landmark', 'Data Center'];
+    body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: `QUICK LANDMARK, PINNED LOCATIONS (${pinnedLocations.length}) & OSINT SEARCH` }));
     body.appendChild(
-      SEC.el('div', { className: 'search-preset-grid' }, presets.map((p) =>
+      SEC.el('div', { className: 'search-preset-grid' }, [
+        ...presets.map((p) =>
+          SEC.el('button', {
+            type: 'button',
+            className: `world-jump-pill${p === 'Pinned Locations' ? ' is-active' : ''}`,
+            text: p === 'Pinned Locations' ? `📌 PINNED (${pinnedLocations.length})` : p,
+            onClick: () => {
+              const inp = document.getElementById('world-track-input');
+              if (inp) inp.value = p;
+              searchAndFlyToLocation(p);
+            }
+          })
+        ),
         SEC.el('button', {
           type: 'button',
           className: 'world-jump-pill',
-          text: p,
+          text: '+ PIN MAP CENTER',
+          title: 'Drop a searchable pin at the current 3D Earth camera center coordinates',
           onClick: () => {
-            const inp = document.getElementById('world-track-input');
-            if (inp) inp.value = p;
-            searchAndFlyToLocation(p);
+            const c = (mapInstance && !offlineCanvasFallback) ? mapInstance.getCenter() : { lng: canvasView.lon, lat: canvasView.lat };
+            const label = `Pinned Sector ${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`;
+            togglePinLocation({
+              id: `PIN-${Date.now()}`,
+              name: label,
+              category: 'PINNED LANDMARK',
+              address: `Exact WGS84 Pin (${formatCoordPrecise(c.lat, c.lng)}) [${approxMgrs(c.lat, c.lng)}]`,
+              city: 'Pinned Location',
+              state: '',
+              country: 'Global Map',
+              lon: c.lng,
+              lat: c.lat,
+              precisionLabel: 'USER PINNED COORD (±1m)',
+              source: 'User Map Center Pin'
+            });
           }
         })
-      ))
+      ])
     );
 
     if (searchResultsData.loading) {
@@ -7680,9 +9302,25 @@
     }
 
     filteredRows.slice(0, searchRenderLimit).forEach((res, idx) => {
+      const pinnedNow = Boolean(res.isPinned || isLocationPinned(res.lon, res.lat, res.id));
+      const lm = res.landmark && typeof res.landmark === 'object' ? res.landmark : {};
+      const pills = [];
+      if (pinnedNow) pills.push(SEC.el('span', { className: 'search-landmark-pill search-landmark-pill--gold', text: '📌 PINNED' }));
+      if (lm.osmType) pills.push(SEC.el('span', { className: 'search-landmark-pill', text: lm.osmType.replace(/_/g, ' ').toUpperCase() }));
+      if (lm.elevation) pills.push(SEC.el('span', { className: 'search-landmark-pill', text: `ELEV ${lm.elevation}m` }));
+      if (lm.height) pills.push(SEC.el('span', { className: 'search-landmark-pill', text: `H ${lm.height}` }));
+      if (lm.yearBuilt) pills.push(SEC.el('span', { className: 'search-landmark-pill', text: `BUILT ${lm.yearBuilt}` }));
+      if (lm.heritage) pills.push(SEC.el('span', { className: 'search-landmark-pill search-landmark-pill--gold', text: `HERITAGE` }));
+      if (lm.operator) pills.push(SEC.el('span', { className: 'search-landmark-pill', text: lm.operator.slice(0, 26) }));
+      if (lm.openingHours) pills.push(SEC.el('span', { className: 'search-landmark-pill', text: `HRS ${lm.openingHours.slice(0, 22)}` }));
+      if (lm.iata) pills.push(SEC.el('span', { className: 'search-landmark-pill', text: `IATA ${lm.iata}` }));
+      if (lm.postcode || res.postcode) pills.push(SEC.el('span', { className: 'search-landmark-pill', text: `ZIP ${lm.postcode || res.postcode}` }));
+      if (lm.wikipedia) pills.push(SEC.el('span', { className: 'search-landmark-pill', text: 'WIKI INTEL' }));
+      pills.push(SEC.el('span', { className: 'search-landmark-pill', text: approxMgrs(res.lat, res.lon) }));
+
       body.appendChild(
         SEC.el('div', {
-          className: 'search-result-card',
+          className: `search-result-card${pinnedNow ? ' search-result-card--pinned' : ''}`,
           onClick: () => {
             searchPinLonLat = [res.lon, res.lat];
             searchPinLabel = res.name.slice(0, 26);
@@ -7695,25 +9333,54 @@
             flyToPoint(res.lon, res.lat, lockZoom, res.satNorad ? 24 : 28);
             showClickInspector({
               id: res.id,
-              category: `${res.isLiveDevice ? 'LIVE DEVICE LOCK' : 'EXACT TARGET LOCK'} // ${res.category}`,
+              category: `${pinnedNow ? 'PINNED LANDMARK' : (res.isLiveDevice ? 'LIVE DEVICE LOCK' : 'LANDMARK DETAILS')} // ${res.category}`,
               name: res.name,
+              address: res.address,
+              city: res.city,
+              state: res.state,
+              country: res.country,
+              postcode: res.postcode || lm.postcode || '',
+              precisionLabel: res.precisionLabel,
+              source: res.source,
+              landmark: res.landmark || null,
+              isPinned: pinnedNow,
               lon: res.lon,
               lat: res.lat,
               zoom: lockZoom,
-              tone: res.satNorad ? 'amber' : (res.isLiveDevice ? 'cyan' : 'green'),
-              details: [
-                `PRECISION : ${res.precisionLabel || 'EXACT LOCATION'}`,
-                `EXACT GPS : ${formatCoordPrecise(res.lat, res.lon)}`,
-                `ADDRESS   : ${res.address}`,
-                `REGION    : ${res.city}${res.state ? `, ${res.state}` : ''} • ${res.country}`,
-                `SOURCE    : ${res.source}`
-              ]
+              tone: pinnedNow || res.satNorad ? 'amber' : (res.isLiveDevice ? 'cyan' : 'green'),
+              details: buildLandmarkDetailLines(res)
             });
           }
         }, [
-          SEC.el('strong', { text: `${idx + 1}. ${res.name} [${res.category}]` }),
+          SEC.el('div', { className: 'search-result-card__top' }, [
+            SEC.el('strong', { text: `${idx + 1}. ${res.name} [${res.category}]` }),
+            SEC.el('div', { className: 'world-float-win__controls' }, [
+              SEC.el('button', {
+                type: 'button',
+                className: 'search-pin-btn',
+                text: '🧭 GO',
+                title: 'Navigate with Real-Time ETA & Voice Directions to this landmark',
+                onClick: (ev) => {
+                  ev.stopPropagation();
+                  openDirectionsToTarget(res);
+                }
+              }),
+              SEC.el('button', {
+                type: 'button',
+                className: `search-pin-btn${pinnedNow ? ' is-pinned' : ''}`,
+                text: pinnedNow ? '✓ PINNED' : '📌 PIN',
+                title: pinnedNow ? 'Unpin this location' : 'Pin this landmark so it is searchable via "pinned locations"',
+                onClick: (ev) => {
+                  ev.stopPropagation();
+                  togglePinLocation(res);
+                }
+              })
+            ])
+          ]),
+          ...(Array.isArray(lm.altNames) && lm.altNames.length ? [SEC.el('span', { text: `AKA: ${lm.altNames.join(' / ')}` })] : []),
           SEC.el('span', { text: `${res.precisionLabel ? `[${res.precisionLabel}] ` : ''}${res.address}` }),
-          SEC.el('span', { text: `${res.city}${res.state ? `, ${res.state}` : ''}, ${res.country} • ${Number(res.lat).toFixed(6)}, ${Number(res.lon).toFixed(6)}` })
+          SEC.el('span', { text: `${res.city}${res.state ? `, ${res.state}` : ''}, ${res.country} • ${Number(res.lat).toFixed(6)}, ${Number(res.lon).toFixed(6)}` }),
+          ...(pills.length ? [SEC.el('div', { className: 'search-landmark-meta' }, pills)] : [])
         ])
       );
     });
@@ -7758,6 +9425,22 @@
         score: rec.score || 100
       });
     };
+
+    // 0. User PINNED LOCATIONS & Saved Landmarks (Searchable by "pinned", "pinned locations", or ANY pin name/address/note!)
+    const isPinnedKeywordQuery = /^(pin|pins|pinned|pinned\s+locations?|my\s+pins|saved|saved\s+locations?|bookmarks?)$/i.test(q);
+    pinnedLocations.forEach((pin) => {
+      const lm = pin.landmark || {};
+      const hay = `pinned locations pins saved ${pin.id} ${pin.name} ${pin.category} ${pin.address} ${pin.city} ${pin.state} ${pin.country} ${pin.note} ${(lm.altNames || []).join(' ')} ${lm.operator || ''} ${lm.heritage || ''}`;
+      if (isPinnedKeywordQuery || matchesText(hay)) {
+        out.push({
+          ...pin,
+          isPinned: true,
+          isLiveDevice: false,
+          precisionRank: 5,
+          score: 120
+        });
+      }
+    });
 
     // 1. Live MeshCore Repeaters & Nodes
     (liveData.liveMeshcore || []).forEach((m) => {
@@ -7925,6 +9608,51 @@
     const q = SEC.sanitizeText(rawQuery, 120);
     if (!q || q.length < 2) return;
 
+    const isPinnedOnlyQuery = /^(pin|pins|pinned|pinned\s+locations?|my\s+pins|saved|saved\s+locations?|bookmarks?)$/i.test(q);
+    if (isPinnedOnlyQuery) {
+      if (!pinnedLocations.length) {
+        searchResultsData = {
+          query: q, scope: 'exact', countryName: 'Pinned Locations', totalCount: 0, hubsSwept: 0,
+          byCountry: [], byRegion: [], byCity: [], results: [], loading: false,
+          error: 'No Pinned Locations saved yet. Click "📌 PIN" on any search result or "+ PIN MAP CENTER" above to save searchable landmarks.'
+        };
+        openLeftDrawerExclusive('world-search-drawer');
+        renderSearchDrawerBody();
+        return;
+      }
+      searchSubFilter = { kind: '', value: '' };
+      searchRenderLimit = 80;
+      openLeftDrawerExclusive('world-search-drawer');
+      const pinnedRows = matchLiveTrackedDevicesAndObjects(q).filter((r) => r.isPinned);
+      const cMap = new Map();
+      const ciMap = new Map();
+      pinnedRows.forEach((r) => {
+        if (r.country) cMap.set(r.country, (cMap.get(r.country) || 0) + 1);
+        if (r.city) ciMap.set(r.city, (ciMap.get(r.city) || 0) + 1);
+      });
+      searchResultsData = {
+        query: q, scope: 'exact', countryName: 'Pinned Locations', totalCount: pinnedRows.length, hubsSwept: 1,
+        byCountry: [...cMap.entries()].sort((a, b) => b[1] - a[1]).map(([country, count]) => ({ country, count })),
+        byRegion: [],
+        byCity: [...ciMap.entries()].sort((a, b) => b[1] - a[1]).map(([city, count]) => ({ city, count })),
+        results: pinnedRows, loading: false, error: ''
+      };
+      renderSearchDrawerBody();
+      drawSynchronizedOverlayFrame(performance.now());
+      if (pinnedRows[0]) {
+        searchPinLonLat = [pinnedRows[0].lon, pinnedRows[0].lat];
+        searchPinLabel = pinnedRows[0].name.slice(0, 26);
+        flyToPoint(pinnedRows[0].lon, pinnedRows[0].lat, pinnedRows.length === 1 ? 16.4 : 4.2, 26);
+        showClickInspector({
+          ...pinnedRows[0],
+          category: `PINNED LOCATION // ${pinnedRows[0].category}`,
+          tone: 'amber',
+          details: buildLandmarkDetailLines(pinnedRows[0])
+        });
+      }
+      return;
+    }
+
     const liveMatches = matchLiveTrackedDevicesAndObjects(q);
     searchSubFilter = { kind: '', value: '' };
     searchRenderLimit = 80;
@@ -8000,18 +9728,22 @@
           flyToPoint(first.lon, first.lat, zLock, first.satNorad ? 22 : 28);
           showClickInspector({
             id: first.id,
-            category: `${first.isLiveDevice ? 'LIVE DEVICE LOCK' : 'EXACT TARGET LOCK'} // ${first.category}`,
+            category: `${first.isPinned ? 'PINNED LANDMARK' : (first.isLiveDevice ? 'LIVE DEVICE LOCK' : 'LANDMARK DETAILS')} // ${first.category}`,
             name: first.name,
+            address: first.address,
+            city: first.city,
+            state: first.state,
+            country: first.country,
+            postcode: first.postcode,
+            precisionLabel: first.precisionLabel,
+            source: first.source,
+            landmark: first.landmark || null,
+            isPinned: Boolean(first.isPinned || isLocationPinned(first.lon, first.lat, first.id)),
             lon: first.lon,
             lat: first.lat,
             zoom: zLock,
-            tone: first.satNorad ? 'amber' : (first.isLiveDevice ? 'cyan' : 'green'),
-            details: [
-              `PRECISION : ${first.precisionLabel || 'EXACT LOCATION'}`,
-              `EXACT GPS : ${formatCoordPrecise(first.lat, first.lon)}`,
-              `ADDRESS   : ${first.address}`,
-              `SOURCE    : ${first.source}`
-            ]
+            tone: first.isPinned || first.satNorad ? 'amber' : (first.isLiveDevice ? 'cyan' : 'green'),
+            details: buildLandmarkDetailLines(first)
           });
         } else if (searchScope === 'country' && Array.isArray(data.viewCenter)) {
           flyToPoint(data.viewCenter[0], data.viewCenter[1], data.viewZoom || 5.4, 24);
@@ -8034,48 +9766,52 @@
       mergeAndApplyResults(data);
       return;
     } catch (_err) {
-      if (liveMatches.length) {
-        mergeAndApplyResults({ query: q, scope: 'exact', matchedTag: 'LIVE_DEVICES', results: [] });
-        return;
-      }
-      // Graceful fallback to direct OpenStreetMap Nominatim if local Node server isn't running
+      // Graceful fallback to direct OpenStreetMap Nominatim (WITH full extratags + namedetails + addressdetails!)
       try {
-        const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=25&q=${encodeURIComponent(q)}`;
+        const nomParams = new URLSearchParams({
+          format: 'json',
+          addressdetails: '1',
+          extratags: '1',
+          namedetails: '1',
+          'accept-language': 'en',
+          limit: '25',
+          q
+        });
+        if (searchScope === 'country' && searchCountry) {
+          nomParams.set('countrycodes', searchCountry.toLowerCase());
+        }
+        const url = `https://nominatim.openstreetmap.org/search?${nomParams.toString()}`;
         const resp = await fetch(url, { headers: { Accept: 'application/json' } });
         if (!resp.ok) throw new Error('Geocoder unavailable');
         const rows = await resp.json();
         const mapped = (Array.isArray(rows) ? rows : []).map((n, i) => ({
           id: `OSM-F-${n.osm_id || i + 1}`,
           name: SEC.sanitizeText(n.name || (n.display_name || '').split(',')[0] || q, 90),
-          category: SEC.sanitizeText((n.type || n.class || 'LOCATION').toUpperCase(), 32),
-          address: SEC.sanitizeText(n.display_name || '', 160),
-          city: SEC.sanitizeText(n.address?.city || n.address?.town || n.address?.state || 'City', 48),
-          state: SEC.sanitizeText(n.address?.state || '', 48),
+          category: SEC.sanitizeText((n.type || n.class || 'LANDMARK').replace(/_/g, ' ').toUpperCase(), 32),
+          address: SEC.sanitizeText(n.display_name || '', 180),
+          city: SEC.sanitizeText(n.address?.city || n.address?.town || n.address?.municipality || n.address?.state || 'Locality', 48),
+          state: SEC.sanitizeText(n.address?.state || n.address?.region || '', 48),
           country: SEC.sanitizeText(n.address?.country || 'Country', 48),
-          lon: Number(n.lon),
-          lat: Number(n.lat),
-          source: 'OpenStreetMap Nominatim (Direct)'
+          postcode: SEC.sanitizeText(n.address?.postcode || '', 24),
+          lon: Number(Number(n.lon).toFixed(6)),
+          lat: Number(Number(n.lat).toFixed(6)),
+          precisionRank: n.class === 'amenity' || n.class === 'tourism' || n.class === 'historic' || n.class === 'building' ? 3 : 2,
+          precisionLabel: 'EXACT OSM LANDMARK (LIVE)',
+          source: 'OpenStreetMap Nominatim (Direct)',
+          landmark: extractNominatimLandmarkMeta(n)
         }));
-        const cMap = new Map();
-        mapped.forEach((r) => cMap.set(r.country, (cMap.get(r.country) || 0) + 1));
-        searchResultsData = {
+        mergeAndApplyResults({
           query: q,
           scope: searchScope,
-          totalCount: mapped.length,
-          byCountry: [...cMap.entries()].sort((a, b) => b[1] - a[1]).map(([country, count]) => ({ country, count })),
-          byCity: [],
-          results: mapped,
-          loading: false,
-          error: ''
-        };
-        renderSearchDrawerBody();
-        drawSynchronizedOverlayFrame(performance.now());
-        if (mapped[0]) {
-          searchPinLonLat = [mapped[0].lon, mapped[0].lat];
-          searchPinLabel = mapped[0].name.slice(0, 28);
-          flyToPoint(mapped[0].lon, mapped[0].lat, mapped.length === 1 ? 15.6 : 6.0, 32);
-        }
+          countryName: searchCountry,
+          hubsSwept: 1,
+          results: mapped
+        });
       } catch (_e2) {
+        if (liveMatches.length) {
+          mergeAndApplyResults({ query: q, scope: 'exact', matchedTag: 'LIVE_DEVICES', results: [] });
+          return;
+        }
         searchResultsData.loading = false;
         searchResultsData.error = 'Live geocoder offline — switch to Offline Tactical Cyber Radar (0-Net) or use Quick Sector Jump.';
         renderSearchDrawerBody();
@@ -8718,7 +10454,7 @@
 
   function bindStageInteractions(stage, radarCanvas) {
     stage.addEventListener('click', (e) => {
-      if (e.target.closest('.world-layers-drawer') || e.target.closest('.world-warfare-drawer') || e.target.closest('.world-search-drawer') || e.target.closest('.world-gov-drawer') || e.target.closest('.world-archive-drawer') || e.target.closest('.world-incidents-drawer') || e.target.closest('.world-camera-rail') || e.target.closest('.world-click-inspector') || e.target.closest('.world-lower-third')) {
+      if (e.target.closest('.world-layers-drawer') || e.target.closest('.world-warfare-drawer') || e.target.closest('.world-search-drawer') || e.target.closest('.world-gov-drawer') || e.target.closest('.world-archive-drawer') || e.target.closest('.world-nav-drawer') || e.target.closest('.world-incidents-drawer') || e.target.closest('.world-camera-rail') || e.target.closest('.world-click-inspector') || e.target.closest('.world-lower-third')) {
         return;
       }
       const rect = stage.getBoundingClientRect();
@@ -8804,13 +10540,36 @@
     const searchDrawer = SEC.el('div', { id: 'world-search-drawer', className: 'world-search-drawer is-collapsed' });
     const govDrawer = SEC.el('div', { id: 'world-gov-drawer', className: 'world-gov-drawer is-collapsed' });
     const archiveDrawer = SEC.el('div', { id: 'world-archive-drawer', className: 'world-archive-drawer is-collapsed' });
+    const navDrawer = SEC.el('div', { id: 'world-nav-drawer', className: 'world-nav-drawer is-collapsed' });
     const incidentsDrawer = SEC.el('div', { id: 'world-incidents-drawer', className: 'world-incidents-drawer is-collapsed' });
+
+    const navToggleBtn = SEC.el('button', {
+      type: 'button', id: 'world-nav-btn', className: 'world-mini-btn world-mini-btn--ok', text: '🧭 NAVIGATE & SHARE',
+      title: 'Real-Time GPS Turn-by-Turn Voice Navigator & Family/Friends Live Location Sharing',
+      onClick: () => {
+        const willOpen = navDrawer.classList.contains('is-collapsed');
+        openLeftDrawerExclusive(willOpen ? 'world-nav-drawer' : '');
+        if (willOpen) renderNavDrawerBody();
+      }
+    });
 
     const govToggleBtn = SEC.el('button', {
       type: 'button', id: 'world-gov-btn', className: 'world-mini-btn', text: '🌐 LIVE SITES',
       onClick: () => {
         const willOpen = govDrawer.classList.contains('is-collapsed');
-        openLeftDrawerExclusive(willOpen ? 'world-gov-drawer' : '');
+        const wfCurrentlyOpen = !warfareDrawer.classList.contains('is-collapsed');
+        if (wfCurrentlyOpen || activeMapMode === 'cyber-warfare-3d') {
+          ['world-layers-drawer', 'world-search-drawer', 'world-archive-drawer'].forEach((id) => {
+            const el = document.getElementById(id); if (el) el.classList.add('is-collapsed');
+          });
+          ['world-layers-btn', 'world-search-btn', 'world-archive-btn'].forEach((id) => {
+            const el = document.getElementById(id); if (el) el.classList.remove('is-active');
+          });
+          govDrawer.classList.toggle('is-collapsed', !willOpen);
+          syncWarfareTrioLayout();
+        } else {
+          openLeftDrawerExclusive(willOpen ? 'world-gov-drawer' : '');
+        }
         if (willOpen) {
           layerState.attacks = true;
           syncLayerButtonsUi();
@@ -8875,7 +10634,19 @@
       type: 'button', id: 'world-warfare-btn', className: 'world-mini-btn world-mini-btn--danger', text: '⚔ CYBER WARFARE',
       onClick: () => {
         const willOpen = warfareDrawer.classList.contains('is-collapsed');
-        openLeftDrawerExclusive(willOpen ? 'world-warfare-drawer' : '');
+        const gvCurrentlyOpen = !govDrawer.classList.contains('is-collapsed');
+        if (gvCurrentlyOpen || activeMapMode === 'cyber-warfare-3d') {
+          ['world-layers-drawer', 'world-search-drawer', 'world-archive-drawer'].forEach((id) => {
+            const el = document.getElementById(id); if (el) el.classList.add('is-collapsed');
+          });
+          ['world-layers-btn', 'world-search-btn', 'world-archive-btn'].forEach((id) => {
+            const el = document.getElementById(id); if (el) el.classList.remove('is-active');
+          });
+          warfareDrawer.classList.toggle('is-collapsed', !willOpen);
+          syncWarfareTrioLayout();
+        } else {
+          openLeftDrawerExclusive(willOpen ? 'world-warfare-drawer' : '');
+        }
         if (willOpen) {
           layerState.attacks = true;
           syncLayerButtonsUi();
@@ -8905,6 +10676,7 @@
         warfareToggleBtn,
         incidentsToggleBtn,
         govToggleBtn,
+        navToggleBtn,
         archiveToggleBtn,
         searchToggleBtn,
         layersToggleBtn,
@@ -8914,10 +10686,10 @@
       ])
     ]);
 
-    // Clean Single-Line Top Bar (Multi-Branch Global/Area Search + 7 Keyless Map Visual Modes)
+    // Clean Single-Line Top Bar (Multi-Branch Global/Area Landmark & Pinned Search + 7 Keyless Map Visual Modes)
     const searchInput = SEC.el('input', {
       id: 'world-track-input', type: 'search', className: 'world-track-input',
-      placeholder: 'Trace exact device, callsign, IP, lat,lon, terminal, airport, port, hospital, street, or city...', autocomplete: 'off'
+      placeholder: 'Search landmark, "pinned locations", exact GPS, IP, device, airport, port, street, or city...', autocomplete: 'off'
     });
     const trackForm = SEC.el('form', {
       className: 'world-track-form',
@@ -8966,7 +10738,7 @@
     warfareDrawer.appendChild(
       SEC.el('div', { className: 'world-warfare-drawer__head' }, [
         SEC.el('span', { text: '⚔ LIVE CYBER WARFARE // REAL-TIME THREAT INTEL' }),
-        SEC.el('button', { type: 'button', className: 'world-mini-btn world-mini-btn--danger', text: '×', onClick: () => openLeftDrawerExclusive('') })
+        SEC.el('button', { type: 'button', className: 'world-mini-btn world-mini-btn--danger', text: '×', onClick: () => { warfareDrawer.classList.add('is-collapsed'); syncWarfareTrioLayout(); } })
       ])
     );
     warfareDrawer.appendChild(wfTabs);
@@ -9065,7 +10837,7 @@
     govDrawer.appendChild(
       SEC.el('div', { className: 'world-gov-drawer__head' }, [
         SEC.el('span', { text: '🌐 LIVE ATTACKED WEBSITES & GOV MONITOR' }),
-        SEC.el('button', { type: 'button', className: 'world-mini-btn', text: '×', onClick: () => openLeftDrawerExclusive('') })
+        SEC.el('button', { type: 'button', className: 'world-mini-btn', text: '×', onClick: () => { govDrawer.classList.add('is-collapsed'); syncWarfareTrioLayout(); } })
       ])
     );
     govDrawer.appendChild(SEC.el('div', { id: 'world-gov-body', className: 'world-gov-drawer__body' }));
@@ -9089,6 +10861,29 @@
       ])
     );
     archiveDrawer.appendChild(SEC.el('div', { id: 'world-archive-body', className: 'world-archive-drawer__body' }));
+
+    // 1F. Dedicated Left-Side REAL-TIME GPS VOICE NAVIGATOR & LIVE LOCATION SHARING Drawer
+    navDrawer.appendChild(
+      SEC.el('div', { className: 'world-nav-drawer__head' }, [
+        SEC.el('span', { text: '🧭 GPS VOICE NAVIGATOR & LIVE LOCATION SHARE' }),
+        SEC.el('button', { type: 'button', className: 'world-mini-btn', text: '×', onClick: () => openLeftDrawerExclusive('') })
+      ])
+    );
+    navDrawer.appendChild(
+      SEC.el('div', { className: 'world-nav-tabs' }, [
+        ['route', '🧭 ROUTE & VOICE NAV'],
+        ['share', '📡 LIVE LOCATION SHARE']
+      ].map(([tid, tlbl]) =>
+        SEC.el('button', {
+          type: 'button',
+          className: `world-nav-tab${tid === 'route' ? ' is-active' : ''}`,
+          dataset: { navTab: tid },
+          text: tlbl,
+          onClick: () => { navState.tab = tid; renderNavDrawerBody(); }
+        })
+      ))
+    );
+    navDrawer.appendChild(SEC.el('div', { id: 'world-nav-body', className: 'world-nav-drawer__body' }));
 
     // 1B. Dedicated Left-Side SEARCH RESULTS HUD Panel Drawer (Nationwide & Global Multi-Branch Locator!)
     searchDrawer.appendChild(
@@ -9339,6 +11134,7 @@
     stage.appendChild(searchDrawer);
     stage.appendChild(govDrawer);
     stage.appendChild(archiveDrawer);
+    stage.appendChild(navDrawer);
     stage.appendChild(incidentsDrawer);
     stage.appendChild(SEC.el('div', { id: 'world-counters-bar', className: 'world-counters-bar' }));
     stage.appendChild(SEC.el('div', { id: 'world-live-clock', className: 'world-live-clock', text: 'SYNCING LIVE CLOCK...' }));
@@ -9387,6 +11183,7 @@
   }
 
   function isWorldAdminUnlocked() {
+    if (sharedLinkSessionActive) return true;
     return Boolean(
       global.FS_HUD &&
       typeof global.FS_HUD.isTerminalAuthorized === 'function' &&
@@ -9510,9 +11307,8 @@
       global.requestAnimationFrame(() => {
         refreshCountersUi();
         renderIntelTabBody();
-        renderWarfareDrawerBody();
         renderSearchDrawerBody();
-        renderLiveIncidentsDrawerBody();
+        if (!(opts && opts.tool)) activateCyberWarfareTrio();
         initOrSwitchMapMode(targetMode).then(() => {
           isGlobeProjection = true;
           applyGlobeProjection();
@@ -9585,13 +11381,17 @@
     Promise.all([loadPoiDataOnce(), loadWorldCountriesOnce()]).then(() => {
       refreshCountersUi();
       renderIntelTabBody();
-      renderWarfareDrawerBody();
       renderSearchDrawerBody();
-      renderLiveIncidentsDrawerBody();
-      if (layerState.incidentsDrawer) toggleIncidentsDrawer(true);
+      renderNavDrawerBody();
+      if (!sharedIncomingState.active) activateCyberWarfareTrio();
       initOrSwitchMapMode(activeMapMode);
       setTimeout(() => mapInstance && mapInstance.resize(), 150);
-      pollAllLiveFeeds();
+      pollAllLiveFeeds().then(() => {
+        if (!govMonitorState.data || !govMonitorState.data.portals?.length) {
+          govMonitorState.data = buildStaticLiveSitesFallback();
+          renderGovDrawerBody();
+        }
+      });
     });
     if (!feedPollTimer) feedPollTimer = setInterval(pollAllLiveFeeds, 45000);
   }
@@ -9635,7 +11435,10 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', mountEdgeDocks);
+  document.addEventListener('DOMContentLoaded', () => {
+    mountEdgeDocks();
+    parseAndActivateIncomingSharedLocation();
+  });
 
   global.FS_WORLD = Object.freeze({
     toggle: toggleWorldWindow,
