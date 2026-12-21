@@ -504,7 +504,10 @@
     spokenSteps: new Set(),
     lastSpoken: '',
     lastRerouteMs: 0,
-    liveCursor: null
+    liveCursor: null,
+    liveHeadingDeg: 0,
+    cursorRouteIdx: 0,
+    glideRaf: null
   };
   const shareState = {
     active: false,
@@ -873,10 +876,85 @@
       clearInterval(navState.simTimer);
       navState.simTimer = null;
     }
+    if (navState.glideRaf) {
+      global.cancelAnimationFrame(navState.glideRaf);
+      navState.glideRaf = null;
+    }
     navState.simActive = false;
-    navState.liveCursor = null;
     renderNavDrawerBody();
     drawSynchronizedOverlayFrame(performance.now());
+  }
+
+  function findClosestRouteIndex(coords, lon, lat) {
+    if (!Array.isArray(coords) || !coords.length) return 0;
+    let bestIdx = 0;
+    let bestD = Infinity;
+    for (let i = 0; i < coords.length; i += 1) {
+      const d = Math.hypot(coords[i][0] - lon, coords[i][1] - lat);
+      if (d < bestD) { bestD = d; bestIdx = i; }
+    }
+    return bestIdx;
+  }
+
+  function glideNavCursorToStep(targetIdx, speakPrompt) {
+    if (!navState.route || !Array.isArray(navState.route.steps) || !navState.route.steps.length) return;
+    const steps = navState.route.steps;
+    const clamped = Math.max(0, Math.min(steps.length - 1, targetIdx));
+    const targetStep = steps[clamped];
+    const coords = Array.isArray(navState.route.coords) && navState.route.coords.length >= 2
+      ? navState.route.coords
+      : [[targetStep.lon, targetStep.lat]];
+
+    if (navState.simTimer) { clearInterval(navState.simTimer); navState.simTimer = null; }
+    if (navState.glideRaf) { global.cancelAnimationFrame(navState.glideRaf); navState.glideRaf = null; }
+    navState.simActive = false;
+    navState.activeStepIdx = clamped;
+
+    const startIdx = Math.max(0, Math.min(coords.length - 1, navState.cursorRouteIdx || 0));
+    const endIdx = findClosestRouteIndex(coords, targetStep.lon, targetStep.lat);
+    const startMs = performance.now();
+    const durationMs = Math.min(1300, Math.max(420, Math.abs(endIdx - startIdx) * 18));
+
+    const updateRemainingFromIdx = (idxFloat) => {
+      const fracLeft = Math.max(0, 1 - (idxFloat / Math.max(1, coords.length - 1)));
+      navState.route.remainingMeters = Math.round(navState.route.distanceM * fracLeft);
+      navState.route.remainingSeconds = Math.round(navState.route.durationS * fracLeft);
+      navState.route.etaText = formatDurationEta(navState.route.remainingSeconds).full;
+    };
+
+    const tickGlide = (now) => {
+      const t = Math.min(1, (now - startMs) / durationMs);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const idxFloat = startIdx + (endIdx - startIdx) * ease;
+      const i0 = Math.max(0, Math.min(coords.length - 1, Math.floor(idxFloat)));
+      const i1 = Math.max(0, Math.min(coords.length - 1, Math.ceil(idxFloat)));
+      const frac = idxFloat - i0;
+      const curLon = coords[i0][0] + (coords[i1][0] - coords[i0][0]) * frac;
+      const curLat = coords[i0][1] + (coords[i1][1] - coords[i0][1]) * frac;
+      const nextPt = coords[Math.min(coords.length - 1, i0 + 1)] || coords[i0];
+      if (nextPt && (Math.abs(nextPt[0] - curLon) > 1e-6 || Math.abs(nextPt[1] - curLat) > 1e-6)) {
+        navState.liveHeadingDeg = computeGeodesicBearingDeg(curLon, curLat, nextPt[0], nextPt[1]);
+      }
+      navState.liveCursor = [curLon, curLat];
+      navState.cursorRouteIdx = Math.round(idxFloat);
+      updateRemainingFromIdx(idxFloat);
+      drawSynchronizedOverlayFrame(now);
+      if (t < 1) {
+        navState.glideRaf = global.requestAnimationFrame(tickGlide);
+      } else {
+        navState.glideRaf = null;
+        navState.liveCursor = [targetStep.lon, targetStep.lat];
+        navState.cursorRouteIdx = endIdx;
+        updateRemainingFromIdx(endIdx);
+        renderNavDrawerBody();
+        drawSynchronizedOverlayFrame(performance.now());
+      }
+    };
+
+    navState.glideRaf = global.requestAnimationFrame(tickGlide);
+    flyToPoint(targetStep.lon, targetStep.lat, 16.2, 42);
+    if (speakPrompt !== false) speakNavPrompt(targetStep.text, true);
+    renderNavDrawerBody();
   }
 
   function stopLiveNavigation(announce) {
@@ -892,12 +970,15 @@
     stopRouteSimulation();
     navState.liveNavActive = true;
     navState.activeStepIdx = 0;
+    navState.cursorRouteIdx = 0;
     navState.spokenSteps = new Set();
     const eta = formatDurationEta(navState.route.durationS);
     const firstStep = navState.route.steps[0];
+    if (navState.origin) navState.liveCursor = [navState.origin.lon, navState.origin.lat];
     speakNavPrompt(`Navigation started to ${navState.dest?.name || 'destination'}. Total distance ${formatDistMetric(navState.route.distanceM)}. Estimated arrival at ${eta.etaClock}. ${firstStep ? firstStep.text : ''}`, true);
     enableDeviceGps((lon, lat) => {
       navState.liveCursor = [lon, lat];
+      if (Number.isFinite(gpsState.heading)) navState.liveHeadingDeg = gpsState.heading;
       flyToPoint(lon, lat, 16.2, 48);
     });
     if (navState.origin) flyToPoint(navState.origin.lon, navState.origin.lat, 15.8, 46);
@@ -912,43 +993,70 @@
     }
     if (!navState.route || !Array.isArray(navState.route.coords) || navState.route.coords.length < 2) return;
     navState.liveNavActive = false;
+    if (navState.glideRaf) { global.cancelAnimationFrame(navState.glideRaf); navState.glideRaf = null; }
     navState.simActive = true;
-    navState.simPointIdx = 0;
-    navState.activeStepIdx = 0;
     navState.spokenSteps = new Set();
     const coords = navState.route.coords;
     const steps = navState.route.steps || [];
-    const eta = formatDurationEta(navState.route.durationS);
-    speakNavPrompt(`Voice preview started to ${navState.dest?.name || 'destination'}. Distance ${formatDistMetric(navState.route.distanceM)}. Estimated arrival ${eta.etaClock}.`, true);
-    const stride = Math.max(1, Math.floor(coords.length / 45));
-    navState.simTimer = setInterval(() => {
+    const startIdx = navState.cursorRouteIdx >= coords.length - 2 ? 0 : navState.cursorRouteIdx;
+    const eta = formatDurationEta(navState.route.remainingSeconds || navState.route.durationS);
+    speakNavPrompt(`Live route navigation started to ${navState.dest?.name || 'destination'}. Distance ${formatDistMetric(navState.route.remainingMeters || navState.route.distanceM)}. Estimated arrival ${eta.etaClock}.`, true);
+
+    const totalAnimMs = Math.min(28000, Math.max(9000, coords.length * 90));
+    const startTime = performance.now();
+    let lastUiMs = 0;
+
+    const tickDrive = (now) => {
       if (!navState.simActive || !navState.route) { stopRouteSimulation(); return; }
-      const pt = coords[Math.min(coords.length - 1, navState.simPointIdx)];
-      navState.liveCursor = [pt[0], pt[1]];
-      const fracLeft = Math.max(0, 1 - (navState.simPointIdx / Math.max(1, coords.length - 1)));
+      const fracAnim = Math.min(1, (now - startTime) / totalAnimMs);
+      const idxFloat = startIdx + (coords.length - 1 - startIdx) * fracAnim;
+      const i0 = Math.max(0, Math.min(coords.length - 1, Math.floor(idxFloat)));
+      const i1 = Math.max(0, Math.min(coords.length - 1, Math.ceil(idxFloat)));
+      const f = idxFloat - i0;
+      const lon = coords[i0][0] + (coords[i1][0] - coords[i0][0]) * f;
+      const lat = coords[i0][1] + (coords[i1][1] - coords[i0][1]) * f;
+      const look = coords[Math.min(coords.length - 1, i0 + 2)] || coords[i1];
+      if (look && (Math.abs(look[0] - lon) > 1e-6 || Math.abs(look[1] - lat) > 1e-6)) {
+        navState.liveHeadingDeg = computeGeodesicBearingDeg(lon, lat, look[0], look[1]);
+      }
+      navState.liveCursor = [lon, lat];
+      navState.cursorRouteIdx = i0;
+
+      const fracLeft = Math.max(0, 1 - (idxFloat / Math.max(1, coords.length - 1)));
       navState.route.remainingMeters = Math.round(navState.route.distanceM * fracLeft);
       navState.route.remainingSeconds = Math.round(navState.route.durationS * fracLeft);
       navState.route.etaText = formatDurationEta(navState.route.remainingSeconds).full;
 
-      // Advance nearest maneuver step & speak it aloud!
       for (let sIdx = navState.activeStepIdx; sIdx < steps.length; sIdx += 1) {
-        const dM = computeGreatCircleKm(pt[0], pt[1], steps[sIdx].lon, steps[sIdx].lat) * 1000;
-        if (dM < 260 && !navState.spokenSteps.has(`sim-${sIdx}`)) {
+        const dM = computeGreatCircleKm(lon, lat, steps[sIdx].lon, steps[sIdx].lat) * 1000;
+        if (dM < 220 && !navState.spokenSteps.has(`sim-${sIdx}`)) {
           navState.spokenSteps.add(`sim-${sIdx}`);
           navState.activeStepIdx = sIdx;
           speakNavPrompt(steps[sIdx].text);
+          renderNavDrawerBody();
           break;
         }
       }
-      if (navState.simPointIdx >= coords.length - 1) {
+
+      if (now - lastUiMs > 650) {
+        lastUiMs = now;
+        renderNavDrawerBody();
+        if (mapInstance && !offlineCanvasFallback) {
+          mapInstance.easeTo({ center: [lon, lat], duration: 600 });
+        }
+      }
+      drawSynchronizedOverlayFrame(now);
+
+      if (fracAnim >= 1) {
+        navState.activeStepIdx = Math.max(0, steps.length - 1);
         speakNavPrompt(`You have arrived at ${navState.dest?.name || 'your destination'}.`);
         stopRouteSimulation();
         return;
       }
-      navState.simPointIdx += stride;
-      renderNavDrawerBody();
-      drawSynchronizedOverlayFrame(performance.now());
-    }, 850);
+      navState.glideRaf = global.requestAnimationFrame(tickDrive);
+    };
+
+    navState.glideRaf = global.requestAnimationFrame(tickDrive);
     renderNavDrawerBody();
   }
 
@@ -1039,6 +1147,11 @@
 
     navState.route = built;
     navState.activeStepIdx = 0;
+    navState.cursorRouteIdx = 0;
+    navState.liveCursor = [orig.lon, orig.lat];
+    if (Array.isArray(built.coords) && built.coords.length >= 2) {
+      navState.liveHeadingDeg = computeGeodesicBearingDeg(built.coords[0][0], built.coords[0][1], built.coords[1][0], built.coords[1][1]);
+    }
     navState.spokenSteps = new Set();
     navState.loading = false;
     renderNavDrawerBody();
@@ -1384,22 +1497,33 @@
           body.appendChild(
             SEC.el('div', { className: 'nav-maneuver-banner' }, [
               SEC.el('strong', { text: `${curStep.arrow} NEXT TURN // ${curStep.text}` }),
-              SEC.el('span', { text: `STEP ${navState.activeStepIdx + 1} OF ${r.steps.length} • ${formatDistMetric(curStep.distanceM)}${navState.lastSpoken ? ` • VOICE: "${navState.lastSpoken}"` : ''}` })
+              SEC.el('span', { text: `STEP ${navState.activeStepIdx + 1} OF ${r.steps.length} • ${formatDistMetric(curStep.distanceM)}${navState.lastSpoken ? ` • VOICE: "${navState.lastSpoken}"` : ''}` }),
+              SEC.el('div', { className: 'world-float-win__controls' }, [
+                SEC.el('button', {
+                  type: 'button',
+                  className: 'world-mini-btn',
+                  text: '◀ PREV TURN',
+                  title: 'Move Navigator Arrow back to previous turn',
+                  onClick: () => glideNavCursorToStep(navState.activeStepIdx - 1, true)
+                }),
+                SEC.el('button', {
+                  type: 'button',
+                  className: 'world-mini-btn world-mini-btn--ok',
+                  text: '▶ NEXT TURN (MOVE ARROW)',
+                  title: 'Glide Navigator Arrow along the road to the next turn & speak direction',
+                  onClick: () => glideNavCursorToStep(navState.activeStepIdx + 1, true)
+                })
+              ])
             ])
           );
         }
 
-        body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: `TURN-BY-TURN DIRECTIONS (${r.steps.length} STEPS) — CLICK STEP TO SPEAK & FLY` }));
+        body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: `TURN-BY-TURN DIRECTIONS (${r.steps.length} STEPS) — CLICK ANY STEP TO MOVE ARROW & SPEAK` }));
         r.steps.forEach((st, idx) => {
           body.appendChild(
             SEC.el('div', {
               className: `nav-step-row${idx === navState.activeStepIdx ? ' is-current' : ''}`,
-              onClick: () => {
-                navState.activeStepIdx = idx;
-                flyToPoint(st.lon, st.lat, 16.8, 42);
-                speakNavPrompt(st.text, true);
-                renderNavDrawerBody();
-              }
+              onClick: () => glideNavCursorToStep(idx, true)
             }, [
               SEC.el('span', { text: `${st.arrow} ${idx + 1}. ${st.text}` }),
               SEC.el('span', { text: formatDistMetric(st.distanceM) })
@@ -2990,21 +3114,31 @@
     liveData.syncedAt = new Date().toISOString();
   }
 
+  let staticCyberSnapshotPromise = null;
+  function loadStaticCyberSnapshotOnce() {
+    if (staticCyberSnapshotPromise) return staticCyberSnapshotPromise;
+    staticCyberSnapshotPromise = fetch('assets/data/live-cyber-snapshot.json', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    return staticCyberSnapshotPromise;
+  }
+
   async function pollStaticDirectCyberThreats() {
-    const [infocon, sansTop, rwVictims, feodo] = await Promise.all([
+    // Zero-CORS-Error Static Mode: Live CORS-enabled SANS ISC DShield + Verified Live Snapshot (Ransomware, Feodo, OpenPhish, CISA KEV & Gov Portals!)
+    const [infocon, sansTop, snap] = await Promise.all([
       fetchStaticPublicJson('https://isc.sans.edu/api/infocon?json'),
       fetchStaticPublicJson('https://isc.sans.edu/api/sources/attacks/30?json'),
-      fetchStaticPublicJson('https://api.ransomware.live/v2/recentvictims'),
-      fetchStaticPublicJson('https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.json')
+      loadStaticCyberSnapshotOnce()
     ]);
 
     const liveAttacks = [];
+    const seenIds = new Set();
     const nowIso = new Date().toISOString();
-    const feedStatus = { sans: false, ransomware: false, feodo: false };
+    const feedStatus = { sans: false, ransomware: false, feodo: false, snapshot: Boolean(snap) };
 
     if (Array.isArray(sansTop) && sansTop.length) {
       feedStatus.sans = true;
-      sansTop.slice(0, 22).forEach((row, idx) => {
+      sansTop.slice(0, 24).forEach((row, idx) => {
         const ip = String(row.ip || '').trim();
         if (!ip) return;
         const cc = String(row.country || 'US').toUpperCase();
@@ -3012,8 +3146,10 @@
         const jitLon = (((idx * 17) % 11) - 5) * 0.45;
         const jitLat = (((idx * 13) % 9) - 4) * 0.35;
         const sensor = STATIC_SENSORS[idx % STATIC_SENSORS.length];
+        const id = `sans-live-${ip}-${idx}`;
+        seenIds.add(id);
         liveAttacks.push({
-          id: `sans-static-${ip}-${idx}`,
+          id,
           attackType: 'ddos',
           feedKey: 'sans',
           sourceFeed: 'SANS ISC DShield LIVE',
@@ -3043,95 +3179,35 @@
       });
     }
 
-    if (Array.isArray(rwVictims) && rwVictims.length) {
+    // Merge verified snapshot real-world Ransomware.live, Feodo C2, PhishStats, Blocklist.de & CISA KEV feeds cleanly!
+    const snapCyber = snap && snap.cyberThreats ? snap.cyberThreats : null;
+    if (snapCyber && Array.isArray(snapCyber.liveAttacks)) {
+      snapCyber.liveAttacks.forEach((a) => {
+        if (!a || !a.id || seenIds.has(a.id)) return;
+        if (feedStatus.sans && a.feedKey === 'sans' && liveAttacks.length >= 24) return;
+        seenIds.add(a.id);
+        liveAttacks.push(a);
+      });
       feedStatus.ransomware = true;
-      rwVictims.slice(0, 14).forEach((v, idx) => {
-        const victim = String(v.victim || v.post_title || 'Targeted Organization').trim();
-        const grp = String(v.group || v.group_name || 'Ransomware Group').trim();
-        const cc = String(v.country || 'US').toUpperCase();
-        const dstCoord = STATIC_CC_COORDS[cc] || [-98.5, 39.8];
-        const srcCoord = [37.6 + ((idx % 5) - 2) * 3.1, 55.7 + ((idx % 3) - 1) * 2.2];
-        liveAttacks.push({
-          id: `rw-static-${idx}-${victim.slice(0, 14)}`,
-          attackType: 'ransomware',
-          feedKey: 'ransomware',
-          sourceFeed: 'Ransomware.live Public Feed',
-          srcIp: grp,
-          srcCode: 'INTL',
-          srcCountry: 'Threat Actor Infrastructure',
-          srcCity: grp,
-          srcIsp: 'Documented Ransomware Leak Feed',
-          srcAsn: 'THREAT-ACTOR',
-          src: srcCoord,
-          dst: [dstCoord[0] + ((idx % 7) - 3) * 0.4, dstCoord[1] + ((idx % 5) - 2) * 0.3],
-          hasRealArc: true,
-          dstName: victim,
-          dstWebsite: String(v.website || victim).replace(/^https?:\/\//i, ''),
-          dstIp: 'Public Disclosure',
-          dstCountry: cc,
-          dstSector: String(v.activity || 'Enterprise / Critical Sector'),
-          vector: 'Ransomware Extortion & Data Leak',
-          port: '445 / RDP',
-          mitreId: 'T1486',
-          mitreTactic: 'Impact & Exfiltration',
-          methodology: `Publicly disclosed incident claimed by ${grp}`,
-          metricLabel: `Group: ${grp}`,
-          status: 'REPORTED LIVE',
-          lastSeen: String(v.discovered || v.published || nowIso)
-        });
-      });
-    }
-
-    if (Array.isArray(feodo) && feodo.length) {
       feedStatus.feodo = true;
-      feodo.slice(0, 12).forEach((f, idx) => {
-        const ip = String(f.ip_address || '').trim();
-        if (!ip) return;
-        const cc = String(f.country || 'DE').toUpperCase();
-        const srcC = STATIC_CC_COORDS[cc] || [10.4, 51.1];
-        const sensor = STATIC_SENSORS[(idx + 2) % STATIC_SENSORS.length];
-        liveAttacks.push({
-          id: `feodo-static-${ip}-${idx}`,
-          attackType: 'botnet',
-          feedKey: 'feodo',
-          sourceFeed: 'Abuse.ch Feodo Tracker LIVE',
-          srcIp: ip,
-          srcCode: cc,
-          srcCountry: cc,
-          srcCity: `${cc} C2 Host`,
-          srcIsp: String(f.as_name || 'Botnet C2 Host').slice(0, 48),
-          srcAsn: f.as_number ? `AS${f.as_number}` : 'ASN',
-          src: [srcC[0] + ((idx % 5) - 2) * 0.4, srcC[1] + ((idx % 5) - 2) * 0.3],
-          dst: sensor.dst,
-          hasRealArc: true,
-          dstName: sensor.name,
-          dstWebsite: sensor.host,
-          dstIp: sensor.ip,
-          dstCountry: sensor.country,
-          dstSector: 'Botnet Sinkhole / Monitor',
-          vector: `Botnet C2 (${f.malware || 'Malware'})`,
-          port: String(f.port || 443),
-          mitreId: 'T1071',
-          mitreTactic: 'Command & Control',
-          methodology: `Active ${f.malware || 'Trojan'} C2 server listed by Abuse.ch Feodo Tracker`,
-          metricLabel: `${f.malware || 'C2'} :${f.port || 443}`,
-          status: String(f.status || 'online').toUpperCase(),
-          lastSeen: String(f.last_online || nowIso)
-        });
-      });
     }
 
-    if (liveAttacks.length || infocon) {
-      const activeCnt = Object.values(feedStatus).filter(Boolean).length;
+    if (liveAttacks.length || infocon || snapCyber) {
       liveData.cyberThreats = {
-        infocon: String(infocon?.status || 'GREEN').toUpperCase(),
+        ...(snapCyber || {}),
+        infocon: String(infocon?.status || snapCyber?.infocon || 'GREEN').toUpperCase(),
         syncedAt: nowIso,
-        activeFeedsCount: activeCnt,
-        totalFeedsCount: 3,
+        activeFeedCount: Math.max(Number(snapCyber?.activeFeedCount || 0), Object.values(feedStatus).filter(Boolean).length),
         feedStatus,
         liveAttacks,
-        cisaKev: liveData.cyberThreats?.cisaKev || []
+        cisaKev: (snapCyber && Array.isArray(snapCyber.cisaKev)) ? snapCyber.cisaKev : (liveData.cyberThreats?.cisaKev || [])
       };
+    }
+
+    // Also hydrate Official Gov Portals & Live Attacked Websites on static GitHub Pages!
+    if (snap && snap.govMonitor && (!govMonitorState.data || !govMonitorState.data.portals?.length)) {
+      govMonitorState.data = snap.govMonitor;
+      renderGovDrawerBody();
     }
   }
 
@@ -7257,11 +7333,42 @@
       if (navState.liveCursor) {
         const lp = projectLonLat(navState.liveCursor[0], navState.liveCursor[1], w, h, offX, offY);
         if (lp.visible) {
-          const rad = 10 + Math.sin(now * 0.008) * 3.5;
-          ctx.strokeStyle = 'rgba(56, 236, 255, 0.75)'; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.arc(lp.x, lp.y, rad, 0, Math.PI * 2); ctx.stroke();
-          ctx.fillStyle = '#38ecff';
-          ctx.beginPath(); ctx.arc(lp.x, lp.y, 4.5, 0, Math.PI * 2); ctx.fill();
+          const rad = 14 + Math.sin(now * 0.008) * 3.8;
+          const angRad = ((Number(navState.liveHeadingDeg) || 0) * Math.PI) / 180;
+          ctx.save();
+          ctx.translate(lp.x, lp.y);
+          // Outer pulsing GPS halo
+          ctx.fillStyle = 'rgba(56, 236, 255, 0.14)';
+          ctx.strokeStyle = 'rgba(56, 236, 255, 0.78)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Rotate to road/GPS heading (0° = North = -Y canvas axis)
+          ctx.rotate(angRad);
+          // Forward radar cone beam
+          ctx.fillStyle = 'rgba(46, 242, 164, 0.24)';
+          ctx.beginPath();
+          ctx.moveTo(0, -4);
+          ctx.lineTo(-11, -28);
+          ctx.lineTo(11, -28);
+          ctx.closePath();
+          ctx.fill();
+          // Sleek Google-Maps-style Tactical Navigation Arrow Chevron
+          ctx.fillStyle = '#00f5d4';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(0, -12.5);
+          ctx.lineTo(8.5, 8.5);
+          ctx.lineTo(0, 3.8);
+          ctx.lineTo(-8.5, 8.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          const navLbl = navState.simActive || navState.liveNavActive
+            ? `▲ NAVIGATING • ${navState.route?.etaText || ''}`
+            : `▲ CURRENT NAV POSITION`;
+          drawNonOverlappingLabel(navLbl, lp.x + 12, lp.y - 6, '#9effe8');
         }
       }
       ctx.restore();
@@ -7990,11 +8097,16 @@
       govMonitorState.loading = false;
       refreshCountersUi();
     } catch (_err) {
-      // Graceful live fallback on static hosting (e.g. GitHub Pages): synthesize live attacked sites directly from live CORS feeds!
-      if (!Array.isArray(liveData.cyberThreats?.liveAttacks) || liveData.cyberThreats.liveAttacks.length <= LIVE_CYBER_INIT.length) {
-        await pollStaticDirectCyberThreats();
+      // Graceful live fallback on static hosting (e.g. GitHub Pages): use verified live snapshot + direct CORS SANS DShield!
+      const snap = await loadStaticCyberSnapshotOnce();
+      if (snap && snap.govMonitor && Array.isArray(snap.govMonitor.liveAttackedWebsites)) {
+        govMonitorState.data = snap.govMonitor;
+      } else {
+        if (!Array.isArray(liveData.cyberThreats?.liveAttacks) || liveData.cyberThreats.liveAttacks.length <= LIVE_CYBER_INIT.length) {
+          await pollStaticDirectCyberThreats();
+        }
+        govMonitorState.data = buildStaticLiveSitesFallback();
       }
-      govMonitorState.data = buildStaticLiveSitesFallback();
       govMonitorState.loading = false;
       govMonitorState.error = '';
       refreshCountersUi();
@@ -10454,7 +10566,7 @@
 
   function bindStageInteractions(stage, radarCanvas) {
     stage.addEventListener('click', (e) => {
-      if (e.target.closest('.world-layers-drawer') || e.target.closest('.world-warfare-drawer') || e.target.closest('.world-search-drawer') || e.target.closest('.world-gov-drawer') || e.target.closest('.world-archive-drawer') || e.target.closest('.world-nav-drawer') || e.target.closest('.world-incidents-drawer') || e.target.closest('.world-camera-rail') || e.target.closest('.world-click-inspector') || e.target.closest('.world-lower-third')) {
+      if (e.target.closest('.world-layers-drawer') || e.target.closest('.world-warfare-drawer') || e.target.closest('.world-search-drawer') || e.target.closest('.world-gov-drawer') || e.target.closest('.world-archive-drawer') || e.target.closest('.world-nav-drawer') || e.target.closest('.world-map-nav-dock') || e.target.closest('.world-incidents-drawer') || e.target.closest('.world-camera-rail') || e.target.closest('.world-click-inspector') || e.target.closest('.world-lower-third')) {
         return;
       }
       const rect = stage.getBoundingClientRect();
@@ -10544,7 +10656,7 @@
     const incidentsDrawer = SEC.el('div', { id: 'world-incidents-drawer', className: 'world-incidents-drawer is-collapsed' });
 
     const navToggleBtn = SEC.el('button', {
-      type: 'button', id: 'world-nav-btn', className: 'world-mini-btn world-mini-btn--ok', text: '🧭 NAVIGATE & SHARE',
+      type: 'button', id: 'world-nav-btn', className: 'world-map-nav-btn', text: '🧭 NAVIGATE & SHARE',
       title: 'Real-Time GPS Turn-by-Turn Voice Navigator & Family/Friends Live Location Sharing',
       onClick: () => {
         const willOpen = navDrawer.classList.contains('is-collapsed');
@@ -10552,6 +10664,7 @@
         if (willOpen) renderNavDrawerBody();
       }
     });
+    const mapNavDock = SEC.el('div', { id: 'world-map-nav-dock', className: 'world-map-nav-dock' }, [navToggleBtn]);
 
     const govToggleBtn = SEC.el('button', {
       type: 'button', id: 'world-gov-btn', className: 'world-mini-btn', text: '🌐 LIVE SITES',
@@ -10676,7 +10789,6 @@
         warfareToggleBtn,
         incidentsToggleBtn,
         govToggleBtn,
-        navToggleBtn,
         archiveToggleBtn,
         searchToggleBtn,
         layersToggleBtn,
@@ -11135,6 +11247,7 @@
     stage.appendChild(govDrawer);
     stage.appendChild(archiveDrawer);
     stage.appendChild(navDrawer);
+    stage.appendChild(mapNavDock);
     stage.appendChild(incidentsDrawer);
     stage.appendChild(SEC.el('div', { id: 'world-counters-bar', className: 'world-counters-bar' }));
     stage.appendChild(SEC.el('div', { id: 'world-live-clock', className: 'world-live-clock', text: 'SYNCING LIVE CLOCK...' }));

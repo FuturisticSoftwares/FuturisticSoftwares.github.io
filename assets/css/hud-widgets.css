@@ -1139,6 +1139,57 @@
   left: calc(min(410px, calc(100% - 3.6rem)) + 1.05rem);
 }
 
+/* Floating Left-Side Map UI Panel Button for NAVIGATE & SHARE (Never next to LIVE SITES!) */
+.world-map-nav-dock {
+  position: absolute;
+  left: 0.65rem;
+  bottom: 2.95rem;
+  z-index: 33;
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+  transition: left 0.22s ease;
+}
+
+.world-map-nav-btn {
+  padding: 0.42rem 0.72rem;
+  background: rgba(3, 18, 28, 0.94);
+  border: 1px solid rgba(46, 242, 164, 0.68);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.72), 0 0 16px rgba(46, 242, 164, 0.25);
+  backdrop-filter: blur(10px);
+  color: #9effd6;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.world-map-nav-btn:hover,
+.world-map-nav-btn.is-active {
+  background: rgba(46, 242, 164, 0.22);
+  border-color: #2ef2a4;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.world-warfare-drawer:not(.is-collapsed) ~ .world-map-nav-dock,
+.world-search-drawer:not(.is-collapsed) ~ .world-map-nav-dock,
+.world-gov-drawer:not(.is-collapsed) ~ .world-map-nav-dock,
+.world-archive-drawer:not(.is-collapsed) ~ .world-map-nav-dock,
+.world-layers-drawer:not(.is-collapsed) ~ .world-map-nav-dock,
+.world-nav-drawer:not(.is-collapsed) ~ .world-map-nav-dock {
+  left: calc(min(375px, 36vw) + 1.05rem);
+}
+
+.world-stage:not(.is-warfare-trio) .world-nav-drawer:not(.is-collapsed) ~ .world-map-nav-dock {
+  left: calc(min(410px, calc(100% - 3.6rem)) + 1.05rem);
+}
+
 /* Categorized Minimalist HUD Buttons Inside OSINT LAYERS & SECTORS */
 .layer-cat-group {
   display: grid;
