@@ -84,6 +84,66 @@
 
     products: [
       {
+        id: 'cyberdeckos-pro',
+        sku: 'FS-OS-111',
+        name: 'CyberDeckOS PROFESSIONAL v1.1.1',
+        category: 'software',
+        categoryLabel: 'Operating System',
+        tier: 'Open Source / Official ISO',
+        priceLabel: 'v1.1.1 Live',
+        delivery: 'Bootable BIOS + UEFI Hybrid ISO + SHA-256',
+        summary:
+          'Lightweight 4GB-RAM optimized cyber-security & OSINT operating system featuring custom BIOS/UEFI HUD boot menus, Obsidian-Glass Conky HUD, 38 locked CyberDeck-HUD icons, animated CyberDeck-Cursor, 6 4K themes, bundled CyberWorld 3D, and 1-Click Universal GitHub Updater.',
+        features: [
+          'Zero-bloat 1.52 GiB zstd hybrid BIOS + UEFI bootable image',
+          'Includes CyberBrowser v2.0, CyberWorld 3D, VirtualDisplay & CyberKeyboard',
+          'Pre-configured OSINT, SecOps, VPN, Dev & Local Agentic AI toolkit',
+          '1-Click Update CyberDeck syncs all built-in tools live from GitHub'
+        ],
+        storeUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
+        storeName: 'CyberDeckOS GitHub'
+      },
+      {
+        id: 'cyberbrowser-v2',
+        sku: 'FS-WEB-200',
+        name: 'CyberBrowser v2.0.0',
+        category: 'software',
+        categoryLabel: 'Privacy Browser',
+        tier: 'Standalone Linux & Windows',
+        priceLabel: 'v2.0.0 Free',
+        delivery: 'Standalone .deb + Portable .zip/.tar.gz',
+        summary:
+          'Bespoke PyQt6 QtWebEngine tactical privacy, OSINT & local Agentic AI browser with a vertical command rail, real-time tracker shield, RAM-only Ghost Tabs, User-Agent Cloak, SHOW-INFO passive inspector, WebRadio tuner & GitHub live UPDATE.',
+        features: [
+          'Original vertical command-rail HUD architecture (non-Chrome/Firefox UI)',
+          '40+ tracker & fingerprint blocker + enforced DNT & Sec-GPC headers',
+          'Built-in SHOW-INFO DNS/TLS/header inspector, WebRadio & Local Ollama AI',
+          'One-click GitHub UPDATE trigger built directly into the toolbar'
+        ],
+        storeUrl: 'https://github.com/FuturisticSoftwares/CyberBrowser',
+        storeName: 'CyberBrowser GitHub'
+      },
+      {
+        id: 'virtualdisplay-cyberkeyboard',
+        sku: 'FS-HUD-100',
+        name: 'VirtualDisplay & CyberKeyboard Floating RGB',
+        category: 'kits',
+        categoryLabel: 'HUD UI Modules',
+        tier: 'Open Source Standalone Modules',
+        priceLabel: 'v1.0.0 Live',
+        delivery: 'Modular HTML5/CSS3/JS Source + Strict CSP',
+        summary:
+          'Standalone FS-OS Virtual Screen Display desktop environment (Conky telemetry, looping video wallpaper uploader, display resolution switcher) paired with the draggable Mechanical Gaming RGB Floating Touch Keyboard.',
+        features: [
+          'VirtualDisplay: animated boot sequence, magnetic-snap windows & Conky HUD',
+          'CyberKeyboard: 5 RGB wave themes + WebAudio mechanical switch click synth',
+          'Strict CSP-compliant zero-inline-script architecture',
+          'Available individually on FuturisticSoftwares GitHub repositories'
+        ],
+        storeUrl: 'https://github.com/FuturisticSoftwares/VirtualDisplay',
+        storeName: 'VirtualDisplay GitHub'
+      },
+      {
         id: 'chrono-hud-kit',
         sku: 'FS-HUD-PRO',
         name: 'ChronoHUD Pro UI System',

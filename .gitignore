@@ -69,6 +69,7 @@ WEB-DOMAIN-HOSTING-PACKAGE/
 # Excluded from FuturisticSoftwares.github.io so main website pushes contain website files ONLY.
 CyberDeckOS/
 CyberBrowser/
+CyberCloud9/
 TerminalDeck/
 TerminalDeck-WebUI/
 TerminalDeck-Python/
