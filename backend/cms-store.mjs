@@ -11,6 +11,7 @@
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import {
@@ -447,16 +448,23 @@ const EXTRA_V4_SHOWCASES = [
 export class CmsStore {
   constructor(rootDir) {
     this.rootDir = rootDir;
-    this.dataDir = path.join(rootDir, 'backend', 'data');
-    this.vaultHistoryDir = path.join(rootDir, 'backend', '.vault', 'db-history');
-    this.uploadsDir = path.join(rootDir, 'assets', 'uploads');
+    const runtimeBase = process.env.FS_RUNTIME_DIR || path.join(os.homedir(), '.local', 'share', 'cyberdeck-world');
+    const pickDir = (preferred, fallback) => {
+      try {
+        fs.mkdirSync(preferred, { recursive: true });
+        fs.accessSync(preferred, fs.constants.W_OK);
+        return preferred;
+      } catch (_e) {
+        fs.mkdirSync(fallback, { recursive: true });
+        return fallback;
+      }
+    };
+    this.dataDir = pickDir(path.join(rootDir, 'backend', 'data'), path.join(runtimeBase, 'data'));
+    this.vaultHistoryDir = pickDir(path.join(rootDir, 'backend', '.vault', 'db-history'), path.join(runtimeBase, '.vault', 'db-history'));
+    this.uploadsDir = pickDir(path.join(rootDir, 'assets', 'uploads'), path.join(runtimeBase, 'uploads'));
     this.dbPath = path.join(this.dataDir, 'cms-database.json');
     this.publicJsPath = path.join(rootDir, 'assets', 'data', 'cms-published.js');
     this.encryptedJsonPath = path.join(rootDir, 'assets', 'data', 'cms-encrypted.json');
-
-    fs.mkdirSync(this.dataDir, { recursive: true });
-    fs.mkdirSync(this.vaultHistoryDir, { recursive: true });
-    fs.mkdirSync(this.uploadsDir, { recursive: true });
 
     this.ensureInitialized();
   }
@@ -671,27 +679,31 @@ export class CmsStore {
     // Write AES-256-GCM integrity-verified envelope alongside static public payload
     const envelopeKey = 'FS-AES-256-GCM-PUBLIC-ENVELOPE-V4::FUTURISTICSOFTWARES';
     const encryptedEnvelope = encryptAes256GcmPayload(payload, envelopeKey);
-    const tmpEnc = `${this.encryptedJsonPath}.tmp`;
-    fs.writeFileSync(tmpEnc, JSON.stringify(encryptedEnvelope, null, 2), 'utf8');
-    fs.renameSync(tmpEnc, this.encryptedJsonPath);
+    try {
+      const tmpEnc = `${this.encryptedJsonPath}.tmp`;
+      fs.writeFileSync(tmpEnc, JSON.stringify(encryptedEnvelope, null, 2), 'utf8');
+      fs.renameSync(tmpEnc, this.encryptedJsonPath);
 
-    const jsOutput = [
-      '/* ============================================================================',
-      ' * FuturisticSoftwares — Auto-Synced Public CMS State (AES-256-GCM Envelope)',
-      ' * Generated strictly from published & visible niches by Secured Admin CMS.',
-      ' * Contains ZERO drafts, ZERO hidden items, ZERO admin emails, ZERO secrets.',
-      ' * ============================================================================ */',
-      '(function initPublishedCms(global) {',
-      "  'use strict';",
-      `  global.FS_CMS_ENVELOPE = ${JSON.stringify(encryptedEnvelope)};`,
-      `  global.FS_CMS_PUBLISHED = ${JSON.stringify(payload, null, 2)};`,
-      '})(window);',
-      ''
-    ].join('\n');
+      const jsOutput = [
+        '/* ============================================================================',
+        ' * FuturisticSoftwares — Auto-Synced Public CMS State (AES-256-GCM Envelope)',
+        ' * Generated strictly from published & visible niches by Secured Admin CMS.',
+        ' * Contains ZERO drafts, ZERO hidden items, ZERO admin emails, ZERO secrets.',
+        ' * ============================================================================ */',
+        '(function initPublishedCms(global) {',
+        "  'use strict';",
+        `  global.FS_CMS_ENVELOPE = ${JSON.stringify(encryptedEnvelope)};`,
+        `  global.FS_CMS_PUBLISHED = ${JSON.stringify(payload, null, 2)};`,
+        '})(window);',
+        ''
+      ].join('\n');
 
-    const tmpJs = `${this.publicJsPath}.tmp`;
-    fs.writeFileSync(tmpJs, jsOutput, 'utf8');
-    fs.renameSync(tmpJs, this.publicJsPath);
+      const tmpJs = `${this.publicJsPath}.tmp`;
+      fs.writeFileSync(tmpJs, jsOutput, 'utf8');
+      fs.renameSync(tmpJs, this.publicJsPath);
+    } catch (_e) {
+      // Read-only /opt install: serve existing bundled cms-published.js without crashing
+    }
   }
 
   normalizeNicheInput(input, existing = null) {

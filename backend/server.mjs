@@ -56,21 +56,39 @@ import { CmsStore } from './cms-store.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
-const VAULT_DIR = path.join(ROOT_DIR, 'backend', '.vault');
+function resolveWritableDir(preferred, fallback) {
+  try {
+    fs.mkdirSync(preferred, { recursive: true });
+    fs.accessSync(preferred, fs.constants.W_OK);
+    return preferred;
+  } catch (_e) {
+    fs.mkdirSync(fallback, { recursive: true });
+    return fallback;
+  }
+}
+const FALLBACK_RUNTIME = process.env.FS_RUNTIME_DIR || path.join(os.homedir(), '.local', 'share', 'cyberdeck-world');
+const VAULT_DIR = resolveWritableDir(
+  process.env.FS_VAULT_DIR || path.join(ROOT_DIR, 'backend', '.vault'),
+  path.join(FALLBACK_RUNTIME, '.vault')
+);
 const AUTH_VAULT_FILE = path.join(VAULT_DIR, 'admin-auth.json');
 const ADMIN_UI_DIR = path.join(ROOT_DIR, 'backend', 'admin-ui');
-const UPLOADS_DIR = path.join(ROOT_DIR, 'assets', 'uploads');
+const UPLOADS_DIR = resolveWritableDir(
+  path.join(ROOT_DIR, 'assets', 'uploads'),
+  path.join(FALLBACK_RUNTIME, 'uploads')
+);
 
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.argv[2] || process.env.PORT || 8765);
 
-fs.mkdirSync(VAULT_DIR, { recursive: true });
-fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-
 const cmsStore = new CmsStore(ROOT_DIR);
 
 /* ---------- Live GitHub DNS & Visitor IP Telemetry Engine ---------- */
-const TELEMETRY_DB_PATH = path.join(ROOT_DIR, 'backend', 'data', 'visitor-telemetry.json');
+const DATA_RUNTIME_DIR = resolveWritableDir(
+  path.join(ROOT_DIR, 'backend', 'data'),
+  path.join(FALLBACK_RUNTIME, 'data')
+);
+const TELEMETRY_DB_PATH = path.join(DATA_RUNTIME_DIR, 'visitor-telemetry.json');
 const GITHUB_HOST_TARGET = 'futuristicsoftwares.github.io';
 const FALLBACK_GITHUB_IPS = ['185.199.108.153', '185.199.109.153', '185.199.110.153', '185.199.111.153'];
 let cachedGithubDns = { ips: FALLBACK_GITHUB_IPS, expiresAt: 0 };
@@ -210,7 +228,7 @@ async function handlePublicTelemetry(req, res, urlObj) {
 }
 
 /* ---------- Hardened Public OSINT Feeds Proxy, Passive URL Scanner & Reports ---------- */
-const OSINT_REPORTS_PATH = path.join(ROOT_DIR, 'backend', 'data', 'osint-reports.json');
+const OSINT_REPORTS_PATH = path.join(DATA_RUNTIME_DIR, 'osint-reports.json');
 const osintRateMap = new Map();
 let cachedOsintFeeds = { data: null, expiresAt: 0 };
 let cachedMeshCache = { liveMeshcore: [], totalMeshcoreGlobal: 0, liveMeshtastic: [], totalMeshtasticGlobal: 0, refreshing: false, expiresAt: 0 };
