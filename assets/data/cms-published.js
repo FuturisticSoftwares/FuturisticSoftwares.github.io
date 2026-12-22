@@ -281,8 +281,8 @@
     "latestRelease": {
       "version": "v2.2.0",
       "codename": "HoloNova Ultimate",
-      "sizeLabel": "2.87 GiB (3,080,978,432 bytes) • Hybrid BIOS + UEFI (amd64)",
-      "sha256": "96fd46a1ee85ac2d3f1724500f4605f5f37fbe4c0f1096d7c2e076f1019438ea",
+      "sizeLabel": "3.20 GiB (3,439,329,280 bytes) • Hybrid BIOS + UEFI (amd64)",
+      "sha256": "e45539ed48e6a5c70714994b29245e22375f8fc356b8e481a8ec750189be2a70",
       "summary": "Complete Apex Ultimate edition: PipeWire/WirePlumber/dbus-user-session audio fix, always-transparent CyberConky v2.3 with top-bar mini buttons & 6 SmartWatch OS clock faces, standalone native PyQt6 Floating RGB CyberKeyboard (xdotool), cleaned CyberBrowser v2.2 with HUD SVG icon, auto-starting CyberWorld 3D (Landmarks, Calibrated GPS Voice Navigator, Live Share & Website HQ/DC Locator), 16 Themes + 10 Wallpapers + dedicated Sleep/Lock/SDDM Wallpaper (ZERO Debian branding), LibreOffice, Arduino/IoT, Steam, Luanti/Minecraft, Anonsurf, Burp Suite & full Kali/Parrot SecOps suite.",
       "downloadUrl": "https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest",
       "downloadLabel": "Download Latest ISO (v2.2.0)",

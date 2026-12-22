@@ -241,8 +241,8 @@ const DEFAULT_CYBERDECK_PAGE = {
   latestRelease: {
     version: 'v2.2.0',
     codename: 'HoloNova Ultimate',
-    sizeLabel: '2.87 GiB (3,080,978,432 bytes) • Hybrid BIOS + UEFI (amd64)',
-    sha256: '96fd46a1ee85ac2d3f1724500f4605f5f37fbe4c0f1096d7c2e076f1019438ea',
+    sizeLabel: '3.20 GiB (3,439,329,280 bytes) • Hybrid BIOS + UEFI (amd64)',
+    sha256: 'e45539ed48e6a5c70714994b29245e22375f8fc356b8e481a8ec750189be2a70',
     summary:
       'Complete HoloNova Ultimate edition: CYBER // ANONYMOUS MODE (full IPv4 Tor + IPv6 kill-switch + Tor DNS + authenticated NEWNYM + fingerprint shield + holographic GUI), 16-Theme Full-System Engine (15 BOM-free KDE schemes, 16 unique wallpapers & 10 theme-matched HUD icon packs = 820 SVGs), pre-installed Visual Studio Code, Steam & Python 3.13.5 full suite, clean CyberBrowser v2.4 (RADIO separated to Desktop/Utilities/Panel Intl WebRadio app), separated SpoofingBrowser Holographic Tools, bulletproof CyberConky v2.5 autostart, VirtualDisplay v2.0 (WHITEHATDEV PowerShell & 4-side Dock snap), CyberKeyboard RGB v2.1 & auto-boot CyberWorld 3D.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',

@@ -52,17 +52,17 @@ Write-Host "[PUSHED] FuturisticSoftwares/FuturisticSoftwares.github.io (main)" -
 
 Write-Host "[3/3] Pushing separated ecosystem repositories..." -ForegroundColor Cyan
 $pushMap = @(
-  @{ Name='CyberBrowser';             Src="$root\CyberBrowser";             Url='https://github.com/FuturisticSoftwares/CyberBrowser.git';             Msg='Sync CyberBrowser v2.1.0 — Bing Default, Partner Invite, Universal Updater' },
-  @{ Name='CyberConky';               Src="$root\CyberConky";               Url='https://github.com/FuturisticSoftwares/CyberConky.git';               Msg='Sync CyberConky v2.0 — Collapsible Drawer, Floating WebRadio, Crypto/FX & Mesh HUD' },
+  @{ Name='CyberBrowser';             Src="$root\CyberBrowser";             Url='https://github.com/FuturisticSoftwares/CyberBrowser.git';             Msg='Release CyberBrowser v2.2.0 — Clean HUD Rail, CyberBrowser SVG Icon & Auto-Start CyberWorld 3D' },
+  @{ Name='CyberConky';               Src="$root\CyberConky";               Url='https://github.com/FuturisticSoftwares/CyberConky.git';               Msg='Release CyberConky v2.3.0 — Always-Transparent HUD, Top-Bar Mini Buttons & 6 SmartWatch OS Clock Faces' },
   @{ Name='CyberDeckOS-PlasmaStyle';  Src="$root\CyberDeckOS-PlasmaStyle";  Url='https://github.com/FuturisticSoftwares/CyberDeckOS-PlasmaStyle.git';  Msg='Sync CyberDeckOS-PlasmaStyle — Custom HUD Plasma Desktop Theme' },
-  @{ Name='CyberDeckOS-ColorScheme';  Src="$root\CyberDeckOS-ColorScheme";  Url='https://github.com/FuturisticSoftwares/CyberDeckOS-ColorScheme.git';  Msg='Sync CyberDeckOS-ColorScheme — 8 Tactical CyberDeckOS KDE Color Schemes' },
+  @{ Name='CyberDeckOS-ColorScheme';  Src="$root\CyberDeckOS-ColorScheme";  Url='https://github.com/FuturisticSoftwares/CyberDeckOS-ColorScheme.git';  Msg='Release CyberDeckOS-ColorScheme v2.1.0 — 15 Tactical CyberDeckOS KDE Color Schemes' },
   @{ Name='CyberDeckOS-SplashScreen'; Src="$root\CyberDeckOS-SplashScreen"; Url='https://github.com/FuturisticSoftwares/CyberDeckOS-SplashScreen.git'; Msg='Sync CyberDeckOS-SplashScreen — Animated QML Boot SplashScreen' },
   @{ Name='CyberDeck-PUBLIC-CCTV';    Src="$root\CyberDeck-PUBLIC-CCTV";    Url='https://github.com/FuturisticSoftwares/CyberDeck-PUBLIC-CCTV.git';    Msg='Sync CyberDeck-PUBLIC-CCTV — Open Legal Municipal Traffic & Weather Camera Viewer' },
   @{ Name='TerminalDeck-WebUI';       Src="$root\TerminalDeck-WebUI";       Url='https://github.com/FuturisticSoftwares/TerminalDeck-WebUI.git';       Msg='Update TerminalDeck-WebUI v2.0.0 — WHITEHATDEV HUD & GitHub Sync' },
   @{ Name='TerminalDeck';             Src="$root\TerminalDeck";             Url='https://github.com/FuturisticSoftwares/TerminalDeck.git';             Msg='Release TerminalDeck Core CLI & Store Assets' },
   @{ Name='TerminalDeck-Python';      Src="$root\TerminalDeck-Python";      Url='https://github.com/FuturisticSoftwares/TerminalDeck-Python.git';      Msg='Release TerminalDeck-Python CLI & Telemetry Suite' },
-  @{ Name='CyberKeyboard';            Src="$root\CyberKeyboard";            Url='https://github.com/FuturisticSoftwares/CyberKeyboard.git';            Msg='Release CyberKeyboard v1.0.0 — Mechanical Gaming RGB Floating UI' },
-  @{ Name='CyberKeyboard-FloatingUI'; Src="$root\CyberKeyboard-FloatingUI"; Url='https://github.com/FuturisticSoftwares/CyberKeyboard-FloatingUI.git'; Msg='Release CyberKeyboard-FloatingUI v1.0.0 — Mechanical Gaming RGB Touch Deck' },
+  @{ Name='CyberKeyboard';            Src="$root\CyberKeyboard";            Url='https://github.com/FuturisticSoftwares/CyberKeyboard.git';            Msg='Release CyberKeyboard v2.0.0 — Standalone Native PyQt6 Desktop Floating RGB Keyboard (xdotool)' },
+  @{ Name='CyberKeyboard-FloatingUI'; Src="$root\CyberKeyboard-FloatingUI"; Url='https://github.com/FuturisticSoftwares/CyberKeyboard-FloatingUI.git'; Msg='Release CyberKeyboard-FloatingUI v2.0.0 — Standalone Native PyQt6 Floating RGB Touch Deck' },
   @{ Name='VirtualDisplay';           Src="$root\VirtualDisplay";           Url='https://github.com/FuturisticSoftwares/VirtualDisplay.git';           Msg='Sync VirtualDisplay v1.1.0 — FS-OS Virtual Screen Display HUD' }
 )
 
