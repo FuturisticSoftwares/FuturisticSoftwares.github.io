@@ -3304,11 +3304,33 @@
   };
   const STATIC_SENSORS = [
     { name: 'SANS ISC Sensor Hub — US-East (Ashburn)', host: 'dshield-us-east.isc.sans.edu', ip: '206.126.236.10', country: 'US', dst: [-77.4875, 39.0438] },
+    { name: 'NYIIX Threat Node — New York', host: 'nyiix-sensor.us', ip: '198.32.160.10', country: 'US', dst: [-74.0060, 40.7128] },
+    { name: 'SANS ISC Sensor Hub — US-West (San Jose)', host: 'dshield-us-west.isc.sans.edu', ip: '66.35.60.203', country: 'US', dst: [-121.8863, 37.3382] },
+    { name: 'SIX Edge Sensor — Seattle', host: 'six-sensor.us', ip: '206.81.80.10', country: 'US', dst: [-122.3321, 47.6062] },
+    { name: 'DFW-IX Threat Node — Dallas', host: 'dfw-sensor.us', ip: '206.223.118.10', country: 'US', dst: [-96.7970, 32.7767] },
+    { name: 'TorIX Cyber Sensor — Toronto', host: 'torix-sensor.ca', ip: '206.108.34.10', country: 'CA', dst: [-79.3832, 43.6532] },
+    { name: 'Global CERT Sensor — São Paulo', host: 'cert.br', ip: '200.160.2.3', country: 'BR', dst: [-46.6333, -23.5505] },
+    { name: 'UK/EU Threat Sensor — London (LINX)', host: 'linx-sensor.uk', ip: '195.66.224.10', country: 'GB', dst: [-0.1276, 51.5072] },
     { name: 'EU Cyber Exchange — Frankfurt (DE-CIX)', host: 'eu-sensor.de-cix.net', ip: '80.81.192.10', country: 'DE', dst: [8.6821, 50.1109] },
-    { name: 'APAC Threat Sensor — Tokyo (JPNAP)', host: 'apac-sensor.jpnap.net', ip: '210.173.176.10', country: 'JP', dst: [139.6917, 35.6895] },
-    { name: 'ASEAN Cyber Node — Manila (PH-IX)', host: 'ph-ix-sensor.ph', ip: '202.90.153.10', country: 'PH', dst: [120.9842, 14.5995] },
+    { name: 'AMS-IX Threat Hub — Amsterdam', host: 'ams-ix-sensor.nl', ip: '80.249.208.10', country: 'NL', dst: [4.9041, 52.3676] },
+    { name: 'France-IX Edge Sensor — Paris', host: 'franceix-sensor.fr', ip: '37.49.236.10', country: 'FR', dst: [2.3522, 48.8566] },
+    { name: 'Abuse.ch Sensor Hub — Zurich', host: 'feodotracker.abuse.ch', ip: '195.141.101.10', country: 'CH', dst: [8.5417, 47.3769] },
+    { name: 'Netnod Nordic Sensor — Stockholm', host: 'netnod-sensor.se', ip: '194.68.123.10', country: 'SE', dst: [18.0686, 59.3293] },
+    { name: 'CERT.PL Edge Sensor — Warsaw', host: 'cert.pl', ip: '195.187.239.10', country: 'PL', dst: [21.0122, 52.2297] },
+    { name: 'MENA Cyber Sensor — Dubai', host: 'uae-ix-sensor.ae', ip: '185.1.12.10', country: 'AE', dst: [55.2708, 25.2048] },
+    { name: 'Africa Cyber Sensor — Johannesburg', host: 'jinx-sensor.za', ip: '196.223.14.10', country: 'ZA', dst: [28.0473, -26.2041] },
+    { name: 'South Asia Sensor — Mumbai', host: 'nixi-bom.in', ip: '103.241.181.10', country: 'IN', dst: [72.8777, 19.0760] },
     { name: 'SGIX Threat Telemetry — Singapore', host: 'sgix-sensor.sg', ip: '103.16.102.10', country: 'SG', dst: [103.8198, 1.3521] },
-    { name: 'Oceania Cyber Sensor — Sydney', host: 'au-sensor.equinix.net', ip: '202.167.228.10', country: 'AU', dst: [151.2093, -33.8688] }
+    { name: 'HKIX Edge Telemetry — Hong Kong', host: 'hkix-sensor.hk', ip: '123.255.90.10', country: 'HK', dst: [114.1694, 22.3193] },
+    { name: 'APAC Threat Sensor — Tokyo (JPNAP)', host: 'apac-sensor.jpnap.net', ip: '210.173.176.10', country: 'JP', dst: [139.6917, 35.6895] },
+    { name: 'KINX Threat Hub — Seoul', host: 'kinx-sensor.kr', ip: '218.145.65.10', country: 'KR', dst: [126.9780, 37.5665] },
+    { name: 'PH-IX Luzon Node — Manila', host: 'ph-ix-mnl.ph', ip: '202.90.153.10', country: 'PH', dst: [120.9842, 14.5995] },
+    { name: 'PH-IX Visayas Node — Cebu', host: 'ph-ix-ceb.ph', ip: '202.90.154.10', country: 'PH', dst: [123.8854, 10.3157] },
+    { name: 'PH-IX Mindanao Node — Davao', host: 'ph-ix-dvo.ph', ip: '202.90.155.10', country: 'PH', dst: [125.6128, 7.0731] },
+    { name: 'IIX Indonesia Sensor — Jakarta', host: 'iix-sensor.id', ip: '202.155.144.10', country: 'ID', dst: [106.8456, -6.2088] },
+    { name: 'BKNIX Threat Node — Bangkok', host: 'bknix-sensor.th', ip: '203.159.70.10', country: 'TH', dst: [100.5018, 13.7563] },
+    { name: 'Oceania Cyber Sensor — Sydney', host: 'au-sensor.equinix.net', ip: '202.167.228.10', country: 'AU', dst: [151.2093, -33.8688] },
+    { name: 'NZIX Pacific Sensor — Auckland', host: 'nzix-akl.nz', ip: '202.7.1.10', country: 'NZ', dst: [174.7633, -36.8485] }
   ];
 
   async function fetchStaticPublicJson(url) {
@@ -6992,6 +7014,83 @@
       });
     }
 
+    // LAYER 3C: Global Live Attacked Websites (Ransomware, Global Cyberattacks, OpenPhish, CERT.PL, PhishStats) Real-Time RED LINE Topology Across Every Continent!
+    if (layerState.attacks && govMonitorState.data && Array.isArray(govMonitorState.data.liveAttackedWebsites)) {
+      const globalVictims = govMonitorState.data.liveAttackedWebsites.slice(0, 32);
+      globalVictims.forEach((site, idx) => {
+        const sLon = Number(site.lon);
+        const sLat = Number(site.lat);
+        if (!Number.isFinite(sLon) || !Number.isFinite(sLat)) return;
+        const atk = site.linkedAttacker;
+        if (atk && Number.isFinite(Number(atk.lon)) && Number.isFinite(Number(atk.lat))) {
+          const gcPts = sampleGreatCircle(Number(atk.lon), Number(atk.lat), sLon, sLat, 30);
+          const projArc = gcPts.map(([lon, lat]) => projectLonLat(lon, lat, w, h, offX, offY));
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 42, 75, 0.78)';
+          ctx.lineWidth = 1.65;
+          ctx.beginPath();
+          let started = false;
+          let visSegs = 0;
+          let prevX = 0;
+          let prevY = 0;
+          for (let i = 0; i < projArc.length; i += 1) {
+            const pt = projArc[i];
+            if (!pt.visible) { started = false; continue; }
+            if (started && Math.hypot(pt.x - prevX, pt.y - prevY) > w * 0.45) started = false;
+            if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+            else { ctx.lineTo(pt.x, pt.y); visSegs += 1; }
+            prevX = pt.x; prevY = pt.y;
+          }
+          if (visSegs >= 1) {
+            ctx.stroke();
+            const phase = (now * 0.00054 + idx * 0.14) % 1;
+            const hi = Math.min(projArc.length - 1, Math.floor(phase * projArc.length));
+            const hp = projArc[hi];
+            if (hp && hp.visible) {
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath(); ctx.arc(hp.x, hp.y, 2.3, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#ff2a4b';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.arc(hp.x, hp.y, 4.5, 0, Math.PI * 2); ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+        const ps = projectLonLat(sLon, sLat, w, h, offX, offY);
+        if (ps.visible && claimCell(ps.x, ps.y)) {
+          const pulse = 4 + ((now * 0.019 + idx * 4) % 15);
+          ctx.strokeStyle = '#ff2a4b';
+          ctx.globalAlpha = Math.max(0.16, 1 - pulse / 19);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(ps.x, ps.y, pulse, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#ff2a4b';
+          ctx.beginPath(); ctx.arc(ps.x, ps.y, 3.3, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffd584';
+          ctx.lineWidth = 1.0;
+          ctx.beginPath(); ctx.arc(ps.x, ps.y, 4.6, 0, Math.PI * 2); ctx.stroke();
+          if (idx < 14 || isRegionZoom) {
+            drawNonOverlappingLabel(`TGT: ${site.domain}${site.targetIp && /^\d/.test(site.targetIp) ? ` (${site.targetIp})` : ''}`, ps.x + 5, ps.y - 3, '#ff99aa');
+          }
+          registerHit(ps.x, ps.y, 15, {
+            id: `GVS-${site.id || idx}`,
+            category: `TARGET WEBSITE UNDER ATTACK // ${site.attackLabel || 'LIVE'}`,
+            name: `${site.targetName || site.domain} (${site.domain})`,
+            lon: sLon,
+            lat: sLat,
+            tone: 'danger',
+            details: [
+              `TARGET DOMAIN : ${site.domain} • IP ${site.targetIp || 'Resolving'}`,
+              `SERVER GEOIP  : ${site.serverLocation || site.country || 'Global'} [${formatCoord(sLat, sLon)}]`,
+              `TARGET SERVER : ${site.targetServer || site.sector || 'Public Web Infrastructure'}`,
+              `ATTACK VECTOR : ${site.actorOrVector || site.attackLabel} • FEED: ${site.sourceFeed}`,
+              ...(atk ? [`ATTACKER IP   : ${atk.ip} (${atk.city || ''}, ${atk.country || ''}) • ${atk.isp} (${atk.asn})`] : [])
+            ]
+          });
+        }
+      });
+    }
+
     // LAYER 4: Train Station Routing System & Live Global Trains (Clustered cleanly when zoomed out!)
     if (layerState.trains) {
       GLOBAL_RAIL_ROUTES.forEach((route, idx) => {
@@ -8433,10 +8532,10 @@
     renderGovDrawerBody();
   }
 
-  const countryWebsitesState = { cc: 'PH', loading: false, data: null, error: '', expandedId: '' };
+  const countryWebsitesState = { cc: 'ALL', loading: false, data: null, error: '', expandedId: '' };
 
   async function loadCountryWebsites(ccCode, forceRefresh, flyToCountry) {
-    const cc = String(ccCode || countryWebsitesState.cc || 'PH').toUpperCase();
+    const cc = String(ccCode || countryWebsitesState.cc || 'ALL').toUpperCase();
     countryWebsitesState.cc = cc;
     countryWebsitesState.loading = true;
     countryWebsitesState.error = '';
