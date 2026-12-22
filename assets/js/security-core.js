@@ -229,6 +229,8 @@
 
   function enforceFrameGuard() {
     try {
+      const host = (global.location && global.location.hostname) || '';
+      if (host === '127.0.0.1' || host === 'localhost') return;
       if (global.top && global.top !== global.self) {
         global.top.location.replace(global.self.location.href);
       }

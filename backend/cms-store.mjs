@@ -241,10 +241,10 @@ const DEFAULT_CYBERDECK_PAGE = {
   latestRelease: {
     version: 'v2.2.0',
     codename: 'HoloNova Ultimate',
-    sizeLabel: '3.20 GiB (3,439,329,280 bytes) • Hybrid BIOS + UEFI (amd64)',
-    sha256: 'e45539ed48e6a5c70714994b29245e22375f8fc356b8e481a8ec750189be2a70',
+    sizeLabel: '3.21 GiB (3,442,606,080 bytes) • Hybrid BIOS + UEFI (amd64)',
+    sha256: '742d3d2a6f2d120ba777ae2d62d4243f20a9c3b51e0b43725c37235122000895',
     summary:
-      'Complete HoloNova Ultimate edition: CYBER // ANONYMOUS MODE (full IPv4 Tor + IPv6 kill-switch + Tor DNS + authenticated NEWNYM + fingerprint shield + holographic GUI), 16-Theme Full-System Engine (15 BOM-free KDE schemes, 16 unique wallpapers & 10 theme-matched HUD icon packs = 820 SVGs), pre-installed Visual Studio Code, Steam & Python 3.13.5 full suite, clean CyberBrowser v2.4 (RADIO separated to Desktop/Utilities/Panel Intl WebRadio app), separated SpoofingBrowser Holographic Tools, bulletproof CyberConky v2.5 autostart, VirtualDisplay v2.0 (WHITEHATDEV PowerShell & 4-side Dock snap), CyberKeyboard RGB v2.1 & auto-boot CyberWorld 3D.',
+      'Complete HoloNova Ultimate edition: Built-in 100% Local Ollama AI (v0.40.25 + preloaded qwen2.5:0.5b, zero-install CyberBrowser v2.5 AI + Holographic Console), Zero-Freeze CyberDeck-PUBLIC-CCTV v2.2 (ffmpeg + yt-dlp live simultaneous motion across Japan, Philippines, Korea, Australia, HK, Singapore, UK, US & Space with real Public IPv4), CyberBrowser v2.5 (animated holographic startpage & user-controlled custom bookmarks), VirtualDisplay v2.2 (all 13 apps operational), Broadcast Lower-Third Intl WebRadio v2.4 (MPV native audio), Plasma 6 CyberConky v2.5.3 right-panel auto-boot, Global Multi-City 3D Earth Cyber Warfare, Tier-1 Kali/Parrot/Arch/Fedora SecOps suite, CYBER // ANONYMOUS MODE, 16-Theme Engine (820 HUD SVGs), VS Code, Steam & Python 3.13.5.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
     downloadLabel: 'Download Latest ISO (v2.2.0)',
     verifyUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',

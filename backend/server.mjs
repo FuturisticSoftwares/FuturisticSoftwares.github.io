@@ -7925,6 +7925,11 @@ const server = http.createServer(async (req, res) => {
 
   // Route 0e: Real-Time Terminal Deck Manifest & Live Feature Sync (for `update` directive)
   if (pathname === '/api/public/deck-manifest' && (req.method || 'GET').toUpperCase() === 'GET') {
+    const reqOrigin = String(req.headers.origin || '');
+    if (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(reqOrigin)) {
+      res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    }
     try {
       let latestHeading = 'v9.3.0 — Full-Screen Multi-Panel Cyberdeck OS & Real PowerShell Host';
       let buildStamp = new Date().toISOString();
@@ -8018,12 +8023,19 @@ const server = http.createServer(async (req, res) => {
       extraHeaders['Content-Security-Policy'] = "default-src 'none'; media-src 'self'; img-src 'self'";
     }
 
-    res.writeHead(200, {
+    const respHeaders = {
       ...BASE_SECURITY_HEADERS,
       'Content-Type': contentType,
       'Cache-Control': 'no-store',
       ...extraHeaders
-    });
+    };
+    // Allow local loopback CyberDeckOS VirtualDisplay iframe embedding of index.html on 127.0.0.1 ONLY (Admin CMS stays DENY)
+    const reqHost = String(req.headers.host || '');
+    if ((targetRel === 'index.html' || targetRel === '404.html') && /^(127\.0\.0\.1|localhost)(:\d+)?$/i.test(reqHost)) {
+      delete respHeaders['X-Frame-Options'];
+      respHeaders['Cross-Origin-Resource-Policy'] = 'cross-origin';
+    }
+    res.writeHead(200, respHeaders);
 
     if (req.method.toUpperCase() === 'HEAD') {
       res.end();
