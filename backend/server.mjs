@@ -2303,19 +2303,29 @@ async function handlePublicOsintSearch(req, res) {
       });
     }
 
-    // 2. REAL-TIME Live DNS Resolution (A Web Servers, MX Mail Servers, NS Authoritative DNS) -> Live GeoIP + ASN + PTR!
-    const [aIps, mxRecs, nsRecs] = await Promise.all([
+    // 2. REAL-TIME Passive DNS Infrastructure Discovery (A, MX, NS, TXT SPF ip4, Non-CDN Subdomains) -> Live GeoIP + ASN + PTR!
+    const CDN_RE = /(cloudflare|akamai|fastly|cloudfront|incapsula|imperva|sucuri|ddos-guard|stackpath|edgecast|azure front door|google cloud|vercel|netlify)/i;
+    const [aIps, mxRecs, nsRecs, txtRecs] = await Promise.all([
       dns.promises.resolve4(cleanDom).catch(() => []),
       dns.promises.resolveMx(cleanDom).catch(() => []),
-      dns.promises.resolveNs(cleanDom).catch(() => [])
+      dns.promises.resolveNs(cleanDom).catch(() => []),
+      dns.promises.resolveTxt(cleanDom).catch(() => [])
     ]);
     const srvTargets = [];
-    (aIps || []).slice(0, 4).forEach((ip) => srvTargets.push({ ip, role: 'LIVE WEB / DATA SERVER', host: cleanDom }));
+    (aIps || []).slice(0, 4).forEach((ip) => srvTargets.push({ ip, role: 'LIVE WEB / EDGE SERVER', host: cleanDom }));
+    // Public SPF ip4: authorized origin netblocks
+    (txtRecs || []).forEach((chunks) => {
+      const joined = Array.isArray(chunks) ? chunks.join('') : String(chunks || '');
+      const m = joined.match(/ip4:(\d{1,3}(?:\.\d{1,3}){3})/g) || [];
+      m.slice(0, 3).forEach((tok) => srvTargets.push({ ip: tok.slice(4), role: 'PUBLIC SPF / ORIGIN NETBLOCK', host: cleanDom }));
+    });
     const mxHosts = (mxRecs || []).slice(0, 2).map((m) => m.exchange).filter(Boolean);
     const nsHosts = (nsRecs || []).slice(0, 2).filter(Boolean);
+    const subHosts = ['mail', 'direct', 'origin', 'vpn', 'api', 'webmail', 'status'].map((s) => `${s}.${cleanDom}`);
     const extraResolves = await Promise.all([
-      ...mxHosts.map((h) => dns.promises.resolve4(h).then((ips) => ips[0] ? { ip: ips[0], role: 'LIVE MAIL / MX SERVER', host: h } : null).catch(() => null)),
-      ...nsHosts.map((h) => dns.promises.resolve4(h).then((ips) => ips[0] ? { ip: ips[0], role: 'LIVE DNS / NS SERVER', host: h } : null).catch(() => null))
+      ...mxHosts.map((h) => dns.promises.resolve4(h).then((ips) => ips[0] ? { ip: ips[0], role: 'PUBLIC MX / MAIL SERVER', host: h } : null).catch(() => null)),
+      ...nsHosts.map((h) => dns.promises.resolve4(h).then((ips) => ips[0] ? { ip: ips[0], role: 'LIVE DNS / NS SERVER', host: h } : null).catch(() => null)),
+      ...subHosts.map((h) => dns.promises.resolve4(h).then((ips) => ips[0] ? { ip: ips[0], role: 'PUBLIC SUBDOMAIN / INFRA NODE', host: h } : null).catch(() => null))
     ]);
     extraResolves.filter(Boolean).forEach((t) => srvTargets.push(t));
 
@@ -2328,7 +2338,7 @@ async function handlePublicOsintSearch(req, res) {
       }
     });
 
-    const geoInfos = await Promise.all(uniqueIps.slice(0, 6).map(async (t) => {
+    const geoInfos = await Promise.all(uniqueIps.slice(0, 10).map(async (t) => {
       const [geo, ptr] = await Promise.all([
         fetchJsonWithTimeout(`http://ip-api.com/json/${encodeURIComponent(t.ip)}?fields=status,country,countryCode,regionName,city,lat,lon,isp,org,as,reverse`, {}, 4000).catch(() => null),
         dns.promises.reverse(t.ip).catch(() => [])
@@ -2341,10 +2351,15 @@ async function handlePublicOsintSearch(req, res) {
       const city = cleanStr(geo.city || 'Server PoP', 48);
       const state = cleanStr(geo.regionName || '', 56);
       const country = cleanStr(geo.country || 'Global Network', 48);
+      const ispOrg = cleanStr(geo.isp || geo.org || 'Live Server', 36);
+      const isCdn = CDN_RE.test(`${ispOrg} ${geo.as || ''} ${nsHosts.join(' ')}`);
+      const roleLabel = isCdn && t.role === 'LIVE WEB / EDGE SERVER'
+        ? `CDN / WAF EDGE NODE (${ispOrg.toUpperCase().slice(0, 18)})`
+        : (!isCdn && t.role !== 'LIVE WEB / EDGE SERVER' ? `DIRECT INFRASTRUCTURE (${t.role})` : t.role);
       pushInfra({
         id: `WEB-SRV-${idx + 1}-${t.ip}`,
-        name: `${t.host} → ${t.ip} [${cleanStr(geo.isp || geo.org || 'Live Server', 36)}]`,
-        category: t.role,
+        name: `${t.host} → ${t.ip} [${ispOrg}]`,
+        category: roleLabel,
         address: cleanStr(`LIVE IP: ${t.ip} • ${geo.as || ''} • PTR: ${ptr || geo.reverse || 'N/A'} • ${city}, ${state}, ${country}`, 180),
         city,
         state,
@@ -2352,16 +2367,16 @@ async function handlePublicOsintSearch(req, res) {
         countryCode: cleanStr(geo.countryCode || '', 4).toUpperCase(),
         lon: Number(Number(geo.lon).toFixed(6)),
         lat: Number(Number(geo.lat).toFixed(6)),
-        precisionRank: 4,
-        precisionLabel: 'REAL-TIME LIVE DNS + GEOIP',
-        score: 115 - idx,
-        source: 'Real-Time DNS + Live GeoIP/ASN',
+        precisionRank: isCdn ? 3 : 4,
+        precisionLabel: isCdn ? 'CDN / WAF PROTECTED EDGE (PASSIVE DNS)' : 'REAL-TIME DIRECT PUBLIC DNS + GEOIP',
+        score: (isCdn ? 110 : 117) - idx,
+        source: 'Passive DNS (A/MX/NS/TXT-SPF/Subdomains) + Live GeoIP/ASN',
         landmark: {
           osmClass: 'server',
-          osmType: t.role.toLowerCase(),
+          osmType: roleLabel.toLowerCase(),
           operator: cleanStr(geo.org || geo.isp || '', 64),
           website: `https://${cleanDom}`,
-          description: `Active ${t.role} resolved live via DNS (${t.ip} • ${geo.as || 'Public ASN'})`
+          description: `${roleLabel} resolved live via public DNS (${t.ip} • ${geo.as || 'Public ASN'})${isCdn ? ' • Protected by CDN/WAF reverse proxy; direct MX/SPF/subdomain records inspected passively.' : ''}`
         }
       });
     });

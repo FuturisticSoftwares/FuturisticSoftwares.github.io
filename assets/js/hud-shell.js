@@ -1014,22 +1014,36 @@
       ])
     ]);
 
-    // --- BOTTOM MULTI-STREAM TELEMETRY HUD DOCK ---
+    // --- BOTTOM MULTI-STREAM TELEMETRY HUD DOCK (Drag / Resize / Snap Top, Bottom, Left, Right or Float + Pop-Out Cards!) ---
     const bottomThreatsBody = SEC.el('div', { className: 'cmd-bottom-card__body' });
     const bottomExecBody = SEC.el('div', { className: 'cmd-bottom-card__body' });
     const bottomKernelBody = SEC.el('div', { className: 'cmd-bottom-card__body' });
+    const bottomDockGrid = SEC.el('div', { className: 'cmd-bottom-dock__grid' });
+    const DOCK_POS_CYCLE = ['bottom', 'top', 'left', 'right'];
     const bottomDockBar = SEC.el('div', { className: 'cmd-bottom-dock__bar cmd-panel-drag-handle' }, [
-      SEC.el('span', { text: '◈ LIVE TELEMETRY & EXECUTION DOCK (DRAG / RESIZE / DOCK TOP-BTM)' }),
+      SEC.el('span', { text: '◈ LIVE TELEMETRY & EXECUTION DOCK (DRAG / RESIZE / SNAP TOP-BTM-L-R)' }),
       SEC.el('div', { className: 'cmd-panel-ctrl-group' }, [
         SEC.el('button', {
           type: 'button',
           className: 'cmd-panel-ctrl-btn',
-          text: '⇅ TOP/BTM',
-          title: 'Move Telemetry Dock between Bottom and Top of Cyberdeck',
+          text: '⇅ SNAP POS',
+          title: 'Cycle Telemetry Dock position: Bottom → Top → Left Column → Right Column',
           onClick: (e) => {
             e.stopPropagation();
-            deckLayout.bottomDockPos = deckLayout.bottomDockPos === 'top' ? 'bottom' : 'top';
+            const cur = DOCK_POS_CYCLE.indexOf(deckLayout.bottomDockPos || 'bottom');
+            deckLayout.bottomDockPos = DOCK_POS_CYCLE[(cur + 1) % DOCK_POS_CYCLE.length];
             deckLayout.undocked.bottom = false;
+            // Re-dock any popped telemetry cards cleanly when cycling dock position so none ever sit offscreen
+            bottomDockGrid.querySelectorAll('.cmd-bottom-card.is-popped-card').forEach((c) => {
+              c.classList.remove('is-popped-card');
+              c.style.left = '';
+              c.style.top = '';
+              c.style.width = '';
+              c.style.height = '';
+              c.style.zIndex = '';
+              const pb = c.querySelector('.cmd-bottom-card__head .cmd-panel-ctrl-group .cmd-mini-btn:last-child');
+              if (pb) pb.textContent = '⬈';
+            });
             saveDeckLayout();
             applyDeckLayoutToDom();
             playDeckSfx('tty-key');
@@ -1039,35 +1053,114 @@
       ])
     ]);
 
+    function makeDockTelemetryCard(cardId, titleTxt, actionBtn, bodyEl) {
+      let popDrag = null;
+      const popBtn = SEC.el('button', {
+        type: 'button',
+        className: 'cmd-mini-btn',
+        text: '⬈',
+        title: 'Pop out card to freely drag, resize & magnetically snap anywhere (click again to re-dock)',
+        onClick: (e) => {
+          e.stopPropagation();
+          const isPop = cardEl.classList.toggle('is-popped-card');
+          popBtn.textContent = isPop ? '⬋' : '⬈';
+          if (isPop) {
+            const r = cardEl.getBoundingClientRect();
+            cardEl.style.left = `${Math.max(12, Math.min(global.innerWidth - 360, Math.round(r.left)))}px`;
+            cardEl.style.top = `${Math.max(58, Math.min(global.innerHeight - 220, Math.round(r.top - 40)))}px`;
+            cardEl.style.width = `${Math.max(310, Math.min(520, Math.round(r.width)))}px`;
+            cardEl.style.height = '190px';
+            cardEl.style.zIndex = String(++floatingPanelZ);
+          } else {
+            cardEl.style.left = '';
+            cardEl.style.top = '';
+            cardEl.style.width = '';
+            cardEl.style.height = '';
+            cardEl.style.zIndex = '';
+          }
+          playDeckSfx('tty-key');
+        }
+      });
+      const headEl = SEC.el('div', { className: 'cmd-bottom-card__head cmd-panel-drag-handle' }, [
+        SEC.el('span', { text: titleTxt }),
+        SEC.el('div', { className: 'cmd-panel-ctrl-group' }, [actionBtn, popBtn])
+      ]);
+      const cardEl = SEC.el('div', { className: 'cmd-bottom-card', 'data-dock-card': cardId }, [headEl, bodyEl]);
+
+      headEl.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, input, select, a')) return;
+        const r = cardEl.getBoundingClientRect();
+        popDrag = { sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+        if (cardEl.classList.contains('is-popped-card')) cardEl.style.zIndex = String(++floatingPanelZ);
+        try { headEl.setPointerCapture(e.pointerId); } catch (_e) { /* ignore */ }
+      });
+      headEl.addEventListener('pointermove', (e) => {
+        if (!popDrag) return;
+        if (!popDrag.moved && Math.hypot(e.clientX - popDrag.sx, e.clientY - popDrag.sy) < 10) return;
+        if (!popDrag.moved) {
+          popDrag.moved = true;
+          if (!cardEl.classList.contains('is-popped-card')) {
+            const r = cardEl.getBoundingClientRect();
+            cardEl.classList.add('is-popped-card');
+            popBtn.textContent = '⬋';
+            cardEl.style.width = `${Math.max(300, Math.min(480, Math.round(r.width)))}px`;
+            cardEl.style.height = '185px';
+            cardEl.style.zIndex = String(++floatingPanelZ);
+          }
+        }
+        const snapped = computeMagneticSnap(`card-${cardId}`, e.clientX - popDrag.dx, e.clientY - popDrag.dy, cardEl.offsetWidth || 340, cardEl.offsetHeight || 185);
+        cardEl.style.left = `${Math.round(snapped.x)}px`;
+        cardEl.style.top = `${Math.round(snapped.y)}px`;
+      });
+      const endCardDrag = (e) => {
+        if (!popDrag) return;
+        const moved = popDrag.moved;
+        popDrag = null;
+        if (!moved) return;
+        // Drop back into bottomDockGrid if released over the dock bar/grid!
+        const dr = bottomDockEl.getBoundingClientRect();
+        if (e && e.clientX >= dr.left && e.clientX <= dr.right && e.clientY >= dr.top && e.clientY <= dr.bottom) {
+          cardEl.classList.remove('is-popped-card');
+          popBtn.textContent = '⬈';
+          cardEl.style.left = '';
+          cardEl.style.top = '';
+          cardEl.style.width = '';
+          cardEl.style.height = '';
+          cardEl.style.zIndex = '';
+          playDeckSfx('tty-auth-ok');
+        }
+      };
+      headEl.addEventListener('pointerup', endCardDrag);
+      headEl.addEventListener('pointercancel', endCardDrag);
+      return cardEl;
+    }
+
+    bottomDockGrid.appendChild(makeDockTelemetryCard(
+      'threats',
+      '⚔ LIVE GLOBAL CYBER ATTACK STREAM',
+      SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: 'OPEN', onClick: () => setCompanionOpen(true, 'threats') }),
+      bottomThreatsBody
+    ));
+    bottomDockGrid.appendChild(makeDockTelemetryCard(
+      'exec',
+      '⚡ HOST POWERSHELL / CMD / LAUNCH LOG',
+      SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: 'PWSH', onClick: () => enterPowerShellConsole('') }),
+      bottomExecBody
+    ));
+    bottomDockGrid.appendChild(makeDockTelemetryCard(
+      'kernel',
+      '◈ FS-OS KERNEL & UPDATE TELEMETRY',
+      SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '⚙', title: 'Open Cyberdeck Settings', onClick: () => setCompanionOpen(true, 'settings') }),
+      bottomKernelBody
+    ));
+
     const bottomDockEl = SEC.el('section', {
       id: 'hud-cmd-bottom-dock',
       className: 'cmd-bottom-dock is-hidden',
       'aria-label': 'Live Cyber Threat, Host Activity & Kernel Telemetry Strip'
     }, [
       bottomDockBar,
-      SEC.el('div', { className: 'cmd-bottom-dock__grid' }, [
-        SEC.el('div', { className: 'cmd-bottom-card' }, [
-          SEC.el('div', { className: 'cmd-bottom-card__head' }, [
-            SEC.el('span', { text: '⚔ LIVE GLOBAL CYBER ATTACK STREAM' }),
-            SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: 'OPEN', onClick: () => setCompanionOpen(true, 'threats') })
-          ]),
-          bottomThreatsBody
-        ]),
-        SEC.el('div', { className: 'cmd-bottom-card' }, [
-          SEC.el('div', { className: 'cmd-bottom-card__head' }, [
-            SEC.el('span', { text: '⚡ HOST POWERSHELL / CMD / LAUNCH LOG' }),
-            SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: 'PWSH', onClick: () => enterPowerShellConsole('') })
-          ]),
-          bottomExecBody
-        ]),
-        SEC.el('div', { className: 'cmd-bottom-card' }, [
-          SEC.el('div', { className: 'cmd-bottom-card__head' }, [
-            SEC.el('span', { text: '◈ FS-OS KERNEL & UPDATE TELEMETRY' }),
-            SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '⚙', title: 'Open Cyberdeck Settings', onClick: () => setCompanionOpen(true, 'settings') })
-          ]),
-          bottomKernelBody
-        ])
-      ])
+      bottomDockGrid
     ]);
 
     const LOCKED_QUICK_CMDS = ['help', 'status', 'clear'];
@@ -1207,14 +1300,22 @@
         return;
       }
 
-      // Compute seamless auto-expanding docked columns (zero blank gaps when any panel is hidden or undocked!)
+      // Compute seamless auto-expanding docked columns (supports Bottom Dock snapped to Top, Bottom, Left Column, or Right Column!)
       const narrow = global.innerWidth <= 1180;
+      const showDockedBottom = deckPrefs.showBottomDock && !deckLayout.undocked.bottom;
+      const dockSide = showDockedBottom && (deckLayout.bottomDockPos === 'left' || deckLayout.bottomDockPos === 'right')
+        ? deckLayout.bottomDockPos
+        : null;
+      if (bottomDockEl) bottomDockEl.classList.toggle('is-vertical-dock', Boolean(dockSide));
+
       const dockedCols = deckLayout.colOrder.filter((col) => {
         if (col === 'rail') return deckPrefs.showLeftRail && !deckLayout.undocked.rail && !narrow;
         if (col === 'center') return !deckLayout.undocked.center;
         if (col === 'main') return !deckLayout.undocked.main;
         return false;
       });
+      if (dockSide === 'left') dockedCols.unshift('bottom');
+      else if (dockSide === 'right') dockedCols.push('bottom');
 
       const colSpecs = dockedCols.length === 0
         ? ['1fr']
@@ -1223,6 +1324,7 @@
         : dockedCols.map((col) => {
             if (col === 'center') return 'minmax(0, 1fr)';
             if (col === 'rail') return '266px';
+            if (col === 'bottom') return '296px';
             if (col === 'main') return dockedCols.includes('center') ? (narrow ? '370px' : '432px') : 'minmax(0, 1fr)';
             return 'minmax(0, 1fr)';
           });
@@ -1231,7 +1333,6 @@
       const repeatArea = (name) => `"${Array(colCount).fill(name).join(' ')}"`;
       const mainRowArea = dockedCols.length ? `"${dockedCols.join(' ')}"` : '"."';
 
-      const showDockedBottom = deckPrefs.showBottomDock && !deckLayout.undocked.bottom;
       const rows = ['auto'];
       const areas = [repeatArea('topbar')];
       if (showDockedBottom && deckLayout.bottomDockPos === 'top') {
@@ -1244,7 +1345,7 @@
         rows.push('auto');
         areas.push(repeatArea('kbd'));
       }
-      if (showDockedBottom && deckLayout.bottomDockPos !== 'top') {
+      if (showDockedBottom && (!deckLayout.bottomDockPos || deckLayout.bottomDockPos === 'bottom')) {
         rows.push('auto');
         areas.push(repeatArea('bottom'));
       }
@@ -2371,12 +2472,32 @@
           ])
         );
 
-        const stockDefaultBanner = 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\nInstall the latest PowerShell for new features and improvements! https://aka.ms/PSWindows';
+        const CYBERDECK_WHD_FALLBACK = {
+          hasCustomProfile: true,
+          shellLabel: 'PowerShell 7.4 // CyberDeckOS',
+          loadMs: 38,
+          cwd: '~',
+          customBannerRaw: [
+            '██╗    ██╗██╗  ██╗██╗████████╗███████╗██╗  ██╗ █████╗ ████████╗██████╗ ███████╗██╗   ██╗',
+            '██║    ██║██║  ██║██║╚══██╔══╝██╔════╝██║  ██║██╔══██╗╚══██╔══╝██╔══██╗██╔════╝██║   ██║',
+            '██║ █╗ ██║███████║██║   ██║   █████╗  ███████║███████║   ██║   ██║  ██║█████╗  ██║   ██║',
+            '██║███╗██║██╔══██║██║   ██║   ██╔══╝  ██╔══██║██╔══██║   ██║   ██║  ██║██╔══╝  ╚██╗ ██╔╝',
+            '╚███╔███╔╝██║  ██║██║   ██║   ███████╗██║  ██║██║  ██║   ██║   ██████╔╝███████╗ ╚████╔╝ ',
+            ' ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═════╝ ╚══════╝  ╚═══╝  ',
+            'instagram.com/pinoyunknown',
+            '[ USER   ] whitehat',
+            '[ SYSTEM ] CYBERDECKOS',
+            '[ SHELL  ] PowerShell 7.4 // CyberDeckOS',
+            '[ STATUS ] Online'
+          ].join('\n'),
+          customPromptRaw: '┌──F*ckTh3Syst3m(whitehat@CYBERDECKOS)-[~]\n└─$'
+        };
+        const useWHDDefault = !isCmd && !hasCustomProfile;
         const bannerEl = isCmd
           ? SEC.el('div', { className: 'cmd-pwsh-banner', text: ps?.cmdBanner || 'Microsoft Windows [Version 10.0.26100]\n(c) Microsoft Corporation. All rights reserved.' })
           : hasCustomProfile
           ? buildDynamicCustomBanner()
-          : SEC.el('div', { className: 'cmd-pwsh-banner', text: ps?.stockBanner || stockDefaultBanner });
+          : renderSharedCustomBanner(CYBERDECK_WHD_FALLBACK);
 
         const screenEl = SEC.el('div', { className: 'cmd-pwsh-screen', role: 'log' }, [bannerEl]);
 
@@ -2415,7 +2536,9 @@
         });
         psDirectInput.addEventListener('focus', () => { lastFocusedInput = psDirectInput; syncKbdTargetLabel(); });
 
-        const activeCustomPrompt = hasCustomProfile ? formatCustomPromptLines(activeCwd) : null;
+        const activeCustomPrompt = hasCustomProfile
+          ? formatCustomPromptLines(activeCwd)
+          : (useWHDDefault ? formatSharedCustomPrompt(CYBERDECK_WHD_FALLBACK, activeCwd === 'C:\\Users\\Operator' ? '~' : activeCwd) : null);
         const psDirectForm = SEC.el('form', {
           className: 'cmd-pwsh-inputwrap',
           onSubmit: (e) => {
@@ -2426,7 +2549,7 @@
             runHostShellCommand(isCmd ? 'cmd' : 'powershell', val);
           }
         }, [
-          ...(hasCustomProfile && activeCustomPrompt ? activeCustomPrompt.topLines.map((tl) => renderStyledCustomTopLine(tl)) : []),
+          ...(activeCustomPrompt ? activeCustomPrompt.topLines.map((tl) => renderStyledCustomTopLine(tl)) : []),
           SEC.el('div', { className: 'cmd-pwsh-inputbar' }, [
             SEC.el('span', { className: 'cmd-pwsh-prompt' }, isCmd
               ? [document.createTextNode(liveCmdPrompt)]
@@ -4485,8 +4608,25 @@
       }
 
       if (panelKey === 'bottom') {
-        const isTop = clientY < topY + Math.max(180, (vh - topY) * 0.42);
-        const stripH = 116;
+        const pctX = clientX / Math.max(1, vw);
+        if (pctX < 0.22) {
+          return {
+            kind: 'bottom',
+            pos: 'left',
+            rect: { left: 6, top: mainTop, width: 296, height: mainH },
+            label: '⬋ SNAP & AUTO-FIT DOCK → LEFT COLUMN'
+          };
+        }
+        if (pctX > 0.78) {
+          return {
+            kind: 'bottom',
+            pos: 'right',
+            rect: { left: vw - 302, top: mainTop, width: 296, height: mainH },
+            label: '⬋ SNAP & AUTO-FIT DOCK → RIGHT COLUMN'
+          };
+        }
+        const isTop = clientY < topY + Math.max(160, (vh - topY) * 0.38);
+        const stripH = 122;
         return {
           kind: 'bottom',
           pos: isTop ? 'top' : 'bottom',
@@ -5883,33 +6023,43 @@
       ]);
 
       if (appId === 'vpwsh') {
-        const ps = hostAuthState.pwshState;
-        const hasCustom = Boolean(ps && ps.hasCustomProfile);
-        const activeCwd = hostAuthState.cwd || ps?.cwd || 'C:\\Users\\Operator';
+        const V_WHD_PS = {
+          hasCustomProfile: true,
+          shellLabel: 'PowerShell 7.4 // CyberDeckOS',
+          loadMs: 36,
+          cwd: '~',
+          customBannerRaw: [
+            '██╗    ██╗██╗  ██╗██╗████████╗███████╗██╗  ██╗ █████╗ ████████╗██████╗ ███████╗██╗   ██╗',
+            '██║    ██║██║  ██║██║╚══██╔══╝██╔════╝██║  ██║██╔══██╗╚══██╔══╝██╔══██╗██╔════╝██║   ██║',
+            '██║ █╗ ██║███████║██║   ██║   █████╗  ███████║███████║   ██║   ██║  ██║█████╗  ██║   ██║',
+            '██║███╗██║██╔══██║██║   ██║   ██╔══╝  ██╔══██║██╔══██║   ██║   ██║  ██║██╔══╝  ╚██╗ ██╔╝',
+            '╚███╔███╔╝██║  ██║██║   ██║   ███████╗██║  ██║██║  ██║   ██║   ██████╔╝███████╗ ╚████╔╝ ',
+            ' ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═════╝ ╚══════╝  ╚═══╝  ',
+            'instagram.com/pinoyunknown',
+            '[ USER   ] whitehat',
+            '[ SYSTEM ] CYBERDECKOS',
+            '[ SHELL  ] PowerShell 7.4 // CyberDeckOS',
+            '[ STATUS ] Online'
+          ].join('\n'),
+          customPromptRaw: '┌──F*ckTh3Syst3m(whitehat@CYBERDECKOS)-[~]\n└─$'
+        };
+        const ps = (hostAuthState.pwshState && hostAuthState.pwshState.hasCustomProfile) ? hostAuthState.pwshState : V_WHD_PS;
+        const hasCustom = true;
+        const activeCwd = hostAuthState.cwd || ps.cwd || '~';
         const outPre = SEC.el('div', { className: 'cmd-pwsh-screen' });
         const renderLog = () => {
-          const curPs = hostAuthState.pwshState;
-          const curCustom = Boolean(curPs && curPs.hasCustomProfile);
-          const curCwd = hostAuthState.cwd || curPs?.cwd || activeCwd;
+          const curPs = (hostAuthState.pwshState && hostAuthState.pwshState.hasCustomProfile) ? hostAuthState.pwshState : V_WHD_PS;
+          const curCwd = hostAuthState.cwd || curPs.cwd || activeCwd;
           outPre.textContent = '';
-          if (curCustom) {
-            outPre.appendChild(renderSharedCustomBanner(curPs));
-          } else {
-            const stockTxt = curPs?.stockBanner || 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\nAuthenticate Host Bridge on localhost for real host PowerShell execution.';
-            outPre.appendChild(SEC.el('div', { className: 'cmd-pwsh-banner', text: stockTxt }));
-          }
+          outPre.appendChild(renderSharedCustomBanner(curPs));
           shellExecLog.slice(-12).forEach((ent) => {
             const entCwd = ent.cwd || curCwd;
-            if (curCustom) {
-              const pr = formatSharedCustomPrompt(curPs, entCwd);
-              pr.topLines.forEach((tl) => outPre.appendChild(renderSharedPromptTop(tl)));
-              outPre.appendChild(SEC.el('div', { className: 'cmd-pwsh-cmdline' }, [
-                ...renderSharedPromptPrefix(pr.inputPrefix),
-                SEC.el('span', { text: ` ${ent.command}` })
-              ]));
-            } else {
-              outPre.appendChild(SEC.el('div', { className: 'cmd-pwsh-cmdline', text: `PS ${entCwd}> ${ent.command}` }));
-            }
+            const pr = formatSharedCustomPrompt(curPs, entCwd);
+            pr.topLines.forEach((tl) => outPre.appendChild(renderSharedPromptTop(tl)));
+            outPre.appendChild(SEC.el('div', { className: 'cmd-pwsh-cmdline' }, [
+              ...renderSharedPromptPrefix(pr.inputPrefix),
+              SEC.el('span', { text: ` ${ent.command}` })
+            ]));
             if (ent.stdout) outPre.appendChild(SEC.el('pre', { className: 'cmd-pwsh-stdout', text: ent.stdout }));
             if (ent.stderr) outPre.appendChild(SEC.el('pre', { className: 'cmd-pwsh-stderr', text: ent.stderr }));
           });

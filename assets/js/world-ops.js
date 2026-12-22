@@ -1248,13 +1248,52 @@
     const midLon = (orig.lon + dest.lon) / 2;
     const midLat = (orig.lat + dest.lat) / 2;
     const spanKm = computeGreatCircleKm(orig.lon, orig.lat, dest.lon, dest.lat);
-    const fitZ = spanKm < 2 ? 14.8 : (spanKm < 12 ? 12.2 : (spanKm < 60 ? 10.2 : (spanKm < 300 ? 7.6 : (spanKm < 1500 ? 5.0 : 2.6))));
-    flyToPoint(midLon, midLat, fitZ, 28);
+    const fitZ = spanKm < 2 ? 15.6 : (spanKm < 12 ? 13.4 : (spanKm < 60 ? 10.6 : (spanKm < 300 ? 7.8 : (spanKm < 1500 ? 5.0 : 2.6))));
+    enterNav3DFullView();
+    setTimeout(() => flyToPoint(midLon, midLat, fitZ, 52), activeMapMode === 'openfreemap-3d' ? 60 : 260);
 
     if (!silentVoice) {
       speakNavPrompt(`Route ready to ${dest.name}. ${formatDistMetric(built.distanceM)}, ${formatDurationEta(built.durationS).durStr}. Estimated arrival at ${formatDurationEta(built.durationS).etaClock}.`);
     }
     if (shareState.active) publishShareBeacon();
+  }
+
+  function isMobileViewport() {
+    return (global.innerWidth || 1280) <= 820;
+  }
+
+  function enterNav3DFullView() {
+    if (worldWin && !worldWin.classList.contains('is-vdisplay-embedded')) {
+      worldWin.classList.add('is-maximized');
+      const fb = document.getElementById('world-cam-full-btn');
+      if (fb) fb.classList.add('is-active');
+    }
+    const grid = document.getElementById('world-main-grid');
+    const intelBtn = document.getElementById('world-intel-btn');
+    if (grid) grid.classList.add('is-intel-hidden');
+    if (intelBtn) intelBtn.classList.remove('is-active');
+    toggleIncidentsDrawer(false);
+
+    const switchNeeded = activeMapMode !== 'openfreemap-3d';
+    const apply3dPitch = () => {
+      if (mapInstance && !offlineCanvasFallback) {
+        mapInstance.resize();
+        const curPitch = mapInstance.getPitch();
+        if (curPitch < 42) {
+          mapInstance.easeTo({ pitch: 52, duration: 500 });
+        }
+      }
+      drawSynchronizedOverlayFrame(performance.now());
+    };
+
+    if (switchNeeded) {
+      initOrSwitchMapMode('openfreemap-3d').then(() => {
+        setTimeout(apply3dPitch, 180);
+        setTimeout(() => mapInstance && mapInstance.resize(), 360);
+      });
+    } else {
+      setTimeout(apply3dPitch, 140);
+    }
   }
 
   function openDirectionsToTarget(target) {
@@ -1266,6 +1305,7 @@
       navState.originText = Number.isFinite(gpsState.lat) ? `${gpsState.lat.toFixed(6)}, ${gpsState.lon.toFixed(6)}` : 'My Location';
     }
     openLeftDrawerExclusive('world-nav-drawer');
+    enterNav3DFullView();
     renderNavDrawerBody();
     if (Number.isFinite(gpsState.lat)) {
       computeNavRoute(false);
@@ -1374,9 +1414,9 @@
       toggleWorldWindow(true);
       setTimeout(() => {
         openLeftDrawerExclusive('world-nav-drawer');
-        toggleIncidentsDrawer(false);
+        enterNav3DFullView();
         renderNavDrawerBody();
-        flyToPoint(sharedIncomingState.lon, sharedIncomingState.lat, 15.8, 36);
+        setTimeout(() => flyToPoint(sharedIncomingState.lon, sharedIncomingState.lat, 16.4, 52), 260);
         showClickInspector({
           id: liveId ? `LIVE-${liveId.slice(0, 8)}` : 'SHARED-GPS',
           category: 'SHARED REAL-TIME LOCATION',
@@ -1860,43 +1900,91 @@
       });
     }
 
-    // Real-Time CORS-Enabled DNS-over-HTTPS (Google DoH) + ipwho.is Live GeoIP/ASN for active Data Servers!
+    // Real-Time CORS-Enabled Passive DNS-over-HTTPS (Google DoH) + CDN/WAF Detection + MX/SPF/Subdomain Direct Infrastructure Discovery!
     try {
-      const [aRes, mxRes] = await Promise.all([
+      const CDN_RE = /(cloudflare|akamai|fastly|cloudfront|incapsula|imperva|sucuri|ddos-guard|stackpath|edgecast|azure front door|google cloud|vercel|netlify)/i;
+      const [aRes, mxRes, txtRes, nsRes] = await Promise.all([
         fetchStaticPublicJson(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=A`),
-        fetchStaticPublicJson(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`)
+        fetchStaticPublicJson(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`),
+        fetchStaticPublicJson(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=TXT`),
+        fetchStaticPublicJson(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=NS`)
       ]);
-      const aIps = (Array.isArray(aRes?.Answer) ? aRes.Answer : [])
-        .filter((x) => x.type === 1 && /^\d{1,3}(\.\d{1,3}){3}$/.test(String(x.data || '')))
-        .map((x) => String(x.data).trim())
-        .slice(0, 3);
-      const geoList = await Promise.all(aIps.map((ip) =>
-        fetchStaticPublicJson(`https://ipwho.is/${encodeURIComponent(ip)}`).then((g) => ({ ip, g })).catch(() => null)
+
+      const targets = [];
+      const seenIp = new Set();
+      const addTarget = (ip, role, host, detail) => {
+        const cleanIp = String(ip || '').trim();
+        if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(cleanIp) || seenIp.has(cleanIp)) return;
+        if (/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.|169\.254\.)/.test(cleanIp)) return;
+        seenIp.add(cleanIp);
+        targets.push({ ip: cleanIp, role, host, detail: detail || '' });
+      };
+
+      // 1. Primary A records
+      (Array.isArray(aRes?.Answer) ? aRes.Answer : [])
+        .filter((x) => x.type === 1)
+        .slice(0, 3)
+        .forEach((x) => addTarget(x.data, 'LIVE WEB / EDGE SERVER', domain, 'Primary DNS A-Record'));
+
+      // 2. Public SPF ip4: authorized origin/mail netblocks from TXT records
+      (Array.isArray(txtRes?.Answer) ? txtRes.Answer : []).forEach((x) => {
+        const raw = String(x.data || '');
+        const matches = raw.match(/ip4:(\d{1,3}(?:\.\d{1,3}){3})/g) || [];
+        matches.slice(0, 3).forEach((m) => addTarget(m.slice(4), 'PUBLIC SPF / ORIGIN NETBLOCK', domain, 'Published DNS TXT SPF ip4 record'));
+      });
+
+      // 3. Public MX Mail Exchangers + Common Non-CDN Infrastructure Subdomains (passive public DNS only!)
+      const mxHosts = (Array.isArray(mxRes?.Answer) ? mxRes.Answer : [])
+        .map((x) => String(x.data || '').trim().split(/\s+/).pop().replace(/\.$/, ''))
+        .filter((h) => h && h.includes('.'))
+        .slice(0, 2);
+      const nsHosts = (Array.isArray(nsRes?.Answer) ? nsRes.Answer : [])
+        .map((x) => String(x.data || '').trim().replace(/\.$/, ''))
+        .filter((h) => h && h.includes('.'))
+        .slice(0, 2);
+      const subChecks = ['mail', 'direct', 'origin', 'vpn', 'api', 'webmail', 'status'].map((s) => `${s}.${domain}`);
+
+      const extraDns = await Promise.all([
+        ...mxHosts.map((h) => fetchStaticPublicJson(`https://dns.google/resolve?name=${encodeURIComponent(h)}&type=A`).then((r) => ({ h, r, role: 'PUBLIC MX / MAIL SERVER', det: `MX Exchange for ${domain}` })).catch(() => null)),
+        ...subChecks.map((h) => fetchStaticPublicJson(`https://dns.google/resolve?name=${encodeURIComponent(h)}&type=A`).then((r) => ({ h, r, role: 'PUBLIC SUBDOMAIN / INFRA NODE', det: `Passive DNS subdomain ${h}` })).catch(() => null))
+      ]);
+      extraDns.filter(Boolean).forEach(({ h, r, role, det }) => {
+        const ip = (Array.isArray(r?.Answer) ? r.Answer : []).find((x) => x.type === 1)?.data;
+        if (ip) addTarget(ip, role, h, det);
+      });
+
+      const geoList = await Promise.all(targets.slice(0, 8).map((t) =>
+        fetchStaticPublicJson(`https://ipwho.is/${encodeURIComponent(t.ip)}`).then((g) => ({ t, g })).catch(() => null)
       ));
-      geoList.filter(Boolean).forEach(({ ip, g }, idx) => {
+
+      geoList.filter(Boolean).forEach(({ t, g }, idx) => {
         if (!g || g.success === false || !Number.isFinite(Number(g.latitude)) || !Number.isFinite(Number(g.longitude))) return;
         const asnStr = g.connection?.asn ? `AS${g.connection.asn}` : 'Public ASN';
-        const ispStr = SEC.sanitizeText(g.connection?.isp || g.connection?.org || 'Live Edge Server', 42);
+        const ispStr = SEC.sanitizeText(g.connection?.isp || g.connection?.org || 'Live Server', 42);
+        const isCdn = CDN_RE.test(`${ispStr} ${nsHosts.join(' ')}`);
+        const roleTag = isCdn && t.role === 'LIVE WEB / EDGE SERVER'
+          ? `CDN / WAF EDGE NODE (${ispStr.toUpperCase().slice(0, 18)})`
+          : (!isCdn && t.role !== 'LIVE WEB / EDGE SERVER' ? `DIRECT INFRASTRUCTURE (${t.role})` : t.role);
         pushInfra({
-          id: `WEB-DOH-${idx + 1}-${ip}`,
-          name: `${domain} → ${ip} [${ispStr}]`,
-          category: 'LIVE WEB / DATA SERVER',
-          address: `LIVE IP: ${ip} • ${asnStr} (${ispStr}) • ${g.city || ''}, ${g.region || ''}, ${g.country || ''}`,
+          id: `WEB-DOH-${idx + 1}-${t.ip}`,
+          name: `${t.host} → ${t.ip} [${ispStr}]`,
+          category: roleTag,
+          address: `LIVE IP: ${t.ip} • ${asnStr} (${ispStr}) • ${t.detail}${nsHosts.length ? ` • NS: ${nsHosts[0]}` : ''} • ${g.city || ''}, ${g.region || ''}, ${g.country || ''}`,
           city: SEC.sanitizeText(g.city || 'Server PoP', 48),
           state: SEC.sanitizeText(g.region || '', 56),
           country: SEC.sanitizeText(g.country || 'Global Network', 48),
           lon: Number(Number(g.longitude).toFixed(6)),
           lat: Number(Number(g.latitude).toFixed(6)),
-          precisionRank: 4,
-          precisionLabel: 'REAL-TIME LIVE DNS + GEOIP',
-          score: 115 - idx,
-          source: 'Google DoH + Live GeoIP/ASN',
+          precisionRank: isCdn ? 3 : 4,
+          precisionLabel: isCdn ? 'CDN / WAF PROTECTED EDGE (PASSIVE DNS)' : 'REAL-TIME DIRECT PUBLIC DNS + GEOIP',
+          score: (isCdn ? 110 : 117) - idx,
+          source: 'Passive DNS (A/MX/TXT-SPF/Subdomains) + Live GeoIP/ASN',
           landmark: {
             osmClass: 'server',
-            osmType: 'live data server',
+            osmType: roleTag.toLowerCase(),
             operator: `${ispStr} (${asnStr})`,
             website: `https://${domain}`,
-            description: `Real-time active A-record server for ${domain}${Array.isArray(mxRes?.Answer) && mxRes.Answer.length ? ` • MX: ${String(mxRes.Answer[0].data || '').slice(0, 48)}` : ''}`
+            description: `${t.detail} • ${isCdn ? 'Protected behind CDN/WAF reverse proxy; direct MX/SPF/subdomain records checked passively.' : 'Direct public network infrastructure resolved via live DNS.'}`
           }
         });
       });
@@ -9250,13 +9338,22 @@
     const radarCanvas = document.getElementById('world-ops-canvas');
     if (!mapDiv || !radarCanvas) return;
 
-    // AUTO-ACTIVATE FULL LIVE CYBER WARFARE TRIO (CYBER WARFARE + LIVE SITES + LIVE INCIDENTS) when selecting Cyber Warfare Live Threat Map!
+    // AUTO-ACTIVATE FULL LIVE CYBER WARFARE TRIO (Desktop) or Unobstructed Mobile Full-Map when selecting Cyber Warfare Live Threat Map!
     if (mode === 'cyber-warfare-3d') {
-      activateCyberWarfareTrio();
-      const grid = document.getElementById('world-main-grid');
-      const intelBtn = document.getElementById('world-intel-btn');
-      if (grid) grid.classList.remove('is-intel-hidden');
-      if (intelBtn) intelBtn.classList.add('is-active');
+      if (isMobileViewport()) {
+        layerState.attacks = true;
+        layerState.network = true;
+        Object.keys(attackTypeFilter).forEach((k) => { attackTypeFilter[k] = true; });
+        syncLayerButtonsUi();
+        openLeftDrawerExclusive('');
+        toggleIncidentsDrawer(false);
+      } else {
+        activateCyberWarfareTrio();
+        const grid = document.getElementById('world-main-grid');
+        const intelBtn = document.getElementById('world-intel-btn');
+        if (grid) grid.classList.remove('is-intel-hidden');
+        if (intelBtn) intelBtn.classList.add('is-active');
+      }
       activeIntelTab = 'feed';
       updateIntelTabButtons();
       renderIntelTabBody();
@@ -10907,11 +11004,14 @@
 
     const navToggleBtn = SEC.el('button', {
       type: 'button', id: 'world-nav-btn', className: 'world-map-nav-btn', text: '🧭 NAVIGATE & SHARE',
-      title: 'Real-Time GPS Turn-by-Turn Voice Navigator & Family/Friends Live Location Sharing',
+      title: 'Open OpenFreeMap 3D Full-View GPS Voice Navigator & Real-Time Location Sharing',
       onClick: () => {
         const willOpen = navDrawer.classList.contains('is-collapsed');
         openLeftDrawerExclusive(willOpen ? 'world-nav-drawer' : '');
-        if (willOpen) renderNavDrawerBody();
+        if (willOpen) {
+          enterNav3DFullView();
+          renderNavDrawerBody();
+        }
       }
     });
     const mapNavDock = SEC.el('div', { id: 'world-map-nav-dock', className: 'world-map-nav-dock' }, [navToggleBtn]);
@@ -11746,8 +11846,21 @@
       renderIntelTabBody();
       renderSearchDrawerBody();
       renderNavDrawerBody();
-      if (!sharedIncomingState.active) activateCyberWarfareTrio();
-      initOrSwitchMapMode(activeMapMode);
+      if (isMobileViewport()) {
+        // Mobile Browser View: maximize map to full screen & keep all overlays minimal/collapsed by default!
+        win.classList.add('is-maximized');
+        const grid = document.getElementById('world-main-grid');
+        const intelBtn = document.getElementById('world-intel-btn');
+        if (grid) grid.classList.add('is-intel-hidden');
+        if (intelBtn) intelBtn.classList.remove('is-active');
+        openLeftDrawerExclusive('');
+        toggleIncidentsDrawer(false);
+        layerState.attacks = true;
+        syncLayerButtonsUi();
+      } else if (!sharedIncomingState.active) {
+        activateCyberWarfareTrio();
+      }
+      initOrSwitchMapMode(sharedIncomingState.active ? 'openfreemap-3d' : activeMapMode);
       setTimeout(() => mapInstance && mapInstance.resize(), 150);
       pollAllLiveFeeds().then(() => {
         if (!govMonitorState.data || !govMonitorState.data.portals?.length) {

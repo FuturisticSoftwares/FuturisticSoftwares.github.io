@@ -225,28 +225,28 @@ const DEFAULT_SITE_CONTENT = {
 };
 
 const DEFAULT_CYBERDECK_PAGE = {
-  topbarTag: 'CYBERDECKOS // v2.1.0 APEX ULTIMATE',
+  topbarTag: 'CYBERDECKOS // v2.2.0 HOLONOVA ULTIMATE',
   hero: {
     eyebrow: 'Sector 06 // Next-Generation Cyber Security, OSINT & Agentic AI Operating System',
     headline: 'CyberDeckOS',
-    headlineAccent: 'PROFESSIONAL v2.1.0',
+    headlineAccent: 'PROFESSIONAL v2.2.0',
     description:
-      'Engineered from the ground up by FuturisticSoftwares (Cabin Castle / Team White Hat) to be the operating system operators, developers, ethical hackers, and creators choose for the future — uniting 4 GB RAM speed, Kali / Parrot / Arch / Kodachi-class white-hat tools, LibreOffice, Arduino/IoT, Steam & Minecraft/Luanti gaming, zero-trust kernel hardening, auto-detected PipeWire audio, 16 themes + 10 wallpapers (incl. custom Sleep/Lock), SmartWatch CyberConky v2.3, standalone Floating RGB CyberKeyboard, and a razor-sharp holographic HUD desktop.',
+      'Engineered from the ground up by FuturisticSoftwares (Cabin Castle / Team White Hat) to be the holographic operating system operators, developers, ethical hackers, and creators choose for the future — uniting 4 GB RAM speed, CYBER // ANONYMOUS MODE (full IPv4 Tor + IPv6 zero-leak + fingerprint shield), built-in Visual Studio Code, Steam & Python 3.13.5, Kali / Parrot / Arch / Kodachi-class white-hat tools, LibreOffice, Arduino/IoT, 16 unique theme wallpapers + 10 theme-matched HUD icon packs (820 SVGs), always-transparent CyberConky v2.5, separated Intl WebRadio & SpoofingBrowser Tools, and CyberWorld 3D.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
-    downloadLabel: 'Download Latest CyberDeckOS v2.1.0 ISO',
+    downloadLabel: 'Download Latest CyberDeckOS v2.2.0 ISO',
     repoUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
     repoLabel: 'Inspect Source on GitHub',
     guideLabel: 'VirtualBox & PC Install Guide'
   },
   latestRelease: {
-    version: 'v2.1.0',
-    codename: 'Apex Ultimate',
-    sizeLabel: '2.50 GiB (2,684,354,560 bytes) • Hybrid BIOS + UEFI (amd64)',
-    sha256: '2131c9311fff13072b31364697bacadc7024513c4fa5e6ef3f74e6bbaaf3dc5f',
+    version: 'v2.2.0',
+    codename: 'HoloNova Ultimate',
+    sizeLabel: '2.87 GiB (3,080,978,432 bytes) • Hybrid BIOS + UEFI (amd64)',
+    sha256: '0f57fcf3486ae11936fab3bc210b8c90a9bfa7d24526485e0b2a1c1e45072d28',
     summary:
-      'Complete Apex Ultimate edition: PipeWire/WirePlumber/dbus-user-session audio reliability fix, always-transparent CyberConky v2.3 with top-bar mini buttons & 6 SmartWatch OS clock faces, standalone native PyQt6 Floating RGB CyberKeyboard (xdotool), cleaned CyberBrowser v2.2 with HUD SVG icon, auto-starting CyberWorld 3D (Landmarks, GPS Voice Navigator, Live Share & Website HQ/DC Locator), 16 Themes + 10 Wallpapers + dedicated Sleep/Lock/SDDM Wallpaper (ZERO Debian branding), LibreOffice, Arduino/IoT, Steam, Luanti/Minecraft, Anonsurf, Burp Suite & full Kali/Parrot SecOps suite.',
+      'Complete HoloNova Ultimate edition: CYBER // ANONYMOUS MODE (full IPv4 Tor + IPv6 kill-switch + Tor DNS + authenticated NEWNYM + fingerprint shield + holographic GUI), 16-Theme Full-System Engine (15 BOM-free KDE schemes, 16 unique wallpapers & 10 theme-matched HUD icon packs = 820 SVGs), pre-installed Visual Studio Code, Steam & Python 3.13.5 full suite, clean CyberBrowser v2.4 (RADIO separated to Desktop/Utilities/Panel Intl WebRadio app), separated SpoofingBrowser Holographic Tools, bulletproof CyberConky v2.5 autostart, VirtualDisplay v2.0 (WHITEHATDEV PowerShell & 4-side Dock snap), CyberKeyboard RGB v2.1 & auto-boot CyberWorld 3D.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
-    downloadLabel: 'Download Latest ISO (v2.1.0)',
+    downloadLabel: 'Download Latest ISO (v2.2.0)',
     verifyUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
     verifyLabel: 'Verify SHA-256 & Repo'
   },
@@ -304,12 +304,20 @@ const DEFAULT_CYBERDECK_PAGE = {
   },
   versions: [
     {
-      version: 'v2.1.0',
-      title: 'Apex Ultimate — SmartWatch CyberConky v2.3, Standalone RGB Keyboard, 16 Themes/10 Wallpapers, Steam, LibreOffice, Arduino, Minecraft & Full SecOps',
+      version: 'v2.2.0',
+      title: 'HoloNova Ultimate — CYBER // ANONYMOUS MODE, 16 Unique Wallpapers + 820 Theme-Matched HUD Icons, Built-In VS Code, Steam & Python 3.13.5',
       status: 'LATEST • DOWNLOAD ACTIVE',
       isLatest: true,
       summary:
-        'Full PipeWire/WirePlumber/dbus-user-session audio reliability fix, always-transparent CyberConky v2.3 with 6 SmartWatch OS clock faces, standalone native PyQt6 Floating RGB CyberKeyboard, cleaned CyberBrowser v2.2 with HUD SVG icon, auto-starting CyberWorld 3D, 16 Themes + 10 Wallpapers + dedicated Sleep/Lock/SDDM wallpaper (ZERO Debian wallpapers), LibreOffice, Arduino/IoT, Steam, Luanti/Minecraft, Anonsurf, Burp Suite, Nmap, SQLMap & full Kali/Parrot SecOps suite.'
+        'CYBER // ANONYMOUS MODE (full IPv4 Tor + IPv6 zero-leak kill-switch + Tor DNS + authenticated NEWNYM + fingerprint shield + holographic GUI), 16-Theme Full-System Engine (15 BOM-free KDE color schemes, 16 unique wallpapers, 10 theme-matched HUD icon packs = 820 SVGs), pre-installed VS Code, Steam & Python 3.13.5, clean CyberBrowser v2.4, separated Intl WebRadio & SpoofingBrowser Holographic Tools, bulletproof CyberConky v2.5 autostart, VirtualDisplay v2.0 (WHITEHATDEV PowerShell & 4-side Dock snap), CyberKeyboard RGB v2.1 & auto-boot CyberWorld 3D.'
+    },
+    {
+      version: 'v2.1.0',
+      title: 'Apex Ultimate — SmartWatch CyberConky v2.3, Standalone RGB Keyboard, LibreOffice, Arduino, Minecraft & Full SecOps',
+      status: 'ARCHIVED • NOT DOWNLOADABLE',
+      isLatest: false,
+      summary:
+        'Full PipeWire/WirePlumber/dbus-user-session audio reliability fix, always-transparent CyberConky v2.3 with 6 SmartWatch OS clock faces, standalone native PyQt6 Floating RGB CyberKeyboard, cleaned CyberBrowser v2.2, auto-starting CyberWorld 3D, LibreOffice, Arduino/IoT, Luanti/Minecraft, Burp Suite, Nmap, SQLMap & full Kali/Parrot SecOps suite. Superseded by v2.2.0.'
     },
     {
       version: 'v2.0.1',
