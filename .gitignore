@@ -59,6 +59,14 @@ backend/.vault/
 backend/data/
 HOW-TO-UPDATE-AND-PUBLISH-CMS.md
 
+# --- Private Local Guides, Manuals & Internal Documentation (NEVER PUSH TO GITHUB!) ---
+docs/
+*GUIDE*.md
+*HOW-TO*.md
+*MANUAL*.md
+*USAGE*.md
+*ROADMAP*.md
+
 # --- Local Separated Backups & Standalone Web-Hosting Bundle ---
 # Kept strictly on your local machine so old backups & duplicate bundles are
 # never exposed publicly on futuristicsoftwares.github.io (prevents CWE-530

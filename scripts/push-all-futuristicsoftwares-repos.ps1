@@ -29,7 +29,6 @@ function Invoke-GitChecked {
 if ($ResetGitHubLogin) {
   Write-Host "[0/3] Clearing old cached GitHub credentials from Windows Credential Manager..." -ForegroundColor Yellow
   cmdkey /delete:git:https://github.com 2>$null | Out-Null
-  cmdkey /delete:git:https://unidentifiedcyberghost@github.com 2>$null | Out-Null
   Write-Host "      Cleared old GitHub tokens. Git will prompt you to sign in with your active GitHub account." -ForegroundColor Green
 }
 
@@ -80,9 +79,9 @@ foreach ($repo in $pushMap) {
   }
   Push-Location $dir
   try {
-    Get-ChildItem $repo.Src -Force | Where-Object { $_.Name -notin @('.git','dist','node_modules','__pycache__') } | ForEach-Object {
-      Copy-Item -Recurse -Force $_.FullName $dir
-    }
+    # Mirror cleanly while STRICTLY excluding docs/, guides, manuals, ISOs, and secrets!
+    robocopy $repo.Src $dir /MIR /XD .git dist node_modules __pycache__ docs wsl live-build /XF *.iso *.iso.new *.iso.sha256.new *.vhdx *.vdi *.pyc *.log *GUIDE*.md *HOW-TO*.md *MANUAL*.md *USAGE*.md *ROADMAP*.md | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "Robocopy failed for $($repo.Name) ($LASTEXITCODE)" }
     & git checkout -B main
     & git add -A
     $changes = & git status --porcelain
