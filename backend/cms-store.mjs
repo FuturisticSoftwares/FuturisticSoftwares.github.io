@@ -229,24 +229,24 @@ const DEFAULT_CYBERDECK_PAGE = {
   hero: {
     eyebrow: 'Sector 06 // Next-Generation Cyber Security, OSINT & Agentic AI Operating System',
     headline: 'CyberDeckOS',
-    headlineAccent: 'PROFESSIONAL v2.2.0',
+    headlineAccent: 'PROFESSIONAL v2.3.0',
     description:
-      'Engineered from the ground up by FuturisticSoftwares (Cabin Castle / Team White Hat) to be the holographic operating system operators, developers, ethical hackers, and creators choose for the future — uniting 4 GB RAM speed, CYBER // ANONYMOUS MODE (full IPv4 Tor + IPv6 zero-leak + fingerprint shield), built-in Visual Studio Code, Steam & Python 3.13.5, Kali / Parrot / Arch / Kodachi-class white-hat tools, LibreOffice, Arduino/IoT, 16 unique theme wallpapers + 10 theme-matched HUD icon packs (820 SVGs), always-transparent CyberConky v2.5, separated Intl WebRadio & SpoofingBrowser Tools, and CyberWorld 3D.',
+      'Engineered from the ground up by FuturisticSoftwares (Cabin Castle / Team White Hat) to be the holographic operating system operators, developers, ethical hackers, and creators choose for the future — uniting 4 GB RAM speed, CYBER // ANONYMOUS MODE (full IPv4 Tor + IPv6 zero-leak + fingerprint shield), built-in Visual Studio Code, Steam (VirtualBox CEF fix + FS-Proton + 30-feed telemetry) & Python 3.13.5, CyberExplorer v1.2 live media thumbnails, CyberConky v2.7 right-panel auto-boot, Holographic Plymouth & SDDM login themes, Adaptive Firewall & Firejail Sandboxes, 22 Control Center, 16 unique theme wallpapers + 10 theme-matched HUD icon packs (820 SVGs), Live Wallpapers, and CyberWorld 3D.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
-    downloadLabel: 'Download Latest CyberDeckOS v2.2.0 ISO',
+    downloadLabel: 'Download Latest CyberDeckOS v2.3.0 ISO',
     repoUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
     repoLabel: 'Inspect Source on GitHub',
     guideLabel: 'VirtualBox & PC Install Guide'
   },
   latestRelease: {
-    version: 'v2.2.0',
-    codename: 'HoloNova Ultimate',
-    sizeLabel: '3.21 GiB (3,442,606,080 bytes) • Hybrid BIOS + UEFI (amd64)',
-    sha256: '742d3d2a6f2d120ba777ae2d62d4243f20a9c3b51e0b43725c37235122000895',
+    version: 'v2.3.0',
+    codename: 'HoloNova Apex',
+    sizeLabel: '3.33 GiB (3,579,805,696 bytes) • Hybrid BIOS + UEFI (amd64)',
+    sha256: 'c3fd23c77529d70b0c5c483104e49dfa09d897a5ad1aed0b65dbb1446288d329',
     summary:
-      'Complete HoloNova Ultimate edition: Built-in 100% Local Ollama AI (v0.40.25 + preloaded qwen2.5:0.5b, zero-install CyberBrowser v2.5 AI + Holographic Console), Zero-Freeze CyberDeck-PUBLIC-CCTV v2.2 (ffmpeg + yt-dlp live simultaneous motion across Japan, Philippines, Korea, Australia, HK, Singapore, UK, US & Space with real Public IPv4), CyberBrowser v2.5 (animated holographic startpage & user-controlled custom bookmarks), VirtualDisplay v2.2 (all 13 apps operational), Broadcast Lower-Third Intl WebRadio v2.4 (MPV native audio), Plasma 6 CyberConky v2.5.3 right-panel auto-boot, Global Multi-City 3D Earth Cyber Warfare, Tier-1 Kali/Parrot/Arch/Fedora SecOps suite, CYBER // ANONYMOUS MODE, 16-Theme Engine (820 HUD SVGs), VS Code, Steam & Python 3.13.5.',
+      'Complete HoloNova Apex edition: CyberConky v2.7.0 (Zero Lost & Found + 4-theme pack), CyberExplorer v1.2.0 (automatic live image/SVG/video/audio thumbnails + hover scrubber + KDE thumbnailers), Holographic Plymouth boot splash, Unified SDDM & LightDM login themes, Adaptive Firewall Auto-Rules Engine & Firejail Browser/Air-Gapped Sandboxes, 22 CyberDeck Control Center (Gaming Mode, Cyber Security Mode, FS-Proton, Kernel Profiles & CPU ISA), Built-In Steam (VirtualBox CEF fix + 30-feed telemetry), 20 Live Wallpaper & Counter-Rotating Gauge Lockscreen, Universal GPU Auto-Detector, Direct CyberSec Scanner Launchers, KSPP Kernel Hardening & SHA-256 Anti-Tamper Seal (195 files), Local Ollama AI (qwen2.5:0.5b), Zero-Freeze Public CCTV v2.2, CyberBrowser v2.5, VirtualDisplay v2.2 & CyberWorld 3D.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
-    downloadLabel: 'Download Latest ISO (v2.2.0)',
+    downloadLabel: 'Download Latest ISO (v2.3.0)',
     verifyUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
     verifyLabel: 'Verify SHA-256 & Repo'
   },
