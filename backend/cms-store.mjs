@@ -241,10 +241,10 @@ const DEFAULT_CYBERDECK_PAGE = {
   latestRelease: {
     version: 'v2.3.0',
     codename: 'HoloNova Apex',
-    sizeLabel: '3.33 GiB (3,579,805,696 bytes) • Hybrid BIOS + UEFI (amd64)',
-    sha256: '95261f9f2f420f054385950e1e1a2cae004c4d1836c17f882c6bd07b5244e363',
+    sizeLabel: '3.47 GiB (3,730,358,272 bytes) • Hybrid BIOS + UEFI (amd64)',
+    sha256: '23bf0fa2dcb53dab4e7625ef2f9fd36d614ba84c9043907a0adbcf37a2d8bdc7',
     summary:
-      'Complete HoloNova Apex edition: Unified cyberdeck Master CLI (cyberdeck, help, --version, info, --update, --upgrade, --conky, usage, doctor), CyberConky v2.7.1 (in-chroot PyQt6 verified, Zero Lost & Found + 4-theme pack), CyberExplorer v1.2.0 (automatic live image/SVG/video/audio thumbnails + hover scrubber + KDE thumbnailers), Holographic Plymouth boot splash, Unified SDDM & LightDM login themes, Adaptive Firewall Auto-Rules Engine & Firejail Browser/Air-Gapped Sandboxes, 22 CyberDeck Control Center (Gaming Mode, Cyber Security Mode, FS-Proton, Kernel Profiles & CPU ISA), Built-In Steam (VirtualBox CEF fix + 30-feed telemetry), 20 Live Wallpaper & Counter-Rotating Gauge Lockscreen, Universal GPU Auto-Detector, Direct CyberSec Scanner Launchers, KSPP Kernel Hardening & SHA-256 Anti-Tamper Seal (196 files), Local Ollama AI (qwen2.5:0.5b), Zero-Freeze Public CCTV v2.2, CyberBrowser v2.5, VirtualDisplay v2.2 & CyberWorld 3D.',
+      'Complete HoloNova Apex edition: CYBER // ANONYMOUS MODE v3.2.0 (Tails-grade Fail-Closed Zero-Real-ISP Kernel Kill-Switch, immutable Tor DNS +i, bundled tor-geoipdb, 23 Exit Countries, 5 Multi-ID Slots & Auto-Recovery Watchdog), CyberBrowser v2.6.0 & Chromium Zero-Leak Policies (Zero-WebRTC/QUIC/AsyncDNS/Geolocation + Tor-Exit timezone sync), CyberConky v3.2.0 (resizable left-expanding 1C/2C/3C multi-column HUD with Live FPS, GPU VRAM/DRAM, WLAN/BT, HTOP/BTOP core bars, 15s real-time multi-provider Crypto & 60s 14-Currency Forex, live Terminal Logs & Directory Tree), Minecraft/Luanti 60 FPS VirtualBox & 100% Offline Worlds, Unified 16-Theme Engine v4.0, cyberdeck Master CLI, CyberExplorer v1.2, Holographic Plymouth/SDDM, Built-In Steam & Local Ollama AI.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
     downloadLabel: 'Download Latest ISO (v2.3.0)',
     verifyUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
@@ -304,12 +304,20 @@ const DEFAULT_CYBERDECK_PAGE = {
   },
   versions: [
     {
-      version: 'v2.2.0',
-      title: 'HoloNova Ultimate — CYBER // ANONYMOUS MODE, 16 Unique Wallpapers + 820 Theme-Matched HUD Icons, Built-In VS Code, Steam & Python 3.13.5',
+      version: 'v2.3.0',
+      title: 'HoloNova Apex — Fail-Closed Zero-Real-ISP Shield v3.2, CyberBrowser v2.6, Resizable Multi-Column CyberConky v3.2 & 60 FPS Offline Minecraft',
       status: 'LATEST • DOWNLOAD ACTIVE',
       isLatest: true,
       summary:
-        'CYBER // ANONYMOUS MODE (full IPv4 Tor + IPv6 zero-leak kill-switch + Tor DNS + authenticated NEWNYM + fingerprint shield + holographic GUI), 16-Theme Full-System Engine (15 BOM-free KDE color schemes, 16 unique wallpapers, 10 theme-matched HUD icon packs = 820 SVGs), pre-installed VS Code, Steam & Python 3.13.5, clean CyberBrowser v2.4, separated Intl WebRadio & SpoofingBrowser Holographic Tools, bulletproof CyberConky v2.5 autostart, VirtualDisplay v2.0 (WHITEHATDEV PowerShell & 4-side Dock snap), CyberKeyboard RGB v2.1 & auto-boot CyberWorld 3D.'
+        'CYBER // ANONYMOUS MODE v3.2.0 (Tails-grade Fail-Closed Kernel Kill-Switch, immutable Tor DNS +i, bundled tor-geoipdb, 23 Exit Countries, 5 Multi-ID Slots, Auto-Recovery Watchdog & Social-Safe compliance), CyberBrowser v2.6.0 & Chromium Zero-Leak Policies (Zero-WebRTC/QUIC/AsyncDNS/Geolocation + Tor-Exit TZ sync), CyberConky v3.2.0 (freely resizable left-expanding 1C/2C/3C HUD with Live FPS, GPU VRAM/DRAM, WLAN/BT, HTOP/BTOP core bars, 15s multi-provider Crypto & 60s 14-Currency Forex, live Terminal Logs & Directory Tree), 60 FPS VirtualBox Offline Minecraft/Luanti with bundled Survival & Creative worlds, Unified 16-Theme Engine v4.0, cyberdeck Master CLI & CyberExplorer v1.2.'
+    },
+    {
+      version: 'v2.2.0',
+      title: 'HoloNova Ultimate — CYBER // ANONYMOUS MODE, 16 Unique Wallpapers + 820 Theme-Matched HUD Icons, Built-In VS Code, Steam & Python 3.13.5',
+      status: 'ARCHIVED • NOT DOWNLOADABLE',
+      isLatest: false,
+      summary:
+        'CYBER // ANONYMOUS MODE (full IPv4 Tor + IPv6 zero-leak kill-switch + Tor DNS + authenticated NEWNYM + fingerprint shield + holographic GUI), 16-Theme Full-System Engine (15 BOM-free KDE color schemes, 16 unique wallpapers, 10 theme-matched HUD icon packs = 820 SVGs), pre-installed VS Code, Steam & Python 3.13.5, clean CyberBrowser v2.4, separated Intl WebRadio & SpoofingBrowser Holographic Tools, bulletproof CyberConky v2.5 autostart, VirtualDisplay v2.0 (WHITEHATDEV PowerShell & 4-side Dock snap), CyberKeyboard RGB v2.1 & auto-boot CyberWorld 3D. Superseded by v2.3.0.'
     },
     {
       version: 'v2.1.0',
