@@ -241,10 +241,10 @@ const DEFAULT_CYBERDECK_PAGE = {
   latestRelease: {
     version: 'v2.3.0',
     codename: 'HoloNova Apex',
-    sizeLabel: '3.47 GiB (3,730,358,272 bytes) • Hybrid BIOS + UEFI (amd64)',
-    sha256: '23bf0fa2dcb53dab4e7625ef2f9fd36d614ba84c9043907a0adbcf37a2d8bdc7',
+    sizeLabel: '3.63 GiB (3,897,638,912 bytes) • Hybrid BIOS + UEFI (amd64)',
+    sha256: 'eeb44eb583e2e269a7a16c1f9285682262be47a1d077503c8930c3d8f00321e4',
     summary:
-      'Complete HoloNova Apex edition: CYBER // ANONYMOUS MODE v3.2.0 (Tails-grade Fail-Closed Zero-Real-ISP Kernel Kill-Switch, immutable Tor DNS +i, bundled tor-geoipdb, 23 Exit Countries, 5 Multi-ID Slots & Auto-Recovery Watchdog), CyberBrowser v2.6.0 & Chromium Zero-Leak Policies (Zero-WebRTC/QUIC/AsyncDNS/Geolocation + Tor-Exit timezone sync), CyberConky v3.2.0 (resizable left-expanding 1C/2C/3C multi-column HUD with Live FPS, GPU VRAM/DRAM, WLAN/BT, HTOP/BTOP core bars, 15s real-time multi-provider Crypto & 60s 14-Currency Forex, live Terminal Logs & Directory Tree), Minecraft/Luanti 60 FPS VirtualBox & 100% Offline Worlds, Unified 16-Theme Engine v4.0, cyberdeck Master CLI, CyberExplorer v1.2, Holographic Plymouth/SDDM, Built-In Steam & Local Ollama AI.',
+      'Complete HoloNova Apex edition: Built-in 23 CyberDeck VPN, WireGuard & CloudWARP Tunnel Hub (official Cloudflare WARP warp-cli + native WG-WARP wgcf, WireGuard VPN, Cloudflare Tunnel cloudflared, OpenVPN & SSH/SOCKS5), CYBER // ANONYMOUS MODE v3.3.0 (Fail-Closed Kernel Kill-Switch, immutable Tor DNS +i, bundled tor-geoipdb, step-by-step identity-switch logs & strict YOUR IP log redaction), CyberConky v3.3.0 (8 distinctly separated category cards reflowing across 1C/2C/3C left columns, genuine BTOP sparklines & HTOP per-core/process table, real-time VPN/WireGuard/CloudWARP/Tunnel card, Live FPS, GPU VRAM, WLAN/BT & 15s Crypto/60s Forex), CyberBrowser v2.6.0 & Chromium Zero-Leak Policies, 60 FPS Offline Minecraft/Luanti, Unified 16-Theme Engine v4.0, cyberdeck Master CLI, CyberExplorer v1.2, Built-In Steam & Local Ollama AI.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
     downloadLabel: 'Download Latest ISO (v2.3.0)',
     verifyUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
@@ -305,11 +305,11 @@ const DEFAULT_CYBERDECK_PAGE = {
   versions: [
     {
       version: 'v2.3.0',
-      title: 'HoloNova Apex — Fail-Closed Zero-Real-ISP Shield v3.2, CyberBrowser v2.6, Resizable Multi-Column CyberConky v3.2 & 60 FPS Offline Minecraft',
+      title: 'HoloNova Apex — VPN/WireGuard/CloudWARP Hub, Fail-Closed Shield v3.3 (YOUR IP Logs), BTOP/HTOP CyberConky v3.3 & 60 FPS Offline Minecraft',
       status: 'LATEST • DOWNLOAD ACTIVE',
       isLatest: true,
       summary:
-        'CYBER // ANONYMOUS MODE v3.2.0 (Tails-grade Fail-Closed Kernel Kill-Switch, immutable Tor DNS +i, bundled tor-geoipdb, 23 Exit Countries, 5 Multi-ID Slots, Auto-Recovery Watchdog & Social-Safe compliance), CyberBrowser v2.6.0 & Chromium Zero-Leak Policies (Zero-WebRTC/QUIC/AsyncDNS/Geolocation + Tor-Exit TZ sync), CyberConky v3.2.0 (freely resizable left-expanding 1C/2C/3C HUD with Live FPS, GPU VRAM/DRAM, WLAN/BT, HTOP/BTOP core bars, 15s multi-provider Crypto & 60s 14-Currency Forex, live Terminal Logs & Directory Tree), 60 FPS VirtualBox Offline Minecraft/Luanti with bundled Survival & Creative worlds, Unified 16-Theme Engine v4.0, cyberdeck Master CLI & CyberExplorer v1.2.'
+        'Built-in 23 CyberDeck VPN, WireGuard & CloudWARP Tunnel Hub (official warp-cli, native WG-WARP wgcf, WireGuard VPN, Cloudflare Tunnel cloudflared, OpenVPN & SSH/SOCKS5), CYBER // ANONYMOUS MODE v3.3.0 (Fail-Closed Kill-Switch, immutable Tor DNS +i, bundled tor-geoipdb, full identity-switch logs & strict YOUR IP redaction), CyberConky v3.3.0 (8 separated color-coded category cards, genuine BTOP sparklines & HTOP core/process monitor, live VPN/WireGuard/CloudWARP card, Live FPS/VRAM/WLAN/BT & real-time 15s Crypto + 60s Forex), CyberBrowser v2.6.0 & Chromium Zero-Leak Policies, 60 FPS Offline Minecraft/Luanti, 16-Theme Engine v4.0 & cyberdeck Master CLI.'
     },
     {
       version: 'v2.2.0',
