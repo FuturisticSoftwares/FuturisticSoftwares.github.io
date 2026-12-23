@@ -242,9 +242,9 @@ const DEFAULT_CYBERDECK_PAGE = {
     version: 'v2.3.0',
     codename: 'HoloNova Apex',
     sizeLabel: '3.33 GiB (3,579,805,696 bytes) • Hybrid BIOS + UEFI (amd64)',
-    sha256: 'c3fd23c77529d70b0c5c483104e49dfa09d897a5ad1aed0b65dbb1446288d329',
+    sha256: 'c0c185170cf64d1c2fe6198bbb4ac114f259bff69de9b58e80f20332a3d66715',
     summary:
-      'Complete HoloNova Apex edition: CyberConky v2.7.0 (Zero Lost & Found + 4-theme pack), CyberExplorer v1.2.0 (automatic live image/SVG/video/audio thumbnails + hover scrubber + KDE thumbnailers), Holographic Plymouth boot splash, Unified SDDM & LightDM login themes, Adaptive Firewall Auto-Rules Engine & Firejail Browser/Air-Gapped Sandboxes, 22 CyberDeck Control Center (Gaming Mode, Cyber Security Mode, FS-Proton, Kernel Profiles & CPU ISA), Built-In Steam (VirtualBox CEF fix + 30-feed telemetry), 20 Live Wallpaper & Counter-Rotating Gauge Lockscreen, Universal GPU Auto-Detector, Direct CyberSec Scanner Launchers, KSPP Kernel Hardening & SHA-256 Anti-Tamper Seal (195 files), Local Ollama AI (qwen2.5:0.5b), Zero-Freeze Public CCTV v2.2, CyberBrowser v2.5, VirtualDisplay v2.2 & CyberWorld 3D.',
+      'Complete HoloNova Apex edition: Unified cyberdeck Master CLI (cyberdeck, help, --version, info, --update, --upgrade, --conky, usage, doctor), CyberConky v2.7.1 (in-chroot PyQt6 verified, Zero Lost & Found + 4-theme pack), CyberExplorer v1.2.0 (automatic live image/SVG/video/audio thumbnails + hover scrubber + KDE thumbnailers), Holographic Plymouth boot splash, Unified SDDM & LightDM login themes, Adaptive Firewall Auto-Rules Engine & Firejail Browser/Air-Gapped Sandboxes, 22 CyberDeck Control Center (Gaming Mode, Cyber Security Mode, FS-Proton, Kernel Profiles & CPU ISA), Built-In Steam (VirtualBox CEF fix + 30-feed telemetry), 20 Live Wallpaper & Counter-Rotating Gauge Lockscreen, Universal GPU Auto-Detector, Direct CyberSec Scanner Launchers, KSPP Kernel Hardening & SHA-256 Anti-Tamper Seal (196 files), Local Ollama AI (qwen2.5:0.5b), Zero-Freeze Public CCTV v2.2, CyberBrowser v2.5, VirtualDisplay v2.2 & CyberWorld 3D.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
     downloadLabel: 'Download Latest ISO (v2.3.0)',
     verifyUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
