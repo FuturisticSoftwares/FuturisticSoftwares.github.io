@@ -82,6 +82,9 @@ foreach ($repo in $pushMap) {
     # Mirror cleanly while STRICTLY excluding docs/, guides, manuals, ISOs, and secrets!
     robocopy $repo.Src $dir /MIR /XD .git dist node_modules __pycache__ docs wsl live-build /XF *.iso *.iso.new *.iso.sha256.new *.vhdx *.vdi *.pyc *.log *GUIDE*.md *HOW-TO*.md *MANUAL*.md *USAGE*.md *ROADMAP*.md | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Robocopy failed for $($repo.Name) ($LASTEXITCODE)" }
+    # Explicitly purge any pre-existing docs/ or guide files from remote clone so they are removed from GitHub!
+    Remove-Item -Recurse -Force (Join-Path $dir "docs") -ErrorAction SilentlyContinue
+    Get-ChildItem -Path $dir -Recurse -File -Include "*GUIDE*.md","*HOW-TO*.md","*MANUAL*.md","*USAGE*.md","*ROADMAP*.md" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
     & git checkout -B main
     & git add -A
     $changes = & git status --porcelain
