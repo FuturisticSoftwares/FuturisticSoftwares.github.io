@@ -242,9 +242,9 @@ const DEFAULT_CYBERDECK_PAGE = {
     version: 'v2.3.0',
     codename: 'HoloNova Apex',
     sizeLabel: '3.63 GiB (3,897,638,912 bytes) • Hybrid BIOS + UEFI (amd64)',
-    sha256: 'eeb44eb583e2e269a7a16c1f9285682262be47a1d077503c8930c3d8f00321e4',
+    sha256: '69f6a7cc7cad90d0b469f67616d34e889ea36e88b2a2305852c944d273387919',
     summary:
-      'Complete HoloNova Apex edition: Built-in 23 CyberDeck VPN, WireGuard & CloudWARP Tunnel Hub (official Cloudflare WARP warp-cli + native WG-WARP wgcf, WireGuard VPN, Cloudflare Tunnel cloudflared, OpenVPN & SSH/SOCKS5), CYBER // ANONYMOUS MODE v3.3.0 (Fail-Closed Kernel Kill-Switch, immutable Tor DNS +i, bundled tor-geoipdb, step-by-step identity-switch logs & strict YOUR IP log redaction), CyberConky v3.3.0 (8 distinctly separated category cards reflowing across 1C/2C/3C left columns, genuine BTOP sparklines & HTOP per-core/process table, real-time VPN/WireGuard/CloudWARP/Tunnel card, Live FPS, GPU VRAM, WLAN/BT & 15s Crypto/60s Forex), CyberBrowser v2.6.0 & Chromium Zero-Leak Policies, 60 FPS Offline Minecraft/Luanti, Unified 16-Theme Engine v4.0, cyberdeck Master CLI, CyberExplorer v1.2, Built-In Steam & Local Ollama AI.',
+      'Complete HoloNova Apex stable edition (zero manual updates needed on boot): CYBER // ANONYMOUS MODE v3.4.0 (Tor-first Residential & Public Proxy Bridge :1088, full WireGuard/CloudWARP/OpenVPN coexistence inside Fail-Closed Kill-Switch, live 3-hop Tor Circuit Guard->Middle->Exit logging, 5 Multi-ID Decoy Slots + 1-click Cycle & selective YOUR IP/YOUR ISP masking), CyberConky v3.4.0 (displays ALL proxified/Tor/VPN/Proxy IPs across 12 live log rows while strictly masking ONLY real machine IP & ISP, 8 separated category cards, genuine BTOP sparklines & HTOP 5-col table, Live FPS/VRAM/WLAN/BT & 15s Crypto/60s Forex), CyberBrowser v2.7.0 (auto-synced spoofed UA/TZ & Residential/Public Proxy Bridge routing), 23 VPN/WireGuard/CloudWARP Hub (official warp-cli + wgcf + cloudflared + OpenVPN), 60 FPS Offline Minecraft/Luanti, 16-Theme Engine v4.0, Built-In Steam & Local Ollama AI.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
     downloadLabel: 'Download Latest ISO (v2.3.0)',
     verifyUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
@@ -305,11 +305,11 @@ const DEFAULT_CYBERDECK_PAGE = {
   versions: [
     {
       version: 'v2.3.0',
-      title: 'HoloNova Apex — VPN/WireGuard/CloudWARP Hub, Fail-Closed Shield v3.3 (YOUR IP Logs), BTOP/HTOP CyberConky v3.3 & 60 FPS Offline Minecraft',
+      title: 'HoloNova Apex — Tor Circuits, Residential/Public Proxy Bridge, VPN/CloudWARP Coexist v3.4, CyberConky v3.4 & CyberBrowser v2.7',
       status: 'LATEST • DOWNLOAD ACTIVE',
       isLatest: true,
       summary:
-        'Built-in 23 CyberDeck VPN, WireGuard & CloudWARP Tunnel Hub (official warp-cli, native WG-WARP wgcf, WireGuard VPN, Cloudflare Tunnel cloudflared, OpenVPN & SSH/SOCKS5), CYBER // ANONYMOUS MODE v3.3.0 (Fail-Closed Kill-Switch, immutable Tor DNS +i, bundled tor-geoipdb, full identity-switch logs & strict YOUR IP redaction), CyberConky v3.3.0 (8 separated color-coded category cards, genuine BTOP sparklines & HTOP core/process monitor, live VPN/WireGuard/CloudWARP card, Live FPS/VRAM/WLAN/BT & real-time 15s Crypto + 60s Forex), CyberBrowser v2.6.0 & Chromium Zero-Leak Policies, 60 FPS Offline Minecraft/Luanti, 16-Theme Engine v4.0 & cyberdeck Master CLI.'
+        '100% pre-baked stable edition: CYBER // ANONYMOUS MODE v3.4.0 (Tor-chained Residential & Public Proxy Bridge :1088, WireGuard/CloudWARP/OpenVPN coexistence, 3-hop Tor Circuit IP logger, 5 Multi-ID Decoy Slots & selective YOUR IP/YOUR ISP mask), CyberConky v3.4.0 (full proxified/Tor/VPN/Proxy IPs in 12 live log rows while masking real IP/ISP, 8 separated cards, BTOP/HTOP monitor, Live FPS/VRAM/WLAN/BT & real-time Crypto/Forex), CyberBrowser v2.7.0 (auto proxy bridge & spoofed identity sync), 23 VPN/WireGuard/CloudWARP Hub, 60 FPS Offline Minecraft & Local Ollama AI.'
     },
     {
       version: 'v2.2.0',
