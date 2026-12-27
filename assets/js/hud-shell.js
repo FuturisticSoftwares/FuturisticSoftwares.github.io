@@ -2219,11 +2219,64 @@
     }
 
     // --- Companion HUD Panel Drawer Body Renderer ---
+    function isLocalHostOrigin() {
+      const h = String(global.location.hostname || '').toLowerCase();
+      return h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]';
+    }
+
     function renderHostAuthCard() {
+      // On public static hosts (e.g., GitHub Pages), NEVER pretend host execution is available!
+      if (!isLocalHostOrigin()) {
+        return SEC.el('div', { className: 'cmd-host-auth-card' }, [
+          SEC.el('div', { className: 'cmd-deck-sec-lbl', text: 'ZERO-TRUST HOST BRIDGE // LOCALHOST ONLY (PUBLIC STATIC PROTECTION)' }),
+          SEC.el('div', {
+            className: 'cmd-auth-msg',
+            text: 'Zero-Trust Security Active: Public static sites (GitHub Pages) NEVER allow host PC execution or store admin credentials. Open your local Node backend (http://127.0.0.1:8765/) on your machine to authenticate AUTH HOST and unlock PowerShell, CMD, Files & Programs.'
+          }),
+          SEC.el('div', { className: 'cmd-auth-actions' }, [
+            SEC.el('a', {
+              className: 'cmd-mini-btn cmd-mini-btn--ok',
+              href: 'http://127.0.0.1:8765/',
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              text: 'OPEN LOCALHOST (127.0.0.1:8765)'
+            }),
+            SEC.el('button', {
+              type: 'button',
+              className: 'cmd-mini-btn',
+              text: 'CLOSE',
+              onClick: () => { hostAuthState.showAuthBox = false; renderCompanionBody(); }
+            })
+          ])
+        ]);
+      }
+
       const emailIn = SEC.el('input', { type: 'email', className: 'cmd-auth-input', placeholder: 'Authorized Admin Email', autocomplete: 'username' });
-      const passIn = SEC.el('input', { type: 'password', className: 'cmd-auth-input', placeholder: 'Master Passphrase', autocomplete: 'current-password' });
-      const totpIn = SEC.el('input', { type: 'text', className: 'cmd-auth-input', placeholder: '2FA Code (if enabled)', autocomplete: 'one-time-code' });
+      const passIn = SEC.el('input', { type: 'password', className: 'cmd-auth-input', placeholder: 'Master Passphrase (10+ chars)', autocomplete: 'current-password' });
+      const totpIn = SEC.el('input', { type: 'text', className: 'cmd-auth-input', placeholder: '2FA Code (only if 2FA enabled)', autocomplete: 'one-time-code' });
       const statusMsg = SEC.el('div', { className: 'cmd-auth-msg', text: 'Zero-Trust Localhost Verification — unlocks real Host PC PowerShell, CMD, Directory Explorer & App Launcher.' });
+      const setupLink = SEC.el('a', {
+        className: 'cmd-mini-btn cmd-mini-btn--amber',
+        href: '/fs-command-vault',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        text: 'SET / RESET MASTER PASSPHRASE (/fs-command-vault)'
+      });
+      setupLink.style.display = 'none';
+
+      // Probe local vault status so first-time/reset vault immediately guides to setup!
+      fetch('/api/admin/auth/status', { credentials: 'same-origin', cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((st) => {
+          if (!st) return;
+          if (!st.initialized) {
+            statusMsg.textContent = 'Local Admin Vault is ready for fresh setup! Click the button above to create your new Master Passphrase at /fs-command-vault (100% local, zero credentials on GitHub).';
+            setupLink.style.display = 'inline-flex';
+          } else if (!st.totpEnabled) {
+            totpIn.placeholder = '2FA Code (OFF — leave blank)';
+          }
+        })
+        .catch(() => { /* ignore */ });
 
       const form = SEC.el('form', {
         className: 'cmd-host-auth-card',
@@ -2242,6 +2295,9 @@
             if (!r.ok) {
               playHudSfx('tty-deny');
               statusMsg.textContent = data.error || 'Authentication denied.';
+              if (r.status === 400 || /not initialized/i.test(String(data.error || ''))) {
+                setupLink.style.display = 'inline-flex';
+              }
               return;
             }
             playDeckSfx('tty-auth-ok');
@@ -2254,7 +2310,7 @@
             printLine(`[HOST BRIDGE UNLOCKED] Cryptographic Admin Vault verified -> Real PowerShell ${hostAuthState.pwshState?.psVersion || '5.1'}, CMD, Directory & ${hostAuthState.programsData?.total || 28} PC Programs online!`, 'ok');
             renderCompanionBody();
           } catch (_err) {
-            statusMsg.textContent = 'Localhost backend server not reachable (public static sites never allow host execution).';
+            statusMsg.textContent = 'Localhost backend server not reachable — start `node backend/server.mjs 8765` on your PC.';
           }
         }
       }, [
@@ -2262,6 +2318,7 @@
         SEC.el('div', { className: 'cmd-auth-grid' }, [emailIn, passIn, totpIn]),
         SEC.el('div', { className: 'cmd-auth-actions' }, [
           SEC.el('button', { type: 'submit', className: 'cmd-mini-btn cmd-mini-btn--ok', text: 'VERIFY & LINK HOST PC' }),
+          setupLink,
           SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: 'CANCEL', onClick: () => { hostAuthState.showAuthBox = false; renderCompanionBody(); } })
         ]),
         statusMsg
