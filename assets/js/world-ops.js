@@ -1262,6 +1262,37 @@
     return (global.innerWidth || 1280) <= 820;
   }
 
+  function isCyberBrowserContext() {
+    try {
+      const sp = new URLSearchParams(global.location.search || '');
+      if (sp.get('cyberbrowser') === '1') return true;
+    } catch (_e) { /* ignore */ }
+    return /CyberBrowser/i.test(String(navigator.userAgent || ''));
+  }
+
+  function isCompactViewport() {
+    return (global.innerWidth || 1280) < 1380 || isCyberBrowserContext();
+  }
+
+  let _softWebGLCached = null;
+  function detectSoftwareWebGL() {
+    if (_softWebGLCached !== null) return _softWebGLCached;
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl) {
+        _softWebGLCached = true;
+        return true;
+      }
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const rend = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : String(gl.getParameter(gl.RENDERER) || '');
+      _softWebGLCached = /swiftshader|llvmpipe|softpipe|svga3d|software|mesa offscreen|basic render/i.test(rend);
+    } catch (_e) {
+      _softWebGLCached = true;
+    }
+    return _softWebGLCached;
+  }
+
   function enterNav3DFullView() {
     if (worldWin && !worldWin.classList.contains('is-vdisplay-embedded')) {
       worldWin.classList.add('is-maximized');
@@ -2452,6 +2483,21 @@
     };
   }
 
+  function buildBaseEarthUnderlay() {
+    const geo = global.FS_OFFLINE_GEO;
+    const emptyFc = { type: 'FeatureCollection', features: [] };
+    return {
+      sources: {
+        'base-earth-countries': { type: 'geojson', data: geo && geo.countries ? geo.countries : emptyFc }
+      },
+      layers: [
+        { id: 'base-earth-ocean', type: 'background', paint: { 'background-color': '#041226' } },
+        { id: 'base-earth-land', type: 'fill', source: 'base-earth-countries', paint: { 'fill-color': '#0d263a', 'fill-opacity': 0.98 } },
+        { id: 'base-earth-coast', type: 'line', source: 'base-earth-countries', paint: { 'line-color': 'rgba(56, 236, 255, 0.55)', 'line-width': 0.85 } }
+      ]
+    };
+  }
+
   function buildMapStyle(mode) {
     if (mode === 'tactical-radar') {
       return buildOfflineRadarMapStyle();
@@ -2463,11 +2509,12 @@
     if (mode === 'dark-streets-3d') {
       return 'https://tiles.openfreemap.org/styles/fiord';
     }
+    const base = buildBaseEarthUnderlay();
     if (mode === 'esri-dark-streets') {
       return {
         version: 8,
         glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-        sources: {
+        sources: Object.assign({}, base.sources, {
           esriDarkBase: {
             type: 'raster',
             tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
@@ -2486,12 +2533,12 @@
             tileSize: 256,
             maxzoom: 16
           }
-        },
-        layers: [
+        }),
+        layers: base.layers.concat([
           { id: 'esri-dark-base', type: 'raster', source: 'esriDarkBase' },
           { id: 'esri-dark-roads', type: 'raster', source: 'esriRoads', paint: { 'raster-opacity': 0.88 } },
           { id: 'esri-dark-ref', type: 'raster', source: 'esriDarkRef', paint: { 'raster-opacity': 0.95 } }
-        ]
+        ])
       };
     }
     if (mode === 'openfreemap-3d') {
@@ -2501,22 +2548,22 @@
       return {
         version: 8,
         glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-        sources: {
+        sources: Object.assign({}, base.sources, {
           osm: {
             type: 'raster',
             tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
             tileSize: 256,
             maxzoom: 19
           }
-        },
-        layers: [{ id: 'osm-streets', type: 'raster', source: 'osm' }]
+        }),
+        layers: base.layers.concat([{ id: 'osm-streets', type: 'raster', source: 'osm' }])
       };
     }
-    // Default: Real 3D Earth (Esri World Imagery + Real Public Roads Layer + Crisp Labels)
+    // Default: Real 3D Earth (Instant 0ms 3D Vector Earth Underlay + Esri World Imagery + Real Public Roads + Crisp Labels)
     return {
       version: 8,
       glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-      sources: {
+      sources: Object.assign({}, base.sources, {
         esriSat: {
           type: 'raster',
           tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
@@ -2535,12 +2582,12 @@
           tileSize: 256,
           maxzoom: 19
         }
-      },
-      layers: [
+      }),
+      layers: base.layers.concat([
         { id: 'esri-sat-layer', type: 'raster', source: 'esriSat' },
         { id: 'esri-roads-layer', type: 'raster', source: 'esriRoads', paint: { 'raster-opacity': 0.9 } },
         { id: 'esri-labels-layer', type: 'raster', source: 'esriLabels', paint: { 'raster-opacity': 1.0 } }
-      ]
+      ])
     };
   }
 
@@ -6189,9 +6236,17 @@
 
   /* ---------- 9. Zero-Drift, Zero-Overlap Synchronized OSINT Overlay Renderer ---------- */
   let frozenOverlayTime = performance.now();
+  let lastOverlayDrawTs = 0;
+  let lastAutoRotateTs = 0;
 
-  function drawSynchronizedOverlayFrame(rawNow) {
+  function drawSynchronizedOverlayFrame(rawNow, forceDraw) {
     if (!worldWin || !worldWin.classList.contains('is-open')) return;
+    const perfNow = typeof rawNow === 'number' ? rawNow : performance.now();
+    const softGl = detectSoftwareWebGL();
+    const minInterval = softGl ? 45 : 14;
+    if (!forceDraw && (perfNow - lastOverlayDrawTs) < minInterval) return;
+    lastOverlayDrawTs = perfNow;
+
     const stage = document.getElementById('world-stage');
     const overlay = document.getElementById('world-anim-overlay');
     if (!stage || !overlay) return;
@@ -6199,7 +6254,7 @@
     const stageRect = stage.getBoundingClientRect();
     const w = Math.max(260, stageRect.width);
     const h = Math.max(220, stageRect.height);
-    const dpr = Math.min(global.devicePixelRatio || 1, 2);
+    const dpr = softGl ? 1 : Math.min(global.devicePixelRatio || 1, 2);
 
     // Exact sub-pixel alignment between MapLibre WebGL canvas and Overlay canvas (ZERO DRIFT!)
     let offX = 0;
@@ -7879,12 +7934,18 @@
     if (animHandle) return;
     function tick(now) {
       if (!worldWin || !worldWin.classList.contains('is-open')) { animHandle = null; return; }
+      const softGl = detectSoftwareWebGL();
+      const rotStepMs = softGl ? 75 : 22;
       if (globeAutoRotate && animationsEnabled && isGlobeProjection && !offlineCanvasFallback && mapInstance && !mapInstance.isMoving() && mapInstance.getZoom() < 4.5) {
-        const c = mapInstance.getCenter();
-        const nextLon = ((c.lng + 0.08 + 180) % 360) - 180;
-        mapInstance.jumpTo({ center: [nextLon, c.lat] });
+        if ((now - lastAutoRotateTs) >= rotStepMs) {
+          lastAutoRotateTs = now;
+          const c = mapInstance.getCenter();
+          const stepDeg = softGl ? 0.16 : 0.08;
+          const nextLon = ((c.lng + stepDeg + 180) % 360) - 180;
+          mapInstance.jumpTo({ center: [nextLon, c.lat] });
+        }
       }
-      drawSynchronizedOverlayFrame(now);
+      drawSynchronizedOverlayFrame(now, false);
       animHandle = global.requestAnimationFrame(tick);
     }
     animHandle = global.requestAnimationFrame(tick);
@@ -9437,15 +9498,19 @@
     const radarCanvas = document.getElementById('world-ops-canvas');
     if (!mapDiv || !radarCanvas) return;
 
-    // AUTO-ACTIVATE FULL LIVE CYBER WARFARE TRIO (Desktop) or Unobstructed Mobile Full-Map when selecting Cyber Warfare Live Threat Map!
+    // AUTO-ACTIVATE FULL LIVE CYBER WARFARE TRIO (Wide Desktop >=1380px) or Unobstructed Full-Globe Mode (CyberBrowser / Compact / Mobile)!
     if (mode === 'cyber-warfare-3d') {
-      if (isMobileViewport()) {
+      if (isMobileViewport() || isCompactViewport()) {
         layerState.attacks = true;
         layerState.network = true;
         Object.keys(attackTypeFilter).forEach((k) => { attackTypeFilter[k] = true; });
         syncLayerButtonsUi();
         openLeftDrawerExclusive('');
         toggleIncidentsDrawer(false);
+        const grid = document.getElementById('world-main-grid');
+        const intelBtn = document.getElementById('world-intel-btn');
+        if (grid) grid.classList.add('is-intel-hidden');
+        if (intelBtn) intelBtn.classList.remove('is-active');
       } else {
         activateCyberWarfareTrio();
         const grid = document.getElementById('world-main-grid');
@@ -9467,15 +9532,13 @@
           renderWarfareDrawerBody();
           renderLiveIncidentsDrawerBody();
           renderIntelTabBody();
-          drawSynchronizedOverlayFrame(performance.now());
+          drawSynchronizedOverlayFrame(performance.now(), true);
         }
       });
     }
 
-    // Load genuine Natural Earth 50m local vector GIS dataset before switching to Offline 3D Vector Radar!
-    if (mode === 'tactical-radar') {
-      await loadOfflineGeoOnce();
-    }
+    // Always preload genuine Natural Earth 50m local vector GIS dataset so 3D Earth renders instantaneously at 0ms even over Tor or offline!
+    await loadOfflineGeoOnce();
 
     offlineCanvasFallback = false;
     radarCanvas.setAttribute('hidden', '');
@@ -9484,9 +9547,10 @@
     try {
       const ml = await loadMapLibreOnce();
       const styleDef = buildMapStyle(mode);
+      const softGl = detectSoftwareWebGL();
 
       if (!mapInstance) {
-        mapInstance = new ml.Map({
+        const baseOpts = {
           container: mapDiv,
           style: styleDef,
           center: [121.0, 14.6],
@@ -9495,8 +9559,22 @@
           pitch: mode === 'cyber-warfare-3d' ? 18 : 16,
           bearing: 0,
           maxZoom: 19,
-          attributionControl: false
-        });
+          attributionControl: false,
+          antialias: !softGl,
+          fadeDuration: softGl ? 0 : 180,
+          maxTileCacheSize: softGl ? 20 : 64,
+          failIfMajorPerformanceCaveat: false
+        };
+        try {
+          mapInstance = new ml.Map(baseOpts);
+        } catch (_glErr) {
+          // Graceful software/VM WebGL retry with minimal safe attributes before ever falling back to 2D!
+          mapInstance = new ml.Map(Object.assign({}, baseOpts, {
+            antialias: false,
+            preserveDrawingBuffer: false,
+            failIfMajorPerformanceCaveat: false
+          }));
+        }
 
         mapInstance.on('style.load', () => {
           applyGlobeProjection();
@@ -9505,10 +9583,19 @@
           applyWebglOptics();
           syncGlobalTransportLayerVisibility();
           updateLowerThirdCoords();
-          drawSynchronizedOverlayFrame(performance.now());
+          drawSynchronizedOverlayFrame(performance.now(), true);
         });
-        // CRITICAL: Sync canvas overlay on EVERY MapLibre render frame -> ZERO zoom/pan drift!
-        mapInstance.on('render', () => drawSynchronizedOverlayFrame());
+        // If remote vector style (e.g. openfreemap over slow Tor) fails to load, gracefully keep Real 3D Globe with local vector base + Esri tiles!
+        mapInstance.on('error', (ev) => {
+          const msg = String(ev && ev.error && ev.error.message || '');
+          if (typeof styleDef === 'string' && /failed to fetch|networkerror|load|style|403|404|502|503/i.test(msg)) {
+            if (mapInstance && !mapInstance.isStyleLoaded()) {
+              try { mapInstance.setStyle(buildOfflineRadarMapStyle()); } catch (_e) { /* ignore */ }
+            }
+          }
+        });
+        // Synchronized canvas overlay on MapLibre render frames (deduplicated against rAF for crisp FPS!)
+        mapInstance.on('render', () => drawSynchronizedOverlayFrame(performance.now(), false));
         mapInstance.on('move', updateLowerThirdCoords);
         mapInstance.on('zoom', updateLowerThirdCoords);
         mapInstance.on('pitch', updateLowerThirdCoords);
@@ -9521,7 +9608,7 @@
           applyWebglOptics();
           syncGlobalTransportLayerVisibility();
           updateLowerThirdCoords();
-          drawSynchronizedOverlayFrame(performance.now());
+          drawSynchronizedOverlayFrame(performance.now(), true);
         });
         if (mode === 'cyber-warfare-3d' && mapInstance.getZoom() > 4.2) {
           mapInstance.easeTo({ zoom: 2.05, pitch: 18, bearing: 0, duration: 750 });
@@ -11945,9 +12032,11 @@
       renderIntelTabBody();
       renderSearchDrawerBody();
       renderNavDrawerBody();
-      if (isMobileViewport()) {
-        // Mobile Browser View: maximize map to full screen & keep all overlays minimal/collapsed by default!
+      if (isMobileViewport() || isCompactViewport()) {
+        // Mobile & CyberBrowser / Compact View: maximize 3D Earth to full unobstructed viewport!
+        // Live red cyber-attack arcs, satellites & targets remain LIVE on the globe; drawers open cleanly on 1 click!
         win.classList.add('is-maximized');
+        if (isCyberBrowserContext()) win.classList.add('is-cyberbrowser-full');
         const grid = document.getElementById('world-main-grid');
         const intelBtn = document.getElementById('world-intel-btn');
         if (grid) grid.classList.add('is-intel-hidden');
@@ -11955,12 +12044,23 @@
         openLeftDrawerExclusive('');
         toggleIncidentsDrawer(false);
         layerState.attacks = true;
+        layerState.network = true;
         syncLayerButtonsUi();
       } else if (!sharedIncomingState.active) {
+        win.classList.remove('is-cyberbrowser-full');
         activateCyberWarfareTrio();
       }
-      initOrSwitchMapMode(sharedIncomingState.active ? 'openfreemap-3d' : activeMapMode);
-      setTimeout(() => mapInstance && mapInstance.resize(), 150);
+      const targetMode = sharedIncomingState.active
+        ? 'openfreemap-3d'
+        : (activeMapMode === 'tactical-radar' || !activeMapMode ? 'satellite-3d' : activeMapMode);
+      initOrSwitchMapMode(targetMode);
+      setTimeout(() => {
+        if (mapInstance) {
+          mapInstance.resize();
+          applyGlobeProjection();
+        }
+        drawSynchronizedOverlayFrame(performance.now(), true);
+      }, 180);
       pollAllLiveFeeds().then(() => {
         if (!govMonitorState.data || !govMonitorState.data.portals?.length) {
           govMonitorState.data = buildStaticLiveSitesFallback();
@@ -11998,10 +12098,30 @@
     document.body.appendChild(rightDock);
     syncWorldEdgeLockUi();
 
+    let _worldResizeTimer = null;
+    global.addEventListener('resize', () => {
+      if (!worldWin || !worldWin.classList.contains('is-open')) return;
+      if (_worldResizeTimer) clearTimeout(_worldResizeTimer);
+      _worldResizeTimer = setTimeout(() => {
+        if (mapInstance && !offlineCanvasFallback) {
+          mapInstance.resize();
+          applyGlobeProjection();
+        }
+        drawSynchronizedOverlayFrame(performance.now(), true);
+      }, 100);
+    });
+
     global.addEventListener('fs:terminal-auth-changed', (ev) => {
       syncWorldEdgeLockUi();
       if (!(ev && ev.detail && ev.detail.unlocked) && worldWin && worldWin.classList.contains('is-open')) {
         toggleWorldWindow(false);
+      } else if (ev && ev.detail && ev.detail.unlocked) {
+        try {
+          const sp = new URLSearchParams(global.location.search || '');
+          if ((sp.get('world') === '1' || sp.get('cyberbrowser') === '1') && (!worldWin || !worldWin.classList.contains('is-open'))) {
+            toggleWorldWindow(true);
+          }
+        } catch (_e) { /* ignore */ }
       }
     });
 
@@ -12013,6 +12133,14 @@
   document.addEventListener('DOMContentLoaded', () => {
     mountEdgeDocks();
     parseAndActivateIncomingSharedLocation();
+    try {
+      const sp = new URLSearchParams(global.location.search || '');
+      if ((sp.get('world') === '1' || sp.get('cyberbrowser') === '1') && isWorldAdminUnlocked()) {
+        setTimeout(() => {
+          if (!worldWin || !worldWin.classList.contains('is-open')) toggleWorldWindow(true);
+        }, 220);
+      }
+    } catch (_e) { /* ignore */ }
   });
 
   global.FS_WORLD = Object.freeze({

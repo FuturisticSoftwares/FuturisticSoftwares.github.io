@@ -242,9 +242,9 @@ const DEFAULT_CYBERDECK_PAGE = {
     version: 'v2.3.0',
     codename: 'HoloNova Apex',
     sizeLabel: '3.63 GiB (3,897,638,912 bytes) • Hybrid BIOS + UEFI (amd64)',
-    sha256: '6af238f69bef9073377e51c694e7cdcdbe56b806d6bc661bb7e56c1c41414858',
+    sha256: 'c0800165c22c6f7b8e05764d70200bd763f6b1f55ed41767c3b501168a1b85a0',
     summary:
-      'Complete HoloNova Apex stable edition (zero manual updates needed on boot): CyberConky v3.5.0 (Zero-Fork 2.25ms pure-Python /proc engine with zero CPU spikes/freezing, [02] TERMINAL LOGS (LIVE) directly underneath [01] CYBER // ANONYMOUS SHIELD across 1C/2C/3C modes, exact [01]-[08] category order, high-contrast CPU/RAM bars, live CF-TUNNEL sync, BTOP/HTOP monitor, Live FPS/VRAM/WLAN/BT & 15s Crypto/60s Forex), CYBER // ANONYMOUS MODE v3.4.0 (Tor-first Residential & Public Proxy Bridge :1088, zero-false-positive WireGuard/CloudWARP/CF-Tunnel coexistence inside Fail-Closed Kill-Switch, live 3-hop Tor Circuit Guard->Middle->Exit logging & 5 Multi-ID Decoy Slots), CyberBrowser v2.7.0 (auto-synced spoofed UA/TZ & Proxy Bridge routing), 23 VPN/WireGuard/CloudWARP Hub v1.0.1 (official warp-cli + wgcf + cloudflared + OpenVPN), 60 FPS Offline Minecraft/Luanti, 16-Theme Engine v4.0, Built-In Steam & Local Ollama AI.',
+      'Complete HoloNova Apex stable edition (zero manual updates needed on boot): CyberBrowser v2.8.0 & GOD\'S EYE Real 3D Earth (VirtualBox/VM WebGL2 SwiftShader support, edge-to-edge full-viewport unobstructed 3D globe, 0ms local GeoJSON underlay beneath live Esri Satellite/Road tiles & adaptive frame pacing), CyberConky v3.5.0 (Zero-Fork 2.25ms /proc engine, [02] TERMINAL LOGS directly underneath [01] ANONYMOUS SHIELD across 1C/2C/3C modes, exact [01]-[08] order, crisp CPU/RAM bars, live CF-TUNNEL sync, BTOP/HTOP monitor & real-time Crypto/Forex), CYBER // ANONYMOUS MODE v3.4.0 (Tor-first Residential & Public Proxy Bridge :1088, zero-false-positive WireGuard/CloudWARP/CF-Tunnel coexistence & 5 Multi-ID Decoy Slots), 23 VPN/WireGuard/CloudWARP Hub v1.0.1, 60 FPS Offline Minecraft/Luanti, 16-Theme Engine v4.0, Built-In Steam & Local Ollama AI.',
     downloadUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest',
     downloadLabel: 'Download Latest ISO (v2.3.0)',
     verifyUrl: 'https://github.com/FuturisticSoftwares/CyberDeckOS',
@@ -305,11 +305,11 @@ const DEFAULT_CYBERDECK_PAGE = {
   versions: [
     {
       version: 'v2.3.0',
-      title: 'HoloNova Apex — CyberConky v3.5 Zero-Fork Blazing-Fast HUD & [01]-[08] Layout, Tor Circuits + Proxy Bridge v3.4, VPN/CloudWARP Hub & CyberBrowser v2.7',
+      title: 'HoloNova Apex — CyberBrowser v2.8 WebGL2 Real 3D Earth, CyberConky v3.5 Zero-Fork [01]-[08] HUD, Tor Circuits + Proxy Bridge v3.4 & VPN/CloudWARP Hub',
       status: 'LATEST • DOWNLOAD ACTIVE',
       isLatest: true,
       summary:
-        '100% pre-baked stable edition: CyberConky v3.5.0 (Zero-Fork 2.25ms /proc engine, [02] TERMINAL LOGS directly underneath [01] ANONYMOUS SHIELD, exact [01]-[08] numbering, crisp CPU/RAM bars, live CF-TUNNEL sync, BTOP/HTOP monitor & real-time Crypto/Forex), CYBER // ANONYMOUS MODE v3.4.0 (Tor-chained Residential & Public Proxy Bridge :1088, zero-false-positive WireGuard/CloudWARP/CF-Tunnel coexistence, 3-hop Tor Circuit logger & 5 Multi-ID Decoy Slots), CyberBrowser v2.7.0, 23 VPN/WireGuard/CloudWARP Hub v1.0.1, 60 FPS Offline Minecraft & Local Ollama AI.'
+        '100% pre-baked stable edition: CyberBrowser v2.8.0 & GOD\'S EYE Real 3D Earth (VirtualBox/VM WebGL2 SwiftShader fix, full-viewport unobstructed 3D globe, 0ms local GeoJSON underlay & smooth adaptive FPS), CyberConky v3.5.0 (Zero-Fork 2.25ms /proc engine, [02] TERMINAL LOGS below [01] ANONYMOUS SHIELD, exact [01]-[08] numbering & BTOP/HTOP), CYBER // ANONYMOUS MODE v3.4.0, 23 VPN/WireGuard/CloudWARP Hub v1.0.1, 60 FPS Offline Minecraft & Local Ollama AI.'
     },
     {
       version: 'v2.2.0',
