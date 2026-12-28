@@ -5,6 +5,25 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.14.0] — 2026-12-28 21:30:00 +08:00
+
+**Headline:** Larger Full-Detail Global Audience Geo-Map, Live Remote Visitor Bridge, Real-Time Orbital Network Counting, Zero-Overflow Layouts & CyberDeckOS v2.3.1 nf_tables 0-Leak Fix
+
+### Added & Upgraded
+- **Larger Interactive Global Audience Geo-Map & Accurate Real-IP Forensics (`backend/admin-ui/`, `backend/server.mjs` — Local-Only Studio):**
+  - Enlarged `GLOBAL AUDIENCE GEO-MAP (REAL INTERACTIVE LIVE VISITOR MAP)` to **`620px`** default height with **`Fit All`** auto-bounds and **`Expand Full Map`** (`Esc` to exit) full-viewport toggle.
+  - Added real visitor IP addresses directly to MapLibre node labels, interactive hover readout, quick-jump pills, a dedicated **`DETECTED VISITOR IPs`** live chip strip, and expanded node click popups showing all visitor IPs, Country/Region/City, GPS coordinates, ISP/ASN, Device/OS/Browser, Digital Fingerprint, Pages Visited, Source Host, `Filter Log by IP`, and 1-click `Ban IP`.
+  - Fixed legacy localhost record classification so `DEV SESSIONS` and `GLOBAL VISITORS` stats are 100% mathematically accurate (zero misclassified local hits).
+- **Live Remote Visitor Collector Bridge & Real-Time Orbital Network Monitor Counting (`assets/js/network-telemetry.js`, `assets/data/cms-published.js`, CSP across all public HTML/hosting configs):**
+  - Upgraded **`ORBITAL NETWORK MONITOR // REAL-TIME STATS`** to count every visitor on both `https://futuristicsoftwares.github.io/` and custom domains via a 3-tier engine: Same-Origin Node backend, configured HTTPS Remote Collector Bridge (Free 24/7 Cloudflare Worker or `cloudflared` quick tunnel), and instant zero-backend `https://ipwho.is/` live public IP + Country/City/ISP + persistent visit counting.
+  - Added triple-layer loopback admin isolation (`cf-connecting-ip`, `x-forwarded-for`, `x-real-ip`, `cf-ray` strictly rejected with `404` on admin paths) and whitelisted `https://*.workers.dev` and `https://*.trycloudflare.com` in `connect-src` CSP across all HTML pages and hosting configs.
+- **Global Zero-Overflow & Non-Overlapping Layout Fixes (`backend/admin-ui/admin.css`, `assets/css/universal-devices.css`):**
+  - Enforced `min-width: 0; max-width: 100%; overflow-wrap: anywhere;` across all Studio grids, panels, `cmd-copy-row` PowerShell command boxes, and public site containers — permanently eliminating horizontal blowout and overlapping `Copy` buttons on the Publish tab and all mobile/desktop screens.
+- **Synchronized CyberDeckOS `v2.3.1` Fixes (`FuturisticSoftwares/CyberDeckOS`):**
+  - Fixed `iptables v1.8.11 (nf_tables): Bad ctstate "DNAT"` in `CYBER // ANONYMOUS MODE v3.5.0`, added Chromium/Chrome/CyberBrowser QUIC/DoH/WebRTC anti-leak policy, verified direct browser exit IP, fixed auto-engaging Multi-Identity slots (`ID-01 CH`–`ID-05 US`), upgraded WireGuard `.conf` import/paste + 1-click free WG-WARP `.conf` generator (`cyberdeck-vpn v1.1.0`), and added Full Administrator / Passwordless Root Profile (`NOPASSWD` sudo, Polkit Admin, `cyberdeck-admin-run`, right-click "Run as Administrator (Root)", and `24 Root Admin Terminal`).
+
+---
+
 ## [13.13.0] — 2026-12-28 18:42:00 +08:00
 
 **Headline:** Separated Google AdSense Monetization Section & Designated Website Placement Zones (Display, Mid-Roll, In-Stream & Multiplex)
