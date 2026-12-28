@@ -2428,36 +2428,63 @@
 .world-counter-chip--green strong { color: #2ef2a4; }
 .world-counter-chip--amber strong { color: #ffb648; }
 
-/* Floating Camera, Optics, LAYERS & ANIM Vertical Rail (+, -, 3D, GLB, RST | STD, NVG, FLIR, CRT | LAYERS, ANIM:ON!) */
+/* Floating Minimal Horizontal Map Toolbar (Square Icon Controls + Horizontal View/Optics/Mode Controls) */
 .world-camera-rail {
   position: absolute;
-  top: 0.5rem;
-  right: 0.52rem;
+  top: auto;
+  bottom: 2.18rem;
+  right: 0.62rem;
   z-index: 25;
-  display: flex;
-  flex-direction: column;
-  gap: 0.18rem;
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.16rem;
+  max-width: calc(100% - 1.24rem);
+  padding: 0.2rem 0.26rem;
+  background: rgba(2, 9, 18, 0.84);
+  border: 1px solid rgba(56, 236, 255, 0.34);
+  border-radius: 5px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52);
 }
 
 .world-cam-divider {
-  height: 1px;
+  width: 1px;
+  height: 15px;
   background: rgba(56, 236, 255, 0.32);
-  margin: 0.12rem 0;
+  margin: 0 0.12rem;
+  flex-shrink: 0;
 }
 
 .world-cam-btn {
-  min-width: 44px;
-  height: 22px;
-  padding: 0 0.28rem;
-  background: rgba(2, 9, 18, 0.88);
-  border: 1px solid rgba(56, 236, 255, 0.36);
-  color: #38ecff;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 0.34rem;
+  background: rgba(4, 14, 28, 0.88);
+  border: 1px solid rgba(56, 236, 255, 0.34);
+  border-radius: 3px;
+  color: #7eeeff;
   font-family: var(--font-mono);
-  font-size: 0.55rem;
+  font-size: 0.54rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  line-height: 1;
   backdrop-filter: blur(8px);
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.world-cam-btn--sq {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 0.72rem;
 }
 
 .world-cam-btn--layers {
@@ -2477,9 +2504,9 @@
 }
 
 .world-cam-pair {
-  display: flex;
+  display: inline-flex;
+  flex-direction: row;
   align-items: center;
-  justify-content: flex-end;
   gap: 0.16rem;
 }
 
@@ -2493,6 +2520,12 @@
   background: rgba(16, 185, 129, 0.28);
   border-color: #2ef2a4;
   color: #ffffff;
+}
+
+/* Public Free Navigator & Visitor View: Always Full 100% Width Map Stage (Zero Empty Right Gap!) */
+.world-float-win.is-world-visitor-mode .world-grid,
+.world-float-win.is-public-nav-mode .world-grid {
+  grid-template-columns: 1fr !important;
 }
 
 /* Public Free Navigator Mode (Zero GOD'S EYE / Zero Cyber Warfare Clutter!) */
@@ -2527,10 +2560,18 @@
 }
 
 .world-float-win.is-public-nav-mode .world-cam-btn {
-  min-width: 34px;
-  height: 20px;
-  padding: 0 0.24rem;
-  font-size: 0.5rem;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 0.28rem;
+  font-size: 0.51rem;
+}
+
+.world-float-win.is-public-nav-mode .world-cam-btn--sq {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 0.68rem;
 }
 
 .world-float-win.is-public-nav-mode #world-space-bg {
@@ -2540,14 +2581,15 @@
 /* Compact Color-Coded Highway, Expressway, Provincial Road & Rail Legend in Public Free Navigator */
 .nav-road-rail-legend {
   position: absolute;
-  right: 0.52rem;
-  bottom: 2.15rem;
+  left: 0.62rem;
+  right: auto;
+  bottom: 2.18rem;
   z-index: 24;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.36rem;
-  max-width: calc(100% - 1.1rem);
+  max-width: min(560px, calc(100% - 1.24rem));
   padding: 0.24rem 0.5rem;
   border-radius: 6px;
   background: rgba(3, 10, 22, 0.88);
@@ -2763,19 +2805,20 @@
 }
 
 .world-cam-btn--crosshair {
-  color: #2ef2a4;
-  border-color: rgba(46, 242, 164, 0.56);
-  font-size: 0.72rem;
+  color: #ff4d6d;
+  border-color: rgba(255, 42, 75, 0.62);
+  font-size: 0.74rem;
 }
 
+.world-cam-btn--crosshair:hover,
 .world-cam-btn--crosshair.is-active {
-  background: rgba(46, 242, 164, 0.28);
-  border-color: #2ef2a4;
+  background: rgba(255, 42, 75, 0.26);
+  border-color: #ff2a4b;
   color: #ffffff;
-  box-shadow: 0 0 14px rgba(46, 242, 164, 0.48);
+  box-shadow: 0 0 12px rgba(255, 42, 75, 0.55);
 }
 
-/* Precision Center Map Crosshair (Grab/Uber/Google Pin-Drop Target Reticle!) */
+/* Precision Animated Thin Red Tactical Map Crosshair (Live Share / Pick-Up / Drop-Off Target Reticle) */
 .nav-center-crosshair {
   position: absolute;
   top: 50%;
@@ -2785,9 +2828,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.32rem;
+  gap: 0.28rem;
   pointer-events: none;
-  --ch-accent: #38ecff;
+  --ch-accent: #ff2a4b;
 }
 
 .nav-center-crosshair[hidden] {
@@ -2795,82 +2838,177 @@
 }
 
 .nav-center-crosshair.is-mode-pickup {
-  --ch-accent: #2ef2a4;
+  --ch-accent: #ff2a4b;
 }
 
 .nav-center-crosshair.is-mode-dropoff {
-  --ch-accent: #ff5a6e;
+  --ch-accent: #ff1e42;
 }
 
 .nav-crosshair-lbl {
-  padding: 0.18rem 0.48rem;
-  border-radius: 5px;
-  background: rgba(3, 10, 22, 0.92);
-  border: 1px solid var(--ch-accent);
-  color: var(--ch-accent);
+  padding: 0.14rem 0.44rem;
+  border-radius: 3px;
+  background: rgba(14, 3, 7, 0.9);
+  border: 1px solid rgba(255, 42, 75, 0.75);
+  color: #ff7a90;
   font-family: var(--font-mono);
-  font-size: 0.54rem;
+  font-size: 0.5rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   white-space: nowrap;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
 }
 
 .nav-crosshair-reticle {
   position: relative;
-  width: 54px;
-  height: 54px;
+  width: 64px;
+  height: 64px;
   display: grid;
   place-items: center;
 }
 
+.nav-crosshair-reticle::before {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 42, 75, 0.55);
+  box-shadow: 0 0 10px rgba(255, 42, 75, 0.45);
+  animation: navRedCrossPing 1.9s ease-out infinite;
+}
+
 .nav-ch-ring {
   position: absolute;
-  inset: 4px;
+  inset: 10px;
   border-radius: 50%;
-  border: 1.8px solid var(--ch-accent);
-  box-shadow: 0 0 18px var(--ch-accent), inset 0 0 12px rgba(0, 0, 0, 0.5);
-  animation: navCrosshairPulse 1.6s ease-in-out infinite;
+  border: 1px dashed rgba(255, 42, 75, 0.85);
+  box-shadow: 0 0 10px rgba(255, 42, 75, 0.38);
+  animation: navRedCrossSpin 7.5s linear infinite;
 }
 
 .nav-ch-h {
   position: absolute;
   left: 0;
   right: 0;
-  height: 1.5px;
-  background: linear-gradient(90deg, var(--ch-accent) 0%, var(--ch-accent) 34%, transparent 34%, transparent 66%, var(--ch-accent) 66%, var(--ch-accent) 100%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 42, 75, 0.15) 0%,
+    #ff2a4b 18%,
+    #ff2a4b 41%,
+    transparent 41%,
+    transparent 59%,
+    #ff2a4b 59%,
+    #ff2a4b 82%,
+    rgba(255, 42, 75, 0.15) 100%
+  );
+  box-shadow: 0 0 6px rgba(255, 42, 75, 0.9);
+  animation: navRedCrossBreath 1.5s ease-in-out infinite;
 }
 
 .nav-ch-v {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 1.5px;
-  background: linear-gradient(180deg, var(--ch-accent) 0%, var(--ch-accent) 34%, transparent 34%, transparent 66%, var(--ch-accent) 66%, var(--ch-accent) 100%);
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 42, 75, 0.15) 0%,
+    #ff2a4b 18%,
+    #ff2a4b 41%,
+    transparent 41%,
+    transparent 59%,
+    #ff2a4b 59%,
+    #ff2a4b 82%,
+    rgba(255, 42, 75, 0.15) 100%
+  );
+  box-shadow: 0 0 6px rgba(255, 42, 75, 0.9);
+  animation: navRedCrossBreath 1.5s ease-in-out infinite;
 }
 
 .nav-ch-dot {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 1.5px solid var(--ch-accent);
-  box-shadow: 0 0 10px var(--ch-accent);
+  background: #ff2a4b;
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 8px #ff2a4b, 0 0 14px rgba(255, 42, 75, 0.9);
+  animation: navRedDotPulse 1.2s ease-in-out infinite;
 }
 
-@keyframes navCrosshairPulse {
-  0%, 100% { transform: scale(1); opacity: 0.95; }
-  50% { transform: scale(1.12); opacity: 0.58; }
+@keyframes navRedCrossSpin {
+  0% { transform: rotate(0deg) scale(1); opacity: 0.85; }
+  50% { transform: rotate(180deg) scale(1.06); opacity: 0.55; }
+  100% { transform: rotate(360deg) scale(1); opacity: 0.85; }
+}
+
+@keyframes navRedCrossPing {
+  0% { transform: scale(0.75); opacity: 0.85; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+@keyframes navRedCrossBreath {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 42, 75, 0.95)); }
+  50% { opacity: 0.62; filter: drop-shadow(0 0 2px rgba(255, 42, 75, 0.5)); }
+}
+
+@keyframes navRedDotPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.38); }
+}
+
+/* Isolated Single-Target Forensic Attack Trace HUD Pill Bar */
+.world-focus-trace-bar {
+  position: absolute;
+  top: 2.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 27;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34rem;
+  max-width: calc(100% - 1.4rem);
+  padding: 0.24rem 0.52rem;
+  background: rgba(18, 4, 9, 0.92);
+  border: 1px solid rgba(255, 42, 75, 0.82);
+  border-radius: 4px;
+  box-shadow: 0 8px 26px rgba(255, 42, 75, 0.24), 0 4px 18px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  color: #ffd0d8;
+}
+
+.world-focus-trace-bar[hidden] {
+  display: none !important;
+}
+
+.world-focus-trace-bar__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff2a4b;
+  box-shadow: 0 0 10px #ff2a4b;
+  animation: navRedDotPulse 1s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.world-focus-trace-bar__txt {
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.03em;
 }
 
 .nav-crosshair-coords {
-  padding: 0.14rem 0.42rem;
-  border-radius: 4px;
-  background: rgba(3, 10, 22, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  padding: 0.12rem 0.4rem;
+  border-radius: 3px;
+  background: rgba(14, 3, 7, 0.88);
+  border: 1px solid rgba(255, 42, 75, 0.42);
+  color: #ffe3e8;
   font-family: var(--font-mono);
-  font-size: 0.52rem;
+  font-size: 0.5rem;
   white-space: nowrap;
 }
 
@@ -3765,18 +3903,27 @@
   .world-live-clock { display: none !important; }
   .world-camera-rail {
     right: 0.24rem !important;
-    top: 0.32rem !important;
-    gap: 0.14rem !important;
-    padding: 0.14rem !important;
-    background: rgba(3, 10, 20, 0.58) !important;
-    border-radius: 6px !important;
+    left: 0.24rem !important;
+    top: auto !important;
+    bottom: 1.85rem !important;
+    justify-content: center !important;
+    gap: 0.12rem !important;
+    padding: 0.16rem 0.2rem !important;
+    background: rgba(3, 10, 20, 0.86) !important;
+    border-radius: 5px !important;
   }
   .world-cam-btn {
-    min-width: 30px !important;
+    min-width: 24px !important;
     width: auto !important;
     height: 21px !important;
     padding: 0 0.22rem !important;
     font-size: 0.48rem !important;
+  }
+  .world-cam-btn--sq {
+    width: 21px !important;
+    min-width: 21px !important;
+    padding: 0 !important;
+    font-size: 0.64rem !important;
   }
   .world-cam-pair {
     gap: 0.12rem !important;
