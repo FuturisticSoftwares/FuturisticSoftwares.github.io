@@ -18,6 +18,7 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 - **Categorized Clean Brand Ads Manager (Local-Only FS-VAULT Studio CMS):**
   - Removed all AI/emoji icons (`✨`, `🙈`, etc.) from Brand Ads buttons and headings in favor of crisp professional text controls (`Auto-Detect`, `Change Banner`, `Change Logo`, `Sync Link`, `Edit`, `Hide`/`Show`, `Report`, `Delete`).
   - Separated all campaigns into distinct visual category sections: **`PARTNER // OFFICIAL REFERRAL`**, **`SQUARE ADS // ADSENSE DISPLAY TILES (260×260)`**, **`BRAND SPOTLIGHT CAROUSEL // ADHERE`**, **`SPONSOR ADS // SPOTLIGHT CARDS`**, and **`ADHERE // BRAND PARTNER & SPONSOR SLOTS`**.
+  - Moved the Brand Ad Creator / Editor into a right-side **Slide-Over Window Panel Drawer** with live visual preview, `Auto-Detect`, Logo/Banner uploads, countdown & visibility controls, sticky header/footer, backdrop/`Esc` close, and `0px` scroll-position preservation (never jumps back to the top of the page when editing).
 
 ---
 

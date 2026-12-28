@@ -59,7 +59,7 @@ foreach ($file in $ScanTargets) {
   $content = Get-Content -Path $file.FullName -Raw -ErrorAction SilentlyContinue
   if (-not $content) { continue }
   foreach ($pat in $SecretPatterns) {
-    if ($content -match $pat.Regex) {
+    if ($content -cmatch $pat.Regex) {
       Write-Host "[FAIL] Potential $($pat.Name) found in $($file.FullName)" -ForegroundColor Red
       $Failures++
     }
