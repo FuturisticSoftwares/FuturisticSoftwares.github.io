@@ -7162,6 +7162,16 @@
   function maybeLoadMonetization(consentLevel) {
     if (!CFG || !CFG.monetization || !CFG.monetization.adsenseEnabled) return;
     if (consentLevel !== 'all') return;
+    const pubId = String(CFG.monetization.adsensePublisherId || '').trim();
+    const isRealPub = /^ca-pub-\d{16}$/.test(pubId) && pubId !== 'ca-pub-0000000000000000';
+    if (isRealPub && !document.getElementById('fs-adsense-loader')) {
+      const s = document.createElement('script');
+      s.id = 'fs-adsense-loader';
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(pubId)}`;
+      document.head.appendChild(s);
+    }
     document.querySelectorAll('.fs-monetization-slot').forEach((slot) => {
       slot.classList.add('is-active');
     });

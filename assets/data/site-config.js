@@ -62,6 +62,8 @@
     trustedExternalOrigins: [
       'https://github.com',
       'https://futuristicsoftwares.github.io',
+      'https://futuristicsoftwares.dev',
+      'https://www.futuristicsoftwares.dev',
       'https://chromewebstore.google.com',
       'https://gumroad.com',
       'https://payhip.com',

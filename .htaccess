@@ -1,7 +1,7 @@
 ﻿# ==============================================================================
 # FuturisticSoftwares — Apache Production Hardening & Performance (.htaccess)
 # Owner: Cabin Castle | Developer: Team White Hat x PinoyUnknown
-# Active automatically when deployed to Apache / cPanel / Shared Web Hosting.
+# Ready for futuristicsoftwares.dev & any Apache / cPanel / Shared Web Hosting.
 # ==============================================================================
 
 # 1. Disable directory listing & server signature exposure
@@ -20,9 +20,6 @@ ServerSignature Off
   RewriteRule ^\.well-known/ - [L]
   RewriteRule (^|/)\. - [F,L]
 
-  # Block direct web access to backend, vaults, backups, scripts, and internal docs if ever uploaded
-  RewriteRule ^(backend|backups|scripts|WEB-DOMAIN-HOSTING-PACKAGE)/ - [F,L]
-
   # Block dangerous HTTP methods (only allow GET, HEAD, OPTIONS)
   RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|OPTIONS)$ [NC]
   RewriteRule .* - [F,L]
@@ -35,29 +32,28 @@ ServerSignature Off
   </IfModule>
 </FilesMatch>
 
-# Explicitly allow public manifest.webmanifest & ads.txt & robots.txt & sitemap.xml
-<FilesMatch "^(robots\.txt|sitemap\.xml|ads\.txt|manifest\.webmanifest)$">
+# Explicitly allow public SEO, monetization & verified static CMS/OSINT data payloads
+<FilesMatch "^(robots\.txt|sitemap\.xml|ads\.txt|manifest\.webmanifest|cms-encrypted\.json|live-cyber-snapshot\.json|world-countries-50m\.geojson)$">
   <IfModule mod_authz_core.c>
     Require all granted
   </IfModule>
 </FilesMatch>
 
-# 4. Defense-in-Depth HTTP Security Headers
+# 4. Defense-in-Depth HTTP Security Headers (Domain Hosting & Monetization Ready)
 <IfModule mod_headers.c>
   Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
   Header always set X-Frame-Options "DENY"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), browsing-topics=()"
+  Header always set Permissions-Policy "accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(self), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), browsing-topics=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Cross-Origin-Resource-Policy "same-origin"
   Header always set X-Permitted-Cross-Domain-Policies "none"
   Header always unset X-Powered-By
   Header always unset Server
 
-  # Strict Content Security Policy (zero inline scripts, zero eval, zero framing)
-  # NOTE: When enabling Google AdSense, see docs/MONETIZATION-ADSENSE-GUIDE.md for the AdSense allowlist policy.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self'; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests"
+  # Strict Content Security Policy (Live OSINT 3D Earth + Google AdSense Monetization Ready)
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com; worker-src 'self' blob:; child-src 'self' blob: https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://fundingchoicesmessages.google.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net; media-src 'self' blob:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://api.llama.fi https://feodotracker.abuse.ch https://overpass-api.de https://ipwho.is https://en.wikipedia.org https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests"
 </IfModule>
 
 # 5. Custom Error Document
@@ -65,7 +61,7 @@ ErrorDocument 404 /404.html
 
 # 6. Compression & Fast Caching for Year-3000 Speed
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/xml image/svg+xml
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml
 </IfModule>
 
 <IfModule mod_expires.c>

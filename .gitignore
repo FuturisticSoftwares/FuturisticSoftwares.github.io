@@ -53,10 +53,12 @@ accounts.*
 passwords.*
 users-export.*
 
-# --- Backend Admin Security Vault & Private CMS Drafts Database ---
-# NEVER commit admin hashes, TOTP secrets, audit logs, local admin guides, or private drafts!
+# --- Backend Admin Security Vault, Local-Only Admin Portal & Private CMS Database ---
+# STRICT ZERO ADMIN EXPOSURE: Keep ALL of backend/ strictly on your local developer machine!
+# Public websites (futuristicsoftwares.github.io & futuristicsoftwares.dev) NEVER host backend/ or /fs-command-vault!
 backend/.vault/
 backend/data/
+backend/
 HOW-TO-UPDATE-AND-PUBLISH-CMS.md
 
 # --- Private Local Guides, Manuals & Internal Documentation (NEVER PUSH TO GITHUB!) ---

@@ -405,6 +405,30 @@
     };
   }
 
+  function computeClientSignalHash() {
+    try {
+      const traits = [
+        navigator.userAgent || '',
+        navigator.language || '',
+        navigator.platform || '',
+        `${global.screen ? global.screen.width : 0}x${global.screen ? global.screen.height : 0}x${global.screen ? global.screen.colorDepth : 0}`,
+        String(global.devicePixelRatio || 1),
+        String(navigator.hardwareConcurrency || 0),
+        String(navigator.deviceMemory || 0),
+        String(navigator.maxTouchPoints || 0),
+        (Intl && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : '') || ''
+      ].join('|');
+      let h = 2166136261;
+      for (let i = 0; i < traits.length; i += 1) {
+        h ^= traits.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return `FP-${(h >>> 0).toString(16).toUpperCase().padStart(8, '0')}`;
+    } catch (_e) {
+      return 'FP-00000000';
+    }
+  }
+
   async function loadLiveTelemetry() {
     const isBackendHost =
       global.location &&
@@ -417,8 +441,23 @@
     }
 
     try {
-      const pageParam = encodeURIComponent(global.location.pathname || '/');
-      const resp = await fetch(`/api/public/telemetry?page=${pageParam}`, { credentials: 'same-origin', cache: 'no-store' });
+      const params = new URLSearchParams();
+      params.set('page', global.location.pathname || '/');
+      if (document.referrer) params.set('ref', String(document.referrer).slice(0, 180));
+      if (global.screen) params.set('scr', `${global.screen.width}x${global.screen.height}x${global.screen.colorDepth}@${global.devicePixelRatio || 1}`);
+      params.set('vp', `${global.innerWidth || 0}x${global.innerHeight || 0}`);
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (tz) params.set('tz', String(tz).slice(0, 64));
+      } catch (_tzErr) { /* optional */ }
+      if (navigator.language) params.set('lang', String(navigator.language).slice(0, 24));
+      if (navigator.hardwareConcurrency) params.set('cores', String(navigator.hardwareConcurrency));
+      if (navigator.deviceMemory) params.set('mem', String(navigator.deviceMemory));
+      if (typeof navigator.maxTouchPoints === 'number') params.set('touch', String(navigator.maxTouchPoints));
+      if (navigator.platform) params.set('plat', String(navigator.platform).slice(0, 48));
+      params.set('fp', computeClientSignalHash());
+
+      const resp = await fetch(`/api/public/telemetry?${params.toString()}`, { credentials: 'same-origin', cache: 'no-store' });
       if (!resp.ok) throw new Error('fallback');
       applyTelemetryData(await resp.json());
     } catch (_e) {

@@ -1,6 +1,3 @@
 # FuturisticSoftwares — Authorized Digital Sellers (ads.txt)
-# Once approved for Google AdSense, uncomment the line below and replace
-# pub-0000000000000000 with your real Google AdSense Publisher ID.
-# See docs/MONETIZATION-ADSENSE-GUIDE.md for complete activation steps.
-#
+# Primary Domain: futuristicsoftwares.github.io (Monetization & futuristicsoftwares.dev Ready)
 # google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

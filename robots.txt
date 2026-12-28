@@ -9,14 +9,7 @@ Allow: /
 
 User-agent: *
 Allow: /
-Disallow: /backend/
-Disallow: /fs-command-vault
 Disallow: /api/
-Disallow: /backups/
-Disallow: /WEB-DOMAIN-HOSTING-PACKAGE/
-Disallow: /scripts/
-Disallow: /docs/
-Disallow: /.github/
 Disallow: /.git/
 
 Sitemap: https://futuristicsoftwares.github.io/sitemap.xml
