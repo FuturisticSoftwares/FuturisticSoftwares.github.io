@@ -541,12 +541,22 @@
     return wrap;
   }
 
-  let rightRailTimer = null;
+  let rightRailDockPoll = null;
+
+  function getPartnerAdCategory(ad) {
+    if (!ad) return { key: 'sponsor-card', label: 'SPONSOR AD' };
+    if (ad.isHouseSlot) return { key: 'house', label: 'ADHERE // OPEN SLOT' };
+    const fmt = String(ad.placementSize || 'auto').toLowerCase();
+    if (fmt === 'square') return { key: 'square', label: 'SQUARE AD // ADSENSE' };
+    if (fmt === 'carousel') return { key: 'carousel', label: 'BRAND SPOTLIGHT CAROUSEL' };
+    if (fmt === 'leaderboard') return { key: 'official-referral', label: 'PARTNER // OFFICIAL REFERRAL' };
+    return { key: 'sponsor-card', label: 'SPONSOR AD // CARD' };
+  }
 
   function cleanupRightAdRail() {
-    if (rightRailTimer) {
-      clearInterval(rightRailTimer);
-      rightRailTimer = null;
+    if (rightRailDockPoll) {
+      clearInterval(rightRailDockPoll);
+      rightRailDockPoll = null;
     }
     const existing = document.getElementById('fs-ad-right-rail');
     if (existing) {
@@ -557,22 +567,24 @@
       });
       existing.remove();
     }
-    const existingPill = document.getElementById('fs-ad-rail-restore');
-    if (existingPill) existingPill.remove();
-    document.body.classList.remove('fs-has-ad-rail', 'fs-ad-rail-collapsed');
+    const existingScrim = document.getElementById('fs-ad-drawer-scrim');
+    if (existingScrim) existingScrim.remove();
+    const existingTab = document.getElementById('edge-tab-partner-ads');
+    if (existingTab) existingTab.remove();
+    document.body.classList.remove('fs-has-ad-rail', 'fs-ad-rail-collapsed', 'fs-ad-drawer-open');
   }
 
-  function buildRightRailCard(ad, idxInRail) {
+  function buildFullVisibilityDrawerCard(ad) {
     const accent = ['cyan', 'emerald', 'amber', 'magenta'].includes(ad.accent) ? ad.accent : 'cyan';
     const dest = safeDestUrl(ad.destinationUrl);
     const thumb = safeUrl(ad.bannerUrl) || safeUrl(ad.logoUrl);
     const logo = safeUrl(ad.logoUrl);
-    const isSquareRail = ad.placementSize === 'square' || (idxInRail % 2 === 0);
+    const cat = getPartnerAdCategory(ad);
     const card = el('article', {
-      className: `fs-ad-rail__card${isSquareRail ? ' fs-ad-rail__card--square' : ' fs-ad-rail__card--compact'} fs-ad-accent--${accent}`
+      className: `fs-ad-drawer__card fs-ad-accent--${accent}`
     }, [
-      el('div', { className: 'fs-ad-rail__card-top' }, [
-        el('span', { className: 'fs-ad-rail__adsense-badge', text: `AD • ${ad.tier || 'PARTNER'}` }),
+      el('div', { className: 'fs-ad-drawer__card-head' }, [
+        el('span', { className: 'fs-ad-drawer__cat-tag', text: cat.label }),
         buildReferralPill(ad)
       ]),
       thumb
@@ -580,169 +592,175 @@
             href: dest,
             target: '_blank',
             rel: 'noopener noreferrer sponsored',
-            className: 'fs-ad-rail__media',
-            onClick: () => sendAdTelemetry(ad.id, 'click', 'right-rail', 0)
+            className: 'fs-ad-drawer__media',
+            onClick: () => sendAdTelemetry(ad.id, 'click', 'partner-drawer', 0)
           }, [
             el('img', { src: thumb, alt: `${ad.brandName} — ${ad.headline}`, loading: 'lazy', decoding: 'async' })
           ])
         : null,
-      el('div', { className: 'fs-ad-rail__body' }, [
-        el('div', { className: 'fs-ad-rail__brand-row' }, [
-          logo ? el('img', { src: logo, alt: `${ad.brandName} logo`, className: 'fs-ad-rail__logo', width: '16', height: '16', loading: 'lazy' }) : null,
-          el('span', { className: 'fs-ad-rail__brand', text: ad.brandName }),
+      el('div', { className: 'fs-ad-drawer__body' }, [
+        el('div', { className: 'fs-ad-drawer__brand-row' }, [
+          logo ? el('img', { src: logo, alt: `${ad.brandName} logo`, className: 'fs-ad-drawer__logo', width: '18', height: '18', loading: 'lazy' }) : null,
+          el('strong', { className: 'fs-ad-drawer__brand', text: ad.brandName }),
+          el('span', { className: 'fs-ad__tier', text: ad.tier || 'Partner' }),
           buildCountdownBadge(ad)
         ]),
-        el('h4', { className: 'fs-ad-rail__title', text: ad.headline }),
-        ad.description ? el('p', { className: 'fs-ad-rail__desc', text: ad.description }) : null,
-        el('div', { className: 'fs-ad-rail__foot' }, [
-          el('a', {
-            href: dest,
-            target: '_blank',
-            rel: 'noopener noreferrer sponsored',
-            className: 'fs-ad-rail__cta',
-            text: ad.ctaLabel || 'Claim Offer ↗',
-            onClick: () => sendAdTelemetry(ad.id, 'click', 'right-rail', 0)
-          })
-        ])
+        el('h4', { className: 'fs-ad-drawer__title', text: ad.headline }),
+        ad.description ? el('p', { className: 'fs-ad-drawer__desc', text: ad.description }) : null,
+        el('a', {
+          href: dest,
+          target: '_blank',
+          rel: 'noopener noreferrer sponsored',
+          className: 'fs-ad-drawer__cta',
+          text: ad.ctaLabel || 'Claim Partner Offer ↗',
+          onClick: () => sendAdTelemetry(ad.id, 'click', 'partner-drawer', 0)
+        })
       ])
     ]);
-    observeAdElement(card, ad.id, 'right-rail');
+    observeAdElement(card, ad.id, 'partner-drawer');
     return card;
   }
 
   function mountRightPanelAdColumn(cfg) {
     cleanupRightAdRail();
     if (!cfg || !cfg.enabled || !cfg.campaigns.length) return;
-    const realAds = cfg.campaigns.filter((c) => !c.isHouseSlot);
-    const railPool = realAds.length ? realAds : cfg.campaigns.slice();
-    if (!railPool.length) return;
+    const allPool = cfg.campaigns.slice();
+    const realCount = allPool.filter((c) => !c.isHouseSlot).length || allPool.length;
+    let activeCat = 'all';
+    let isOpen = false;
 
-    const perPage = 2;
-    let pageIdx = 0;
-    let showAll = false;
-    let paused = false;
-    let collapsed = global.innerWidth < 1280;
-    try {
-      const saved = global.sessionStorage.getItem('fs_ad_rail_collapsed_v1');
-      if (saved === '1') collapsed = true;
-      else if (saved === '0') collapsed = false;
-    } catch (_e) { /* ignore */ }
+    const filterBar = el('div', { className: 'fs-ad-drawer__filters', role: 'tablist', 'aria-label': 'Filter partner advertisements by category' });
+    const listWrap = el('div', { className: 'fs-ad-drawer__list' });
+    const countBadge = el('span', { className: 'fs-ad-drawer__count', text: `${realCount} LIVE` });
 
-    const totalPages = Math.max(1, Math.ceil(railPool.length / perPage));
-    const listWrap = el('div', { className: 'fs-ad-rail__list' });
-    const pageLabel = el('span', { className: 'fs-ad-rail__count' });
-    const allToggleBtn = el('button', {
-      type: 'button',
-      className: 'fs-ad-rail__all-btn',
-      text: `Expand All ${railPool.length} Offers ▾`
-    });
+    const FILTER_TABS = [
+      { key: 'all', label: `All (${allPool.length})` },
+      { key: 'official-referral', label: 'Referral' },
+      { key: 'square', label: 'Square Ads' },
+      { key: 'carousel', label: 'Carousel' },
+      { key: 'sponsor-card', label: 'Cards' },
+      { key: 'house', label: 'AdHere' }
+    ];
 
-    const renderPage = () => {
-      listWrap.textContent = '';
-      const slice = showAll
-        ? railPool
-        : railPool.slice(pageIdx * perPage, pageIdx * perPage + perPage);
-      slice.forEach((ad, i) => listWrap.appendChild(buildRightRailCard(ad, i)));
-      pageLabel.textContent = showAll
-        ? `ALL ${railPool.length} LIVE`
-        : `${pageIdx + 1}/${totalPages} • ${railPool.length} DEALS`;
-      allToggleBtn.textContent = showAll
-        ? 'Compact View (2) ▴'
-        : `Expand All ${railPool.length} Offers ▾`;
-      rail.classList.toggle('is-expanded-all', showAll);
-    };
-
-    allToggleBtn.addEventListener('click', () => {
-      showAll = !showAll;
-      renderPage();
-    });
-
-    const restoreBtn = el('button', {
-      id: 'fs-ad-rail-restore',
-      type: 'button',
-      className: 'fs-ad-rail-restore',
-      'aria-label': `Expand Partner Advertisements Column (${railPool.length} deals)`,
-      text: `◀ PARTNER ADS (${railPool.length})`,
-      onClick: () => {
-        collapsed = false;
-        try { global.sessionStorage.setItem('fs_ad_rail_collapsed_v1', '0'); } catch (_e) { /* ignore */ }
-        applyCollapsedState();
-      }
-    });
-
-    const rail = el('aside', {
-      id: 'fs-ad-right-rail',
-      className: 'fs-ad-right-rail',
-      'aria-label': 'Partner Advertisements & Referral Offers Column'
-    }, [
-      el('div', { className: 'fs-ad-rail__head' }, [
-        el('div', { className: 'fs-ad-rail__head-left' }, [
-          el('span', { className: 'fs-ad-rail__kicker', text: 'SPONSORED • ADHERE' }),
-          pageLabel
-        ]),
-        el('div', { className: 'fs-ad-rail__controls' }, [
-          totalPages > 1
-            ? el('button', {
-                type: 'button',
-                className: 'fs-ad-rail__btn',
-                title: 'Previous offers',
-                'aria-label': 'Previous partner offers',
-                text: '‹',
-                onClick: () => { showAll = false; pageIdx = (pageIdx - 1 + totalPages) % totalPages; renderPage(); }
-              })
-            : null,
-          totalPages > 1
-            ? el('button', {
-                type: 'button',
-                className: 'fs-ad-rail__btn',
-                title: 'Next offers',
-                'aria-label': 'Next partner offers',
-                text: '›',
-                onClick: () => { showAll = false; pageIdx = (pageIdx + 1) % totalPages; renderPage(); }
-              })
-            : null,
+    const renderDrawerItems = () => {
+      filterBar.textContent = '';
+      FILTER_TABS.forEach((ft) => {
+        const matchCnt = ft.key === 'all'
+          ? allPool.length
+          : allPool.filter((ad) => getPartnerAdCategory(ad).key === ft.key).length;
+        if (ft.key !== 'all' && matchCnt === 0) return;
+        filterBar.appendChild(
           el('button', {
             type: 'button',
-            className: 'fs-ad-rail__btn fs-ad-rail__btn--collapse',
-            title: 'Collapse partner ads panel',
-            'aria-label': 'Collapse partner ads panel',
-            text: 'Hide ›',
+            role: 'tab',
+            'aria-selected': String(activeCat === ft.key),
+            className: `fs-ad-drawer__chip${activeCat === ft.key ? ' is-active' : ''}`,
+            text: ft.key === 'all' ? `All (${matchCnt})` : `${ft.label} (${matchCnt})`,
             onClick: () => {
-              collapsed = true;
-              try { global.sessionStorage.setItem('fs_ad_rail_collapsed_v1', '1'); } catch (_e) { /* ignore */ }
-              applyCollapsedState();
+              activeCat = ft.key;
+              renderDrawerItems();
             }
           })
-        ])
-      ]),
-      listWrap,
-      railPool.length > perPage
-        ? el('div', { className: 'fs-ad-rail__footer' }, [allToggleBtn])
-        : null
-    ]);
+        );
+      });
 
-    const applyCollapsedState = () => {
-      rail.hidden = collapsed;
-      restoreBtn.hidden = !collapsed;
-      document.body.classList.toggle('fs-has-ad-rail', !collapsed);
-      document.body.classList.toggle('fs-ad-rail-collapsed', collapsed);
+      listWrap.textContent = '';
+      const visibleItems = activeCat === 'all'
+        ? allPool
+        : allPool.filter((ad) => getPartnerAdCategory(ad).key === activeCat);
+      countBadge.textContent = `${visibleItems.length} SHOWN • ${realCount} DEALS`;
+      visibleItems.forEach((ad) => listWrap.appendChild(buildFullVisibilityDrawerCard(ad)));
     };
 
-    rail.addEventListener('mouseenter', () => { paused = true; });
-    rail.addEventListener('mouseleave', () => { paused = false; });
+    const scrim = el('div', {
+      id: 'fs-ad-drawer-scrim',
+      className: 'fs-ad-drawer-scrim',
+      hidden: true,
+      onClick: () => setDrawerOpen(false)
+    });
 
-    document.body.appendChild(rail);
-    document.body.appendChild(restoreBtn);
-    renderPage();
-    applyCollapsedState();
+    const drawer = el('aside', {
+      id: 'fs-ad-right-rail',
+      className: 'fs-ad-right-drawer',
+      'aria-label': 'Partner Advertisements & Referral Offers Drawer',
+      hidden: true
+    }, [
+      el('div', { className: 'fs-ad-drawer__head' }, [
+        el('div', { className: 'fs-ad-drawer__head-left' }, [
+          el('span', { className: 'fs-ad-drawer__kicker', text: 'PARTNER ADS // SPONSORED OFFERS' }),
+          countBadge
+        ]),
+        el('button', {
+          type: 'button',
+          className: 'fs-ad-drawer__close',
+          'aria-label': 'Close Partner Advertisements Drawer',
+          text: 'Close ×',
+          onClick: () => setDrawerOpen(false)
+        })
+      ]),
+      filterBar,
+      listWrap
+    ]);
 
-    if (totalPages > 1) {
-      rightRailTimer = setInterval(() => {
-        if (!paused && !collapsed && !showAll && document.visibilityState === 'visible') {
-          pageIdx = (pageIdx + 1) % totalPages;
-          renderPage();
+    const edgeTab = el('button', {
+      id: 'edge-tab-partner-ads',
+      type: 'button',
+      className: 'hud-edge-tab hud-edge-tab--ads',
+      'aria-expanded': 'false',
+      'aria-controls': 'fs-ad-right-rail',
+      title: `PARTNER ADS (${realCount}) — View all verified partner & referral offers`,
+      onClick: () => setDrawerOpen(!isOpen)
+    }, [
+      el('span', { className: 'hud-edge-tab__full', text: `PARTNER ADS (${realCount})` }),
+      el('span', { className: 'hud-edge-tab__short', text: `ADS (${realCount})` })
+    ]);
+
+    function setDrawerOpen(nextState) {
+      isOpen = Boolean(nextState);
+      drawer.hidden = !isOpen;
+      drawer.classList.toggle('is-open', isOpen);
+      scrim.hidden = !isOpen;
+      edgeTab.classList.toggle('is-active', isOpen);
+      edgeTab.setAttribute('aria-expanded', String(isOpen));
+      document.body.classList.toggle('fs-ad-drawer-open', isOpen);
+      if (isOpen) renderDrawerItems();
+    }
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && isOpen) setDrawerOpen(false);
+    });
+
+    document.body.appendChild(scrim);
+    document.body.appendChild(drawer);
+    renderDrawerItems();
+
+    // Attach PARTNER ADS (10) directly inside #hud-right-edge-dock right after DEFENSE!
+    const attachTabToRightDock = () => {
+      const rightDock = document.getElementById('hud-right-edge-dock') || document.querySelector('.hud-edge-dock--right');
+      if (!rightDock) return false;
+      if (edgeTab.parentElement === rightDock) return true;
+      const defenseBtn = rightDock.querySelector('.hud-edge-tab--defense, #edge-tab-defense');
+      if (defenseBtn && defenseBtn.nextSibling) {
+        rightDock.insertBefore(edgeTab, defenseBtn.nextSibling);
+      } else {
+        rightDock.appendChild(edgeTab);
+      }
+      edgeTab.classList.remove('hud-edge-tab--ads-fallback');
+      return true;
+    };
+
+    if (!attachTabToRightDock()) {
+      // Fallback until world-ops.js mounts #hud-right-edge-dock
+      edgeTab.classList.add('hud-edge-tab--ads-fallback');
+      document.body.appendChild(edgeTab);
+      let tries = 0;
+      rightRailDockPoll = setInterval(() => {
+        tries += 1;
+        if (attachTabToRightDock() || tries >= 25) {
+          clearInterval(rightRailDockPoll);
+          rightRailDockPoll = null;
         }
-      }, 35000);
+      }, 120);
     }
   }
 

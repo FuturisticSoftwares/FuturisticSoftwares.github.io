@@ -4383,10 +4383,13 @@ html[data-theme*="light"] .bio-min-shell {
   .hud-edge-dock--right {
     top: auto !important;
     bottom: 0.42rem !important;
-    right: 0.35rem !important;
+    right: 0.3rem !important;
     transform: none !important;
     flex-direction: row !important;
-    gap: 0.2rem !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    max-width: calc(100vw - 74px) !important;
+    gap: 0.24rem !important;
   }
   .hud-edge-dock--left {
     top: auto !important;

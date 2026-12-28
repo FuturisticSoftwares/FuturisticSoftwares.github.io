@@ -5,6 +5,22 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.11.0] — 2026-12-28 18:16:00 +08:00
+
+**Headline:** `PARTNER ADS` Edge Tab Docked Next to `DEFENSE`, Full-Visibility Expandable Drawer, Mobile/WebView Turbo Ad Polish & Categorized Clean Studio Ad Columns
+
+### Added & Upgraded
+- **`PARTNER ADS` Edge Tab Next to `DEFENSE` & Full-Visibility Expandable Drawer (`assets/js/brand-ads.js`, `assets/css/components.css`, `assets/css/hud-widgets.css`):**
+  - Integrated `#edge-tab-partner-ads` (`PARTNER ADS (10)` on desktop, compact `ADS (10)` on phones) directly inside `.hud-edge-dock--right` immediately next to `DEFENSE` — keeping the main viewport 100% unobstructed when collapsed.
+  - Expanding `PARTNER ADS` smoothly opens a wide (`372px` desktop / full responsive mobile sheet), high-clarity frosted HUD drawer with category filter chips (`All`, `Referral`, `Square Ads`, `Carousel`, `Cards`, `AdHere`), full unclipped headlines, complete readable descriptions, full-bleed banners, referral badges, touch-friendly CTAs, backdrop-click dismiss, and Escape-key close.
+- **Mobile Browser & WebView Responsive Ad Optimization:**
+  - Added dedicated `@media (max-width: 760px)` and `@media (max-width: 480px)` responsive rules across all ad units (`leaderboard`, `card`, `carousel`, `square`, and `PARTNER ADS` drawer) ensuring zero horizontal overflow, clean vertical stacking, full-width tap-friendly CTA buttons (`38px+`), and GPU-composited 60 FPS animations.
+- **Categorized Clean Brand Ads Manager (Local-Only FS-VAULT Studio CMS):**
+  - Removed all AI/emoji icons (`✨`, `🙈`, etc.) from Brand Ads buttons and headings in favor of crisp professional text controls (`Auto-Detect`, `Change Banner`, `Change Logo`, `Sync Link`, `Edit`, `Hide`/`Show`, `Report`, `Delete`).
+  - Separated all campaigns into distinct visual category sections: **`PARTNER // OFFICIAL REFERRAL`**, **`SQUARE ADS // ADSENSE DISPLAY TILES (260×260)`**, **`BRAND SPOTLIGHT CAROUSEL // ADHERE`**, **`SPONSOR ADS // SPOTLIGHT CARDS`**, and **`ADHERE // BRAND PARTNER & SPONSOR SLOTS`**.
+
+---
+
 ## [13.10.0] — 2026-12-28 18:05:00 +08:00
 
 **Headline:** Sci-Fi Hacking Terminal HUD BIO DATA Profile (`/about.html`) with Sequential Typing, Glyph-Decode & Live Data-Crawling Animations
