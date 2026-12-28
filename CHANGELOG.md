@@ -1,7 +1,186 @@
 # Changelog
 
-All notable releases and architectural updates to **FuturisticSoftwares.github.io** are documented here.
+All notable releases and architectural updates to **FuturisticSoftwares.github.io** (and synchronized **CyberDeckOS PROFESSIONAL** components) are documented here chronologically, version-by-version with `+08:00` timestamps.
 Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
+
+---
+
+## [13.8.0] — 2026-12-28 17:30:00 +08:00
+
+**Headline:** Transparent HUD Brand Ads (`AdHere`), Live Hide/Unhide & Auto-Expire Countdown Timers, Complete Pure-White CMS Light Theme & Full Versioned Changelogs
+
+### Added & Upgraded
+- **Transparent HUD Glass Brand Advertisements (`assets/css/components.css`, `assets/js/brand-ads.js`):**
+  - Restyled all public `AdHere` placement variants (Leaderboard, Interactive Carousel, Spotlight Card) to sleek translucent frosted HUD glass (`backdrop-filter: blur(8px)`) with luminous neon corner brackets and adaptive Light/Dark website theme support so the animated futuristic background remains visible behind every ad.
+  - Added real-time 1-second ticking **Auto-Expire Clocktime Countdown Timers** (`12h`, `24h`, `1d`, `2d`, `3d`, `5d`, `1w`, `2w`, `3w`, `1mo`) on Brand Ads — when a countdown hits `00:00:00`, the ad is automatically excluded from the published public bundle and disappears live from all pages (`index.html`, `gallery.html`, `store.html`, `cyberdeckos.html`, `security.html`, `about.html`).
+  - Added instant **Hide / Unhide** campaign visibility controls so hidden advertisements are strictly omitted from public pages.
+- **Local-Only FS-VAULT Studio CMS v7.5 — 100% Pure-White Light Theme Polish:**
+  - Eliminated all remaining dark slate surfaces in Light Theme across switches (`.vswitch`, `.vswitch--compact`), analytics donut pie charts & legends (`.pie-legend__row`), 24-hour traffic pulse chart (`.hourly-chart`), on-map live audience HUD chips (`.analytics-map-hud__chip`), IP ban rows, modals, command palette, and status boxes — preserving the default Dark HUD theme untouched.
+  - Added 1-click **Hide / Unhide**, **Restart Timer (`↻ Timer`)**, duration preset selector (`12h`–`1mo`), and live ticking `VISIBLE` / `HIDDEN` / `EXPIRED` status badges in the Brand Ads manager.
+- **Full Timestamped Changelog Synchronization:**
+  - Updated [CHANGELOG.md](CHANGELOG.md), `CyberDeckOS/CHANGELOG.md`, and [cyberdeckos.html](cyberdeckos.html) with complete time-by-time, version-by-version engineering records from `v11.2.0` through `v13.8.0`.
+
+---
+
+## [13.7.0] — 2026-12-28 17:18:55 +08:00
+
+**Headline:** Ultra-Minimal `AdHere` Brand Partner Placements, Razor-Thin Red Cyber Attack Lines & 6-Layer Anti-Scanner Zero-Leak Fortress
+
+### Added & Upgraded
+- **Dynamic Non-Spammy `AdHere` Brand Advertisement Engine (`assets/js/brand-ads.js`, `assets/css/components.css`):**
+  - Added randomized multi-size Brand Partner / Sponsor slots (Leaderboard, Interactive Carousel, Spotlight Card) with zero duplicate ads, automatic 1-minute carousel slide rotation & 3-minute slot rotation, CTA new-tab tracking, live impressions/clicks/CTR/dwell-time advertiser analytics, and minimal bottom-only placement on `about.html`.
+  - Wired clean `AdHere` placements across `index.html`, `gallery.html`, `store.html`, `cyberdeckos.html`, `security.html`, and `about.html` with verified zero-404 SVG/JPG assets.
+- **Razor-Thin Animated Red Cyber Lines (`assets/js/world-ops.js`, synced to `CyberDeckOS`):**
+  - Refined 3D Earth & 2D/3D Map cyber warfare attack arcs and bidirectional focus-trace streams to crisp razor-thin (`0.8–1.35px`) animated crimson vectors for clear multi-attack forensic readability.
+- **Universal Web Hosting Deployer & Local Versioned Backups (Local-Only Studio CMS):**
+  - Added 1-click `[Publish Live]`, `[Sync Hosting]` (Hostinger / cPanel / WordPress / VPS / Git / ZIP), and local timestamped backup snapshots with 1-click restore.
+
+### Security Hardening
+- **6-Layer Anti-Scanner, Anti-Reverse-Engineering & Zero-Sensitive-Leak Shield:**
+  - Verified live HTTP WAF blocking of automated scanners (`sqlmap`, `nikto`, `nuclei`, etc.) and strict `403`/`405` rejection of sensitive probes (`/.env`, `/.git/config`, `/.ssh/`, `/package.json`, `*.sql`, `*.key`, `*.txt` payloads, `*.php` webshells, and double extensions) across server middleware, `.htaccess`, `_headers`, `vercel.json`, `nginx-security.conf`, and WordPress bridge.
+
+---
+
+## [13.6.0] — 2026-12-28 16:45:00 +08:00
+
+**Headline:** Isolated Bidirectional Attack Trace, Zero-Error Forensic Dossiers, Defacements/Hacking Groups & Full-Width Visitor 3D Earth Polish
+
+### Added & Fixed
+- **GOD'S EYE Cyber Warfare Forensic Trace (`assets/js/world-ops.js`, `assets/css/hud-widgets.css`):**
+  - Clicking any attacked website/government target now isolates its bidirectional red animated attack line between attacker origin and target host (`#world-focus-trace-bar`) for uncluttered investigation, switching cleanly when selecting another attacked site.
+  - Added live **`DEFACE/HACK`** tab covering real-time website defacements, government site incidents, and active hacking groups.
+  - Upgraded `#world-forensic-dossier` to a full 6-section incident dossier — including **`04 // HOW TO DEFEND TARGET WEBSITE`** and **`05 // LEGAL BASIS & AUTHORITY PROTOCOL TO TRACE REAL ATTACKER`** — working natively on both static GitHub Pages and localhost with zero `"requires local Node.js server"` error notices.
+- **Visitor 3D Earth Minimal Horizontal Controls & Thin Animated Red Crosshair:**
+  - Fixed `#world-main-grid` Visitor View full-width alignment (eliminated right-side gap), reorganized map camera buttons into sleek horizontal `24×24px` square controls (`.world-camera-rail`), and upgraded `#nav-center-crosshair` to a precision animated thin red crosshair.
+- **Interactive Global Audience Geo-Map & Light Theme Toggle (Local-Only Studio CMS):**
+  - Added interactive keyless MapLibre visitor geo-map with pulsing halos, numbered visitor/developer nodes, click popups, on-map audience counters, Country/Developer jump pills, clickable Most Visited Pages, and persistent Light/Dark Studio theme toggle.
+
+---
+
+## [13.5.0] — 2026-12-28 16:16:26 +08:00
+
+**Headline:** Zero-Public-Upload Anti-Webshell / Anti-RCE Fortress, Minimal Home Pile Gallery & Store, and Hardened Offline Security Workbench
+
+### Added & Upgraded
+- **Minimal Home Pile Gallery & Clean Digital Store (`index.html`, `store.html`, `assets/css/pages.css`):**
+  - Streamlined Sector 02 on `index.html` into a compact, high-density Pile Gallery preview directing deep inspection to `gallery.html`, and tightened `store.html` catalog & studio media blocks for faster scanning.
+- **Hardened Offline Integrity & Security Workbench (`security.html`, `assets/js/security-tools.js`):**
+  - Upgraded the client-side Web Crypto API local file verifier with strict zero-upload processing (bytes never leave the browser) and added multi-algorithm hash inspection, header/CSP diagnostics, and educational white-hat defense tools.
+- **Public Navigator Optics, Accurate OSM Rail Alignments, 5-Tier Highways & Crosshair Live Share (`assets/js/world-ops.js`, `assets/js/map-agent.js`):**
+  - Added `[STD]`, `[NVG]`, `[FLIR]`, `[CRT]` tactical optics inside the Free Public Navigator, aligned Philippines LRT/MRT/PNR rail geometry strictly to real road/rail corridors, added color-coded 5-tier Expressways / Highways / Provincial Roads overlay, added Drop/Pick-Up/Pin-Unpin crosshair Live Location Sharing, and integrated keyless AI Route & Place Assistant helpers.
+
+### Security Hardening
+- Enforced strict **Zero-Public-Upload, Anti-Webshell & Anti-RCE** protection across all public endpoints, `.htaccess`, `_headers`, `vercel.json`, `nginx-security.conf`, and `wordpress-bridge` — rejecting `.php`, `.phtml`, `.jsp`, `.asp`, `.sh`, `.ps1`, `.exe`, `.txt` payloads, double extensions, and embedded webshell signatures.
+
+---
+
+## [13.4.0] — 2026-12-28 12:11:35 +08:00
+
+**Headline:** Focused Public Free GPS Voice Navigator (4 Clean 3D/Street Maps), Two-Tier Terminal Deck RBAC & Mobile Zero-Overflow UI
+
+### Added & Upgraded
+- **Public Free GPS Voice Navigator & Global Rail (`index.html`, `assets/js/world-ops.js`, `assets/js/hud-shell.js`):**
+  - Separated `[NAVIGATE & SHARE]` into a free public top-bar launcher (no Terminal Deck login required), focusing exclusively on 4 clean real-world map modes (`Real 3D Earth`, `Dark 3D Streets`, `OpenFreeMap 3D`, `OpenStreetMap`), hiding space/planet callouts and cyber attack lines while navigating, and adding optional auto-GPS detection + turn-by-turn voice speech synthesis + real-time shareable live location links.
+  - Integrated comprehensive **Philippines Mass Transit (LRT-1, LRT-2, MRT-3, MRT-7, PNR Commuter Rail)** & **Global UrbanRail** transit routes.
+- **Two-Tier Terminal Deck Access Separation (`assets/js/hud-shell.js`, `assets/js/world-ops.js`):**
+  - Added separate visitor access (`login users fs` — Restricted Visitor View with read-only 3D Earth exploration) cleanly separated from Developer/Admin access.
+  - Polished responsive mobile navigation drawers and minimal horizontal button layouts across mobile browsers and WebViews.
+
+---
+
+## [13.3.0] — 2026-12-28 11:23:38 +08:00
+
+**Headline:** Zero-Admin Public Isolation, `futuristicsoftwares.dev` Universal Hosting & WordPress Bridge, and Monetization Readiness
+
+### Added & Upgraded
+- **Zero-Admin Public Hosting Packages (`scripts/build-hosting-package.ps1`, `WEB-DOMAIN-HOSTING-PACKAGE/`, `WEBSITES-READY/`):**
+  - Built automated clean production bundlers generating self-contained deployable folders (strictly excluding `backend/`, admin portals, vaults, scripts, and internal docs) with hardened `.htaccess`, `_headers`, `vercel.json`, `nginx-security.conf`, `ads.txt`, `robots.txt`, `sitemap.xml`, DNS/WHOIS/Origin protection checklists, and a hardened `wordpress-bridge/` plugin.
+- **FS-VAULT Studio v7.0–v7.5 Local CMS Modernization (`2026-12-28 10:32:55 +08:00`):**
+  - Modernized the localhost-only CMS with streamlined page/project/store editing, real-time Visitor Forensics & Analytics (IP, Country/GPS, ISP, Device/OS/Browser Pie Charts, Digital Fingerprint/Footprint, 10/50/100 pagination with Prev/Next), and 1-click IP Banning & Firewall rules.
+
+---
+
+## [13.2.0] — 2026-12-28 11:01:18 +08:00
+
+**Headline:** Minimal GOD'S EYE HUD, 693 Ransomware Groups, Crypto Wallet Cyber Incidents & Worldwide Rail/Public Transit Telemetry
+
+### Added & Upgraded
+- **GOD'S EYE v9 Minimal Tactical HUD (`assets/js/world-ops.js`, `assets/css/hud-widgets.css`):**
+  - Compacted HUD panels to maximize live 3D Earth viewport space and placed `[LAYERS]`, `[ANIM: ON]`, and `[NAV]` cleanly along the tactical control rail.
+  - Expanded live threat intelligence to display **693 active Ransomware operator groups** and **Crypto / DeFi / Wallet cyberattack incidents** in real-time dark 3D Cyber Warfare mode.
+  - Added worldwide **Train Stations, Rail Corridors & Live Public Transit Routes** with crisp transit iconography aligned to public roads and railways.
+
+---
+
+## [13.1.0] — 2026-12-27 22:13:45 +08:00
+
+**Headline:** GOD'S EYE Real 3D Earth WebGL2 Fix in CyberBrowser & AUTH HOST Zero-Trust Notice
+
+### Fixed & Upgraded
+- **CyberBrowser Real 3D Earth WebGL2 / SwiftShader Rendering (`assets/js/world-ops.js`, `CyberDeckOS`):**
+  - Fixed full-viewport WebGL2 globe rendering inside VirtualBox/VM environments with 0ms bundled local GeoJSON Earth underlay beneath live Esri Satellite/Road tiles and smooth adaptive frame pacing.
+- **Zero-Trust `AUTH HOST` Public Notice (`assets/js/hud-shell.js`):**
+  - Clarified public static site zero-execution posture when localhost bridge is absent while keeping private host credentials strictly local and never committed to GitHub.
+
+---
+
+## [13.0.0] — 2026-12-24 21:19:42 +08:00
+
+**Headline:** CyberDeckOS PROFESSIONAL v2.3.0 "HoloNova Apex" Full Release Showcase & Telemetry Sync
+
+### Added & Upgraded
+- **CyberDeckOS v2.3.0 Release Milestone (`cyberdeckos.html`, `assets/data/cms-published.js`, `CyberDeckOS/`):**
+  - Published verified `CyberDeckOS.iso` v2.3.0 milestones (`2026-12-23 17:29:11 +08:00` through `2026-12-24 21:19:42 +08:00`) featuring:
+    - **CyberConky v3.5.0 Zero-Fork `[01]`–`[08]` HUD** (`2.25ms` pure-Python `/proc` loop, resizable/draggable multi-column auto-reflow layout, `[02] TERMINAL LOGS (LIVE)` locked directly below `[01] CYBER // ANONYMOUS SHIELD` with `YOUR IP` privacy masking, `[03] VPN/WireGuard/CloudWARP`, `[04] WLAN/BT/AI`, `[05] GPU VRAM & Live FPS`, `[06] Real-Time Crypto & Forex`, `[07] BTOP/HTOP Live Monitor`, `[08] Live Directory Tree`, 20px font scaling & transparent/borderless toggles).
+    - **CYBER // ANONYMOUS MODE v3.4.0** (Tor exit country selection, 5 Multi-ID Decoy Slots, `Change Identity (NEW IP)`, Tor-chained Residential/Public Proxy Bridge `127.0.0.1:1088`, real ISP/IP leak prevention & Chromium/CyberBrowser proxy coexistence).
+    - **23 CyberDeck VPN, WireGuard & CloudWARP Hub v1.0.1** (native WireGuard, OpenVPN, Cloudflare WARP & Tunnel live telemetry).
+    - **Gaming Performance Stack & Built-In Steam + Proton-GE + 60 FPS Offline Minecraft/Luanti** (`cyberdeck-optimize`, `cyberdeck-gaming-mode`, `cyberdeck-security-mode`, ZRAM LZ4, GameMode, MangoHUD, Steam Auto-Repair).
+    - **Built-In `cyberdeck` Master CLI (`cyberdeck`, `cyberdeck help`, `cyberdeck --version`, `cyberdeck --update`, `cyberdeck --upgrade`, `cyberdeck info`)**, **Auto-GPU Driver Detector (`cyberdeck-gpu-detect`)**, **Futuristic HUD File Explorer**, **Interactive Holographic Live Wallpapers & Rotating Gauge Screensavers**, and **16-Theme Full-System Engine v4.0**.
+
+---
+
+## [12.3.0] — 2026-12-23 02:17:35 +08:00
+
+**Headline:** Repository Secret & Guide Hygiene Hardening + Zero-Leak Multi-Repo Publisher
+
+### Security & Maintenance
+- Removed internal guides and operational documents from public repository tracking to prevent identity or operational metadata exposure, sanitized `README.md`, and hardened the automated zero-leak multi-repo publisher script.
+
+---
+
+## [12.2.0] — 2026-12-22 23:44:49 +08:00
+
+**Headline:** Global Multi-City Real-Target RED LINE Cyber Warfare Topology & CyberDeckOS v2.2.0 "HoloNova Ultimate"
+
+### Added & Upgraded
+- **Global Multi-Target RED LINE Cyber Topology (`2026-12-22 22:43:06 +08:00`, `assets/js/world-ops.js`):**
+  - Replaced single-point attack arcs with real-time animated red-line network topology connecting live attacker origins directly to 45+ real global target websites, servers, domains, and IPs across 22+ countries.
+- **`CyberDeck-PUBLIC-CCTV v2.1.0` (`2026-12-22 21:35:53 +08:00`):**
+  - Upgraded multi-grid live international public IP CCTV monitor with concurrent smooth playback across Asia, Japan, Philippines, Europe & Americas (448+ live feeds), real DNS-resolved public IPv4 telemetry per camera, and popup blocking.
+- **CyberDeckOS v2.2.0 HoloNova Ultimate (`2026-12-22 18:37:04`–`23:44:49 +08:00`):**
+  - Built-in local `Ollama` LLM engine (`127.0.0.1:11434`, zero cloud keys) with pre-loaded offline model, animated CyberBrowser v2.4–v2.5 startpage with custom user bookmarks, fixed VirtualDisplay loopback framing for all built-in apps, fixed WebRadio Lower-Third UI, and `OpenFreeMap 3D` full-view navigation + deep passive DNS/CDN/HQ tracing.
+
+---
+
+## [12.1.0] — 2026-12-21 23:29:52 +08:00
+
+**Headline:** GOD'S EYE Real-Time Calibrated GPS Navigator, Website HQ/DC Locator, Direct CORS Live Feeds & CyberDeckOS v2.1.0 Showcase
+
+### Added & Upgraded
+- **GOD'S EYE Real-Time Calibrated Navigator & Website HQ Locator (`2026-12-21 22:38:31`–`23:22:20 +08:00`):**
+  - Added real-time calibrated route ETA factoring live Open-Meteo weather, mountain elevation climb, traffic & junction delays; 60 FPS moving/rotating next-turn arrow; searchable pinned landmarks; GPS voice guidance; live location sharing; and real-time Website Headquarters, Global Data Centers & Live DNS Server locator.
+  - Enabled direct zero-CORS live cyber threat, satellite & OSINT feeds on GitHub Pages static deployment (`2026-12-21 22:03:40 +08:00`).
+- **CyberDeckOS Tab & v2.0.0–v2.1.0 Showcase (`2026-12-21 19:12:09`–`23:29:52 +08:00`):**
+  - Launched dedicated [cyberdeckos.html](cyberdeckos.html) showcase with Latest-Only verified ISO SHA-256 downloads, 10 4K Wallpapers, 16 Themes, Full SecOps/Office/IoT/Gaming inventory, `sitemap.xml` integration, 404 root-resolved 3D Earth texture fix, and 1-click zero-leak CMS publisher.
+
+---
+
+## [12.0.0] — 2026-12-15 14:37:11 +08:00
+
+**Headline:** Official FuturisticSoftwares Website Public Launch & Multi-Repo Zero-Leak Publisher
+
+### Added
+- Released full **FuturisticSoftwares.github.io** production platform (`2026-12-15 13:45:52 +08:00`) featuring CyberDeck HUD, GOD'S EYE Real 3D Earth, Software Gallery, Digital Store, and Security Architecture, backed by the automated zero-leak multi-repository publishing workflow.
 
 ---
 

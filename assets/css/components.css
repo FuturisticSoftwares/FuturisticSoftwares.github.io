@@ -3156,21 +3156,82 @@
   --ad-accent-soft: rgba(56, 236, 255, 0.12);
   position: relative;
   border-radius: 8px;
-  border: 1px solid rgba(56, 236, 255, 0.24);
-  background:
-    radial-gradient(ellipse 55% 75% at 8% 0%, var(--ad-accent-soft), transparent 60%),
-    linear-gradient(135deg, rgba(6, 15, 30, 0.86), rgba(4, 10, 22, 0.92));
+  border: 1px solid rgba(56, 236, 255, 0.28);
+  background: rgba(4, 14, 28, 0.24);
   backdrop-filter: blur(8px);
-  padding: 0.44rem 0.72rem;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 0.42rem 0.72rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22), inset 0 0 18px rgba(56, 236, 255, 0.04);
   overflow: hidden;
   animation: fsAdFadeIn 360ms ease both;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.fs-ad-slot::before,
+.fs-ad-slot::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  border-color: var(--ad-accent);
+  border-style: solid;
+  opacity: 0.78;
+}
+
+.fs-ad-slot::before {
+  top: 0;
+  left: 0;
+  border-width: 1.5px 0 0 1.5px;
+  border-top-left-radius: 6px;
+}
+
+.fs-ad-slot::after {
+  right: 0;
+  bottom: 0;
+  border-width: 0 1.5px 1.5px 0;
+  border-bottom-right-radius: 6px;
 }
 
 .fs-ad-slot:hover {
   border-color: var(--ad-accent);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.46), 0 0 14px var(--ad-accent-soft);
+  background: rgba(6, 20, 40, 0.36);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34), 0 0 14px var(--ad-accent-soft);
+}
+
+html[data-theme*="light"] .fs-ad-slot,
+body[data-theme*="light"] .fs-ad-slot {
+  background: rgba(255, 255, 255, 0.44);
+  border-color: rgba(2, 132, 199, 0.32);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme*="light"] .fs-ad__headline,
+body[data-theme*="light"] .fs-ad__headline {
+  color: #0f172a;
+}
+
+html[data-theme*="light"] .fs-ad__desc,
+body[data-theme*="light"] .fs-ad__desc {
+  color: #334155;
+}
+
+.fs-ad__head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.fs-ad__timer-pill {
+  font-family: var(--font-mono);
+  font-size: 0.48rem;
+  font-weight: 700;
+  padding: 0.06rem 0.36rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 182, 72, 0.46);
+  background: rgba(255, 182, 72, 0.14);
+  color: #ffd584;
+  letter-spacing: 0.03em;
 }
 
 .fs-ad-accent--cyan { --ad-accent: #38ecff; --ad-accent-soft: rgba(56, 236, 255, 0.12); }

@@ -176,10 +176,15 @@
     const showOpenPartnerSlots = pub.showOpenPartnerSlots !== false;
     const nowIso = new Date().toISOString().slice(0, 10);
 
+    const nowMs = Date.now();
     const activeRaw = (Array.isArray(pub.campaigns) ? pub.campaigns : []).filter((ad) => {
-      if (!ad || ad.status !== 'active') return false;
+      if (!ad || ad.status !== 'active' || ad.hidden === true) return false;
       if (ad.startDate && nowIso < ad.startDate) return false;
       if (ad.endDate && nowIso > ad.endDate) return false;
+      if (ad.countdownEnabled && ad.expiresAt) {
+        const expMs = Date.parse(ad.expiresAt);
+        if (Number.isFinite(expMs) && nowMs >= expMs) return false;
+      }
       return true;
     });
 
@@ -268,6 +273,25 @@
     return el('img', { src: logoSrc, alt: `${ad.brandName} logo`, className: 'fs-ad__logo', width: '32', height: '32', loading: 'lazy' });
   }
 
+  function formatLiveCountdown(expiresAt) {
+    const remMs = Date.parse(expiresAt || '') - Date.now();
+    if (!Number.isFinite(remMs) || remMs <= 0) return '';
+    const sec = Math.floor(remMs / 1000);
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return d > 0 ? `⏱ ${d}d ${pad(h)}:${pad(m)}:${pad(s)}` : `⏱ ${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function buildCountdownBadge(ad) {
+    if (!ad || !ad.countdownEnabled || !ad.expiresAt) return null;
+    const txt = formatLiveCountdown(ad.expiresAt);
+    if (!txt) return null;
+    return el('span', { className: 'fs-ad__timer-pill', 'data-fs-ad-expires': ad.expiresAt, text: txt });
+  }
+
   function renderLeaderboardAd(ad) {
     const accent = ['cyan', 'emerald', 'amber', 'magenta'].includes(ad.accent) ? ad.accent : 'cyan';
     const dest = safeDestUrl(ad.destinationUrl);
@@ -279,7 +303,10 @@
     }, [
       el('div', { className: 'fs-ad__head' }, [
         el('span', { className: 'fs-ad__tag', text: ad.isHouseSlot ? 'ADHERE // BRAND PARTNER' : `SPONSOR // ${ad.tier || 'PARTNER'}` }),
-        el('span', { className: 'fs-ad__rot-pill', text: 'AD' })
+        el('div', { className: 'fs-ad__head-right' }, [
+          buildCountdownBadge(ad),
+          el('span', { className: 'fs-ad__rot-pill', text: 'AD' })
+        ])
       ]),
       el('div', { className: 'fs-ad__leader-body' }, [
         buildAdMediaThumb(ad, 'fs-ad__leader-thumb'),
@@ -318,7 +345,10 @@
     }, [
       el('div', { className: 'fs-ad__head' }, [
         el('span', { className: 'fs-ad__tag', text: ad.isHouseSlot ? 'ADHERE // SPONSOR SLOT' : `SPONSOR // ${ad.tier || 'PARTNER'}` }),
-        el('span', { className: 'fs-ad__rot-pill', text: 'AD' })
+        el('div', { className: 'fs-ad__head-right' }, [
+          buildCountdownBadge(ad),
+          el('span', { className: 'fs-ad__rot-pill', text: 'AD' })
+        ])
       ]),
       el('div', { className: 'fs-ad__card-grid' }, [
         buildAdMediaThumb(ad, 'fs-ad__card-media'),
@@ -368,7 +398,8 @@
           el('div', { className: 'fs-ad__brand-row' }, [
             buildAdLogo(ad),
             el('strong', { className: 'fs-ad__brand', text: ad.brandName }),
-            el('span', { className: 'fs-ad__tier', text: ad.tier || 'Partner' })
+            el('span', { className: 'fs-ad__tier', text: ad.tier || 'Partner' }),
+            buildCountdownBadge(ad)
           ]),
           el('h3', { className: 'fs-ad__headline', text: ad.headline }),
           ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null
@@ -537,10 +568,12 @@
   }
 
   let rotationTimer = null;
+  let countdownTickTimer = null;
   function startBrandAdsLifecycle() {
     mountRandomizedBrandAds();
     const cfg = getActiveConfig();
     if (rotationTimer) clearInterval(rotationTimer);
+    if (countdownTickTimer) clearInterval(countdownTickTimer);
     if (cfg.enabled) {
       // Automatically reshuffle & rotate randomized ad set every 3 minutes (default 180s)
       rotationTimer = setInterval(() => {
@@ -549,6 +582,24 @@
           mountRandomizedBrandAds();
         }
       }, Math.max(60, cfg.slotRotateSec) * 1000);
+
+      // Real-time 1-second countdown ticker: auto-hides & refreshes the exact second an ad expires!
+      countdownTickTimer = setInterval(() => {
+        if (document.visibilityState !== 'visible') return;
+        const nodes = document.querySelectorAll('[data-fs-ad-expires]');
+        if (!nodes.length) return;
+        let expiredAny = false;
+        nodes.forEach((n) => {
+          const exp = n.getAttribute('data-fs-ad-expires');
+          const txt = formatLiveCountdown(exp);
+          if (!txt) expiredAny = true;
+          else n.textContent = txt;
+        });
+        if (expiredAny) {
+          impressedThisCycle.clear();
+          mountRandomizedBrandAds();
+        }
+      }, 1000);
     }
     global.addEventListener('pagehide', flushActiveDwells);
     document.addEventListener('visibilitychange', () => {
