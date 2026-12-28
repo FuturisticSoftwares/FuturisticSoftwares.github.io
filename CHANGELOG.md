@@ -5,6 +5,21 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.15.7] — 2026-12-29 03:20:00 +08:00
+
+**Headline:** Complete CyberDeckOS v2.5.0 Operator Field Manual Published Live (`/cyberdeckos-guide.html`) + CyberDeckOS v2.5.0 CyberShield Apex Full Sync (Browser/Tor Loop Fix, WireGuard/CloudWARP Fix, v2.5.0 Boot/SDDM/KDE Splash & Zero-Click Boot Auto-Sync)
+
+### Added & Upgraded
+- **Published Official CyberDeckOS v2.5.0 Complete Operator Field Manual (`cyberdeckos-guide.html`, `cyberdeckos.html`):**
+  - Added dedicated public web handbook ([cyberdeckos-guide.html](https://futuristicsoftwares.github.io/cyberdeckos-guide.html)) covering the 6-Layer Anonymity Playbook, Safe Security Stacking Rules, `13 CYBER // ANONYMOUS MODE v3.7`, `23 WireGuard & CloudWARP Hub v1.2`, `28 ProxyChains-NG Studio v1.1`, `30 CyberShield 4-Layer Anti-DDoS Setup`, and Lawful Attacker Attribution (`25 CyberTrace`, `27 CyberSentry`, `29 CyberUnmask`).
+  - Updated `cyberdeckos.html` to `PROFESSIONAL v2.5.0 CYBERSHIELD APEX` with a prominent button to the Complete Operator Field Manual.
+- **Synchronized 3 Ecosystem GitHub Repositories:**
+  - `FuturisticSoftwares/CyberDeckOS` (`v2.5.0`): Tor-residential loopback self-loop auto-heal, WireGuard `/etc/wireguard` (`0750 root:sudo`) + `~/WireGuard-Configs/` + `.conf` validation, CloudWARP `wgcf` auto-fallback, ProxyChains hop deduplication + native CyberBrowser flags, Tor-aware CyberShield Watchdog, `31 CyberDeckOS Field Manual` GUI/CLI, v2.5.0 Plymouth/SDDM boot splash upgrades, and Zero-Click Boot Auto-Sync (`cyberdeck-autosync.timer`).
+  - `FuturisticSoftwares/CyberBrowser` (`v3.1.0`): Loopback bridge guard + live reachability check eliminating `ERR_TUNNEL_CONNECTION_FAILED`.
+  - `FuturisticSoftwares/CyberDeckOS-SplashScreen` (`v2.5.0`): Upgraded KDE Plasma animated holographic splash screen with official CyberDeckOS Logo, counter-rotating rings, and 6-stage boot telemetry.
+
+---
+
 ## [13.15.6] — 2026-12-29 02:35:00 +08:00
 
 **Headline:** Terminal Deck `AUTH HOST` Localhost Auto-Unlock + Interactive Public FS-OS Sandbox, Fresh Zero-Leak `trycloudflare.com` Live Tunnel Bridge & CyberDeckOS v2.4.4 (`29 CyberUnmask` + `30 CyberShield Anti-DDoS`)

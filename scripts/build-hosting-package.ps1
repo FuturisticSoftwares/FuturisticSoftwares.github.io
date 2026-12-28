@@ -25,6 +25,7 @@ $PublicRootFiles = @(
   'gallery.html',
   'store.html',
   'cyberdeckos.html',
+  'cyberdeckos-guide.html',
   'about.html',
   'security.html',
   'privacy-policy.html',
