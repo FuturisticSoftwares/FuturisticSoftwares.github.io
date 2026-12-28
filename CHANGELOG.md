@@ -5,6 +5,22 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.15.1] — 2026-12-28 22:32:00 +08:00
+
+**Headline:** FS-VAULT Visitor Fingerprint/IP Correlator Modal, 5,000-Row Persistent Forensic Log, Tunnel Privacy Lockdown, Custom Subdomain Bridge & CyberDeckOS v2.4.1 (`27 CyberSentry` + `NetWatch`)
+
+### Added & Upgraded
+- **Full-Screen Auto-Hide Navigation HUD (`assets/js/world-ops.js`, `assets/css/hud-widgets.css`):**
+  - Automatically collapses the left `GPS VOICE NAVIGATOR & LIVE LOCATION SHARE` drawer the moment active navigation or Voice Preview begins, centering an ultra-minimal top Turn-by-Turn HUD (`STEP X/Y`, distance, street turn, `THEN:`, ETA, `◀`/`▶`, `Center`, `🔊`, `Panel`, `Share`, `Exit`) so 100% of the 3D Map stays unobstructed; clicking `Exit` stops navigation and automatically re-opens the drawer.
+- **FS-VAULT Studio Visitor Fingerprint & IP Passive Attribution (`backend/server.mjs`, `backend/admin-ui/admin.js`, `admin.html` — Local-Only Studio):**
+  - Added **`GET /api/admin/analytics/trace-visitor`** and 1-click **`Trace IP & FP`** modal on every Forensic Visitor Log row to correlate a Digital Fingerprint (`FP-...`) across multiple IPs (VPN/Proxy hop detection), detect RFC 5737 test/bogon IPs, and run zero-contact passive RIR/BGP/PTR/Onionoo/Shodan/SANS/Blocklist attribution with a `0–100` risk score and lawful CERT escalation note.
+  - Expanded persistent Forensic Visitor Log retention to **`5,000` detailed records** (`2,000` live paginated table rows) and added a clear **Active Filter Banner + 1-Click `Show All Visitors` Reset** directly above the visitor table so map-click country filters never obscure stored visitor logs.
+  - Hardened `/api/public/visit-beacon` & `/api/public/telemetry` (`ipDisplayMode: "self-only-privacy"` — zero public visitor IP exposure), locked down `*.trycloudflare.com` tunnels (`302` redirect to official site, `404` on `/fs-command-vault`), prioritized own-domain `/api/public/visit-beacon` in `assets/js/network-telemetry.js`, and added **Custom Subdomain Named Tunnel** controls + built-in `trycloudflare.com` security guide (`backend/telemetry-relay/TRYCLOUDFLARE-AND-OWN-API-GUIDE.md`).
+- **Synchronized CyberDeckOS `v2.4.1` (`FuturisticSoftwares/CyberDeckOS`):**
+  - Added **`27 CyberSentry — Visitor Fingerprint & IP Threat Attribution Lab`**, **`CyberDeck NetWatch`** live process/socket tracker, expanded Debian live tracking tools (`iftop`, `nethogs`, `bmon`, `nload`, `vnstat`, `iptraf-ng`, `sslscan`, `fierce`, `auditd`, `lynis`), and stamped all 16 CyberDeckOS wallpapers with the crisp **`FUTURISTICSOFTWARES.DEV • WHITE HAT DEVELOPERS • CABIN CASTLE`** HUD watermark.
+
+---
+
 ## [13.15.0] — 2026-12-28 22:02:00 +08:00
 
 **Headline:** Deep Passive Target/Attacker Unmasking Behind VPN/Cloudflare/Undisclosed, PTR Forensic Decoder, Investigator OPSEC Shield, Native 3D Map Pinning (Zero Google Maps Leaks) & CyberDeckOS v2.4.0 CyberTrace Apex
