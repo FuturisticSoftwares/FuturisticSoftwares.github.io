@@ -5,6 +5,23 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.15.0] — 2026-12-28 22:02:00 +08:00
+
+**Headline:** Deep Passive Target/Attacker Unmasking Behind VPN/Cloudflare/Undisclosed, PTR Forensic Decoder, Investigator OPSEC Shield, Native 3D Map Pinning (Zero Google Maps Leaks) & CyberDeckOS v2.4.0 CyberTrace Apex
+
+### Added & Upgraded
+- **Deep Passive Origin Unmasking, PTR Forensic Decoder & Tor Onionoo (`backend/server.mjs`, `assets/js/world-ops.js`, `assets/css/hud-widgets.css`):**
+  - Added **`decodePtrForensics()`** (both Node.js backend & static browser fallback) to clearly explain **`(PTR: No Reverse PTR Record)`** and active reverse-DNS patterns in plain English right inside the Forensic Dossier, exposing hidden infrastructure clues (compromised routers, IoT botnets, unmanaged VPSs, C2 drop-boxes, residential proxies, or CDN/VPN gateways).
+  - Added **`discoverOriginBehindShield()`** to passively uncover direct non-edge origin candidates behind Cloudflare/CDN/Proxy/Undisclosed statuses via DNS `SPF ip4:`, `MX` hosts, common direct subdomains (`direct.*`, `origin.*`, `mail.*`, `cpanel.*`, `vpn.*`, `portal.*`), and **Certificate Transparency (`crt.sh`)** SAN subdomains & historical TLS CAs.
+  - Added **`fetchTorOnionooIntel()`** for live Tor Exit Relay nickname, fingerprint, operator contact, and flags + upgraded **Multi-Signal Passive OS/Server Inference** so masked/`Undisclosed` targets still display verified infrastructure clues (BGP/L2TP router ports, OCI/M365/Google MX, Let's Encrypt ACME stack, Shodan CPEs/ports).
+- **Strict Investigator OPSEC Shield & 100% Native 3D Maps (Zero Google Maps Coordinate Leaks):**
+  - Enforced neutral research User-Agent, `referrerPolicy: 'no-referrer'`, `credentials: 'omit'`, and zero direct connection to any attacker IP, surfaced live via the **`🛡 INVESTIGATOR OPSEC SHIELD`** banner in every Forensic Dossier.
+  - Replaced all external Google Maps location links (`↗ G-MAPS`, `OPEN IN GOOGLE MAPS`, `🗺 GOOGLE MAPS`) with **`🏙 3D MAP` / `⚡ ATTACKER 3D MAP` / `🎯 TARGET 3D MAP` / `🛰 3D SATELLITE`** controls that zoom and pin straight inside **FuturisticSoftwares & CyberDeckOS's own 3D Buildings / 3D Satellite Maps**, plus added `?pinlat=...&pinlon=...&pinlabel=...&mapmode=...` deep-link support.
+- **CyberDeckOS `v2.4.0 CyberTrace Apex` & Official Lawful Cyber-Defense Mission (`cyberdeckos.html`, `FuturisticSoftwares/CyberDeckOS`):**
+  - Built **`25 CyberTrace OSINT & Forensic Investigator`** (Tor-routed passive attribution GUI/CLI + EXIF/SHA-256/mat2 file forensics + native CyberDeckOS 3D Map pin launcher), upgraded **`CYBER // ANONYMOUS MODE v3.6.0`** (fixed browser anti-leak policy retention, added kernel anti-OS-fingerprinting sysctls, RAM-only OPSEC workspace & `cyber-anonymous wipe`), bundled curated Linux DFIR/OSINT tools, and added **`26 About CyberDeckOS`** official Cyber-Defense Mission & Privacy Charter across both the OS and `/cyberdeckos.html`.
+
+---
+
 ## [13.14.1] — 2026-12-28 21:42:00 +08:00
 
 **Headline:** `07 Nav & Share` Top Navigation Tab Placement + Google Maps–Style Turn-by-Turn 3D Chase Navigator & Live Location Sharing

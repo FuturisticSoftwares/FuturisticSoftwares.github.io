@@ -2008,6 +2008,64 @@
   font-size: 0.63rem;
 }
 
+.forensic-opsec-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.48rem 0.62rem;
+  margin-bottom: 0.45rem;
+  background: linear-gradient(135deg, rgba(8, 52, 42, 0.92), rgba(5, 24, 34, 0.92));
+  border: 1px solid rgba(46, 242, 164, 0.56);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.59rem;
+  line-height: 1.42;
+  color: #baf7df;
+}
+
+.forensic-opsec-bar strong {
+  color: #6cffc4;
+  letter-spacing: 0.06em;
+  font-size: 0.6rem;
+}
+
+.forensic-ptr-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.46rem 0.58rem;
+  margin: 0.25rem 0 0.35rem;
+  background: rgba(14, 24, 38, 0.92);
+  border: 1px solid rgba(56, 236, 255, 0.42);
+  border-left: 3px solid #38ecff;
+  border-radius: 5px;
+  font-size: 0.61rem;
+  line-height: 1.45;
+  color: #d8eefc;
+}
+
+.forensic-ptr-box--warn {
+  background: rgba(36, 18, 12, 0.92);
+  border-color: rgba(255, 182, 72, 0.48);
+  border-left-color: #ffb648;
+  color: #ffebd0;
+}
+
+.forensic-ptr-box strong {
+  font-family: var(--font-mono);
+  font-size: 0.59rem;
+  letter-spacing: 0.05em;
+  color: #ffd07a;
+}
+
+.forensic-ptr-box__clues {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: #84ffcf;
+  padding-top: 0.16rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
+}
+
 .forensic-list {
   margin: 0;
   padding-left: 1.05rem;

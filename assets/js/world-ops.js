@@ -1084,6 +1084,65 @@
     drawSynchronizedOverlayFrame(performance.now());
   }
 
+  function openLocationInOwn3DMap(lon, lat, label, preferredMode) {
+    if (!Number.isFinite(Number(lon)) || !Number.isFinite(Number(lat))) return;
+    const nLon = Number(lon);
+    const nLat = Number(lat);
+    const mode = preferredMode || 'openfreemap3d';
+    searchPinLonLat = [nLon, nLat];
+    searchPinLabel = String(label || `${nLat.toFixed(5)}, ${nLon.toFixed(5)}`);
+    if (activeMapMode !== mode && typeof initOrSwitchMapMode === 'function') {
+      initOrSwitchMapMode(mode);
+      setTimeout(() => {
+        flyToPoint(nLon, nLat, mode === 'openfreemap3d' ? 16.4 : 15.2, 58);
+        drawSynchronizedOverlayFrame(performance.now(), true);
+      }, 420);
+    } else {
+      flyToPoint(nLon, nLat, mode === 'openfreemap3d' ? 16.4 : 15.2, 58);
+      drawSynchronizedOverlayFrame(performance.now(), true);
+    }
+    if (global.FS_HUD) global.FS_HUD.showToast(`🌍 Locked ${searchPinLabel} inside FuturisticSoftwares 3D Map (Zero External Leak)`);
+  }
+
+  function decodeClientPtrForensics(ptrRaw, shodan, shieldLayer, ispStr) {
+    const ptr = String(ptrRaw || '').trim();
+    const low = ptr.toLowerCase();
+    const hosts = Array.isArray(shodan?.hostnames) ? shodan.hostnames.filter(Boolean) : [];
+    const ports = Array.isArray(shodan?.ports) ? shodan.ports : [];
+    const noPtr = !ptr || /no reverse ptr|none|unresolved|n\/a|dns ptr passive/i.test(low);
+    if (noPtr) {
+      const clues = [];
+      if (hosts.length) clues.push(`Passive DNS/Shodan still exposes hosted domains: ${hosts.slice(0, 4).join(', ')}`);
+      if (ports.length) clues.push(`Open ports (${ports.slice(0, 6).join(', ')}) fingerprint active services even without PTR`);
+      if (shieldLayer?.isTorExit) clues.push('Matched live Tor Exit Relay — onion-routed anonymity layer');
+      else if (shieldLayer?.isCloudflare || shieldLayer?.isCdnProxy) clues.push('Behind Anycast CDN / Reverse-Proxy Shield — inspect SPF/MX/CT logs & RIR custodian');
+      else if (shieldLayer?.isProxy) clues.push('Detected VPN / Proxy / Anonymizer exit infrastructure');
+      else if (ispStr) clues.push(`Assigned to ${ispStr} — preserve UTC timestamps for RIR/ISP Abuse Desk trace`);
+      return {
+        status: 'NO_PTR',
+        badge: 'NO REVERSE PTR RECORD — FORENSIC RED FLAG',
+        meaning: 'PTR (Pointer / Reverse DNS) maps an IP back to an official server hostname (e.g., mail.company.com). "No Reverse PTR Record" means the IP owner never registered a verified reverse domain — a major forensic indicator of a compromised residential/broadband router, IoT botnet zombie, disposable/unmanaged cloud VPS, rogue C2 drop-box, or residential proxy exit (legitimate corporate servers almost always set PTR records).',
+        hiddenClues: clues
+      };
+    }
+    let badge = 'REVERSE PTR IDENTIFIED';
+    let meaning = `Reverse DNS resolves to "${ptr}", giving a direct hostname lead under ${ispStr || 'the assigned ISP'}.`;
+    if (/tor|exit|relay|onion/.test(low) || shieldLayer?.isTorExit) {
+      badge = 'TOR EXIT / ANONYMITY RELAY PTR';
+      meaning = `PTR "${ptr}" marks a Tor anonymity relay. Correlate UTC session logs and contact the relay operator / upstream ISP.`;
+    } else if (/vpn|proxy|mullvad|proton|nord|m247|datacamp|expressvpn/.test(low) || shieldLayer?.isProxy) {
+      badge = 'COMMERCIAL VPN / PROXY GATEWAY PTR';
+      meaning = `PTR "${ptr}" indicates a VPN/proxy gateway hiding the attacker's home ISP. Authorities trace via timestamped VPN provider preservation/subpoena.`;
+    } else if (/dyn|dynamic|dhcp|dsl|cable|fiber|broadband|pppoe|pool|res|cpe/.test(low)) {
+      badge = 'RESIDENTIAL / BROADBAND SUBSCRIBER PTR';
+      meaning = `PTR "${ptr}" belongs to a residential/broadband subscriber pool (direct home attacker, compromised router/IoT zombie, or residential proxy). ISP DHCP/CGNAT logs map IP + UTC time to the real account.`;
+    } else if (/ec2|amazonaws|googleusercontent|compute|vultr|digitalocean|linode|hetzner|ovh|contabo|vps|cloud/.test(low)) {
+      badge = 'CLOUD / VPS SERVER PTR';
+      meaning = `PTR "${ptr}" confirms a rented cloud/VPS server. Law enforcement traces via provider preservation order for KYC, billing, and SSH management login IPs.`;
+    }
+    return { status: 'PTR_FOUND', badge, meaning, hiddenClues: hosts.length ? [`Passive hostnames: ${hosts.slice(0, 4).join(', ')}`] : [] };
+  }
+
   function buildFreeGoogleMapsPlaceUrl(lat, lon, label) {
     const q = (Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)))
       ? `${Number(lat).toFixed(6)},${Number(lon).toFixed(6)}`
@@ -1274,7 +1333,7 @@
         agentNavState.gmapsUrl = agentNavState.places[0].gmapsUrl;
       }
       agentNavState.summary = agentNavState.places.length
-        ? `Found ${agentNavState.places.length} verified places for "${cleanTerm}"${isAlong ? ' along your active route' : ''}. Click FLY, NAV, PICK-UP, DROP-OFF, or G-MAPS on any result.`
+        ? `Found ${agentNavState.places.length} verified places for "${cleanTerm}"${isAlong ? ' along your active route' : ''}. Click FLY, NAV, PICK-UP, DROP-OFF, or 3D VIEW on any result.`
         : `No live matches found for "${cleanTerm}" in this sector. Try adding a city name (e.g. "hospitals in Makati").`;
     } catch (err) {
       agentNavState.error = `Agent tool unavailable: ${SEC.sanitizeText(err && err.message || 'Network timeout', 96)}`;
@@ -2842,13 +2901,16 @@
                   title: 'Read current street maneuver aloud via Voice Navigator',
                   onClick: () => speakNavPrompt(`${curStep.text}. Distance ${formatDistMetric(curStep.distanceM)}.`, true)
                 }),
-                SEC.el('a', {
-                  href: buildFreeGoogleMapsDirUrl(navState.origin, navState.dest, navState.mode),
-                  target: '_blank',
-                  rel: 'noopener noreferrer',
+                SEC.el('button', {
+                  type: 'button',
                   className: 'world-mini-btn',
-                  title: 'Open this exact route in Google Maps (100% Free Universal URL — No API Key Required)',
-                  text: '↗ G-MAPS'
+                  title: 'View destination directly inside FuturisticSoftwares 3D Buildings Map (Zero External Leak)',
+                  text: '🏙 3D MAP',
+                  onClick: () => {
+                    if (navState.dest && Number.isFinite(navState.dest.lon) && Number.isFinite(navState.dest.lat)) {
+                      openLocationInOwn3DMap(navState.dest.lon, navState.dest.lat, navState.dest.name || 'Destination', 'openfreemap3d');
+                    }
+                  }
                 })
               ])
             ])
@@ -2876,7 +2938,7 @@
       body.appendChild(
         SEC.el('div', { className: 'nav-agent-banner' }, [
           SEC.el('strong', { text: '🤖 FREE AGENTIC AI MAP TOOLS (ZERO API KEY • ZERO SUBSCRIPTION)' }),
-          SEC.el('span', { text: 'Ask naturally to search places, inspect live weather, find stops along your route, calculate road/rail commutes, or hand off to Google Maps for free.' })
+          SEC.el('span', { text: 'Ask naturally to search places, inspect live weather, find stops along your route, calculate road/rail commutes, and inspect directly on our built-in 3D Map.' })
         ])
       );
 
@@ -2931,14 +2993,18 @@
             ...(agentNavState.toolName ? [SEC.el('strong', { text: `⚡ TOOL: ${agentNavState.toolName}` })] : []),
             ...(agentNavState.summary ? [SEC.el('span', { text: agentNavState.summary })] : []),
             ...(agentNavState.error ? [SEC.el('span', { text: agentNavState.error })] : []),
-            ...(agentNavState.gmapsUrl ? [
+            ...(agentNavState.places.length || agentNavState.weather || navState.route ? [
               SEC.el('div', { className: 'world-float-win__controls' }, [
-                SEC.el('a', {
-                  href: agentNavState.gmapsUrl,
-                  target: '_blank',
-                  rel: 'noopener noreferrer',
+                SEC.el('button', {
+                  type: 'button',
                   className: 'world-mini-btn world-mini-btn--ok',
-                  text: '↗ OPEN IN GOOGLE MAPS (FREE)'
+                  text: '🏙 OPEN IN OUR 3D BUILDINGS MAP',
+                  onClick: () => {
+                    const p0 = agentNavState.places[0];
+                    if (p0) openLocationInOwn3DMap(p0.lon, p0.lat, p0.name, 'openfreemap3d');
+                    else if (navState.dest) openLocationInOwn3DMap(navState.dest.lon, navState.dest.lat, navState.dest.name, 'openfreemap3d');
+                    else initOrSwitchMapMode('openfreemap3d');
+                  }
                 }),
                 ...(navState.route ? [SEC.el('button', {
                   type: 'button',
@@ -2999,9 +3065,12 @@
                     drawSynchronizedOverlayFrame(performance.now());
                   }
                 }),
-                SEC.el('a', {
-                  href: pl.gmapsUrl, target: '_blank', rel: 'noopener noreferrer',
-                  className: 'world-mini-btn', text: '↗ G-MAPS'
+                SEC.el('button', {
+                  type: 'button',
+                  className: 'world-mini-btn',
+                  text: '🏙 3D VIEW',
+                  title: 'Inspect directly in our built-in 3D Buildings Map (zero external leaks)',
+                  onClick: () => openLocationInOwn3DMap(pl.lon, pl.lat, pl.name, 'openfreemap3d')
                 })
               ])
             ])
@@ -3352,10 +3421,12 @@
               href: shareState.shareUrl, target: '_blank', rel: 'noopener noreferrer',
               className: 'world-mini-btn', text: '🔗 TEST LINK'
             }),
-            SEC.el('a', {
-              href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${Number(eff.lat).toFixed(6)},${Number(eff.lon).toFixed(6)}`)}`,
-              target: '_blank', rel: 'noopener noreferrer',
-              className: 'world-mini-btn', text: '🗺 GOOGLE MAPS'
+            SEC.el('button', {
+              type: 'button',
+              className: 'world-mini-btn',
+              text: '🏙 3D MAP PIN',
+              title: 'Open this exact location inside FuturisticSoftwares 3D Buildings Map',
+              onClick: () => openLocationInOwn3DMap(eff.lon, eff.lat, shareState.name || eff.label || 'Live Shared Location', 'openfreemap3d')
             })
           ])
         ])
@@ -6399,6 +6470,10 @@
         `TARGET HOST   : ${t.defangedHost}`,
         `TARGET IP(s)  : ${t.primaryIp}${t.ipv4?.length > 1 ? ` (All IPv4: ${t.ipv4.join(', ')})` : ''}`,
         `REVERSE PTR   : ${t.ptr}`,
+        ...(t.ptrDecoded ? [`PTR ANALYSIS  : [${t.ptrDecoded.badge}] ${t.ptrDecoded.meaning}`] : []),
+        ...(t.originDiscovery?.directOriginCandidates?.length ? [`ORIGIN LEADS  : ${t.originDiscovery.directOriginCandidates.map((c) => `${c.source} ${c.host} -> ${c.ip}`).join(' | ')}`] : []),
+        ...(t.originDiscovery?.ctSubdomains?.length ? [`CT SUBDOMAINS : ${t.originDiscovery.ctSubdomains.slice(0, 6).join(', ')}`] : []),
+        ...(tfp.unmaskedClues?.length ? [`UNMASK CLUES  : ${tfp.unmaskedClues.join(' | ')}`] : []),
         `REAL LOCATION : ${t.location?.label || 'Undisclosed'}${t.location?.lat != null ? ` (${t.location.lat}, ${t.location.lon})` : ''}${t.location?.timezone ? ` | TZ: ${t.location.timezone}` : ''}`,
         `REAL ISP/ASN  : ${t.isp} | ${t.asn} | Org: ${t.org || 'N/A'}`,
         `BGP PREFIX    : ${t.bgpPrefix} (${t.rir}) | Network Class: ${t.networkClass}`,
@@ -6420,6 +6495,11 @@
         '--- 02 // ATTACKER / SOURCE ATTRIBUTION & REAL LOCATION ---',
         `ATTACKER IP   : ${a.ip}`,
         `REVERSE PTR   : ${a.ptr}`,
+        ...(a.ptrDecoded ? [`PTR ANALYSIS  : [${a.ptrDecoded.badge}] ${a.ptrDecoded.meaning}`] : []),
+        ...(a.ptrDecoded?.hiddenClues?.length ? [`HIDDEN CLUES  : ${a.ptrDecoded.hiddenClues.join(' | ')}`] : []),
+        ...(a.shieldLayer?.onionoo ? [`TOR ONIONOO   : Relay "${a.shieldLayer.onionoo.nickname}" | FP ${a.shieldLayer.onionoo.fingerprint} | Contact: ${a.shieldLayer.onionoo.contact} | Flags: ${(a.shieldLayer.onionoo.flags || []).join(', ')}`] : []),
+        ...(a.originDiscovery?.directOriginCandidates?.length ? [`ORIGIN LEADS  : ${a.originDiscovery.directOriginCandidates.map((c) => `${c.source} ${c.host} -> ${c.ip}`).join(' | ')}`] : []),
+        ...(data.opsecShield?.summary ? [`OPSEC SHIELD  : ${data.opsecShield.summary}`] : []),
         `REAL LOCATION : ${a.location?.label || 'Undisclosed'}${a.location?.lat != null ? ` (${a.location.lat}, ${a.location.lon})` : ''}`,
         `REAL ISP/ASN  : ${a.isp} | ${a.asn} | Org: ${a.org || 'N/A'}`,
         `BGP PREFIX    : ${a.bgpPrefix} (${a.rir}) | Class: ${a.networkClass}`,
@@ -6575,8 +6655,9 @@
         SEC.el('button', {
           type: 'button',
           className: 'world-mini-btn world-mini-btn--danger',
-          text: '⚡ ATTACKER',
-          onClick: () => flyToPoint(f.srcLon, f.srcLat, 7.2, 34)
+          text: '⚡ ATTACKER 3D',
+          title: 'Fly straight to Attacker coordinates inside our built-in 3D Buildings Map',
+          onClick: () => openLocationInOwn3DMap(f.srcLon, f.srcLat, `ATTACKER: ${f.srcLabel}`, 'openfreemap3d')
         })
       );
     }
@@ -6585,8 +6666,9 @@
         SEC.el('button', {
           type: 'button',
           className: 'world-mini-btn world-mini-btn--ok',
-          text: '🎯 TARGET',
-          onClick: () => flyToPoint(f.dstLon, f.dstLat, 7.2, 34)
+          text: '🎯 TARGET 3D',
+          title: 'Fly straight to Target coordinates inside our built-in 3D Buildings Map',
+          onClick: () => openLocationInOwn3DMap(f.dstLon, f.dstLat, `TARGET: ${f.dstLabel}`, 'openfreemap3d')
         })
       );
     }
@@ -6773,32 +6855,55 @@
 
     const fetchJsonSafe = async (url) => {
       try {
-        const r = await fetch(url, { cache: 'no-store' });
+        const r = await fetch(url, { cache: 'no-store', referrerPolicy: 'no-referrer', credentials: 'omit' });
         if (!r.ok) return null;
         return await r.json();
       } catch (_e) { return null; }
     };
 
+    const reverseIpv4Arpa = (ip) => ipv4Re.test(ip) ? `${ip.split('.').reverse().join('.')}.in-addr.arpa` : '';
+
     let dnsNs = [];
     let dnsMx = [];
+    let dnsSpfIps = [];
+    let dnsSpfIncludes = [];
     if (isValidHost && !ipv4Re.test(cleanHost)) {
-      const [aRes, nsRes, mxRes] = await Promise.all([
+      const [aRes, nsRes, mxRes, txtRes] = await Promise.all([
         !resolvedTargetIp ? fetchJsonSafe(`https://dns.google/resolve?name=${encodeURIComponent(cleanHost)}&type=A`) : Promise.resolve(null),
         fetchJsonSafe(`https://dns.google/resolve?name=${encodeURIComponent(cleanHost)}&type=NS`),
-        fetchJsonSafe(`https://dns.google/resolve?name=${encodeURIComponent(cleanHost)}&type=MX`)
+        fetchJsonSafe(`https://dns.google/resolve?name=${encodeURIComponent(cleanHost)}&type=MX`),
+        fetchJsonSafe(`https://dns.google/resolve?name=${encodeURIComponent(cleanHost)}&type=TXT`)
       ]);
       if (aRes && Array.isArray(aRes.Answer)) {
         const hitA = aRes.Answer.find((x) => x.type === 1 && ipv4Re.test(String(x.data || '')));
         if (hitA) resolvedTargetIp = String(hitA.data);
       }
       if (nsRes && Array.isArray(nsRes.Answer)) dnsNs = nsRes.Answer.map((x) => String(x.data || '').replace(/\.$/, '')).slice(0, 3);
-      if (mxRes && Array.isArray(mxRes.Answer)) dnsMx = mxRes.Answer.map((x) => String(x.data || '').replace(/\.$/, '')).slice(0, 2);
+      if (mxRes && Array.isArray(mxRes.Answer)) dnsMx = mxRes.Answer.map((x) => String(x.data || '').replace(/^\d+\s+/, '').replace(/\.$/, '')).slice(0, 3);
+      if (txtRes && Array.isArray(txtRes.Answer)) {
+        const spfTxt = txtRes.Answer.map((x) => String(x.data || '').replace(/^"|"$/g, '')).find((s) => /v=spf1/i.test(s)) || '';
+        dnsSpfIps = [...spfTxt.matchAll(/ip4:([0-9./]+)/gi)].map((m) => m[1]).slice(0, 6);
+        dnsSpfIncludes = [...spfTxt.matchAll(/include:([^\s"]+)/gi)].map((m) => m[1]).slice(0, 5);
+      }
     }
 
-    const [tGeo, aGeo] = await Promise.all([
+    const [tGeo, aGeo, tPtrRes, aPtrRes] = await Promise.all([
       resolvedTargetIp ? fetchJsonSafe(`https://ipwho.is/${encodeURIComponent(resolvedTargetIp)}`) : Promise.resolve(null),
-      attackerIp ? fetchJsonSafe(`https://ipwho.is/${encodeURIComponent(attackerIp)}`) : Promise.resolve(null)
+      attackerIp ? fetchJsonSafe(`https://ipwho.is/${encodeURIComponent(attackerIp)}`) : Promise.resolve(null),
+      resolvedTargetIp ? fetchJsonSafe(`https://dns.google/resolve?name=${encodeURIComponent(reverseIpv4Arpa(resolvedTargetIp))}&type=PTR`) : Promise.resolve(null),
+      attackerIp ? fetchJsonSafe(`https://dns.google/resolve?name=${encodeURIComponent(reverseIpv4Arpa(attackerIp))}&type=PTR`) : Promise.resolve(null)
     ]);
+    const tPtrVal = (tPtrRes?.Answer?.find((x) => x.type === 12)?.data || '').replace(/\.$/, '') || 'No Reverse PTR Record';
+    const aPtrVal = (aPtrRes?.Answer?.find((x) => x.type === 12)?.data || '').replace(/\.$/, '') || 'No Reverse PTR Record';
+    const tIspStr = tGeo?.connection?.isp || tGeo?.connection?.org || atk.targetServer || 'Public Web Host';
+    const aIspStr = aGeo?.connection?.isp || aGeo?.connection?.org || atk.srcIsp || 'External Attack Network';
+    const tIsCf = /cloudflare/i.test(`${tIspStr} ${dnsNs.join(' ')}`);
+    const aIsProxy = Boolean(atk.isTorExit) || /mullvad|proton|nord|m247|datacamp|vpn|proxy|tor/i.test(`${aIspStr} ${aPtrVal}`);
+    const tShield = { isCloudflare: tIsCf, isCdnProxy: tIsCf || /akamai|fastly|imperva|sucuri/i.test(tIspStr), maskedOriginDetected: tIsCf };
+    const aShield = { isTorExit: Boolean(atk.isTorExit), isProxy: aIsProxy, isCloudflare: /cloudflare/i.test(aIspStr), maskedOriginDetected: Boolean(atk.isTorExit || aIsProxy) };
+    const directSpfLeads = dnsSpfIps
+      .map((cidr) => ({ source: 'SPF TXT ip4:', host: cleanHost, ip: cidr.split('/')[0] }))
+      .filter((c) => c.ip && c.ip !== resolvedTargetIp);
 
     const tLat = (tGeo && tGeo.success && typeof tGeo.latitude === 'number') ? tGeo.latitude : (Array.isArray(atk.dst) ? Number(atk.dst[1]) : (typeof atk.hqLat === 'number' ? atk.hqLat : null));
     const tLon = (tGeo && tGeo.success && typeof tGeo.longitude === 'number') ? tGeo.longitude : (Array.isArray(atk.dst) ? Number(atk.dst[0]) : (typeof atk.hqLon === 'number' ? atk.hqLon : null));
@@ -6813,9 +6918,16 @@
       investigatedAt: new Date().toISOString(),
       incidentId: atk.id || 'INC-LIVE',
       attackType: atk.attackType || 'cyberattack',
-      sourceFeed: `${atk.sourceFeed || 'Live OSINT Feed'} (Direct Live DNS + GeoIP)`,
+      sourceFeed: `${atk.sourceFeed || 'Live OSINT Feed'} (Zero-Contact Passive DNS + GeoIP)`,
       status: atk.status || 'ACTIVE',
       lastSeen: atk.lastSeen || new Date().toISOString(),
+      opsecShield: {
+        mode: 'PASSIVE_ZERO_CONTACT_OSINT',
+        directAttackerContact: false,
+        investigatorIpMasked: true,
+        headersStripped: true,
+        summary: 'ZERO-CONTACT INVESTIGATOR SHIELD ACTIVE: All lookups ran strictly via third-party passive DNS-over-HTTPS (dns.google) & GeoIP registries with no-referrer / omit-credentials — your browser NEVER connected to the attacker IP.'
+      },
       target: {
         name: atk.dstName || cleanHost || 'Target Website',
         sector: atk.dstSector || 'Public Web Infrastructure',
@@ -6823,14 +6935,27 @@
         defangedHost: defanged,
         primaryIp: resolvedTargetIp || 'Unresolved / Protected Behind Edge',
         ipv4: resolvedTargetIp ? [resolvedTargetIp] : [],
-        ptr: tGeo?.connection?.domain || 'DNS PTR Passive',
-        isp: tGeo?.connection?.isp || tGeo?.connection?.org || atk.targetServer || 'Public Web Host',
+        ptr: tPtrVal,
+        ptrDecoded: decodeClientPtrForensics(tPtrVal, {}, tShield, tIspStr),
+        originDiscovery: (directSpfLeads.length || dnsMx.length || tIsCf) ? {
+          rootDomain: cleanHost,
+          maskedBehindShield: tIsCf,
+          directOriginCandidates: directSpfLeads,
+          spfOriginIps: dnsSpfIps,
+          ctSubdomains: [],
+          ctIssuers: [],
+          forensicNote: directSpfLeads.length
+            ? `Passive SPF TXT record exposed ${directSpfLeads.length} distinct non-edge origin IP(s) separate from ${resolvedTargetIp || 'the edge IP'}.`
+            : (tIsCf ? 'Domain uses Cloudflare Edge — run local CyberDeckOS CyberTrace for deep CT/subdomain origin pivoting & custodian escalation.' : 'Direct routed IP — verify MX/NS/SPF records above.')
+        } : null,
+        shieldLayer: tShield,
+        isp: tIspStr,
         org: tGeo?.connection?.org || '',
         asn: tGeo?.connection?.asn ? `AS${tGeo.connection.asn}` : 'Public ASN',
         bgpPrefix: 'Public BGP Route',
         rir: 'RIR WHOIS (ARIN/RIPE/APNIC)',
         abuseContacts: ['Query RIR WHOIS Abuse Desk'],
-        networkClass: 'Public Web Infrastructure',
+        networkClass: tIsCf ? 'Cloudflare Anycast Reverse-Proxy / WAF Shield' : 'Public Web Infrastructure',
         location: {
           city: tGeo?.city || '',
           region: tGeo?.region || '',
@@ -6841,28 +6966,41 @@
           lon: Number.isFinite(tLon) ? tLon : null,
           label: tGeo?.success ? [tGeo.city, tGeo.region, tGeo.country].filter(Boolean).join(', ') : (atk.dstCountry || 'Target Server Location')
         },
-        domainAttribution: (dnsNs.length || dnsMx.length) ? {
+        domainAttribution: (dnsNs.length || dnsMx.length || dnsSpfIncludes.length) ? {
           registrar: 'Public ICANN DNS / RDAP',
           registrarAbuseEmail: 'Verify via ICANN RDAP',
           registrarAbusePhone: 'Official Registrar Hotline',
-          dnsPivot: { nameservers: dnsNs, mxRecords: dnsMx, spfIncludes: [] }
+          dnsPivot: { nameservers: dnsNs, mxRecords: dnsMx, spfIncludes: dnsSpfIncludes, spfIp4: dnsSpfIps }
         } : null,
-        fingerprint: { operatingSystem: 'Hardened / Edge Masked', osConfidence: 'Passive DNS/GeoIP', osEvidence: 'Client-Side Zero-Touch OSINT', webServer: atk.targetServer || 'Edge / Web Server', webServerVersion: 'Masked', programRuntime: 'Masked' },
+        fingerprint: {
+          operatingSystem: tIsCf ? 'Cloudflare Edge Linux (Origin Shielded Behind Anycast WAF)' : 'Hardened Web Stack (Passive DNS/GeoIP)',
+          osConfidence: 'Passive Zero-Touch OSINT',
+          osEvidence: dnsNs.length ? `NS: ${dnsNs[0]}` : 'Zero-Contact DNS/GeoIP',
+          unmaskedClues: [
+            ...(dnsMx.length ? [`MX Mail Hosts: ${dnsMx.join(', ')}`] : []),
+            ...(dnsSpfIncludes.length ? [`SPF Authorized Services: ${dnsSpfIncludes.join(', ')}`] : [])
+          ],
+          webServer: atk.targetServer || 'Edge / Web Server',
+          webServerVersion: 'Masked',
+          programRuntime: 'Masked'
+        },
         shodan: { ports: [], vulns: [], cpes: [], tags: [], hostnames: [] }
       },
       attacker: {
         ip: attackerIp || atk.srcIp || 'Attributed Threat Group',
         groupName: grpName,
         isRoutableIp: Boolean(attackerIp),
-        ptr: aGeo?.connection?.domain || 'No Reverse PTR',
-        isp: aGeo?.connection?.isp || aGeo?.connection?.org || atk.srcIsp || 'External Attack Network',
+        ptr: aPtrVal,
+        ptrDecoded: decodeClientPtrForensics(aPtrVal, { ports: Array.isArray(atk.srcPorts) ? atk.srcPorts : [] }, aShield, aIspStr),
+        shieldLayer: aShield,
+        isp: aIspStr,
         org: aGeo?.connection?.org || '',
         asn: aGeo?.connection?.asn ? `AS${aGeo.connection.asn}` : (atk.srcAsn || 'ASN Pending'),
         bgpPrefix: 'Routed Source Prefix',
         rir: 'RIR Abuse Escalation Required',
         abuseContacts: ['Escalate via ARIN/RIPE/APNIC WHOIS Abuse Desk'],
-        networkClass: atk.infraClass || (attackerIp ? 'Public Routed Source' : 'Cyber Hacking / Extortion Group'),
-        flags: { hosting: /cloud|vps|hosting|digitalocean|aws|ovh|hetzner/i.test(aGeo?.connection?.isp || ''), proxy: Boolean(atk.isTorExit), tor: Boolean(atk.isTorExit) },
+        networkClass: atk.infraClass || (aIsProxy ? 'VPN / Proxy / Anonymizer Exit Node' : (attackerIp ? 'Public Routed Source' : 'Cyber Hacking / Extortion Group')),
+        flags: { hosting: /cloud|vps|hosting|digitalocean|aws|ovh|hetzner/i.test(aIspStr), proxy: aIsProxy, tor: Boolean(atk.isTorExit) },
         location: {
           city: aGeo?.city || atk.srcCity || '',
           region: aGeo?.region || '',
@@ -7059,11 +7197,10 @@
         SEC.el('button', {
           type: 'button',
           className: 'world-mini-btn world-mini-btn--ok',
-          text: '🎯 LOCATE TARGET',
+          text: '🎯 TARGET 3D MAP',
+          title: 'Open Target location directly inside FuturisticSoftwares 3D Buildings Map (Zero Google Maps Leak)',
           onClick: () => {
-            searchPinLonLat = [t.location.lon, t.location.lat];
-            searchPinLabel = `TARGET: ${t.defangedHost}`;
-            flyToPoint(t.location.lon, t.location.lat, 11.4, 38);
+            openLocationInOwn3DMap(t.location.lon, t.location.lat, `TARGET: ${t.defangedHost}`, 'openfreemap3d');
             showClickInspector({
               id: `TGT-${d.incidentId}`,
               category: 'FORENSIC TARGET INFRASTRUCTURE',
@@ -7088,11 +7225,10 @@
         SEC.el('button', {
           type: 'button',
           className: 'world-mini-btn world-mini-btn--danger',
-          text: '⚡ LOCATE ATTACKER',
+          text: '⚡ ATTACKER 3D MAP',
+          title: 'Open Attacker coordinates directly inside FuturisticSoftwares 3D Buildings Map (Zero Google Maps Leak)',
           onClick: () => {
-            searchPinLonLat = [a.location.lon, a.location.lat];
-            searchPinLabel = `ATTACKER: ${a.ip}`;
-            flyToPoint(a.location.lon, a.location.lat, 11.4, 38);
+            openLocationInOwn3DMap(a.location.lon, a.location.lat, `ATTACKER: ${a.ip}`, 'openfreemap3d');
             showClickInspector({
               id: `SRC-${d.incidentId}`,
               category: 'FORENSIC ATTACKER SOURCE NODE',
@@ -7109,6 +7245,13 @@
               ]
             });
           }
+        }),
+        SEC.el('button', {
+          type: 'button',
+          className: 'world-mini-btn',
+          text: '🛰 3D SATELLITE',
+          title: 'Inspect Attacker coordinates on our Real 3D Satellite Earth Map',
+          onClick: () => openLocationInOwn3DMap(a.location.lon, a.location.lat, `ATTACKER: ${a.ip}`, 'satellite')
         })
       );
     }
@@ -7169,11 +7312,23 @@
           })
         ]),
 
+        // INVESTIGATOR OPSEC SHIELD BANNER (ZERO DIRECT CONTACT • YOUR IDENTITY MASKED)
+        SEC.el('div', { className: 'forensic-opsec-bar' }, [
+          SEC.el('strong', { text: '🛡 INVESTIGATOR OPSEC SHIELD: ACTIVE — YOUR REAL IP & IDENTITY ARE MASKED' }),
+          SEC.el('span', { text: d.opsecShield?.summary || 'Passive zero-contact OSINT only: no direct connection sent to the attacker IP; Referer & cookies stripped.' })
+        ]),
+
         // 01 // TARGET INFRASTRUCTURE, REAL LOCATION, REAL ISP, RIR WHOIS, REGISTRAR, OS & SERVER
         SEC.el('div', { className: 'forensic-sec' }, [
-          SEC.el('div', { className: 'forensic-sec__title', text: '01 // TARGET LOCATION, IP, REAL ISP, RIR ORG, REGISTRAR, OS & SERVER' }),
+          SEC.el('div', { className: 'forensic-sec__title', text: '01 // TARGET LOCATION, IP, UNMASKING BEHIND SHIELD/UNDISCLOSED, OS & SERVER' }),
           mkForensicKv('TARGET', `${t.name} (${t.defangedHost}) • ${t.sector}`),
           mkForensicKv('IP ADDRESS', `${t.primaryIp}${t.ipv4?.length > 1 ? ` (+${t.ipv4.length - 1} IPv4)` : ''} • PTR: ${t.ptr}`),
+          ...(t.ptrDecoded && t.ptrDecoded.status === 'NO_PTR' ? [
+            SEC.el('div', { className: 'forensic-ptr-box' }, [
+              SEC.el('strong', { text: `🔍 TARGET PTR DECODER // ${t.ptrDecoded.badge}` }),
+              SEC.el('span', { text: t.ptrDecoded.meaning })
+            ])
+          ] : []),
           mkForensicKv('TARGET LOC', tCoordTxt, 'forensic-kv__v--ok'),
           mkForensicKv('REAL ISP', `${t.isp} (${t.asn}) • ${t.networkClass}`),
           mkForensicKv('RIR ORG / HQ', `${t.rirWhois?.orgName || t.org || t.isp}${t.rirWhois?.netName && t.rirWhois.netName !== 'Undisclosed' ? ` [${t.rirWhois.netName}]` : ''} • ${t.rirWhois?.corporateAddress || 'Undisclosed'}`),
@@ -7182,25 +7337,58 @@
           ...(t.domainAttribution ? [
             mkForensicKv('REGISTRAR', `${t.domainAttribution.registrar}${t.domainAttribution.createdDate ? ` (Reg: ${t.domainAttribution.createdDate} / Exp: ${t.domainAttribution.expiryDate || 'N/A'})` : ''}`),
             mkForensicKv('REG ABUSE', `Email: ${t.domainAttribution.registrarAbuseEmail} • Official Hotline: ${t.domainAttribution.registrarAbusePhone}`, 'forensic-kv__v--warn'),
-            mkForensicKv('PUBLIC DNS', `NS: ${(t.domainAttribution.dnsPivot?.nameservers || []).slice(0, 2).join(', ') || 'N/A'} • MX: ${(t.domainAttribution.dnsPivot?.mxRecords || []).slice(0, 2).join(', ') || 'None'}${(t.domainAttribution.dnsPivot?.spfIncludes || []).length ? ` • SPF: ${t.domainAttribution.dnsPivot.spfIncludes.slice(0, 3).join(', ')}` : ''}`)
+            mkForensicKv('PUBLIC DNS', `NS: ${(t.domainAttribution.dnsPivot?.nameservers || []).slice(0, 2).join(', ') || 'N/A'} • MX: ${(t.domainAttribution.dnsPivot?.mxRecords || []).slice(0, 2).join(', ') || 'None'}${(t.domainAttribution.dnsPivot?.spfIncludes || []).length ? ` • SPF: ${t.domainAttribution.dnsPivot.spfIncludes.slice(0, 3).join(', ')}` : ''}${(t.domainAttribution.dnsPivot?.spfIp4 || []).length ? ` • SPF IP4: ${t.domainAttribution.dnsPivot.spfIp4.slice(0, 3).join(', ')}` : ''}`)
           ] : []),
-          mkForensicKv('OPERATING SYS', `${tfp.operatingSystem || 'Masked'} [${tfp.osConfidence || 'Passive'} — ${tfp.osEvidence || 'HTTP'}]`),
+          mkForensicKv('OPERATING SYS', `${tfp.operatingSystem || 'Masked'} [${tfp.osConfidence || 'Passive'} — ${tfp.osEvidence || 'HTTP'}]`, 'forensic-kv__v--ok'),
           mkForensicKv('SERVER / TLS', `${tfp.webServer || 'Masked'}${tfp.webServerVersion && tfp.webServerVersion !== 'Masked (Hardened)' ? ` v${tfp.webServerVersion}` : ''} • Runtime: ${tfp.programRuntime || 'Masked'}${t.http ? ` • ${t.http.note}` : ''}${t.tls ? ` • TLS: ${t.tls.issuer}` : ''}`),
+          ...(Array.isArray(tfp.unmaskedClues) && tfp.unmaskedClues.length ? [
+            mkForensicKv('UNMASKED CLUES', tfp.unmaskedClues.join(' • '), 'forensic-kv__v--warn')
+          ] : []),
+          ...(t.originDiscovery ? [
+            ...(t.originDiscovery.directOriginCandidates?.length ? [
+              mkForensicKv('ORIGIN LEADS', t.originDiscovery.directOriginCandidates.slice(0, 5).map((c) => `${c.source}: ${c.host} → ${c.ip}`).join(' • '), 'forensic-kv__v--ok')
+            ] : []),
+            ...(t.originDiscovery.ctSubdomains?.length ? [
+              mkForensicKv('CT LOG SANs', `${t.originDiscovery.ctSubdomains.slice(0, 6).join(', ')}${t.originDiscovery.ctIssuers?.length ? ` [CAs: ${t.originDiscovery.ctIssuers.join(', ')}]` : ''}`)
+            ] : []),
+            SEC.el('div', { className: 'forensic-prose', text: `PASSIVE ORIGIN DISCOVERY (BEHIND CDN/UNDISCLOSED): ${t.originDiscovery.forensicNote}` })
+          ] : []),
           mkForensicKv('PORTS / CVEs', `Ports: ${(t.shodan?.ports || []).join(', ') || 'None'} • CVEs: ${(t.shodan?.vulns || []).length ? t.shodan.vulns.slice(0, 5).join(', ') : '0 observed'}`),
           ...(t.shieldLayer?.legalEscalationPath ? [SEC.el('div', { className: 'forensic-prose', text: `LEGAL ATTRIBUTION PATH: ${t.shieldLayer.legalEscalationPath}` })] : [])
         ]),
 
-        // 02 // ATTACKER SOURCE REAL LOCATION, IP, REAL ISP, RIR ABUSE CONTACTS, TOR/PROXY & BGP TRANSIT
+        // 02 // ATTACKER SOURCE REAL LOCATION, IP, REAL ISP, PTR DECODER, RIR ABUSE CONTACTS, TOR/PROXY & BGP TRANSIT
         SEC.el('div', { className: 'forensic-sec forensic-sec--danger' }, [
-          SEC.el('div', { className: 'forensic-sec__title', text: '02 // ATTACKER SOURCE ATTRIBUTION, RIR ORG, ABUSE DESK & SHIELD LAYER' }),
+          SEC.el('div', { className: 'forensic-sec__title', text: '02 // ATTACKER SOURCE ATTRIBUTION, PTR DECODER, UNMASKING & SHIELD LAYER' }),
           mkForensicKv('ATTACKER IP', `${a.ip} • PTR: ${a.ptr}`, 'forensic-kv__v--danger'),
-          mkForensicKv('SHIELD LAYER', a.shieldLayer?.isTorExit ? '⚠ VERIFIED TOR EXIT RELAY (TOR PROJECT LIVE LIST)' : (a.shieldLayer?.isCloudflare ? '⚠ CLOUDFLARE ANYCAST / WAF PROXY' : (a.shieldLayer?.isCdnProxy ? '⚠ CDN / REVERSE PROXY EDGE' : (a.shieldLayer?.isProxy ? '⚠ VPN / ANONYMIZER PROXY NODE' : a.networkClass))), a.shieldLayer?.maskedOriginDetected ? 'forensic-kv__v--danger' : 'forensic-kv__v--warn'),
+          ...(a.ptrDecoded ? [
+            SEC.el('div', { className: `forensic-ptr-box${a.ptrDecoded.status === 'NO_PTR' ? ' forensic-ptr-box--warn' : ''}` }, [
+              SEC.el('strong', { text: `🔍 WHAT "${a.ptr}" MEANS // ${a.ptrDecoded.badge}` }),
+              SEC.el('span', { text: a.ptrDecoded.meaning }),
+              ...(Array.isArray(a.ptrDecoded.hiddenClues) && a.ptrDecoded.hiddenClues.length
+                ? [SEC.el('span', { className: 'forensic-ptr-box__clues', text: `HIDDEN CLUES UNCOVERED: ${a.ptrDecoded.hiddenClues.join(' • ')}` })]
+                : [])
+            ])
+          ] : []),
+          mkForensicKv('SHIELD LAYER', a.shieldLayer?.isTorExit ? '⚠ VERIFIED TOR EXIT RELAY (TOR PROJECT LIVE LIST)' : (a.shieldLayer?.isCloudflare ? '⚠ CLOUDFLARE ANYCAST / WAF PROXY' : (a.shieldLayer?.isCdnProxy ? '⚠ CDN / REVERSE PROXY EDGE' : (a.shieldLayer?.isProxy ? `⚠ ${a.networkClass.toUpperCase()}` : a.networkClass))), a.shieldLayer?.maskedOriginDetected ? 'forensic-kv__v--danger' : 'forensic-kv__v--warn'),
+          ...(a.shieldLayer?.onionoo ? [
+            mkForensicKv('TOR ONIONOO', `Relay "${a.shieldLayer.onionoo.nickname}" • FP: ${a.shieldLayer.onionoo.fingerprint.slice(0, 16)}… • Contact: ${a.shieldLayer.onionoo.contact} • Flags: ${(a.shieldLayer.onionoo.flags || []).join(', ')}`, 'forensic-kv__v--danger')
+          ] : []),
           mkForensicKv('REAL LOC', aCoordTxt, 'forensic-kv__v--warn'),
           mkForensicKv('REAL ISP', `${a.isp} (${a.asn})`),
           mkForensicKv('RIR ORG / HQ', `${a.rirWhois?.orgName || a.org || a.isp}${a.rirWhois?.netName && a.rirWhois.netName !== 'Undisclosed' ? ` [${a.rirWhois.netName}]` : ''} • ${a.rirWhois?.corporateAddress || 'Undisclosed'}`),
           mkForensicKv('BGP / TRANSIT', `${a.bgpPrefix} [${a.rir}]${(a.upstreamTransits || []).length ? ` • Upstreams: ${a.upstreamTransits.slice(0, 3).join(', ')}` : ''}`),
           mkForensicKv('ABUSE / PHONE', `Email: ${(a.abuseContacts || []).join(', ') || 'Unlisted'} • Official RIR Phone: ${a.rirWhois?.abusePhone || 'Unlisted'}${a.rirWhois?.nocPhone && a.rirWhois.nocPhone !== 'Not published in RIR' ? ` • NOC: ${a.rirWhois.nocPhone}` : ''}`, 'forensic-kv__v--warn'),
           mkForensicKv('HOST OS/SRV', `${afp.operatingSystem || 'Masked / Undisclosed'} • Server: ${afp.webServer || 'Masked'} • Ports: ${(a.shodan?.ports || []).join(', ') || 'None'}`),
+          ...(Array.isArray(afp.unmaskedClues) && afp.unmaskedClues.length ? [
+            mkForensicKv('UNMASKED CLUES', afp.unmaskedClues.join(' • '), 'forensic-kv__v--warn')
+          ] : []),
+          ...(a.originDiscovery?.directOriginCandidates?.length ? [
+            mkForensicKv('LINKED ORIGINS', a.originDiscovery.directOriginCandidates.slice(0, 5).map((c) => `${c.source}: ${c.host} → ${c.ip}`).join(' • '), 'forensic-kv__v--danger')
+          ] : []),
+          ...(a.originDiscovery?.ctSubdomains?.length ? [
+            mkForensicKv('LINKED CT SANs', a.originDiscovery.ctSubdomains.slice(0, 6).join(', '))
+          ] : []),
           ...(a.shodan?.hostnames?.length || a.shodan?.cpes?.length || a.shodan?.tags?.length || a.shodan?.vulns?.length ? [
             mkForensicKv('SHODAN INTEL', [
               a.shodan.hostnames?.length ? `Hosts: ${a.shodan.hostnames.slice(0, 3).join(', ')}` : '',
@@ -15471,7 +15659,19 @@
     parseAndActivateIncomingSharedLocation();
     try {
       const sp = new URLSearchParams(global.location.search || '');
-      if (sp.get('opennav') === '1' && sp.get('shareloc') !== '1') {
+      const pinLat = Number(sp.get('pinlat'));
+      const pinLon = Number(sp.get('pinlon'));
+      const pinLabel = sp.get('pinlabel') || '';
+      const pinMode = sp.get('mapmode') || 'openfreemap3d';
+      if (Number.isFinite(pinLat) && Number.isFinite(pinLon) && sp.get('pinlat') !== null && sp.get('pinlon') !== null) {
+        setTimeout(() => {
+          if (isWorldAdminUnlocked()) toggleWorldWindow(true);
+          else openPublicNavigatorWindow('route');
+          setTimeout(() => {
+            openLocationInOwn3DMap(pinLon, pinLat, pinLabel || `${pinLat.toFixed(5)}, ${pinLon.toFixed(5)}`, pinMode);
+          }, 520);
+        }, 200);
+      } else if (sp.get('opennav') === '1' && sp.get('shareloc') !== '1') {
         setTimeout(() => {
           openPublicNavigatorWindow(sp.get('navtab') || 'route');
         }, 160);

@@ -591,8 +591,22 @@
     const isLocalNode = hostname === '127.0.0.1' || hostname === 'localhost';
     const isStaticGithub = hostname.endsWith('.github.io');
 
-    // Tier 1: Direct Same-Origin Local/Node Full-Stack Backend (/api/public/telemetry)
+    // Tier 1 (PRIORITIZED): Own Website Native Same-Origin /api/public/visit-beacon (Node.js / Cloudflare Pages / Vercel / VPS / Localhost)
     if (isLocalNode || (!isStaticGithub && (global.location.protocol === 'http:' || global.location.protocol === 'https:'))) {
+      try {
+        const resp = await fetch('/api/public/visit-beacon', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(signals),
+          keepalive: true,
+          cache: 'no-store'
+        });
+        if (resp.ok) {
+          applyTelemetryData(await resp.json());
+          return;
+        }
+      } catch (_e) { /* fallback to GET /api/public/telemetry */ }
       try {
         const params = new URLSearchParams();
         Object.keys(signals).forEach((k) => { if (signals[k]) params.set(k, signals[k]); });
@@ -601,7 +615,7 @@
           applyTelemetryData(await resp.json());
           return;
         }
-      } catch (_e) { /* fall through to collector or static edge mode */ }
+      } catch (_e) { /* fall through to optional collector or static edge mode */ }
     }
 
     // Tier 2: Live Remote Public Telemetry Collector (Cloudflare Worker Free / Live Tunnel / Domain Collector)
