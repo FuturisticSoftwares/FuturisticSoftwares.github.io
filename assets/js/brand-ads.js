@@ -12,7 +12,7 @@
 
   const FALLBACK_BRAND_ADS = {
     enabled: true,
-    maxVisibleSlots: 3,
+    maxVisibleSlots: 1,
     slideRotateSec: 60,
     slotRotateSec: 180,
     showOpenPartnerSlots: true,
@@ -170,7 +170,7 @@
     const pub = global.FS_CMS_PUBLISHED && global.FS_CMS_PUBLISHED.brandAds;
     if (!pub || typeof pub !== 'object') return FALLBACK_BRAND_ADS;
     const enabled = pub.enabled !== false;
-    const maxVisibleSlots = Math.max(1, Math.min(3, Number(pub.maxVisibleSlots || 3)));
+    const maxVisibleSlots = Math.max(1, Math.min(2, Number(pub.maxVisibleSlots || 1)));
     const slideRotateSec = Math.max(20, Math.min(300, Number(pub.slideRotateSec || 60)));
     const slotRotateSec = Math.max(60, Math.min(600, Number(pub.slotRotateSec || 180)));
     const showOpenPartnerSlots = pub.showOpenPartnerSlots !== false;
@@ -385,7 +385,7 @@
   }
 
   function renderSquareGridAd(squareAds) {
-    const items = (Array.isArray(squareAds) ? squareAds : []).filter(Boolean).slice(0, 3);
+    const items = (Array.isArray(squareAds) ? squareAds : []).filter(Boolean).slice(0, 2);
     if (!items.length) return null;
     const grid = el('div', {
       className: `fs-ad-square-shelf fs-ad-square-shelf--count-${items.length}`,
@@ -788,11 +788,17 @@
     const sections = Array.from(mainEl.querySelectorAll(':scope > section'));
     if (!sections.length) return;
 
-    // Mount the sleek minimal Right-Panel Advertisement Column alongside the page
+    // Mount the collapsed PARTNER ADS tab cleanly next to DEFENSE (zero on-screen clutter until clicked!)
     mountRightPanelAdColumn(cfg);
 
+    // Google AdSense Policy Compliance: NEVER inject inline ads on 404, Privacy Policy, Terms, or Contact screens!
+    const pathLower = String(global.location.pathname || '').toLowerCase();
+    if (/\/(404|privacy-policy|terms|contact)\.html$/i.test(pathLower)) {
+      return;
+    }
+
     // /about.html: Place ONLY 1 ultra-minimal Brand Partner bar cleanly at the VERY BOTTOM of the page!
-    const isAboutPage = /\/about\.html$/i.test(global.location.pathname || '');
+    const isAboutPage = /\/about\.html$/i.test(pathLower);
     if (isAboutPage) {
       const lastSec = sections[sections.length - 1];
       const aboutAssigned = pickDistinctCampaignsForSlots(cfg.campaigns, ['leaderboard']);
@@ -805,21 +811,20 @@
       return;
     }
 
-    // Select up to 3 natural non-spammy anchor positions mixing Square (AdSense-style), Carousel & Leaderboard/Card!
-    const maxSlots = Math.min(cfg.maxVisibleSlots, 3, Math.max(1, sections.length));
-    const rectFormat = Math.random() > 0.45 ? 'leaderboard' : 'card';
-    const availableFormats = shuffleArray(['square', 'carousel', rectFormat]).slice(0, maxSlots);
+    // Google AdSense-Safe Non-Spam Density: default 1 clean lower-page placement (max 2), NEVER above the fold!
+    const maxSlots = Math.min(cfg.maxVisibleSlots, 2, Math.max(1, sections.length));
+    const availableFormats = shuffleArray(['carousel', 'square', 'leaderboard', 'card']).slice(0, maxSlots);
     const assigned = pickDistinctCampaignsForSlots(cfg.campaigns, availableFormats);
     if (!assigned.length) return;
 
-    // Build non-overlapping Square shelf (up to 3 distinct 260x260 AdSense-style HUD squares!) + Carousel slides (ZERO duplicates!)
+    // Build non-overlapping Square shelf (max 2 clean tiles) + Carousel slides (ZERO duplicates!)
     const usedElsewhere = new Set(assigned.map((a) => a.ad.id));
     const squarePrimary = assigned.find((a) => a.format === 'square');
     let squareAds = [];
     if (squarePrimary) {
-      const extraSquares = shuffleArray(cfg.campaigns.filter((c) => !usedElsewhere.has(c.id))).slice(0, 2);
-      extraSquares.forEach((c) => usedElsewhere.add(c.id));
-      squareAds = [squarePrimary.ad, ...extraSquares];
+      const extraSquare = shuffleArray(cfg.campaigns.filter((c) => !usedElsewhere.has(c.id))).slice(0, 1);
+      extraSquare.forEach((c) => usedElsewhere.add(c.id));
+      squareAds = [squarePrimary.ad, ...extraSquare];
     }
     const carouselPrimary = assigned.find((a) => a.format === 'carousel');
     let carouselSlides = [];
@@ -828,22 +833,17 @@
       carouselSlides = [carouselPrimary.ad, ...extraDistinct].slice(0, 10);
     }
 
-    // Spread slots evenly after distinct page sections (never back-to-back!)
+    // Anchor strictly below primary content (never right after the hero on multi-section pages!)
     const anchorIndices = [];
-    if (sections.length === 1) {
-      anchorIndices.push(0);
-    } else if (sections.length === 2) {
-      anchorIndices.push(0, 1);
+    if (assigned.length === 1) {
+      // Single AdSense-safe slot positioned cleanly near the lower portion of the page
+      const lowerIdx = sections.length >= 3 ? sections.length - 2 : sections.length - 1;
+      anchorIndices.push(Math.max(0, lowerIdx));
+    } else if (sections.length <= 2) {
+      anchorIndices.push(sections.length - 1);
     } else {
-      const step = Math.max(1, Math.floor(sections.length / assigned.length));
-      for (let i = 0; i < assigned.length; i += 1) {
-        const targetIdx = Math.min(sections.length - 1, i * step);
-        if (!anchorIndices.includes(targetIdx)) anchorIndices.push(targetIdx);
-      }
-      // Guarantee randomized natural slot placement when page has extra sections
-      if (sections.length >= 4 && anchorIndices.length >= 2 && Math.random() > 0.5) {
-        anchorIndices[0] = Math.min(sections.length - 2, anchorIndices[0] + 1);
-      }
+      anchorIndices.push(Math.min(sections.length - 2, Math.max(1, Math.floor(sections.length / 2))));
+      anchorIndices.push(sections.length - 1);
     }
 
     assigned.forEach((slotObj, sIdx) => {

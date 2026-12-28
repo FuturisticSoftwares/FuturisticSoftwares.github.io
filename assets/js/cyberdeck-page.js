@@ -168,6 +168,49 @@
       renderList('cd-pc-steps', CD.installGuide.pcSteps);
       renderList('cd-op-commands', CD.installGuide.commands);
     }
+
+    // Ecosystem Repositories / Modules — Editable & Direct GitHub Link Lock Control!
+    const ecoPanel = document.getElementById('cd-ecosystem-panel');
+    if (ecoPanel && CD.ecosystem && typeof CD.ecosystem === 'object') {
+      const eco = CD.ecosystem;
+      if (eco.visible === false) {
+        ecoPanel.setAttribute('hidden', '');
+      } else {
+        ecoPanel.removeAttribute('hidden');
+        setText('cd-eco-title', eco.heading);
+        setText('cd-eco-badge', eco.badge);
+        setText('cd-eco-desc', eco.description);
+        const listEl = document.getElementById('cd-eco-items');
+        if (listEl && Array.isArray(eco.items)) {
+          listEl.textContent = '';
+          const allowLinks = Boolean(eco.allowDirectLinks);
+          eco.items.forEach((it) => {
+            if (!it || !it.name) return;
+            const href = (allowLinks && it.linkEnabled && it.url) ? safeHref(it.url, '') : '';
+            if (href) {
+              listEl.appendChild(
+                SEC.el('a', {
+                  className: 'hud-btn hud-btn--ghost',
+                  href,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  text: `${it.name} ↗`
+                })
+              );
+            } else {
+              listEl.appendChild(
+                SEC.el('span', {
+                  className: 'hud-btn hud-btn--ghost hud-btn--locked',
+                  'aria-disabled': 'true',
+                  title: 'Direct repository link disabled by owner',
+                  text: it.name
+                })
+              );
+            }
+          });
+        }
+      }
+    }
   }
 
   if (document.readyState === 'loading') {

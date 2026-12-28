@@ -3147,6 +3147,13 @@
   z-index: 2;
 }
 
+.hud-btn--locked {
+  cursor: default !important;
+  pointer-events: none;
+  opacity: 0.88;
+  user-select: none;
+}
+
 .fs-brand-ad-band--about-bottom {
   padding: 0.5rem 0 0.85rem;
 }

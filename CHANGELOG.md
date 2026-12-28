@@ -5,6 +5,23 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.12.0] — 2026-12-28 18:34:00 +08:00
+
+**Headline:** Google AdSense Approval-Ready Non-Spam Ad Density & Verified Skills Heading on `/about.html`
+
+### Added & Upgraded
+- **Google AdSense Eligibility & Clean Ad-to-Content Ratio (`assets/js/brand-ads.js`, `backend/cms-store.mjs`, `assets/data/cms-published.js`):**
+  - Tightened default inline website advertisement density to **1 clean lower-page placement per content page** (`maxVisibleSlots: 1`, never placed above the fold), preserving >90% original developer content so the site remains 100% eligible for **Google AdSense** and monetization review upon custom domain deployment.
+  - Added strict AdSense policy guard preventing inline ads from ever mounting on legal/utility screens (`404.html`, `privacy-policy.html`, `terms.html`, `contact.html`).
+  - Kept all 10 Hostinger referral partner offers cleanly accessible on demand via the collapsed **`PARTNER ADS (10)`** drawer next to `DEFENSE` (zero on-screen clutter until opened).
+- **Accurate Skills Heading on `/about.html` (`assets/js/biodata-app.js`):**
+  - Updated the Bio Data Sci-Fi Terminal skills header to **`SKILLS & TECH STACK // VERIFIED CAPABILITIES`** for clearer developer portfolio presentation.
+- **CyberDeckOS Ecosystem Repositories — Direct GitHub Link Lock & Full CMS Control (`cyberdeckos.html`, `assets/js/cyberdeck-page.js`, `assets/css/components.css`, `backend/cms-store.mjs`):**
+  - Disabled direct GitHub source-code link opening in the `OPEN SOURCE ECOSYSTEM REPOSITORIES` panel by default (`allowDirectLinks: false`), rendering non-clickable locked module badges and stripping disabled repository URLs from the public `cms-published.js` bundle so private/protected GitHub source URLs are not exposed.
+  - Added full CMS editing in FS-VAULT Studio → **CyberDeckOS Page** to edit heading, status badge, description, add/edit/remove ecosystem items, show/hide the section, and toggle global or per-item direct link opening anytime.
+
+---
+
 ## [13.11.0] — 2026-12-28 18:16:00 +08:00
 
 **Headline:** `PARTNER ADS` Edge Tab Docked Next to `DEFENSE`, Full-Visibility Expandable Drawer, Mobile/WebView Turbo Ad Polish & Categorized Clean Studio Ad Columns

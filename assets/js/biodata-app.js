@@ -160,7 +160,7 @@
 
     const skillRefs = [];
     if (vis.showSkills && Array.isArray(bio.skills) && bio.skills.length) {
-      const skillsHeading = SEC.el('div', { className: 'bio-skills-kicker', text: 'CAPABILITY MATRIX // LIVE TELEMETRY GAUGES' });
+      const skillsHeading = SEC.el('div', { className: 'bio-skills-kicker', text: 'SKILLS & TECH STACK // VERIFIED CAPABILITIES' });
       const skillsGrid = SEC.el('div', { className: 'bio-min-skills' }, bio.skills.map((sk) => {
         const pct = Math.max(5, Math.min(100, Number(sk.pct) || 90));
         const labelEl = SEC.el('span', { className: 'bio-min-skill__lbl', text: '' });
@@ -490,7 +490,7 @@
 
       // Step 5: One-by-One Skill Matrix Gauges Crawl & Count-Up
       if (skillRefs.length) {
-        crawlCmdText.textContent = `[CRAWL 04/04] Calibrating capability telemetry gauges…`;
+        crawlCmdText.textContent = `[CRAWL 04/04] Loading verified skills & tech stack capabilities…`;
         for (let i = 0; i < skillRefs.length; i += 1) {
           const ok = await animateSkillRow(skillRefs[i], runId);
           if (!ok) return;
