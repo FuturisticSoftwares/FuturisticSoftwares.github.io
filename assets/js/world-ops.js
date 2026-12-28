@@ -71,6 +71,7 @@
     ddos: '#ff3b5c',
     phishing: '#ff66c4',
     ransomware: '#ffb648',
+    crypto: '#ffdd33',
     botnet: '#38ecff',
     credstuff: '#c58aff',
     supplychain: '#2ef2a4'
@@ -104,19 +105,100 @@
     { id: 'GPS-SG-06', kind: 'GPS', role: 'Marine DGPS', name: 'Singapore Strait Marine DGPS', lon: 103.8540, lat: 1.2640, freq: '293.0 kHz Beacon + L1', snr: '16 Sats Lock', hops: 'HDOP 0.6', battery: 'ONLINE' }
   ];
 
-  // Global Rail Routes (Supplemented with LIVE Amtrak US & LIVE Finland VR Trains!)
+  // Worldwide Global Rail & Metro Corridors across ALL 6 Inhabited Continents (Supplemented with LIVE Amtrak US, LIVE Finland VR & Live OSM Viewport Transit Routes!)
   const GLOBAL_RAIL_ROUTES = [
     { id: 'RAIL-PH-MRT3', name: 'Manila MRT-3 EDSA Line', speedKmh: 58, pts: [[121.0322, 14.6522], [121.0511, 14.6195], [121.0567, 14.5878], [121.0281, 14.5491], [121.0002, 14.5378]] },
     { id: 'RAIL-PH-LRT1', name: 'Manila LRT-1 Roosevelt–PITX', speedKmh: 52, pts: [[121.0211, 14.6576], [120.9838, 14.6219], [120.9816, 14.5928], [120.9922, 14.5653], [120.9983, 14.5343], [120.9912, 14.5101]] },
     { id: 'RAIL-PH-LRT2', name: 'Manila LRT-2 Recto–Antipolo', speedKmh: 60, pts: [[120.9834, 14.6035], [121.0185, 14.6095], [121.0511, 14.6195], [121.0865, 14.6222], [121.1210, 14.6248]] },
+    { id: 'RAIL-PH-NSCR', name: 'Philippines NSCR Clark–Manila–Calamba', speedKmh: 120, pts: [[120.5600, 15.1860], [120.8110, 14.8430], [120.9730, 14.6100], [121.0450, 14.4150], [121.1650, 14.2110]] },
     { id: 'RAIL-JP-01', name: 'Tokaido Shinkansen Nozomi N700S', speedKmh: 285, pts: [[139.7671, 35.6812], [138.3891, 34.9717], [136.8815, 35.1709], [135.7588, 34.9858], [135.5001, 34.7335]] },
+    { id: 'RAIL-JP-02', name: 'Tohoku–Hokkaido Shinkansen Hayabusa', speedKmh: 320, pts: [[139.7671, 35.6812], [140.8824, 38.2601], [141.1361, 39.7016], [140.7289, 41.7737]] },
+    { id: 'RAIL-JP-03', name: 'JR Yamanote Tokyo Loop', speedKmh: 65, pts: [[139.7671, 35.6812], [139.7774, 35.7138], [139.7109, 35.7295], [139.7006, 35.6896], [139.7016, 35.6580], [139.7387, 35.6284], [139.7671, 35.6812]] },
     { id: 'RAIL-EU-01', name: 'Eurostar e320 London ↔ Paris', speedKmh: 300, pts: [[-0.1261, 51.5319], [1.1480, 51.0950], [1.8090, 50.9310], [2.3553, 48.8809]] },
+    { id: 'RAIL-FR-01', name: 'TGV INOUI Paris ↔ Lyon ↔ Marseille', speedKmh: 320, pts: [[2.3744, 48.8443], [4.8594, 45.7606], [4.8055, 43.9219], [5.3804, 43.3027]] },
     { id: 'RAIL-DE-01', name: 'ICE 4 Berlin ↔ Frankfurt ↔ Munich', speedKmh: 250, pts: [[13.3695, 52.5251], [11.0384, 50.9722], [8.6638, 50.1071], [11.5583, 48.1402]] },
+    { id: 'RAIL-CH-01', name: 'SBB Gotthard Base Zurich ↔ Milan', speedKmh: 250, pts: [[8.5402, 47.3779], [8.6500, 46.8100], [8.9470, 46.0055], [9.2042, 45.4859]] },
+    { id: 'RAIL-ES-01', name: 'Renfe AVE Madrid ↔ Zaragoza ↔ Barcelona', speedKmh: 310, pts: [[-3.6906, 40.4065], [-0.9114, 41.6586], [2.1400, 41.3792]] },
+    { id: 'RAIL-IT-01', name: 'Frecciarossa 1000 Milan ↔ Rome ↔ Naples', speedKmh: 300, pts: [[9.2042, 45.4859], [11.3430, 44.5060], [11.2480, 43.7764], [12.5020, 41.9009], [14.2729, 40.8529]] },
+    { id: 'RAIL-UK-02', name: 'LNER Azuma London ↔ Edinburgh', speedKmh: 201, pts: [[-0.1233, 51.5308], [-1.0932, 53.9579], [-1.6171, 54.9684], [-3.1899, 55.9520]] },
     { id: 'RAIL-US-01', name: 'Amtrak Acela NEC Boston–NYC–DC', speedKmh: 240, pts: [[-71.0552, 42.3519], [-73.9935, 40.7505], [-75.1819, 39.9557], [-77.0064, 38.8970]] },
+    { id: 'RAIL-US-02', name: 'Amtrak California Zephyr Chicago–Denver–SF', speedKmh: 127, pts: [[-87.6403, 41.8787], [-95.9280, 41.2504], [-105.0001, 39.7530], [-111.9010, 40.7628], [-122.2923, 37.8404]] },
+    { id: 'RAIL-US-03', name: 'Brightline Florida Miami ↔ Orlando', speedKmh: 200, pts: [[-80.1955, 25.7819], [-80.1463, 26.1243], [-80.0566, 26.7131], [-81.3081, 28.4260]] },
+    { id: 'RAIL-CA-01', name: 'VIA Rail Corridor Toronto ↔ Montreal', speedKmh: 160, pts: [[-79.3806, 43.6452], [-76.5364, 44.2571], [-75.6515, 45.4163], [-73.5667, 45.4998]] },
     { id: 'RAIL-CN-01', name: 'Fuxing CR400AF Beijing ↔ Shanghai', speedKmh: 350, pts: [[116.3789, 39.8651], [117.0204, 36.6683], [118.7975, 31.9687], [121.3204, 31.1941]] },
+    { id: 'RAIL-CN-02', name: 'CRH Guangzhou ↔ Shenzhen ↔ Hong Kong', speedKmh: 300, pts: [[113.2690, 22.9890], [114.0294, 22.6097], [114.1647, 22.3036]] },
     { id: 'RAIL-KR-01', name: 'KTX-Sancheon Seoul ↔ Busan', speedKmh: 305, pts: [[126.9707, 37.5547], [127.4342, 36.3325], [128.6286, 35.8797], [129.0414, 35.1152]] },
-    { id: 'RAIL-SG-01', name: 'Singapore MRT East-West Line', speedKmh: 76, pts: [[103.9880, 1.3574], [103.8515, 1.2839], [103.7422, 1.3331], [103.6368, 1.3408]] },
-    { id: 'RAIL-AU-01', name: 'NSW XPT Sydney ↔ Melbourne', speedKmh: 160, pts: [[151.2063, -33.8832], [149.1380, -35.3198], [146.9165, -36.0846], [144.9525, -37.8183]] }
+    { id: 'RAIL-TW-01', name: 'Taiwan HSR Taipei ↔ Taichung ↔ Kaohsiung', speedKmh: 300, pts: [[121.5170, 25.0478], [120.6157, 24.1119], [120.3075, 22.6874]] },
+    { id: 'RAIL-SG-01', name: 'Singapore MRT East-West & Thomson Line', speedKmh: 80, pts: [[103.9880, 1.3574], [103.8515, 1.2839], [103.7422, 1.3331], [103.6368, 1.3408]] },
+    { id: 'RAIL-TH-01', name: 'Bangkok BTS / SRT Northern Corridor', speedKmh: 110, pts: [[100.5409, 13.8040], [100.5830, 14.3532], [100.2659, 16.8211], [99.0170, 18.7834]] },
+    { id: 'RAIL-MY-01', name: 'KTM ETS Kuala Lumpur ↔ Ipoh ↔ Penang', speedKmh: 140, pts: [[101.6860, 3.1342], [101.0732, 4.5973], [100.3663, 5.3941]] },
+    { id: 'RAIL-ID-01', name: 'Whoosh KCIC Jakarta ↔ Bandung HSR', speedKmh: 350, pts: [[106.8858, -6.2458], [107.2856, -6.3635], [107.5030, -6.8421], [107.7163, -6.9600]] },
+    { id: 'RAIL-IN-01', name: 'Vande Bharat / Rajdhani Mumbai ↔ Delhi', speedKmh: 160, pts: [[72.8258, 18.9690], [72.8410, 21.2049], [73.1812, 22.3106], [75.8648, 25.2240], [77.2207, 28.6429]] },
+    { id: 'RAIL-AU-01', name: 'NSW XPT Sydney ↔ Canberra ↔ Melbourne', speedKmh: 160, pts: [[151.2063, -33.8832], [149.1380, -35.3198], [146.9165, -36.0846], [144.9525, -37.8183]] },
+    { id: 'RAIL-BR-01', name: 'Sao Paulo Metro & CPTM Core Corridor', speedKmh: 85, pts: [[-46.6350, -23.5350], [-46.6520, -23.5614], [-46.6989, -23.5672], [-46.5333, -23.5410]] },
+    { id: 'RAIL-EG-01', name: 'ENR Talgo Express Cairo ↔ Alexandria', speedKmh: 160, pts: [[31.2470, 30.0634], [30.9990, 30.7865], [29.9056, 31.1927]] },
+    { id: 'RAIL-ZA-01', name: 'Gautrain Johannesburg ↔ Pretoria Rapid Rail', speedKmh: 160, pts: [[28.0422, -26.1976], [28.0570, -26.1086], [28.1288, -25.9960], [28.1889, -25.7586]] },
+    { id: 'RAIL-MA-01', name: 'Al Boraq HSR Tangier ↔ Rabat ↔ Casablanca', speedKmh: 320, pts: [[-5.7866, 35.7717], [-6.8355, 34.0165], [-7.5900, 33.5899]] }
+  ];
+
+  // Worldwide Major Train Stations & Transit Hubs (Always Rendered with Crisp Train Icons across ALL Continents!)
+  const WORLD_MAJOR_TRAIN_STATIONS = [
+    { id: 'STN-PH-TUT', name: 'Tutuban Central Station (PNR/NSCR)', line: 'Manila PNR / NSCR', lon: 120.9730, lat: 14.6100 },
+    { id: 'STN-PH-NAVE', name: 'North Avenue Grand Central Station', line: 'MRT-3 / LRT-1 / MRT-7 / Subway', lon: 121.0322, lat: 14.6522 },
+    { id: 'STN-PH-TAFT', name: 'EDSA-Taft Interchange Station', line: 'MRT-3 / LRT-1', lon: 121.0002, lat: 14.5378 },
+    { id: 'STN-PH-RECTO', name: 'Recto–Doroteo Jose Hub', line: 'LRT-1 / LRT-2', lon: 120.9834, lat: 14.6035 },
+    { id: 'STN-PH-CUBAO', name: 'Araneta Center–Cubao Interchange', line: 'MRT-3 / LRT-2 / Bus Hub', lon: 121.0511, lat: 14.6195 },
+    { id: 'STN-JP-TYO', name: 'Tokyo Central Station', line: 'Tokaido / Tohoku Shinkansen / JR', lon: 139.7671, lat: 35.6812 },
+    { id: 'STN-JP-SHIN', name: 'Shinjuku Station (World #1 Rail Hub)', line: 'JR East / Odakyu / Keio / Metro', lon: 139.7006, lat: 35.6896 },
+    { id: 'STN-JP-OSA', name: 'Shin-Osaka Station', line: 'Tokaido / Sanyo Shinkansen', lon: 135.5001, lat: 34.7335 },
+    { id: 'STN-JP-KYT', name: 'Kyoto Station', line: 'Shinkansen / JR West', lon: 135.7588, lat: 34.9858 },
+    { id: 'STN-KR-SEL', name: 'Seoul Station', line: 'KTX / AREX / Metro Lines 1 & 4', lon: 126.9707, lat: 37.5547 },
+    { id: 'STN-KR-PUS', name: 'Busan Station', line: 'KTX Gyeongbu Terminal', lon: 129.0414, lat: 35.1152 },
+    { id: 'STN-TW-TPE', name: 'Taipei Main Station', line: 'THSR / TRA / Taipei Metro', lon: 121.5170, lat: 25.0478 },
+    { id: 'STN-CN-BJS', name: 'Beijing South Railway Station', line: 'Fuxing HSR Hub', lon: 116.3789, lat: 39.8651 },
+    { id: 'STN-CN-SHH', name: 'Shanghai Hongqiao Railway Station', line: 'HSR / Metro Superhub', lon: 121.3204, lat: 31.1941 },
+    { id: 'STN-HK-WKL', name: 'Hong Kong West Kowloon Station', line: 'High Speed Rail / MTR', lon: 114.1647, lat: 22.3036 },
+    { id: 'STN-SG-RAF', name: 'Singapore Raffles Place / Jurong MRT', line: 'SMRT East-West / North-South', lon: 103.8515, lat: 1.2839 },
+    { id: 'STN-TH-BKK', name: 'Krung Thep Aphiwat Central Terminal', line: 'SRT / MRT Blue / Red Line', lon: 100.5409, lat: 13.8040 },
+    { id: 'STN-MY-KLS', name: 'KL Sentral Transport Hub', line: 'KTM ETS / ERL / LRT / MRT', lon: 101.6860, lat: 3.1342 },
+    { id: 'STN-ID-JKT', name: 'Jakarta Halim & Gambir Station', line: 'Whoosh HSR / KAI / LRT', lon: 106.8858, lat: -6.2458 },
+    { id: 'STN-VN-HAN', name: 'Hanoi & Saigon Railway Terminal', line: 'Vietnam Railways Reunification Express', lon: 105.8412, lat: 21.0245 },
+    { id: 'STN-IN-BOM', name: 'Chhatrapati Shivaji Maharaj Terminus', line: 'Indian Railways / Mumbai Suburban', lon: 72.8355, lat: 18.9398 },
+    { id: 'STN-IN-DEL', name: 'New Delhi Railway Station', line: 'Rajdhani / Vande Bharat / Metro', lon: 77.2207, lat: 28.6429 },
+    { id: 'STN-AE-DXB', name: 'Dubai Union Metro & Etihad Rail', line: 'Dubai Metro Red/Green Interchange', lon: 55.3138, lat: 25.2666 },
+    { id: 'STN-UK-STP', name: 'London St Pancras International', line: 'Eurostar / Thameslink / Underground', lon: -0.1261, lat: 51.5319 },
+    { id: 'STN-UK-EDI', name: 'Edinburgh Waverley Station', line: 'LNER / ScotRail', lon: -3.1899, lat: 55.9520 },
+    { id: 'STN-FR-GDN', name: 'Paris Gare du Nord', line: 'Eurostar / Thalys / TGV / RER', lon: 2.3553, lat: 48.8809 },
+    { id: 'STN-FR-LYO', name: 'Paris Gare de Lyon', line: 'TGV Sud-Est / RER A & D', lon: 2.3744, lat: 48.8443 },
+    { id: 'STN-DE-BER', name: 'Berlin Hauptbahnhof', line: 'DB ICE / S-Bahn / U-Bahn', lon: 13.3695, lat: 52.5251 },
+    { id: 'STN-DE-FRA', name: 'Frankfurt (Main) Hauptbahnhof', line: 'DB ICE / Regional / S-Bahn', lon: 8.6638, lat: 50.1071 },
+    { id: 'STN-DE-MUC', name: 'München Hauptbahnhof', line: 'DB ICE / Railjet / S-Bahn', lon: 11.5583, lat: 48.1402 },
+    { id: 'STN-NL-AMS', name: 'Amsterdam Centraal', line: 'NS Intercity / Eurostar / Metro', lon: 4.9003, lat: 52.3791 },
+    { id: 'STN-CH-ZRH', name: 'Zürich Hauptbahnhof', line: 'SBB CFF FFS / Gotthard Corridor', lon: 8.5402, lat: 47.3779 },
+    { id: 'STN-ES-MAD', name: 'Madrid Puerta de Atocha', line: 'Renfe AVE / Cercanías / Metro', lon: -3.6906, lat: 40.4065 },
+    { id: 'STN-ES-BCN', name: 'Barcelona Sants Station', line: 'AVE / Rodalies / Metro', lon: 2.1400, lat: 41.3792 },
+    { id: 'STN-IT-MIL', name: 'Milano Centrale', line: 'Frecciarossa / Italo / Metro', lon: 9.2042, lat: 45.4859 },
+    { id: 'STN-IT-ROM', name: 'Roma Termini', line: 'Frecciarossa / Leonardo Express', lon: 12.5020, lat: 41.9009 },
+    { id: 'STN-SE-STO', name: 'Stockholm Central Station', line: 'SJ X2000 / Arlanda Express', lon: 18.0581, lat: 59.3301 },
+    { id: 'STN-FI-HEL', name: 'Helsinki Central Station', line: 'VR Live Rail / HSL Commuter', lon: 24.9414, lat: 60.1719 },
+    { id: 'STN-PL-WAW', name: 'Warszawa Centralna', line: 'PKP Intercity / Pendolino', lon: 21.0030, lat: 52.2289 },
+    { id: 'STN-US-NYC', name: 'New York Penn & Grand Central', line: 'Amtrak Acela / MTA Subway / LIRR', lon: -73.9935, lat: 40.7505 },
+    { id: 'STN-US-WDC', name: 'Washington Union Station', line: 'Amtrak NEC / MARC / Metro', lon: -77.0064, lat: 38.8970 },
+    { id: 'STN-US-BOS', name: 'Boston South Station', line: 'Amtrak Acela / MBTA', lon: -71.0552, lat: 42.3519 },
+    { id: 'STN-US-CHI', name: 'Chicago Union Station', line: 'Amtrak National Hub / Metra', lon: -87.6403, lat: 41.8787 },
+    { id: 'STN-US-LAX', name: 'Los Angeles Union Station', line: 'Amtrak / Metrolink / LA Metro', lon: -118.2365, lat: 34.0562 },
+    { id: 'STN-US-SFO', name: 'San Francisco Transbay / Emeryville', line: 'Amtrak / BART / Caltrain', lon: -122.3965, lat: 37.7897 },
+    { id: 'STN-CA-TOR', name: 'Toronto Union Station', line: 'VIA Rail / GO Transit / TTC', lon: -79.3806, lat: 43.6452 },
+    { id: 'STN-CA-MTL', name: 'Montréal Gare Centrale', line: 'VIA Rail / REM / Metro', lon: -73.5667, lat: 45.4998 },
+    { id: 'STN-MX-CDMX', name: 'Estación Buenavista (Mexico City)', line: 'Tren Suburbano / Metro / Metrobús', lon: -99.1528, lat: 19.4465 },
+    { id: 'STN-BR-SAO', name: 'Estação da Luz (São Paulo)', line: 'CPTM / Metrô SP Lines 1 & 4', lon: -46.6350, lat: -23.5350 },
+    { id: 'STN-AR-BUE', name: 'Estación Retiro (Buenos Aires)', line: 'Mitre / Belgrano / San Martín', lon: -58.3746, lat: -34.5914 },
+    { id: 'STN-AU-SYD', name: 'Sydney Central Station', line: 'NSW TrainLink / Sydney Metro', lon: 151.2063, lat: -33.8832 },
+    { id: 'STN-AU-MEL', name: 'Melbourne Southern Cross', line: 'V/Line / Metro Trains / Trams', lon: 144.9525, lat: -37.8183 },
+    { id: 'STN-NZ-AKL', name: 'Auckland Britomart / Waitematā', line: 'AT Metro Rail / Ferry Hub', lon: 174.7676, lat: -36.8442 },
+    { id: 'STN-EG-CAI', name: 'Cairo Ramses Station', line: 'Egyptian National Railways / Metro', lon: 31.2470, lat: 30.0634 },
+    { id: 'STN-ZA-JNB', name: 'Johannesburg Park & Sandton', line: 'Gautrain / PRASA Metrorail', lon: 28.0422, lat: -26.1976 },
+    { id: 'STN-MA-CAS', name: 'Casa-Voyageurs Station', line: 'ONCF Al Boraq High-Speed Rail', lon: -7.5900, lat: 33.5899 }
   ];
 
   // Exact Locations of 5G / 4G / 3G Cellsite Towers & Radio Network Stations / Frequencies
@@ -201,21 +283,24 @@
   const layerState = {};
   LAYER_DEFS.forEach((l) => { layerState[l.id] = l.defaultOn; });
 
-  // Individual Cyber Attack Category Hide/Unhide Filters (Norse / Radware / Check Point Style!)
+  // Individual Cyber Attack Category Hide/Unhide Filters (Norse / Radware / Check Point + Crypto/Wallet Style!)
   const attackTypeFilter = {
     ddos: true,
     phishing: true,
     ransomware: true,
+    crypto: true,
     botnet: true,
     credstuff: true,
     supplychain: true
   };
+  let activeRansomGroupFilter = '';
+  let ransomGroupSearchQuery = '';
 
   let worldWin = null;
   let activeMapMode = 'satellite-3d';
   let activeOptics = 'std';
   let activeIntelTab = 'feed';
-  let activeWarfareTab = 'stats';
+  let activeWarfareTab = 'groups';
   let activeDoctrineView = 'methods';
   let activeFeedFilter = 'all';
   let activeIncidentFilter = 'all';
@@ -1822,6 +1907,7 @@
     hazards: [],
     flights: [],
     liveTrains: [],
+    viewportTransit: { bboxKey: '', stations: [], routes: [], syncedAt: '', loading: false },
     liveWebcams: [],
     liveMeshcore: [],
     liveMeshtastic: [],
@@ -3094,7 +3180,7 @@
         });
       }
 
-      // F. ALL WORLDWIDE TRAIN RAILWAYS, SUBWAYS, METRO, LRT/MRT, TRAMS & MONORAILS (z4-z19)
+      // F. ALL WORLDWIDE TRAIN RAILWAYS, SUBWAYS, METRO, LRT/MRT, TRAMS & MONORAILS (z3-z19)
       const railFilter = ['in', ['get', 'class'], ['literal', ['rail', 'transit']]];
       if (!mapInstance.getLayer('fs-global-rail-casing')) {
         mapInstance.addLayer({
@@ -3102,13 +3188,13 @@
           type: 'line',
           source: vecSourceId,
           'source-layer': 'transportation',
-          minzoom: 4,
+          minzoom: 3,
           filter: railFilter,
           layout: { 'line-cap': 'round', 'line-join': 'round', visibility: railVis },
           paint: {
             'line-color': '#120802',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2.0, 8, 3.2, 12, 4.6, 16, 6.8],
-            'line-opacity': 0.88
+            'line-width': ['interpolate', ['linear'], ['zoom'], 3, 2.2, 8, 3.6, 12, 5.2, 16, 7.4],
+            'line-opacity': 0.9
           }
         });
       }
@@ -3118,7 +3204,7 @@
           type: 'line',
           source: vecSourceId,
           'source-layer': 'transportation',
-          minzoom: 4,
+          minzoom: 3,
           filter: railFilter,
           layout: { 'line-cap': 'round', 'line-join': 'round', visibility: railVis },
           paint: {
@@ -3131,8 +3217,8 @@
               'monorail', '#c58aff',
               '#ffb648'
             ],
-            'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1.15, 8, 2.0, 12, 3.0, 16, 4.4],
-            'line-opacity': 0.96
+            'line-width': ['interpolate', ['linear'], ['zoom'], 3, 1.35, 8, 2.3, 12, 3.4, 16, 4.9],
+            'line-opacity': 0.98
           }
         });
       }
@@ -3512,17 +3598,18 @@
   }
 
   async function pollStaticDirectCyberThreats() {
-    // Zero-CORS-Error Static Mode: Live CORS-enabled SANS ISC DShield + Verified Live Snapshot (Ransomware, Feodo, OpenPhish, CISA KEV & Gov Portals!)
-    const [infocon, sansTop, snap] = await Promise.all([
+    // Zero-CORS-Error Static Mode: Live CORS-enabled SANS ISC DShield + Live DefiLlama Crypto/Wallet Hacks (1,450+!) + Verified Live Snapshot (699 CIRCL RansomLook Groups, Live Victims, Feodo, PhishStats, Blocklist & CISA KEV!)
+    const [infocon, sansTop, llamaHacks, snap] = await Promise.all([
       fetchStaticPublicJson('https://isc.sans.edu/api/infocon?json'),
       fetchStaticPublicJson('https://isc.sans.edu/api/sources/attacks/30?json'),
+      fetchStaticPublicJson('https://api.llama.fi/hacks'),
       loadStaticCyberSnapshotOnce()
     ]);
 
     const liveAttacks = [];
     const seenIds = new Set();
     const nowIso = new Date().toISOString();
-    const feedStatus = { sans: false, ransomware: false, feodo: false, snapshot: Boolean(snap) };
+    const feedStatus = { sans: false, ransomware: false, crypto: false, feodo: false, snapshot: Boolean(snap) };
 
     if (Array.isArray(sansTop) && sansTop.length) {
       feedStatus.sans = true;
@@ -3567,12 +3654,91 @@
       });
     }
 
-    // Merge verified snapshot real-world Ransomware.live, Feodo C2, PhishStats, Blocklist.de & CISA KEV feeds cleanly!
+    // Live CORS-enabled DefiLlama Crypto / Wallet / Exchange Cyberattacks directly in browser!
+    let liveCryptoIntel = (snap && snap.cyberThreats && snap.cyberThreats.cryptoIntel) ? snap.cyberThreats.cryptoIntel : null;
+    if (Array.isArray(llamaHacks) && llamaHacks.length) {
+      feedStatus.crypto = true;
+      const hubs = [
+        { country: 'United States', lon: -74.01, lat: 40.71 },
+        { country: 'Singapore', lon: 103.82, lat: 1.35 },
+        { country: 'Japan', lon: 139.69, lat: 35.69 },
+        { country: 'Germany', lon: 8.68, lat: 50.11 },
+        { country: 'Switzerland', lon: 8.54, lat: 47.37 },
+        { country: 'Hong Kong', lon: 114.17, lat: 22.32 },
+        { country: 'United Kingdom', lon: -0.12, lat: 51.51 },
+        { country: 'South Korea', lon: 126.98, lat: 37.57 }
+      ];
+      const latestHacks = [...llamaHacks].filter((h) => h && h.name).sort((a, b) => Number(b.date || 0) - Number(a.date || 0)).slice(0, 22);
+      const recentList = [];
+      let totalUsd = 0;
+      latestHacks.forEach((hk, idx) => {
+        const usd = Number(hk.amount || 0);
+        totalUsd += usd;
+        const usdLabel = usd >= 1e6 ? `$${(usd / 1e6).toFixed(2)}M` : (usd >= 1e3 ? `$${(usd / 1e3).toFixed(1)}K` : (usd > 0 ? `$${usd.toLocaleString()}` : 'Under Assessment'));
+        const chains = Array.isArray(hk.chain) && hk.chain.length ? hk.chain.slice(0, 4).join(', ') : 'Multi-Chain / Wallet';
+        const tech = String(hk.technique || hk.classification || 'Crypto / Wallet Exploit').slice(0, 56);
+        const cls = String(hk.classification || 'Web3 Security Incident').slice(0, 48);
+        const targetType = String(hk.targetType || (hk.bridgeHack ? 'Cross-Chain Bridge' : 'Crypto / Wallet / DeFi')).slice(0, 48);
+        const desc = String(hk.description || `${tech} targeting ${hk.name} (${chains}).`).slice(0, 260);
+        const grp = /lazarus|dprk|north korea/i.test(desc) ? 'Lazarus Group (DPRK)' : (/drainer|phish|wallet|private key|seed/i.test(`${tech} ${cls} ${desc}`) ? 'Crypto Wallet Drainer / Key Theft' : `${cls} Exploiter`);
+        const dIso = hk.date ? new Date(Number(hk.date) * 1000).toISOString() : nowIso;
+        recentList.push({ date: dIso.slice(0, 10), name: hk.name, amountUsd: usd, amountLabel: usdLabel, chains, classification: cls, technique: tech, targetType, group: grp, bridgeHack: Boolean(hk.bridgeHack), description: desc });
+        const dstH = hubs[idx % hubs.length];
+        const srcH = hubs[(idx + 3) % hubs.length];
+        const id = `CRYPTO-LIVE-${idx + 1}`;
+        seenIds.add(id);
+        liveAttacks.push({
+          id,
+          sourceFeed: 'DefiLlama Crypto/Wallet Exploits (LIVE)',
+          feedKey: 'crypto',
+          attackType: 'crypto',
+          cryptoGroup: grp,
+          amountUsd: usd,
+          amountLabel: usdLabel,
+          chains,
+          vector: `Crypto / Wallet Attack: ${tech} (${usdLabel})`,
+          mitreId: 'T1657 / T1528',
+          mitreTactic: 'Financial Theft — Crypto & Wallet Exploitation',
+          methodology: `${desc} [Chains: ${chains} • Target: ${targetType} • Loss: ${usdLabel}]`,
+          srcIp: grp.toUpperCase(),
+          srcCountry: srcH.country,
+          srcCode: 'W3',
+          srcCity: chains,
+          srcIsp: `Crypto Threat Group: ${grp}`,
+          srcAsn: `Chain: ${chains} • ${usdLabel}`,
+          src: [srcH.lon + ((idx % 5) - 2) * 0.4, srcH.lat + ((idx % 3) - 1) * 0.3],
+          dst: [dstH.lon + (((idx * 7) % 5) - 2) * 0.35, dstH.lat + (((idx * 3) % 5) - 2) * 0.25],
+          dstName: `${hk.name} [${chains}]`,
+          dstIp: chains,
+          dstWebsite: `${String(hk.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')} (${targetType})`,
+          dstCountry: dstH.country,
+          dstSector: `Crypto / Web3 • ${targetType}`,
+          targetServer: `${hk.name} • ${targetType} (${chains}) • ${usdLabel}`,
+          hasRealArc: true,
+          port: 'WEB3/RPC',
+          attacks: 1,
+          packets: Math.round(usd),
+          metricLabel: `${usdLabel} • ${tech} • ${chains}`,
+          sev: usd >= 500000 || hk.bridgeHack ? 'CRITICAL' : 'HIGH',
+          status: 'VERIFIED CRYPTO EXPLOIT',
+          lastSeen: dIso
+        });
+      });
+      liveCryptoIntel = {
+        totalDatabaseHacks: llamaHacks.length,
+        recentLossUsd: totalUsd,
+        recentAttacks: recentList,
+        threatGroups: (liveCryptoIntel && Array.isArray(liveCryptoIntel.threatGroups)) ? liveCryptoIntel.threatGroups : []
+      };
+    }
+
+    // Merge verified snapshot real-world CIRCL RansomLook (699 Groups + Live Victims), Feodo C2, PhishStats, Blocklist.de & CISA KEV cleanly!
     const snapCyber = snap && snap.cyberThreats ? snap.cyberThreats : null;
     if (snapCyber && Array.isArray(snapCyber.liveAttacks)) {
       snapCyber.liveAttacks.forEach((a) => {
         if (!a || !a.id || seenIds.has(a.id)) return;
-        if (feedStatus.sans && a.feedKey === 'sans' && liveAttacks.length >= 24) return;
+        if (feedStatus.sans && a.feedKey === 'sans' && liveAttacks.filter((x) => x.feedKey === 'sans').length >= 24) return;
+        if (feedStatus.crypto && a.feedKey === 'crypto') return;
         seenIds.add(a.id);
         liveAttacks.push(a);
       });
@@ -3588,6 +3754,8 @@
         activeFeedCount: Math.max(Number(snapCyber?.activeFeedCount || 0), Object.values(feedStatus).filter(Boolean).length),
         feedStatus,
         liveAttacks,
+        cryptoIntel: liveCryptoIntel || (snapCyber && snapCyber.cryptoIntel) || null,
+        ransomwareGroups: (snapCyber && snapCyber.ransomwareGroups) || liveData.cyberThreats?.ransomwareGroups || null,
         cisaKev: (snapCyber && Array.isArray(snapCyber.cisaKev)) ? snapCyber.cisaKev : (liveData.cyberThreats?.cisaKev || [])
       };
     }
@@ -3597,6 +3765,90 @@
       govMonitorState.data = snap.govMonitor;
       renderGovDrawerBody();
     }
+  }
+
+  // Live Viewport Worldwide Train Stations & Road-Snapped Public Transportation Routes (Works Anywhere on Earth!)
+  let transitPollTimer = null;
+  async function pollViewportWorldTransit() {
+    if (!mapInstance || offlineCanvasFallback || (!layerState.trains && !layerState.roadsTraffic)) return;
+    const z = mapInstance.getZoom();
+    if (z < 9.5) return;
+    const b = mapInstance.getBounds();
+    if (!b) return;
+    const s = b.getSouth();
+    const w = b.getWest();
+    const n = b.getNorth();
+    const e = b.getEast();
+    const key = `${Math.round(((s + n) / 2) * 16)}:${Math.round(((w + e) / 2) * 16)}`;
+    if (liveData.viewportTransit.bboxKey === key || liveData.viewportTransit.loading) return;
+    liveData.viewportTransit.loading = true;
+    try {
+      const qs = `south=${s.toFixed(4)}&west=${w.toFixed(4)}&north=${n.toFixed(4)}&east=${e.toFixed(4)}`;
+      let data = null;
+      try {
+        const r = await fetch(`/api/public/world-transit?${qs}`, { cache: 'no-store' });
+        if (r.ok) data = await r.json();
+      } catch (_e) { /* try direct CORS Overpass fallback below */ }
+      if (!data) {
+        const midLat = (s + n) / 2;
+        const midLon = (w + e) / 2;
+        const halfLat = Math.min(0.24, Math.max(0.03, (n - s) / 2));
+        const halfLon = Math.min(0.28, Math.max(0.03, (e - w) / 2));
+        const bb = `${(midLat - halfLat).toFixed(3)},${(midLon - halfLon).toFixed(3)},${(midLat + halfLat).toFixed(3)},${(midLon + halfLon).toFixed(3)}`;
+        const q = `[out:json][timeout:9];(node["railway"~"^(station|halt)$"](${bb});node["station"~"^(subway|light_rail|monorail|train)$"](${bb});node["amenity"="bus_station"](${bb});relation["type"="route"]["route"~"^(train|subway|light_rail|tram|monorail|bus|trolleybus|ferry)$"](${bb}););out body geom 90;`;
+        const ovResp = await fetch('https://overpass-api.de/api/interpreter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `data=${encodeURIComponent(q)}`
+        });
+        if (ovResp.ok) {
+          const ov = await ovResp.json();
+          const stns = [];
+          const rts = [];
+          (ov.elements || []).forEach((elItem) => {
+            if (elItem.type === 'node' && typeof elItem.lat === 'number' && typeof elItem.lon === 'number') {
+              const t = elItem.tags || {};
+              const isBus = t.amenity === 'bus_station' && !t.railway && !t.station;
+              stns.push({ id: `OSM-STN-${elItem.id}`, name: t['name:en'] || t.name || (isBus ? 'Bus Terminal' : 'Train Station'), mode: isBus ? 'bus' : (t.station || t.railway || 'train'), operator: t.operator || t.network || 'Public Transit', lon: elItem.lon, lat: elItem.lat });
+            } else if (elItem.type === 'relation' && Array.isArray(elItem.members) && rts.length < 36) {
+              const t = elItem.tags || {};
+              const pts = [];
+              elItem.members.forEach((m) => {
+                if (m.type === 'way' && Array.isArray(m.geometry)) {
+                  const step = Math.max(1, Math.floor(m.geometry.length / 22));
+                  for (let k = 0; k < m.geometry.length; k += step) {
+                    const g = m.geometry[k];
+                    if (g && typeof g.lon === 'number' && typeof g.lat === 'number') pts.push([g.lon, g.lat]);
+                  }
+                }
+              });
+              if (pts.length >= 2) rts.push({ id: `OSM-RT-${elItem.id}`, ref: t.ref || '', name: t['name:en'] || t.name || `${(t.route || 'transit').toUpperCase()} Route`, mode: t.route || 'bus', operator: t.operator || t.network || 'Public Transit', color: t.colour || t.color || '', pts: pts.slice(0, 120) });
+            }
+          });
+          data = { stations: stns.slice(0, 120), routes: rts, syncedAt: new Date().toISOString() };
+        }
+      }
+      if (data && (Array.isArray(data.stations) || Array.isArray(data.routes))) {
+        liveData.viewportTransit = {
+          bboxKey: key,
+          stations: Array.isArray(data.stations) ? data.stations : [],
+          routes: Array.isArray(data.routes) ? data.routes : [],
+          syncedAt: data.syncedAt || new Date().toISOString(),
+          loading: false
+        };
+        refreshCountersUi();
+        drawSynchronizedOverlayFrame(performance.now(), true);
+      } else {
+        liveData.viewportTransit.loading = false;
+      }
+    } catch (_err) {
+      liveData.viewportTransit.loading = false;
+    }
+  }
+
+  function scheduleViewportTransitPoll() {
+    if (transitPollTimer) clearTimeout(transitPollTimer);
+    transitPollTimer = setTimeout(() => { pollViewportWorldTransit(); }, 650);
   }
 
   async function pollAllLiveFeeds() {
@@ -3653,9 +3905,14 @@
 
   function getActiveCyberAttacks() {
     const all = Array.isArray(liveData.cyberThreats?.liveAttacks) ? liveData.cyberThreats.liveAttacks : [];
+    const rgLow = activeRansomGroupFilter.trim().toLowerCase();
     return all.filter((a) => {
       if (attackTypeFilter[a.attackType] === false) return false;
       if (activeFeedFilter !== 'all' && a.feedKey !== activeFeedFilter) return false;
+      if (rgLow) {
+        const hay = `${a.ransomwareGroup || ''} ${a.cryptoGroup || ''} ${a.srcIp || ''} ${a.srcIsp || ''} ${a.vector || ''}`.toLowerCase();
+        if (!hay.includes(rgLow)) return false;
+      }
       return true;
     });
   }
@@ -3684,8 +3941,8 @@
       meshcoreCount,
       meshPlotted: getAllMeshGpsDevices().length,
       towersTotal: CELL_RADIO_TOWERS.length,
-      roadsTotal: (poi.ROAD_EXPRESSWAY_ROUTES || []).length,
-      trainTotal: GLOBAL_RAIL_ROUTES.length + liveData.liveTrains.length + (poi.TRAIN_STATIONS || []).length,
+      roadsTotal: (poi.ROAD_EXPRESSWAY_ROUTES || []).length + (liveData.viewportTransit.routes || []).length,
+      trainTotal: GLOBAL_RAIL_ROUTES.length + WORLD_MAJOR_TRAIN_STATIONS.length + liveData.liveTrains.length + (poi.TRAIN_STATIONS || []).length + (liveData.viewportTransit.stations || []).length,
       civilTotal: (poi.WORLD_POIS || []).filter((p) => p.group === 'civil').length,
       emergencyTotal: (poi.WORLD_POIS || []).filter((p) => p.group === 'emergency').length,
       govMilTotal: (poi.WORLD_POIS || []).filter((p) => p.group === 'govMil').length,
@@ -3758,7 +4015,7 @@
       if (b) b.textContent = String(badgeMap[k]);
     });
     const incBtn = document.getElementById('world-incidents-btn');
-    if (incBtn) incBtn.textContent = `⚡ LIVE INCIDENTS (${c.attacksTotal})`;
+    if (incBtn) incBtn.textContent = `⚡ INCIDENTS (${c.attacksTotal})`;
   }
 
   /* ---------- 7. Full Forensic Attack Dossier & Bottom-Left Animated Click-to-Inspect HUD ---------- */
@@ -5100,13 +5357,15 @@
         if (!w || w === 'not disclosed' || /^\d+\.\d+\.\d+\.\d+/.test(w)) return false;
       } else if (activeIncidentFilter === 'ransomware' && atk.attackType !== 'ransomware') {
         return false;
+      } else if (activeIncidentFilter === 'crypto' && atk.attackType !== 'crypto') {
+        return false;
       } else if (activeIncidentFilter === 'phishing' && atk.attackType !== 'phishing') {
         return false;
       } else if (activeIncidentFilter === 'network' && !['ddos', 'botnet', 'credstuff', 'supplychain'].includes(atk.attackType)) {
         return false;
       }
       if (q) {
-        const hay = `${atk.dstWebsite} ${atk.dstName} ${atk.dstIp} ${atk.srcIp} ${atk.srcCountry} ${atk.srcIsp} ${atk.attackType} ${atk.vector} ${atk.targetServer}`.toLowerCase();
+        const hay = `${atk.dstWebsite} ${atk.dstName} ${atk.dstIp} ${atk.srcIp} ${atk.ransomwareGroup || ''} ${atk.cryptoGroup || ''} ${atk.chains || ''} ${atk.srcCountry} ${atk.srcIsp} ${atk.attackType} ${atk.vector} ${atk.targetServer}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -5133,8 +5392,8 @@
       return;
     }
 
-    // Prioritize diverse real impacted victim websites/domains & phishing URLs first alongside live network attacks!
-    const typePriority = { ransomware: 0, phishing: 1, botnet: 2, ddos: 3, supplychain: 4, credstuff: 5 };
+    // Prioritize diverse real impacted victim websites/domains, ransomware groups & crypto wallet exploits first!
+    const typePriority = { ransomware: 0, crypto: 1, phishing: 2, botnet: 3, ddos: 4, supplychain: 5, credstuff: 6 };
     const ordered = [...filtered].sort((a, b) => {
       const pa = typePriority[a.attackType] ?? 9;
       const pb = typePriority[b.attackType] ?? 9;
@@ -6680,7 +6939,11 @@
       plotList.forEach((atk, idx) => {
         const isCyberMode = isCyberModeGlobal;
         const isSelectedAtk = Boolean(lockedAtkId && atk.id === lockedAtkId);
-        const lineCol = '#ff2a4b'; // Authentic crisp RED attack network topology lines!
+        const isCryptoAtk = atk.attackType === 'crypto';
+        const isRansomAtk = atk.attackType === 'ransomware';
+        const lineCol = isCryptoAtk ? '#ffdd33' : (isRansomAtk ? '#ff6b2b' : '#ff2a4b');
+        const lineRgbaGlow = isCryptoAtk ? 'rgba(255, 221, 51, 0.28)' : (isRansomAtk ? 'rgba(255, 107, 43, 0.28)' : 'rgba(255, 42, 75, 0.24)');
+        const lineRgbaMain = isCryptoAtk ? 'rgba(255, 221, 51, 0.90)' : (isRansomAtk ? 'rgba(255, 118, 48, 0.92)' : 'rgba(255, 42, 75, 0.86)');
         const dotCol = ATTACK_COLORS[atk.attackType] || '#ff2a4b';
         const p1 = projectLonLat(atk.src[0], atk.src[1], w, h, offX, offY);
         const p2 = atk.hasRealArc && Array.isArray(atk.dst)
@@ -6695,10 +6958,10 @@
           const projArc = gcPts.map(([lon, lat]) => projectLonLat(lon, lat, w, h, offX, offY));
 
           ctx.save();
-          // Soft outer crimson aura in Cyber Warfare mode
+          // Soft outer aura in Cyber Warfare mode (Crimson / Ransomware Amber / Crypto Gold!)
           if (isCyberMode || isSelectedAtk) {
-            ctx.strokeStyle = isSelectedAtk ? 'rgba(255, 42, 75, 0.34)' : 'rgba(255, 42, 75, 0.22)';
-            ctx.lineWidth = isSelectedAtk ? 6.0 : 4.2;
+            ctx.strokeStyle = isSelectedAtk ? 'rgba(255, 42, 75, 0.42)' : lineRgbaGlow;
+            ctx.lineWidth = isSelectedAtk ? 6.0 : (activeMapMode === 'cyber-warfare-3d' ? 4.8 : 4.0);
             ctx.beginPath();
             let s0 = false;
             let px0 = 0;
@@ -6714,11 +6977,11 @@
             ctx.stroke();
           }
 
-          // Primary crisp RED attack network topology line
+          // Primary crisp attack network topology line (Red / Ransomware Orange-Red / Crypto Gold!)
           ctx.strokeStyle = isSelectedAtk
-            ? 'rgba(255, 42, 75, 0.98)'
-            : (isCyberMode ? 'rgba(255, 42, 75, 0.84)' : 'rgba(255, 42, 75, 0.52)');
-          ctx.lineWidth = isSelectedAtk ? 2.6 : (isCyberMode ? 1.85 : 1.25);
+            ? lineCol
+            : (isCyberMode ? lineRgbaMain : 'rgba(255, 42, 75, 0.52)');
+          ctx.lineWidth = isSelectedAtk ? 2.6 : (activeMapMode === 'cyber-warfare-3d' ? 2.05 : 1.75);
           if (isSelectedAtk) {
             ctx.shadowColor = 'rgba(255, 42, 75, 0.9)';
             ctx.shadowBlur = 10;
@@ -6938,9 +7201,15 @@
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 1.6;
             ctx.beginPath(); ctx.arc(p1.x, p1.y, 7.2, 0, Math.PI * 2); ctx.stroke();
-            drawNonOverlappingLabel(`★ ${atk.srcIp} [${atk.attackType.toUpperCase()}]`, p1.x + 6, p1.y - 4, '#ffffff');
-          } else if (isCyberMode && (idx < 14 || isStreetZoom)) {
-            drawNonOverlappingLabel(`${atk.srcIp} [${atk.attackType.toUpperCase()}]`, p1.x, p1.y, '#ff99aa');
+            const selTag = isRansomAtk && atk.ransomwareGroup
+              ? `★ RANSOM [${atk.ransomwareGroup.toUpperCase()}] → ${atk.dstName}`
+              : (isCryptoAtk ? `★ CRYPTO [${atk.amountLabel || 'EXPLOIT'}] ${atk.dstName}` : `★ ${atk.srcIp} [${atk.attackType.toUpperCase()}]`);
+            drawNonOverlappingLabel(selTag, p1.x + 6, p1.y - 4, '#ffffff');
+          } else if (isCyberMode && (idx < 18 || isRansomAtk || isCryptoAtk || isStreetZoom)) {
+            const nodeTag = isRansomAtk && atk.ransomwareGroup
+              ? `☠ ${atk.ransomwareGroup.toUpperCase()} [RANSOM]`
+              : (isCryptoAtk ? `₿ ${atk.dstName.split('[')[0].trim()} [${atk.amountLabel || 'CRYPTO'}]` : `${atk.srcIp} [${atk.attackType.toUpperCase()}]`);
+            drawNonOverlappingLabel(nodeTag, p1.x, p1.y, isCryptoAtk ? '#ffe97d' : (isRansomAtk ? '#ffc278' : '#ff99aa'));
           }
           registerHit(p1.x, p1.y, isSelectedAtk ? 18 : 15, buildAttackInspectorItem(atk));
         }
@@ -7146,11 +7415,165 @@
       });
     }
 
-    // LAYER 4: Train Station Routing System & Live Global Trains (Clustered cleanly when zoomed out!)
+    // Crisp Custom Vector Train Locomotive Icon & Public Road Transit Bus/Vehicle Icon Helpers
+    const drawTrainIcon = (x, y, accentCol, scale) => {
+      const s = scale || 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = 'rgba(4, 14, 26, 0.94)';
+      ctx.strokeStyle = accentCol || '#ffb648';
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(-7, -7.5, 14, 15, 3);
+      else ctx.rect(-7, -7.5, 14, 15);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = accentCol || '#ffb648';
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(-4.2, -5.2, 8.4, 8.8, 2);
+      else ctx.rect(-4.2, -5.2, 8.4, 8.8);
+      ctx.fill();
+      ctx.fillStyle = '#041221';
+      ctx.fillRect(-3.1, -3.9, 6.2, 3.1);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-3.0, 0.6, 1.7, 1.5);
+      ctx.fillRect(1.3, 0.6, 1.7, 1.5);
+      ctx.strokeStyle = accentCol || '#ffb648';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-3.4, 4.2); ctx.lineTo(-4.8, 6.1);
+      ctx.moveTo(3.4, 4.2); ctx.lineTo(4.8, 6.1);
+      ctx.moveTo(-4.2, 5.2); ctx.lineTo(4.2, 5.2);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawTransitBusIcon = (x, y, accentCol, scale) => {
+      const s = scale || 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = 'rgba(4, 18, 24, 0.94)';
+      ctx.strokeStyle = accentCol || '#2ef2a4';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(-6.5, -6.5, 13, 13, 3);
+      else ctx.rect(-6.5, -6.5, 13, 13);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = accentCol || '#2ef2a4';
+      ctx.fillRect(-4.0, -4.4, 8.0, 7.6);
+      ctx.fillStyle = '#03131b';
+      ctx.fillRect(-3.1, -3.4, 6.2, 2.8);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-3.0, 0.8, 1.6, 1.2);
+      ctx.fillRect(1.4, 0.8, 1.6, 1.2);
+      ctx.fillStyle = accentCol || '#2ef2a4';
+      ctx.fillRect(-3.3, 3.3, 1.8, 1.6);
+      ctx.fillRect(1.5, 3.3, 1.8, 1.6);
+      ctx.restore();
+    };
+
+    // LAYER 4: Worldwide Train Stations, Train Icons, Rail Routing & Road-Snapped Public Transportation System Routes!
+    if (layerState.trains || layerState.roadsTraffic) {
+      const vtRoutes = (liveData.viewportTransit && Array.isArray(liveData.viewportTransit.routes)) ? liveData.viewportTransit.routes : [];
+      if (vtRoutes.length && zoom >= 9.0) {
+        const modeColors = {
+          train: '#ffb648',
+          subway: '#ff64c8',
+          light_rail: '#38ecff',
+          monorail: '#c58aff',
+          tram: '#7dff6b',
+          bus: '#2ef2a4',
+          trolleybus: '#2ef2a4',
+          ferry: '#56c2ff'
+        };
+        vtRoutes.forEach((rt, rIdx) => {
+          const isRailRt = /train|subway|light_rail|tram|monorail/i.test(rt.mode || '');
+          if (isRailRt && !layerState.trains) return;
+          if (!isRailRt && !layerState.roadsTraffic) return;
+          const col = modeColors[rt.mode] || '#2ef2a4';
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = isRailRt ? 0.88 : 0.76;
+          ctx.lineWidth = isCityZoom ? (isRailRt ? 2.8 : 2.1) : 1.5;
+          if (!isRailRt) ctx.setLineDash([6, 3]);
+          ctx.beginPath();
+          let started = false;
+          let prevX = 0;
+          let prevY = 0;
+          rt.pts.forEach(([lon, lat]) => {
+            const p = projectLonLat(lon, lat, w, h, offX, offY);
+            if (!p.visible) { started = false; return; }
+            if (started && Math.hypot(p.x - prevX, p.y - prevY) > w * 0.55) started = false;
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+            prevX = p.x; prevY = p.y;
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          const vPhase = (now * (isRailRt ? 0.000055 : 0.000038) + rIdx * 0.19) % 2;
+          const u = vPhase <= 1 ? vPhase : 2 - vPhase;
+          const [vLon, vLat] = interpolatePolyline(rt.pts, u);
+          const vp = projectLonLat(vLon, vLat, w, h, offX, offY);
+          if (vp.visible && claimCell(vp.x, vp.y)) {
+            if (isRailRt) drawTrainIcon(vp.x, vp.y, col, 0.88);
+            else drawTransitBusIcon(vp.x, vp.y, col, 0.84);
+            if (isCityZoom && rIdx < 16) {
+              drawNonOverlappingLabel(`${rt.ref ? `[${rt.ref}] ` : ''}${rt.name}`, vp.x + 8, vp.y - 2, col);
+            }
+            registerHit(vp.x, vp.y, 14, {
+              id: rt.id,
+              category: `PUBLIC TRANSIT ROUTE // ${(rt.mode || 'TRANSIT').toUpperCase()}`,
+              name: `${rt.ref ? `[${rt.ref}] ` : ''}${rt.name}`,
+              lon: vLon,
+              lat: vLat,
+              tone: isRailRt ? 'amber' : 'green',
+              details: [
+                `MODE / LINE : ${(rt.mode || 'transit').toUpperCase()} • ${rt.operator || 'Public Transit Network'}`,
+                `GEOMETRY    : ${rt.pts.length} Real OpenStreetMap Road/Rail Waypoints`,
+                `STATUS      : LIVE PUBLIC ROUTE ACTIVE`
+              ]
+            });
+          }
+        });
+      }
+
+      const vtStations = (liveData.viewportTransit && Array.isArray(liveData.viewportTransit.stations)) ? liveData.viewportTransit.stations : [];
+      if (vtStations.length && zoom >= 9.0) {
+        vtStations.forEach((st) => {
+          const isBusSt = st.mode === 'bus';
+          if (isBusSt && !layerState.roadsTraffic) return;
+          if (!isBusSt && !layerState.trains) return;
+          const p = projectLonLat(st.lon, st.lat, w, h, offX, offY);
+          if (!p.visible || !claimCell(p.x, p.y)) return;
+          const stCol = isBusSt ? '#2ef2a4' : (st.mode === 'subway' ? '#ff64c8' : '#ffb648');
+          if (isBusSt) drawTransitBusIcon(p.x, p.y, stCol, 0.86);
+          else drawTrainIcon(p.x, p.y, stCol, 0.92);
+          if (zoom >= 11.2) drawNonOverlappingLabel(st.name, p.x + 9, p.y - 2, stCol);
+          registerHit(p.x, p.y, 14, {
+            id: st.id,
+            category: isBusSt ? 'PUBLIC BUS TERMINAL' : `TRAIN / ${(st.mode || 'RAIL').toUpperCase()} STATION`,
+            name: st.name,
+            lon: st.lon,
+            lat: st.lat,
+            tone: isBusSt ? 'green' : 'amber',
+            details: [
+              `OPERATOR : ${st.operator || 'Public Transit Authority'}`,
+              `MODE     : ${(st.mode || 'station').toUpperCase()} • Real OpenStreetMap Coordinates`
+            ]
+          });
+        });
+      }
+    }
+
     if (layerState.trains) {
       GLOBAL_RAIL_ROUTES.forEach((route, idx) => {
-        ctx.strokeStyle = 'rgba(255, 182, 72, 0.55)';
-        ctx.lineWidth = isCityZoom ? 2.0 : 1.1;
+        ctx.strokeStyle = 'rgba(255, 182, 72, 0.68)';
+        ctx.lineWidth = isCityZoom ? 2.2 : 1.25;
         ctx.beginPath();
         let started = false;
         let prevX = 0;
@@ -7170,38 +7593,43 @@
         const [tlon, tlat] = interpolatePolyline(route.pts, u);
         const tp = projectLonLat(tlon, tlat, w, h, offX, offY);
         if (tp.visible && claimCell(tp.x, tp.y)) {
-          ctx.fillStyle = '#ffb648';
-          ctx.fillRect(tp.x - 3.5, tp.y - 3.5, 7, 7);
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 0.8;
-          ctx.strokeRect(tp.x - 3.5, tp.y - 3.5, 7, 7);
-          if (isCityZoom) drawNonOverlappingLabel(route.id, tp.x, tp.y, '#ffd58a');
-          registerHit(tp.x, tp.y, 14, {
+          drawTrainIcon(tp.x, tp.y, '#ffb648', isCityZoom ? 0.96 : 0.78);
+          if (isRegionZoom) drawNonOverlappingLabel(route.id.replace('RAIL-', ''), tp.x + 8, tp.y - 2, '#ffd58a');
+          registerHit(tp.x, tp.y, 15, {
             id: route.id,
-            category: 'TRAIN / RAIL ROUTE',
+            category: 'WORLD TRAIN / RAIL ROUTE',
             name: route.name,
             lon: tlon,
             lat: tlat,
             tone: 'amber',
-            details: [`SPEED : ${route.speedKmh} km/h • IN TRANSIT`, `STATIONS : ${route.pts.length} Corridor Stops`]
+            details: [`SPEED : ${route.speedKmh} km/h • IN TRANSIT`, `STATIONS : ${route.pts.length} Corridor Waypoints`]
           });
         }
       });
 
-      // Exact Train Station Nodes (Visible at regional & city zoom!)
+      // Worldwide Major Train Stations (56 International Rail Hubs — Crisp Train Icon visible across ALL Continents!)
+      WORLD_MAJOR_TRAIN_STATIONS.forEach((st) => {
+        const p = projectLonLat(st.lon, st.lat, w, h, offX, offY);
+        if (!p.visible || !claimCell(p.x, p.y)) return;
+        drawTrainIcon(p.x, p.y, '#ffcb6b', isRegionZoom ? 0.95 : 0.76);
+        if (isRegionZoom) drawNonOverlappingLabel(st.name, p.x + 9, p.y - 2, '#ffe09e');
+        registerHit(p.x, p.y, 15, {
+          id: st.id,
+          category: 'WORLD TRAIN STATION',
+          name: st.name,
+          lon: st.lon,
+          lat: st.lat,
+          tone: 'amber',
+          details: [`LINES : ${st.line}`, `STATUS : ACTIVE GLOBAL RAIL HUB`]
+        });
+      });
+
       if (isRegionZoom && Array.isArray(poi.TRAIN_STATIONS)) {
         poi.TRAIN_STATIONS.forEach((st) => {
           const p = projectLonLat(st.lon, st.lat, w, h, offX, offY);
           if (!p.visible || !claimCell(p.x, p.y)) return;
-          ctx.fillStyle = '#041221';
-          ctx.strokeStyle = '#ffb648';
-          ctx.lineWidth = 1.4;
-          ctx.fillRect(p.x - 5, p.y - 5, 10, 10);
-          ctx.strokeRect(p.x - 5, p.y - 5, 10, 10);
-          ctx.fillStyle = '#ffb648';
-          ctx.font = '700 7px "JetBrains Mono", monospace';
-          ctx.fillText('T', p.x - 2.3, p.y + 2.5);
-          if (isCityZoom) drawNonOverlappingLabel(st.name, p.x, p.y, '#ffd58a');
+          drawTrainIcon(p.x, p.y, '#ffb648', 0.92);
+          if (isCityZoom) drawNonOverlappingLabel(st.name, p.x + 9, p.y - 2, '#ffd58a');
           registerHit(p.x, p.y, 14, {
             id: st.id, category: 'TRAIN STATION', name: st.name, lon: st.lon, lat: st.lat, tone: 'amber',
             details: [`LINE : ${st.line}`, `STATUS : ${st.status}`]
@@ -7209,17 +7637,15 @@
         });
       }
 
-      // Live Amtrak US & Finland VR Trains (Clustered cleanly at globe zoom!)
       drawClusteredPointSet(liveData.liveTrains, {
         tag: 'LIVE RAIL',
         clusterColor: '#ffb648',
         tone: 'amber',
-        unclusterZoom: 6.2,
+        unclusterZoom: 5.5,
         drawSingle: (p, tr) => {
-          ctx.fillStyle = '#ffcb6b';
-          ctx.fillRect(p.x - 2.8, p.y - 2.8, 5.6, 5.6);
-          registerHit(p.x, p.y, 13, {
-            id: tr.id, category: `LIVE TRAIN // ${tr.network || 'RAIL'}`, name: tr.name, lon: tr.lon, lat: tr.lat, tone: 'amber',
+          drawTrainIcon(p.x, p.y, '#38ecff', 0.85);
+          registerHit(p.x, p.y, 14, {
+            id: tr.id, category: `LIVE GPS TRAIN // ${tr.network || 'RAIL'}`, name: tr.name, lon: tr.lon, lat: tr.lat, tone: 'amber',
             details: [`LIVE SPEED : ${tr.speedKmh} km/h`, `STAMP : ${tr.ts}`]
           });
         }
@@ -7963,11 +8389,12 @@
     const allAtks = Array.isArray(ct.liveAttacks) ? ct.liveAttacks : [];
     const activeAtks = getActiveCyberAttacks();
 
-    // Attack-Type Hide/Unhide Toggle Chips (Real Live Counts Per Category!)
+    // Attack-Type Hide/Unhide Toggle Chips (Real Live Counts Per Category — Includes Ransomware & Crypto/Wallet!)
     const chipDefs = [
+      ['ransomware', 'Ransomware'],
+      ['crypto', 'Crypto / Wallet'],
       ['ddos', 'DDoS / Scan'],
       ['phishing', 'Phishing'],
-      ['ransomware', 'Ransomware'],
       ['botnet', 'Botnet C2'],
       ['credstuff', 'Brute-Force'],
       ['supplychain', 'Web Exploit']
@@ -7993,19 +8420,156 @@
       }))
     );
 
+    if (activeWarfareTab === 'groups') {
+      const rg = ct.ransomwareGroups || { totalTracked: 0, activeToday: [], allGroups: [] };
+      const ci = ct.cryptoIntel || { totalDatabaseHacks: 0, recentLossUsd: 0, recentAttacks: [], threatGroups: [] };
+      const activeToday = Array.isArray(rg.activeToday) ? rg.activeToday : [];
+      const allGroups = Array.isArray(rg.allGroups) ? rg.allGroups : [];
+      const cryptoAttacks = Array.isArray(ci.recentAttacks) ? ci.recentAttacks : [];
+      const cryptoGroups = Array.isArray(ci.threatGroups) ? ci.threatGroups : [];
+
+      body.appendChild(
+        SEC.el('div', { className: 'warfare-kpi-grid' }, [
+          SEC.el('div', { className: 'warfare-kpi' }, [
+            SEC.el('div', { className: 'warfare-kpi__val', text: String(rg.totalTracked || allGroups.length || 0) }),
+            SEC.el('div', { className: 'warfare-kpi__lbl', text: 'Ransom Groups' })
+          ]),
+          SEC.el('div', { className: 'warfare-kpi' }, [
+            SEC.el('div', { className: 'warfare-kpi__val', text: String(activeToday.length) }),
+            SEC.el('div', { className: 'warfare-kpi__lbl', text: 'Active Today' })
+          ]),
+          SEC.el('div', { className: 'warfare-kpi' }, [
+            SEC.el('div', { className: 'warfare-kpi__val', text: (ci.totalDatabaseHacks || cryptoAttacks.length).toLocaleString() }),
+            SEC.el('div', { className: 'warfare-kpi__lbl', text: 'Crypto Hacks DB' })
+          ])
+        ])
+      );
+
+      body.appendChild(
+        SEC.el('div', { className: 'warfare-interval-row' }, [
+          SEC.el('span', { text: `ACTIVE RANSOMWARE GROUPS TODAY (${activeToday.length})` }),
+          activeRansomGroupFilter
+            ? SEC.el('button', {
+                type: 'button', className: 'world-mini-btn world-mini-btn--danger', text: `CLEAR: ${activeRansomGroupFilter.toUpperCase()} ×`,
+                onClick: () => { activeRansomGroupFilter = ''; renderWarfareDrawerBody(); drawSynchronizedOverlayFrame(performance.now(), true); }
+              })
+            : null
+        ])
+      );
+      if (activeToday.length) {
+        body.appendChild(
+          SEC.el('div', { className: 'warfare-chips-grid' }, activeToday.map((g) => {
+            const isSel = activeRansomGroupFilter.toLowerCase() === String(g.name || '').toLowerCase();
+            return SEC.el('button', {
+              type: 'button',
+              className: `warfare-chip${isSel ? ' is-selected-group' : ''}`,
+              title: `Filter live 3D map attacks by ${g.name} (${g.recentVictims} live victims • Latest: ${g.latestVictim})`,
+              onClick: () => {
+                activeRansomGroupFilter = isSel ? '' : g.name;
+                layerState.attacks = true;
+                attackTypeFilter.ransomware = true;
+                renderWarfareDrawerBody();
+                drawSynchronizedOverlayFrame(performance.now(), true);
+              }
+            }, [
+              SEC.el('span', { text: `☠ ${g.name}` }),
+              SEC.el('strong', { text: String(g.recentVictims) })
+            ]);
+          }))
+        );
+      }
+
+      body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: `ALL TRACKED RANSOMWARE OPERATOR GROUPS (${allGroups.length})` }));
+      const cloudEl = SEC.el('div', { id: 'world-ransom-groups-cloud', className: 'ransom-groups-cloud' });
+      const paintGroupCloud = (queryStr) => {
+        cloudEl.textContent = '';
+        const qg = String(queryStr || '').trim().toLowerCase();
+        const matchedGroups = allGroups.filter((g) => !qg || String(g).toLowerCase().includes(qg)).slice(0, 64);
+        if (!matchedGroups.length) {
+          cloudEl.appendChild(SEC.el('span', { className: 'world-lt-coords', text: 'No matching ransomware group in registry.' }));
+          return;
+        }
+        matchedGroups.forEach((gName) => {
+          const isSel = activeRansomGroupFilter.toLowerCase() === String(gName).toLowerCase();
+          cloudEl.appendChild(
+            SEC.el('button', {
+              type: 'button',
+              className: `world-jump-pill${isSel ? ' is-active' : ''}`,
+              text: gName,
+              onClick: () => {
+                activeRansomGroupFilter = isSel ? '' : gName;
+                renderWarfareDrawerBody();
+                drawSynchronizedOverlayFrame(performance.now(), true);
+              }
+            })
+          );
+        });
+      };
+      const grpSearch = SEC.el('input', {
+        type: 'search',
+        className: 'osint-input',
+        placeholder: 'Search all 699+ groups (lockbit, akira, ransomhub, qilin, play, clop, rhysida...)',
+        value: ransomGroupSearchQuery
+      });
+      grpSearch.addEventListener('input', () => {
+        ransomGroupSearchQuery = grpSearch.value;
+        paintGroupCloud(ransomGroupSearchQuery);
+      });
+      body.appendChild(grpSearch);
+      paintGroupCloud(ransomGroupSearchQuery);
+      body.appendChild(cloudEl);
+
+      body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: `LIVE CRYPTO & WALLET CYBER ATTACKS (${cryptoAttacks.length} RECENT • ${(ci.totalDatabaseHacks || 0).toLocaleString()} TOTAL)` }));
+      cryptoAttacks.slice(0, 12).forEach((ca, cIdx) => {
+        body.appendChild(
+          SEC.el('div', {
+            className: 'breach-table-card breach-table-card--crypto',
+            onClick: () => {
+              const hit = allAtks.find((a) => a.attackType === 'crypto' && a.dstName && a.dstName.startsWith(ca.name)) || allAtks.find((a) => a.attackType === 'crypto');
+              if (hit) {
+                expandedAttackId = hit.id;
+                flyToPoint(hit.dst[0], hit.dst[1], 4.6, 28);
+                showClickInspector(buildAttackInspectorItem(hit));
+              }
+            }
+          }, [
+            SEC.el('strong', { text: `₿ ${ca.date} // ${ca.name} [${ca.amountLabel}]` }),
+            SEC.el('span', { text: `GROUP: ${ca.group} • VECTOR: ${ca.technique}` }),
+            SEC.el('span', { text: `CHAINS: ${ca.chains} • TARGET: ${ca.targetType}` }),
+            cIdx < 4 && ca.description ? SEC.el('span', { text: ca.description }) : null
+          ])
+        );
+      });
+
+      if (cryptoGroups.length) {
+        body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: 'TRACKED CRYPTO APT & WALLET DRAINER GROUPS' }));
+        cryptoGroups.forEach((cg) => {
+          body.appendChild(
+            SEC.el('div', { className: 'breach-table-card' }, [
+              SEC.el('strong', { text: `₿ ${cg.group} [${cg.estImpact}]` }),
+              SEC.el('span', { text: `TARGETS: ${cg.focus} • MITRE: ${cg.mitre}` }),
+              SEC.el('span', { text: `TTPs: ${cg.vectors}` })
+            ])
+          );
+        });
+      }
+      return;
+    }
+
     if (activeWarfareTab === 'stats') {
       // Real Authoritative Source Feed Filter (Zero Fake Multipliers!)
       const feedTabs = [
         ['all', 'ALL'],
+        ['ransom', 'RANSOM'],
+        ['crypto', 'CRYPTO'],
         ['sans', 'SANS'],
         ['phish', 'PHISH'],
-        ['ransom', 'RANSOM'],
         ['feodo', 'FEODO'],
         ['blocklist', 'BL.DE']
       ];
       body.appendChild(
         SEC.el('div', { className: 'warfare-interval-row' }, [
-          SEC.el('span', { text: `LIVE FEEDS (${ct.activeFeedCount || 0}/6) // INFOCON: ${ct.infocon || 'SYNCING'}` }),
+          SEC.el('span', { text: `LIVE FEEDS (${ct.activeFeedCount || 0}/7) // INFOCON: ${ct.infocon || 'SYNCING'}` }),
           SEC.el('div', { className: 'world-float-win__controls' }, feedTabs.map(([fk, flbl]) =>
             SEC.el('button', {
               type: 'button',
@@ -8528,26 +9092,26 @@
     layerState.network = true;
     Object.keys(attackTypeFilter).forEach((k) => { attackTypeFilter[k] = true; });
     activeFeedFilter = 'all';
-    activeWarfareTab = 'stats';
+    activeRansomGroupFilter = '';
+    activeWarfareTab = 'groups';
     syncLayerButtonsUi();
 
-    // Close non-trio left drawers, then display ALL THREE: CYBER WARFARE + LIVE SITES + LIVE INCIDENTS simultaneously!
-    ['world-layers-drawer', 'world-search-drawer', 'world-archive-drawer', 'world-nav-drawer'].forEach((dId) => {
+    // Minimalist Cinematic Cyber Warfare View: Keep 3D Dark Globe wide open in center!
+    ['world-layers-drawer', 'world-search-drawer', 'world-archive-drawer', 'world-nav-drawer', 'world-gov-drawer'].forEach((dId) => {
       const d = document.getElementById(dId);
       if (d) d.classList.add('is-collapsed');
     });
-    ['world-layers-btn', 'world-search-btn', 'world-archive-btn', 'world-nav-btn'].forEach((bId) => {
+    ['world-layers-btn', 'world-search-btn', 'world-archive-btn', 'world-nav-btn', 'world-gov-btn'].forEach((bId) => {
       const b = document.getElementById(bId);
       if (b) b.classList.remove('is-active');
     });
 
     const wfDrawer = document.getElementById('world-warfare-drawer');
-    const gvDrawer = document.getElementById('world-gov-drawer');
     if (wfDrawer) wfDrawer.classList.remove('is-collapsed');
-    if (gvDrawer) gvDrawer.classList.remove('is-collapsed');
+    document.querySelectorAll('.world-warfare-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.wfTab === activeWarfareTab));
     syncWarfareTrioLayout();
 
-    // Auto-open LIVE INCIDENTS bottom-right HUD drawer too!
+    // Auto-open compact LIVE INCIDENTS bottom-right HUD drawer too!
     toggleIncidentsDrawer(true);
 
     const currentAtks = getActiveCyberAttacks();
@@ -9597,6 +10161,7 @@
         // Synchronized canvas overlay on MapLibre render frames (deduplicated against rAF for crisp FPS!)
         mapInstance.on('render', () => drawSynchronizedOverlayFrame(performance.now(), false));
         mapInstance.on('move', updateLowerThirdCoords);
+        mapInstance.on('moveend', scheduleViewportTransitPoll);
         mapInstance.on('zoom', updateLowerThirdCoords);
         mapInstance.on('pitch', updateLowerThirdCoords);
       } else {
@@ -11203,7 +11768,7 @@
     const mapNavDock = SEC.el('div', { id: 'world-map-nav-dock', className: 'world-map-nav-dock' }, [navToggleBtn]);
 
     const govToggleBtn = SEC.el('button', {
-      type: 'button', id: 'world-gov-btn', className: 'world-mini-btn', text: '🌐 LIVE SITES',
+      type: 'button', id: 'world-gov-btn', className: 'world-mini-btn', title: 'Live Attacked Websites & Gov Monitor', text: '🌐 SITES',
       onClick: () => {
         const willOpen = govDrawer.classList.contains('is-collapsed');
         const wfCurrentlyOpen = !warfareDrawer.classList.contains('is-collapsed');
@@ -11243,7 +11808,7 @@
     });
 
     const incidentsToggleBtn = SEC.el('button', {
-      type: 'button', id: 'world-incidents-btn', className: 'world-mini-btn world-mini-btn--danger', text: '⚡ LIVE INCIDENTS (0)',
+      type: 'button', id: 'world-incidents-btn', className: 'world-mini-btn world-mini-btn--danger', text: '⚡ INCIDENTS (0)',
       'aria-expanded': 'false', 'aria-controls': 'world-incidents-drawer',
       title: 'Click to Show / Hide Live Incidents Drawer',
       onClick: (e) => {
@@ -11253,10 +11818,10 @@
     });
 
     const animBtn = SEC.el('button', {
-      type: 'button', id: 'world-anim-toggle', className: 'world-mini-btn world-mini-btn--ok is-active', text: 'ANIM: ON',
+      type: 'button', id: 'world-anim-toggle', className: 'world-cam-btn world-cam-btn--anim is-active', title: 'Toggle Live Map Animations', text: 'ANIM:ON',
       onClick: () => {
         animationsEnabled = !animationsEnabled;
-        animBtn.textContent = animationsEnabled ? 'ANIM: ON' : 'ANIM: PAUSED';
+        animBtn.textContent = animationsEnabled ? 'ANIM:ON' : 'ANIM:OFF';
         animBtn.classList.toggle('is-active', animationsEnabled);
         updateLowerThirdCoords();
       }
@@ -11272,7 +11837,7 @@
     });
 
     const layersToggleBtn = SEC.el('button', {
-      type: 'button', id: 'world-layers-btn', className: 'world-mini-btn', text: 'LAYERS',
+      type: 'button', id: 'world-layers-btn', className: 'world-cam-btn world-cam-btn--layers', title: 'Toggle OSINT Map Layers & Sectors', text: 'LAYERS',
       onClick: () => {
         const willOpen = layersDrawer.classList.contains('is-collapsed');
         openLeftDrawerExclusive(willOpen ? 'world-layers-drawer' : '');
@@ -11280,7 +11845,7 @@
     });
 
     const warfareToggleBtn = SEC.el('button', {
-      type: 'button', id: 'world-warfare-btn', className: 'world-mini-btn world-mini-btn--danger', text: '⚔ CYBER WARFARE',
+      type: 'button', id: 'world-warfare-btn', className: 'world-mini-btn world-mini-btn--danger', title: 'Live Cyber Warfare, Ransomware Groups & Crypto Attacks', text: '⚔ WARFARE',
       onClick: () => {
         const willOpen = warfareDrawer.classList.contains('is-collapsed');
         const gvCurrentlyOpen = !govDrawer.classList.contains('is-collapsed');
@@ -11327,10 +11892,8 @@
         govToggleBtn,
         archiveToggleBtn,
         searchToggleBtn,
-        layersToggleBtn,
-        animBtn,
         intelToggleBtn,
-        SEC.el('button', { type: 'button', className: 'world-mini-btn world-mini-btn--danger', text: 'CLOSE', onClick: () => toggleWorldWindow(false) })
+        SEC.el('button', { type: 'button', className: 'world-mini-btn world-mini-btn--danger', text: '×', title: 'Close GOD\'S EYE 3D Earth', onClick: () => toggleWorldWindow(false) })
       ])
     ]);
 
@@ -11360,19 +11923,20 @@
     const topbarHud = SEC.el('div', { className: 'world-topbar-hud' }, [trackForm, modeSelect]);
     const stage = SEC.el('div', { id: 'world-stage', className: 'world-stage' });
 
-    // 1. Separate CYBER WARFARE Drawer DOM (Includes Hideable/Unhideable DOCTRINE & TOOLS Tab!)
+    // 1. Separate CYBER WARFARE Drawer DOM (Includes GROUPS/CRYPTO + STATS + DOCTRINE + TYPES + BREACHES + KEV!)
     const wfTabs = SEC.el('div', { className: 'world-warfare-tabs' }, [
-      ['stats', 'LIVE STATS'],
+      ['groups', 'GROUPS/₿'],
+      ['stats', 'STATS'],
       ['doctrine', 'DOCTRINE'],
-      ['types', 'ATTACK TYPES'],
-      ['breaches', 'BREACHES 25-26'],
-      ['kev', 'CISA KEV']
+      ['types', 'TYPES'],
+      ['breaches', 'BREACHES'],
+      ['kev', 'KEV']
     ].map(([id, lbl]) => {
       const b = SEC.el('button', {
         type: 'button',
         id: `wf-tab-${id}`,
         dataset: { wfTab: id },
-        className: `world-warfare-tab${id === 'stats' ? ' is-active' : ''}`,
+        className: `world-warfare-tab${id === 'groups' ? ' is-active' : ''}`,
         text: lbl,
         onClick: () => {
           activeWarfareTab = id;
@@ -11396,10 +11960,11 @@
     const incFilterBtns = [];
     const incFilters = SEC.el('div', { className: 'world-incidents-filters' }, [
       ['all', 'ALL LIVE'],
-      ['domains', 'WEBSITES / DOMAINS'],
       ['ransomware', 'RANSOMWARE'],
-      ['phishing', 'PHISHING URLs'],
-      ['network', 'ATTACKED IPs']
+      ['crypto', 'CRYPTO / WALLET'],
+      ['domains', 'WEBSITES'],
+      ['phishing', 'PHISHING'],
+      ['network', 'IPs']
     ].map(([fid, flbl]) => {
       const fb = SEC.el('button', {
         type: 'button',
@@ -11765,7 +12330,10 @@
         }
       }),
       SEC.el('div', { className: 'world-cam-divider', 'aria-hidden': 'true' }),
-      ...opticsBtns
+      ...opticsBtns,
+      SEC.el('div', { className: 'world-cam-divider', 'aria-hidden': 'true' }),
+      layersToggleBtn,
+      animBtn
     ]);
 
     const radarCanvas = SEC.el('canvas', { id: 'world-ops-canvas', hidden: true, 'aria-label': 'Accurate Offline Tactical Cyber Radar' });
@@ -12048,7 +12616,18 @@
         syncLayerButtonsUi();
       } else if (!sharedIncomingState.active) {
         win.classList.remove('is-cyberbrowser-full');
-        activateCyberWarfareTrio();
+        // Clean Minimalist Default Launch: Give maximum unobstructed view to the Real 3D Earth!
+        // Live cyber attacks, trains, stations & satellites animate directly on the globe; drawers open in 1 click!
+        const grid = document.getElementById('world-main-grid');
+        const intelBtn = document.getElementById('world-intel-btn');
+        if (grid) grid.classList.add('is-intel-hidden');
+        if (intelBtn) intelBtn.classList.remove('is-active');
+        openLeftDrawerExclusive('');
+        toggleIncidentsDrawer(false);
+        layerState.attacks = true;
+        layerState.trains = true;
+        layerState.roadsTraffic = true;
+        syncLayerButtonsUi();
       }
       const targetMode = sharedIncomingState.active
         ? 'openfreemap-3d'
