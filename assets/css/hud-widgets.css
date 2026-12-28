@@ -2496,10 +2496,13 @@
 }
 
 .world-float-win.is-public-nav-mode .world-admin-only-ctrl,
+.world-float-win.is-public-nav-mode .world-visitor-search-ok,
 .world-float-win.is-public-nav-mode .world-counters-bar,
 .world-float-win.is-public-nav-mode .world-reticle-overlay,
 .world-float-win.is-public-nav-mode .world-map-hud-frame,
 .world-float-win.is-public-nav-mode .world-intel-pane,
+.world-float-win.is-world-visitor-mode .world-admin-only-ctrl,
+.world-float-win.is-world-visitor-mode .world-intel-pane,
 .world-stage.is-nav-focus .world-counters-bar,
 .world-stage.is-nav-focus .world-reticle-overlay,
 .world-stage.is-nav-focus .world-map-hud-frame {

@@ -318,54 +318,87 @@
   }
 
   /* ---------- 6. FS-OS Agentic Dual-Pane Sci-Fi Cyberdeck Terminal (Ctrl+K) ---------- */
-  // Salted SHA-256 verification for hidden Terminal Deck & WORLD Admin gate (zero plaintext phrase in client JS)
+  // Salted SHA-256 verification for hidden Terminal Deck & WORLD Admin/Visitor gates (zero plaintext admin phrase in client JS)
   const TTY_UNLOCK_SHA256 = '63983ccd641e9e9ee359163892f437df948469c232a65e391030a0177d0b426c';
+  const TTY_USER_UNLOCK_SHA256 = '90c1a01602f2fdd14ffa51bc6cf210ef43d35497a10627bc036f113551ff695f';
   const TTY_CLEARANCE_KEY = 'fs_tty_clearance_v9';
+  const TTY_ROLE_KEY = 'fs_tty_role_v9';
   const TTY_CLEARANCE_MARK = TTY_UNLOCK_SHA256.slice(0, 16);
+  const TTY_USER_MARK = TTY_USER_UNLOCK_SHA256.slice(0, 16);
 
-  let terminalSessionAuthorized = false;
+  let terminalSessionRole = '';
   try {
-    terminalSessionAuthorized = Boolean(
-      global.sessionStorage && global.sessionStorage.getItem(TTY_CLEARANCE_KEY) === TTY_CLEARANCE_MARK
-    );
+    if (global.sessionStorage) {
+      const storedMark = global.sessionStorage.getItem(TTY_CLEARANCE_KEY);
+      const storedRole = global.sessionStorage.getItem(TTY_ROLE_KEY);
+      if (storedMark === TTY_CLEARANCE_MARK) terminalSessionRole = 'admin';
+      else if (storedRole === TTY_USER_MARK) terminalSessionRole = 'user';
+    }
   } catch (_e) {
-    terminalSessionAuthorized = false;
+    terminalSessionRole = '';
+  }
+
+  function getTerminalRole() {
+    return terminalSessionRole;
   }
 
   function isTerminalAuthorized() {
-    return terminalSessionAuthorized;
+    return terminalSessionRole === 'admin';
   }
 
-  function setTerminalAuthorized(unlocked) {
-    terminalSessionAuthorized = Boolean(unlocked);
+  function isWorldViewerAuthorized() {
+    return terminalSessionRole === 'admin' || terminalSessionRole === 'user';
+  }
+
+  function setTerminalRole(role) {
+    const nextRole = role === 'admin' ? 'admin' : (role === 'user' ? 'user' : '');
+    terminalSessionRole = nextRole;
     try {
       if (global.sessionStorage) {
-        if (terminalSessionAuthorized) global.sessionStorage.setItem(TTY_CLEARANCE_KEY, TTY_CLEARANCE_MARK);
-        else global.sessionStorage.removeItem(TTY_CLEARANCE_KEY);
+        if (nextRole === 'admin') {
+          global.sessionStorage.setItem(TTY_CLEARANCE_KEY, TTY_CLEARANCE_MARK);
+          global.sessionStorage.setItem(TTY_ROLE_KEY, 'admin');
+        } else if (nextRole === 'user') {
+          global.sessionStorage.removeItem(TTY_CLEARANCE_KEY);
+          global.sessionStorage.setItem(TTY_ROLE_KEY, TTY_USER_MARK);
+        } else {
+          global.sessionStorage.removeItem(TTY_CLEARANCE_KEY);
+          global.sessionStorage.removeItem(TTY_ROLE_KEY);
+        }
       }
     } catch (_e) {
       // sessionStorage unavailable
     }
     try {
       global.dispatchEvent(new CustomEvent('fs:terminal-auth-changed', {
-        detail: { unlocked: terminalSessionAuthorized }
+        detail: {
+          unlocked: nextRole === 'admin',
+          viewerUnlocked: nextRole === 'admin' || nextRole === 'user',
+          role: nextRole
+        }
       }));
     } catch (_e) {
       // ignore CustomEvent fallback
     }
   }
 
-  async function verifyTerminalDirective(normalizedCmd) {
-    if (!global.crypto || !global.crypto.subtle) return false;
+  function setTerminalAuthorized(unlocked) {
+    setTerminalRole(unlocked ? 'admin' : '');
+  }
+
+  async function verifyTerminalRole(normalizedCmd) {
+    if (!global.crypto || !global.crypto.subtle) return '';
     try {
       const encoded = new TextEncoder().encode(`FS-TTY-GATE::${normalizedCmd}`);
       const digestBuf = await global.crypto.subtle.digest('SHA-256', encoded);
       const hex = Array.from(new Uint8Array(digestBuf))
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('');
-      return hex === TTY_UNLOCK_SHA256;
+      if (hex === TTY_UNLOCK_SHA256) return 'admin';
+      if (hex === TTY_USER_UNLOCK_SHA256) return 'user';
+      return '';
     } catch (_e) {
-      return false;
+      return '';
     }
   }
 
@@ -1661,13 +1694,16 @@
     }
 
     function syncTerminalLockUi() {
-      if (!terminalUnlocked) {
-        promptPrefixEl.textContent = 'fs-os@tty0:~$';
+      const role = getTerminalRole();
+      if (role !== 'admin') {
+        promptPrefixEl.textContent = role === 'user' ? 'users@fs-os:~$' : 'fs-os@tty0:~$';
         promptPrefixEl.classList.remove('is-root');
-        authBadgeEl.textContent = 'TTY0 // LOCKED';
-        authBadgeEl.className = 'cmd-auth-badge cmd-auth-badge--locked';
-        diodeEl.className = 'hud-diode hud-diode--amber';
-        inputEl.placeholder = 'Enter command...';
+        authBadgeEl.textContent = role === 'user' ? 'TTY0 // VISITOR (RESTRICTED)' : 'TTY0 // LOCKED';
+        authBadgeEl.className = role === 'user' ? 'cmd-auth-badge cmd-auth-badge--active' : 'cmd-auth-badge cmd-auth-badge--locked';
+        diodeEl.className = role === 'user' ? 'hud-diode hud-diode--cyan' : 'hud-diode hud-diode--amber';
+        inputEl.placeholder = role === 'user'
+          ? 'Visitor mode active — type "world", "nav", "status", "help", or "logout"...'
+          : 'Enter command (type "login users fs" for 3D Earth Visitor View or "help")...';
         shellModeBar.setAttribute('hidden', '');
         deckToggleBtn.setAttribute('hidden', '');
       } else {
@@ -3338,13 +3374,36 @@
 
       const normalized = cleaned.toLowerCase().replace(/\s+/g, ' ').trim();
 
-      // Hidden Secret Admin Terminal & WORLD Clearance Gate (SHA-256 verified, masked, never logged or exposed!)
+      // Two-Tier Role Gate: "login users fs" (Restricted Visitor View) vs Developer/Admin Full Clearance (SHA-256 verified!)
       if (normalized === 'login' || normalized.startsWith('login ')) {
         printLine(`${promptPrefixEl.textContent} ********`, 'user');
-        const verified = await verifyTerminalDirective(normalized);
-        if (!verified) {
+        const matchedRole = await verifyTerminalRole(normalized);
+        if (!matchedRole) {
           playHudSfx('tty-deny');
-          printLine('[PAM DENIED] Invalid operator credentials. Terminal Deck & WORLD OSINT remain locked.', 'warn');
+          printLine('[PAM DENIED] Invalid credentials. Use "login users fs" for Visitor 3D Earth View, or Developer/Admin clearance.', 'warn');
+          return;
+        }
+        if (matchedRole === 'user') {
+          if (terminalUnlocked) {
+            playHudSfx('tty-exec');
+            printLine('[TTY0] Developer/Admin full session is already active (higher clearance than Visitor role).', 'ok');
+            return;
+          }
+          playHudSfx('tty-auth-ok');
+          setTerminalRole('user');
+          syncTerminalLockUi();
+          streamLines([
+            ['[PAM] Verified Visitor / User session (users@fs-os) .... [ OK ]', 'sys'],
+            ['[WORLD] GOD\'S EYE 3D Earth (Visitor Restricted View) .. [ UNLOCKED ]', 'ok'],
+            ['[POLICY] Allowed: Real 3D Earth, Satellites, PH/Global Rail, Live Threat Map & Public Nav.', 'sys'],
+            ['[POLICY] Restricted: Deep OSINT Scanners, Forensics, Cyber Archives, V-Display & Host Shell remain Admin-Only.', 'warn'],
+            ['[TIP] Launching GOD\'S EYE Visitor View now (or type "world" / "nav" / "logout")...', 'ok']
+          ], 45, () => {
+            if (global.FS_WORLD && typeof global.FS_WORLD.open === 'function') {
+              closeOverlay(overlay);
+              global.FS_WORLD.open();
+            }
+          });
           return;
         }
         if (terminalUnlocked) {
@@ -3355,14 +3414,14 @@
         }
         playHudSfx('tty-auth-ok');
         terminalUnlocked = true;
-        setTerminalAuthorized(true);
+        setTerminalRole('admin');
         syncTerminalLockUi();
         streamLines([
           ['[PAM] Verifying operator cyberdeck token ............. [ OK ]', 'sys'],
-          ['[WORLD] God\'s Eye 3D Earth & Cyber OSINT Clearance ... [ UNLOCKED ]', 'ok'],
+          ['[WORLD] God\'s Eye 3D Earth & Full Cyber OSINT ......... [ ADMIN UNLOCKED ]', 'ok'],
           ['[HUD] Spawning Full-Screen 5-Panel Cyberdeck OS ...... [ OK ]', 'sys'],
           ['[SYS] Probing localhost Admin Vault & PowerShell 7 ... [ OK ]', 'sys'],
-          ['[TTY] Welcome, Team White Hat — Cyberdeck OS & WORLD Unlocked.', 'ok']
+          ['[TTY] Welcome, Team White Hat — Full Developer/Admin Clearance Active.', 'ok']
         ], 50, () => {
           introPlayedThisPage = true;
           playCyberdeckIntro(() => {
@@ -3411,21 +3470,61 @@
         return;
       }
 
+      if (cmd === 'nav' || cmd === 'navigate') {
+        playHudSfx('open');
+        closeOverlay(overlay);
+        if (global.FS_WORLD && typeof global.FS_WORLD.openNavigator === 'function') {
+          global.FS_WORLD.openNavigator('route');
+        }
+        return;
+      }
+
       if (cmd === 'help' && !terminalUnlocked) {
+        const isVisitor = getTerminalRole() === 'user';
         playHudSfx('tty-exec');
-        printLine('PUBLIC TERMINAL DIRECTIVES (RESTRICTED TTY0):', 'ok');
-        printLine('  help    — Display available public commands', 'sys');
-        printLine('  status  — Show FS-OS terminal & security status', 'sys');
-        printLine('  clear   — Clear console output buffer', 'sys');
-        printLine('  exit    — Close FS-OS Command Deck drawer', 'sys');
-        printLine('[TTY0 LOCKED] Full Agentic Cyberdeck & Host controls require operator access.', 'warn');
+        printLine(isVisitor ? 'VISITOR SESSION DIRECTIVES (users@fs-os — RESTRICTED ROLE):' : 'PUBLIC TERMINAL DIRECTIVES (TTY0):', 'ok');
+        if (!isVisitor) {
+          printLine('  login users fs — Visitor login to explore GOD\'S EYE 3D Earth (Restricted View)', 'ok');
+        } else {
+          printLine('  world          — Launch GOD\'S EYE 3D Earth (Visitor Restricted View)', 'ok');
+          printLine('  whoami         — Show current visitor clearance & restrictions', 'sys');
+          printLine('  logout         — Lock current Visitor session', 'sys');
+        }
+        printLine('  nav            — Open Free Public GPS Voice Navigator, PH/Global Rail & Live Share', 'sys');
+        printLine('  status         — Show FS-OS terminal & security status', 'sys');
+        printLine('  clear          — Clear console output buffer', 'sys');
+        printLine('  exit           — Close FS-OS Command Deck drawer', 'sys');
+        printLine('[SEPARATION POLICY] Deep OSINT Scanners, Forensics, Cyber Archives, V-Display & Host Shell are Developer/Admin-only.', 'warn');
         return;
       }
 
       if (!terminalUnlocked) {
+        const isVisitor = getTerminalRole() === 'user';
+        if (isVisitor && cmd === 'world') {
+          playHudSfx('open');
+          closeOverlay(overlay);
+          if (global.FS_WORLD && typeof global.FS_WORLD.open === 'function') global.FS_WORLD.open();
+          return;
+        }
+        if (isVisitor && cmd === 'whoami') {
+          playHudSfx('tty-exec');
+          printLine('users@fs-os (Role: VISITOR // RESTRICTED ACCESS — Public 3D Earth & Transit Only; Admin OSINT/Host Locked)', 'ok');
+          return;
+        }
+        if (isVisitor && cmd === 'logout') {
+          setTerminalRole('');
+          syncTerminalLockUi();
+          if (global.FS_WORLD && typeof global.FS_WORLD.close === 'function') global.FS_WORLD.close();
+          printLine('[PAM] Visitor session closed cleanly.', 'warn');
+          return;
+        }
         playHudSfx('tty-deny');
-        printLine(`[ACCESS RESTRICTED] Command "${cmd}" requires elevated terminal access.`, 'warn');
-        printLine('Type "help" to view public directives or authenticate your operator session.', 'dim');
+        printLine(
+          isVisitor
+            ? `[RESTRICTED // VISITOR ROLE] Command "${cmd}" is reserved for Developer/Admin clearance only.`
+            : `[ACCESS RESTRICTED] Command "${cmd}" requires login. Type "login users fs" for Visitor 3D Earth View or "help".`,
+          'warn'
+        );
         return;
       }
 
@@ -7082,9 +7181,9 @@
     if (typeof overlay._playBoot === 'function') {
       setTimeout(() => overlay._playBoot(), 110);
     }
-    if (opts && opts.reason === 'world-gate' && !isTerminalAuthorized() && typeof overlay._printNotice === 'function') {
+    if (opts && opts.reason === 'world-gate' && !isWorldViewerAuthorized() && typeof overlay._printNotice === 'function') {
       setTimeout(() => {
-        overlay._printNotice('[FS-SHIELD] WORLD // God\'s Eye OSINT is Admin-only. Authenticate in Terminal Deck to unlock.', 'warn');
+        overlay._printNotice('[FS-SHIELD] Type "login users fs" for GOD\'S EYE 3D Earth (Visitor Restricted View), or Developer/Admin clearance for full Cyber Warfare OSINT.', 'warn');
       }, 480);
     }
     if (typeof overlay._onOpen === 'function') overlay._onOpen();
@@ -7328,6 +7427,8 @@
     showToast,
     playHudBeep,
     playHudSfx,
-    isTerminalAuthorized
+    getTerminalRole,
+    isTerminalAuthorized,
+    isWorldViewerAuthorized
   });
 })(window);

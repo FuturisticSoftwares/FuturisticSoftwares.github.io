@@ -12428,7 +12428,7 @@
     });
 
     const searchToggleBtn = SEC.el('button', {
-      type: 'button', id: 'world-search-btn', className: 'world-mini-btn world-mini-btn--ok world-admin-only-ctrl', text: 'SEARCH',
+      type: 'button', id: 'world-search-btn', className: 'world-mini-btn world-mini-btn--ok world-visitor-search-ok', text: 'SEARCH',
       onClick: () => {
         const willOpen = searchDrawer.classList.contains('is-collapsed');
         openLeftDrawerExclusive(willOpen ? 'world-search-drawer' : '');
@@ -13042,20 +13042,34 @@
     );
   }
 
+  function isWorldViewerUnlocked() {
+    if (isWorldAdminUnlocked()) return true;
+    return Boolean(
+      global.FS_HUD &&
+      typeof global.FS_HUD.isWorldViewerAuthorized === 'function' &&
+      global.FS_HUD.isWorldViewerAuthorized()
+    );
+  }
+
   function syncWorldEdgeLockUi() {
     const tab = document.getElementById('edge-tab-world');
     if (!tab) return;
-    const unlocked = isWorldAdminUnlocked();
-    tab.classList.toggle('is-locked', !unlocked);
+    const adminOk = isWorldAdminUnlocked();
+    const viewerOk = isWorldViewerUnlocked();
+    tab.classList.toggle('is-locked', !viewerOk);
     tab.setAttribute(
       'aria-label',
-      unlocked
-        ? 'Open WORLD God\'s Eye Real 3D Earth & Cyber OSINT (Admin Clearance Active)'
-        : 'WORLD OSINT — Admin-Only Feature. Authenticate in Terminal Deck (Ctrl+K) to unlock.'
+      adminOk
+        ? 'Open WORLD God\'s Eye Real 3D Earth & Full Cyber Warfare OSINT (Admin Clearance Active)'
+        : (viewerOk
+          ? 'Open WORLD God\'s Eye Real 3D Earth (Visitor Restricted View Active)'
+          : 'WORLD 3D Earth — Login in Terminal Deck [Ctrl+K]: "login users fs" (Visitor View) or Developer/Admin clearance.')
     );
-    tab.title = unlocked
-      ? 'WORLD // God\'s Eye 3D Earth & Cyber OSINT (Admin Clearance Active)'
-      : 'WORLD // Admin Clearance Required — Login via Terminal Deck [Ctrl+K]';
+    tab.title = adminOk
+      ? 'WORLD // God\'s Eye 3D Earth & Full Cyber OSINT (Admin Clearance Active)'
+      : (viewerOk
+        ? 'WORLD // God\'s Eye 3D Earth (Visitor Restricted View Active)'
+        : 'WORLD // Login via Terminal Deck [Ctrl+K]: type "login users fs" for Visitor View');
   }
 
   let virtualMountHost = null;
@@ -13236,7 +13250,7 @@
     if (!shouldOpen) {
       publicNavModeActive = false;
       exitNav3DFullView();
-      if (worldWin) worldWin.classList.remove('is-public-nav-mode');
+      if (worldWin) worldWin.classList.remove('is-public-nav-mode', 'is-world-visitor-mode');
       if (navEdge) navEdge.classList.remove('is-active');
       if (worldWin && worldWin.classList.contains('is-vdisplay-embedded')) {
         unmountFromVirtualDisplay(false);
@@ -13254,12 +13268,14 @@
       return;
     }
 
-    // Exclusive Admin Security Gate: GOD'S EYE Cyber Warfare WORLD remains Admin-only (NAVIGATE & SHARE is separate & 100% PUBLIC!)
-    if (!isWorldAdminUnlocked()) {
+    // Two-Tier Role Gate: "login users fs" opens GOD'S EYE in Restricted Visitor Mode; Developer/Admin unlocks FULL OSINT!
+    const adminClearance = isWorldAdminUnlocked();
+    const viewerClearance = isWorldViewerUnlocked();
+    if (!viewerClearance) {
       if (tab) tab.classList.remove('is-active');
       if (global.FS_HUD) {
         global.FS_HUD.playHudSfx('tty-deny');
-        global.FS_HUD.showToast('FS-SHIELD // WORLD OSINT is Admin-only. Use NAV & SHARE for free public GPS navigation!');
+        global.FS_HUD.showToast('FS-SHIELD // Login via Terminal Deck [Ctrl+K]: type "login users fs" for Visitor 3D Earth View (or use NAV & SHARE free!).');
         if (typeof global.FS_HUD.openCommandDeck === 'function') {
           global.FS_HUD.openCommandDeck({ reason: 'world-gate' });
         }
@@ -13276,8 +13292,13 @@
 
     const win = ensureWorldWindow();
     win.classList.remove('is-public-nav-mode');
+    win.classList.toggle('is-world-visitor-mode', !adminClearance);
     const titleEl = document.getElementById('world-win-title-text');
-    if (titleEl) titleEl.textContent = "GOD'S EYE // CYBER WARFARE OSINT & REAL 3D EARTH";
+    if (titleEl) {
+      titleEl.textContent = adminClearance
+        ? "GOD'S EYE // CYBER WARFARE OSINT & REAL 3D EARTH"
+        : "GOD'S EYE // REAL 3D EARTH (VISITOR VIEW — RESTRICTED ACCESS)";
+    }
     win.classList.add('is-open');
     if (tab) tab.classList.add('is-active');
     if (global.FS_HUD) global.FS_HUD.playHudSfx('open');
@@ -13388,9 +13409,19 @@
 
     global.addEventListener('fs:terminal-auth-changed', (ev) => {
       syncWorldEdgeLockUi();
-      if (!(ev && ev.detail && ev.detail.unlocked) && worldWin && worldWin.classList.contains('is-open')) {
+      const det = (ev && ev.detail) || {};
+      const anyWorldAuth = Boolean(det.unlocked || det.viewerUnlocked);
+      if (!anyWorldAuth && worldWin && worldWin.classList.contains('is-open') && !publicNavModeActive) {
         toggleWorldWindow(false);
-      } else if (ev && ev.detail && ev.detail.unlocked) {
+      } else if (worldWin && worldWin.classList.contains('is-open') && !publicNavModeActive) {
+        worldWin.classList.toggle('is-world-visitor-mode', !det.unlocked);
+        const titleEl = document.getElementById('world-win-title-text');
+        if (titleEl) {
+          titleEl.textContent = det.unlocked
+            ? "GOD'S EYE // CYBER WARFARE OSINT & REAL 3D EARTH"
+            : "GOD'S EYE // REAL 3D EARTH (VISITOR VIEW — RESTRICTED ACCESS)";
+        }
+      } else if (det.unlocked) {
         try {
           const sp = new URLSearchParams(global.location.search || '');
           if ((sp.get('world') === '1' || sp.get('cyberbrowser') === '1') && (!worldWin || !worldWin.classList.contains('is-open'))) {
