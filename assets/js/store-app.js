@@ -19,17 +19,16 @@
     if (channelsMount) {
       channelsMount.textContent = '';
       storeData.storefronts.forEach((sf) => {
-        const card = SEC.el('article', { id: sf.id, className: 'hud-panel storefront-card' }, [
-          SEC.el('div', {}, [
+        const card = SEC.el('article', { id: sf.id, className: 'hud-panel storefront-card storefront-card--mini' }, [
+          SEC.el('div', { className: 'storefront-card__top' }, [
             SEC.el('div', { className: 'storefront-card__header' }, [
               SEC.el('span', { className: 'hud-tag hud-tag--accent', text: sf.badge }),
               SEC.el('span', { className: 'hud-tag hud-tag--emerald', text: sf.status })
             ]),
-            SEC.el('h3', { text: sf.name, className: 'mt-sm' }),
-            SEC.el('p', { className: 'holo-card__subtitle', text: sf.subtitle }),
-            SEC.el('p', { text: sf.description, className: 'mt-sm' })
+            SEC.el('h3', { text: sf.name, className: 'storefront-card__title' }),
+            SEC.el('p', { className: 'storefront-card__desc', text: sf.subtitle || sf.description })
           ]),
-          SEC.el('div', { className: 'holo-card__actions' }, [
+          SEC.el('div', { className: 'storefront-card__foot' }, [
             SEC.el('a', {
               href: sf.url,
               className: 'hud-btn hud-btn--primary hud-btn--sm',
@@ -53,8 +52,8 @@
 
       items.forEach((prod) => {
         const cardChildren = [
-          SEC.el('div', { className: 'hud-panel__bar' }, [
-            SEC.el('span', { text: `${prod.sku} // ${prod.categoryLabel}` }),
+          SEC.el('div', { className: 'store-mini-head' }, [
+            SEC.el('span', { className: 'store-mini-sku', text: `${prod.sku} • ${prod.categoryLabel}` }),
             SEC.el('span', { className: 'store-product-card__price', text: prod.priceLabel })
           ])
         ];
@@ -62,26 +61,29 @@
           const safeImg = SEC.sanitizeUrl(prod.image);
           if (safeImg !== '#') {
             cardChildren.push(
-              SEC.el('div', { className: 'holo-card__preview mt-sm' }, [
+              SEC.el('div', { className: 'store-mini-thumb' }, [
                 SEC.el('img', { src: safeImg, alt: `${prod.name} preview`, className: 'holo-media-img', loading: 'lazy' })
               ])
             );
           }
         }
+        const topChips = (prod.features || []).slice(0, 2);
         cardChildren.push(
-          SEC.el('h3', { text: prod.name }),
-          SEC.el('p', { className: 'holo-card__subtitle', text: `${prod.tier} • ${prod.delivery}` }),
-          SEC.el('p', { text: prod.summary }),
-          SEC.el('ul', { className: 'store-feature-list' }, (prod.features || []).map((f) => SEC.el('li', { text: f }))),
-          SEC.el('div', { className: 'holo-card__actions' }, [
+          SEC.el('h3', { className: 'store-mini-title', text: prod.name }),
+          SEC.el('p', { className: 'store-mini-meta', text: `${prod.tier} • ${prod.delivery}` }),
+          SEC.el('p', { className: 'store-mini-summary', text: prod.summary }),
+          ...(topChips.length ? [
+            SEC.el('div', { className: 'store-mini-chips' }, topChips.map((f) => SEC.el('span', { className: 'store-mini-chip', text: f })))
+          ] : []),
+          SEC.el('div', { className: 'store-mini-actions' }, [
             SEC.el('a', {
               href: prod.storeUrl,
               className: 'hud-btn hud-btn--primary hud-btn--sm',
-              text: prod.isInternal ? prod.storeName : `Acquire via ${prod.storeName} ↗`
+              text: prod.isInternal ? prod.storeName : `${prod.storeName} ↗`
             })
           ])
         );
-        productsMount.appendChild(SEC.el('article', { id: prod.id, className: 'hud-panel store-product-card' }, cardChildren));
+        productsMount.appendChild(SEC.el('article', { id: prod.id, className: 'hud-panel store-product-card store-product-card--mini' }, cardChildren));
       });
     }
 

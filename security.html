@@ -117,22 +117,159 @@
               </ul>
             </article>
 
-            <article class="hud-panel">
+            <article class="hud-panel hud-panel--prism">
               <div class="hud-panel__bar">
-                <span>OFFLINE INTEGRITY TOOL // WEB CRYPTO API</span>
-                <span class="hud-tag hud-tag--accent">100% LOCAL</span>
+                <span>TOOL 01 // OFFLINE INTEGRITY &amp; ANTI-WEBSHELL GUARD (WEB CRYPTO API)</span>
+                <span class="hud-tag hud-tag--emerald">ZERO UPLOAD • RAM ONLY</span>
               </div>
-              <h3>Verify Downloaded Software (SHA-256)</h3>
-              <p>
-                Select any downloaded FuturisticSoftwares archive to compute its cryptographic SHA-256 fingerprint
-                locally inside your browser. Zero bytes are ever uploaded.
+              <h3>Verify Local Release Archive (SHA-256 / SHA-512 + Magic-Byte Shield)</h3>
+              <p class="sec-tool-purpose">
+                <strong>Purpose:</strong> Independently verify downloaded software or ISO archives directly inside your
+                browser&#39;s local memory without uploading a single byte to any server. Our built-in
+                <strong>Anti-Webshell &amp; Payload Guard</strong> strictly blocks webshells (<code>.php</code>,
+                <code>.jsp</code>, <code>.asp</code>, <code>.aspx</code>), backdoors, command/hacking scripts
+                (<code>.sh</code>, <code>.ps1</code>, <code>.bat</code>, <code>.py</code>, <code>.js</code>),
+                <code>.txt</code> files, double-extension tricks (<code>shell.php.zip</code>), and disguised script
+                headers before cryptographic hashing.
               </p>
-              <label class="hud-label" for="sha256-file-input">Select Local Release Archive</label>
-              <input id="sha256-file-input" type="file" class="hud-input mt-xs">
-              <div id="sha256-output" class="hud-tag mt-sm">Awaiting local file selection...</div>
+
+              <div class="sec-upload-shield-pills" aria-label="Active file security controls">
+                <span class="hud-tag hud-tag--emerald">NO SERVER UPLOAD</span>
+                <span class="hud-tag hud-tag--accent">ALLOWLIST ONLY</span>
+                <span class="hud-tag hud-tag--amber">BLOCKS WEBSHELLS / .TXT / SCRIPTS</span>
+                <span class="hud-tag hud-tag--accent">MAGIC-BYTE VERIFIED</span>
+              </div>
+
+              <div class="hud-field mt-sm">
+                <label class="hud-label" for="sha256-file-input">Select Local Release Archive (.iso, .zip, .tar, .gz, .7z, .xz, .deb, .rpm, .apk, .img, .exe, .msi, .dmg)</label>
+                <input
+                  id="sha256-file-input"
+                  type="file"
+                  class="hud-input"
+                  accept=".iso,.zip,.tar,.gz,.tgz,.bz2,.xz,.7z,.img,.deb,.rpm,.apk,.dmg,.msi,.exe,.appimage,.bin,.sig,.asc"
+                >
+              </div>
+
+              <div class="hud-field mt-xs">
+                <label class="hud-label" for="sha256-expected-input">Optional: Paste Official Published SHA-256 / SHA-512 Checksum to Compare</label>
+                <input
+                  id="sha256-expected-input"
+                  type="text"
+                  class="hud-input"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Paste expected 64-char SHA-256 or 128-char SHA-512 hex hash to auto-verify match..."
+                >
+              </div>
+
+              <div id="sha256-output" class="sec-tool-result mt-sm" aria-live="polite">
+                Awaiting local release archive selection (0 bytes ever leave your device)...
+              </div>
+              <div class="holo-card__actions mt-xs">
+                <button id="sha256-copy-btn" type="button" class="hud-btn hud-btn--sm" hidden>Copy SHA-256</button>
+                <button id="sha256-clear-btn" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear Selection</button>
+              </div>
             </article>
           </div>
         </div>
+
+        <!-- WHITE-HAT CLIENT-SIDE SECURITY WORKBENCH (100% OFFLINE / ZERO SERVER EXPOSURE) -->
+        <section class="section sec-workbench-section" aria-labelledby="workbench-heading">
+          <div class="hud-section-head">
+            <div>
+              <div class="hud-eyebrow">White-Hat Defensive Toolkit // 100% Client-Side Browser Sandbox</div>
+              <h2 id="workbench-heading">Offline Security Inspection Tools &amp; Purpose Guide</h2>
+              <p class="hud-section-desc">
+                Every tool below executes strictly inside local browser memory with zero network calls, zero file
+                uploads, and zero server-side execution — built to protect users against phishing links, weak
+                credentials, misconfigured servers, and malicious files.
+              </p>
+            </div>
+            <span class="hud-tag hud-tag--emerald">ZERO BACKEND EXECUTION</span>
+          </div>
+
+          <div class="sec-tools-grid">
+            <!-- TOOL 02: OFFLINE PHISHING & SUSPICIOUS URL INSPECTOR -->
+            <article class="hud-panel sec-tool-card">
+              <div class="hud-panel__bar">
+                <span>TOOL 02 // PHISHING &amp; URL INSPECTOR</span>
+                <span class="hud-tag hud-tag--accent">ZERO-REQUEST</span>
+              </div>
+              <h3>Suspicious Link &amp; Homograph Analyzer</h3>
+              <p class="sec-tool-purpose">
+                <strong>Purpose:</strong> Safely dissect unfamiliar links offline <em>before</em> clicking them —
+                detects Punycode spoofing (<code>xn--</code>), raw IP hosts, dangerous <code>javascript:</code> /
+                <code>data:</code> payloads, deceptive <code>@</code> redirects, open-redirect parameters, missing
+                HTTPS, and risky executable download extensions without ever contacting the target server.
+              </p>
+              <div class="hud-field">
+                <label class="hud-label" for="sec-url-input">Paste URL to Inspect Offline</label>
+                <input id="sec-url-input" type="text" class="hud-input" autocomplete="off" spellcheck="false" placeholder="https://example.com/download?next=...">
+              </div>
+              <div class="holo-card__actions mt-xs">
+                <button id="sec-url-scan-btn" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Inspect URL Offline</button>
+                <button id="sec-url-clear-btn" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear</button>
+              </div>
+              <div id="sec-url-result" class="sec-tool-result mt-sm" aria-live="polite">
+                Paste any URL above to perform zero-request phishing &amp; safety analysis.
+              </div>
+            </article>
+
+            <!-- TOOL 03: ZERO-KNOWLEDGE PASSPHRASE ENTROPY AUDITOR -->
+            <article class="hud-panel sec-tool-card">
+              <div class="hud-panel__bar">
+                <span>TOOL 03 // PASSPHRASE ENTROPY AUDITOR</span>
+                <span class="hud-tag hud-tag--emerald">ZERO-KNOWLEDGE</span>
+              </div>
+              <h3>Local Password &amp; Entropy Strength Checker</h3>
+              <p class="sec-tool-purpose">
+                <strong>Purpose:</strong> Measure real cryptographic bit entropy, character diversity, brute-force
+                crack resistance, and weak keyboard/pattern flaws purely in RAM — nothing is ever sent, stored, or
+                logged anywhere.
+              </p>
+              <div class="hud-field">
+                <label class="hud-label" for="sec-pass-input">Test Passphrase (Local RAM Only)</label>
+                <div class="sec-inline-input">
+                  <input id="sec-pass-input" type="password" class="hud-input" autocomplete="new-password" spellcheck="false" placeholder="Type or paste a test passphrase...">
+                  <button id="sec-pass-toggle-btn" type="button" class="hud-btn hud-btn--ghost hud-btn--sm" aria-pressed="false">Show</button>
+                </div>
+              </div>
+              <div class="holo-card__actions mt-xs">
+                <button id="sec-pass-gen-btn" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Generate Secure Passphrase</button>
+                <button id="sec-pass-wipe-btn" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Wipe RAM</button>
+              </div>
+              <div id="sec-pass-result" class="sec-tool-result mt-sm" aria-live="polite">
+                Enter a passphrase to compute real-time entropy bits &amp; offline GPU crack resistance.
+              </div>
+            </article>
+
+            <!-- TOOL 04: OFFLINE HTTP SECURITY HEADERS & CSP AUDITOR -->
+            <article class="hud-panel sec-tool-card">
+              <div class="hud-panel__bar">
+                <span>TOOL 04 // HTTP HEADERS &amp; CSP AUDITOR</span>
+                <span class="hud-tag hud-tag--amber">HARDENING GRADE</span>
+              </div>
+              <h3>Response Header &amp; CSP Policy Grader</h3>
+              <p class="sec-tool-purpose">
+                <strong>Purpose:</strong> Audit raw HTTP response headers from any web server offline to verify
+                essential White-Hat defenses (CSP, HSTS, Anti-MIME-Sniffing, Clickjacking lock, Referrer &amp;
+                Permissions Policies) and flag dangerous wildcards or server version leaks.
+              </p>
+              <div class="hud-field">
+                <label class="hud-label" for="sec-hdr-input">Paste Raw HTTP Response Headers</label>
+                <textarea id="sec-hdr-input" class="hud-input sec-hdr-textarea" spellcheck="false" placeholder="Content-Security-Policy: default-src 'self'&#10;Strict-Transport-Security: max-age=31536000; includeSubDomains&#10;X-Content-Type-Options: nosniff"></textarea>
+              </div>
+              <div class="holo-card__actions mt-xs">
+                <button id="sec-hdr-audit-btn" type="button" class="hud-btn hud-btn--primary hud-btn--sm">Grade Headers</button>
+                <button id="sec-hdr-sample-btn" type="button" class="hud-btn hud-btn--sm">Load FS Policy Sample</button>
+                <button id="sec-hdr-clear-btn" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Clear</button>
+              </div>
+              <div id="sec-hdr-result" class="sec-tool-result mt-sm" aria-live="polite">
+                Paste server response headers or load our hardened sample to inspect defense posture.
+              </div>
+            </article>
+          </div>
+        </section>
 
         <article class="hud-panel mt-lg">
           <div class="hud-panel__bar">

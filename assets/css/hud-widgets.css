@@ -580,19 +580,28 @@
   filter: invert(92%) hue-rotate(190deg) saturate(3.4) contrast(1.26);
 }
 
+.world-stage.world-optics--crt #world-real3d-map,
+.world-stage.world-optics--crt #world-ops-canvas {
+  filter: contrast(1.14) saturate(1.18) brightness(0.97);
+}
+
 .world-stage.world-optics--crt::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 16;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 255, 200, 0.045) 0px,
-    rgba(0, 255, 200, 0.045) 1px,
-    transparent 1px,
-    transparent 3px
-  );
+  background:
+    radial-gradient(circle at 50% 50%, transparent 56%, rgba(0, 12, 24, 0.42) 100%),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(56, 236, 255, 0.06) 0px,
+      rgba(56, 236, 255, 0.06) 1px,
+      rgba(0, 0, 0, 0.14) 1px,
+      transparent 2px,
+      transparent 4px
+    );
+  box-shadow: inset 0 0 42px rgba(56, 236, 255, 0.16);
 }
 
 /* Separate Collapsible CYBER WARFARE Live Threat Panel Drawer */
@@ -2528,6 +2537,75 @@
   display: none !important;
 }
 
+/* Compact Color-Coded Highway, Expressway, Provincial Road & Rail Legend in Public Free Navigator */
+.nav-road-rail-legend {
+  position: absolute;
+  right: 0.52rem;
+  bottom: 2.15rem;
+  z-index: 24;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.36rem;
+  max-width: calc(100% - 1.1rem);
+  padding: 0.24rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(3, 10, 22, 0.88);
+  border: 1px solid rgba(56, 236, 255, 0.32);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #dff6ff;
+  pointer-events: auto;
+}
+
+.nrl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  white-space: nowrap;
+}
+
+.nrl-sep {
+  color: rgba(56, 236, 255, 0.36);
+}
+
+.nrl-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3.5px;
+  border-radius: 2px;
+}
+
+.nrl-sw--expy { background: #ff5a1f; box-shadow: 0 0 6px rgba(255, 90, 31, 0.7); }
+.nrl-sw--trunk { background: #fbbf24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.65); }
+.nrl-sw--primary { background: #38ecff; }
+.nrl-sw--prov { background: #34d399; }
+.nrl-sw--muni { background: #a78bfa; }
+.nrl-sw--lrt1 { background: #10b981; }
+.nrl-sw--lrt2 { background: #a855f7; }
+.nrl-sw--mrt3 { background: #38bdf8; }
+.nrl-sw--pnr { background: #f59e0b; }
+.nrl-sw--brt { background: #2ef2a4; }
+
+@media (max-width: 900px) {
+  .nav-road-rail-legend {
+    right: 0.35rem;
+    left: 0.35rem;
+    bottom: 1.85rem;
+    font-size: 0.44rem;
+    padding: 0.16rem 0.34rem;
+    gap: 0.26rem;
+    justify-content: center;
+  }
+  .nrl-swatch {
+    width: 9px;
+    height: 3px;
+  }
+}
+
 /* Public Edge Tab: NAV & SHARE placed cleanly next to CMD DECK [Ctrl+K] */
 .hud-edge-tab--nav {
   border-color: rgba(46, 242, 164, 0.62) !important;
@@ -2675,6 +2753,235 @@
   background: rgba(255, 182, 72, 0.26);
   border-color: #ffb648;
   color: #ffb648;
+}
+
+.world-cam-btn--crt.is-active {
+  background: rgba(56, 236, 255, 0.28);
+  border-color: #5ef4ff;
+  color: #e8fcff;
+  box-shadow: 0 0 12px rgba(56, 236, 255, 0.34);
+}
+
+.world-cam-btn--crosshair {
+  color: #2ef2a4;
+  border-color: rgba(46, 242, 164, 0.56);
+  font-size: 0.72rem;
+}
+
+.world-cam-btn--crosshair.is-active {
+  background: rgba(46, 242, 164, 0.28);
+  border-color: #2ef2a4;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(46, 242, 164, 0.48);
+}
+
+/* Precision Center Map Crosshair (Grab/Uber/Google Pin-Drop Target Reticle!) */
+.nav-center-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  pointer-events: none;
+  --ch-accent: #38ecff;
+}
+
+.nav-center-crosshair[hidden] {
+  display: none !important;
+}
+
+.nav-center-crosshair.is-mode-pickup {
+  --ch-accent: #2ef2a4;
+}
+
+.nav-center-crosshair.is-mode-dropoff {
+  --ch-accent: #ff5a6e;
+}
+
+.nav-crosshair-lbl {
+  padding: 0.18rem 0.48rem;
+  border-radius: 5px;
+  background: rgba(3, 10, 22, 0.92);
+  border: 1px solid var(--ch-accent);
+  color: var(--ch-accent);
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+.nav-crosshair-reticle {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+}
+
+.nav-ch-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1.8px solid var(--ch-accent);
+  box-shadow: 0 0 18px var(--ch-accent), inset 0 0 12px rgba(0, 0, 0, 0.5);
+  animation: navCrosshairPulse 1.6s ease-in-out infinite;
+}
+
+.nav-ch-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--ch-accent) 0%, var(--ch-accent) 34%, transparent 34%, transparent 66%, var(--ch-accent) 66%, var(--ch-accent) 100%);
+}
+
+.nav-ch-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: linear-gradient(180deg, var(--ch-accent) 0%, var(--ch-accent) 34%, transparent 34%, transparent 66%, var(--ch-accent) 66%, var(--ch-accent) 100%);
+}
+
+.nav-ch-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid var(--ch-accent);
+  box-shadow: 0 0 10px var(--ch-accent);
+}
+
+@keyframes navCrosshairPulse {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.12); opacity: 0.58; }
+}
+
+.nav-crosshair-coords {
+  padding: 0.14rem 0.42rem;
+  border-radius: 4px;
+  background: rgba(3, 10, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  white-space: nowrap;
+}
+
+.nav-crosshair-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.26rem;
+  pointer-events: auto;
+}
+
+/* Pin / Unpin Current, Pick-Up & Drop-Off Cards inside LIVE SHARE Drawer */
+.nav-input-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.nav-pin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.44rem 0.52rem;
+  border-radius: 6px;
+  background: rgba(5, 16, 30, 0.88);
+  border: 1px solid rgba(56, 236, 255, 0.34);
+}
+
+.nav-pin-card.is-pinned {
+  border-color: #38ecff;
+  box-shadow: 0 0 12px rgba(56, 236, 255, 0.18);
+}
+
+.nav-pin-card--pickup {
+  border-color: rgba(46, 242, 164, 0.38);
+}
+
+.nav-pin-card--pickup.is-pinned {
+  border-color: #2ef2a4;
+  box-shadow: 0 0 12px rgba(46, 242, 164, 0.2);
+}
+
+.nav-pin-card--dropoff {
+  border-color: rgba(255, 90, 110, 0.42);
+}
+
+.nav-pin-card--dropoff.is-pinned {
+  border-color: #ff5a6e;
+  box-shadow: 0 0 12px rgba(255, 90, 110, 0.22);
+}
+
+.nav-pin-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+}
+
+.nav-pin-card__head strong {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: #e6fbff;
+}
+
+.nav-pin-card__coord {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  color: #9beeff;
+  word-break: break-word;
+}
+
+/* Free Zero-Key Agentic AI Map Tools Panel inside [NAVIGATE & SHARE] */
+.nav-agent-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.44rem 0.52rem;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 236, 255, 0.44);
+  background: linear-gradient(135deg, rgba(6, 24, 46, 0.92), rgba(4, 34, 36, 0.88));
+  font-size: 0.58rem;
+  color: #d6f7ff;
+}
+
+.nav-agent-banner strong {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: #38ecff;
+}
+
+.nav-agent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.24rem;
+}
+
+.nav-agent-place-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  padding: 0.42rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 236, 255, 0.28);
+  background: rgba(5, 14, 28, 0.86);
+  font-size: 0.58rem;
+  color: #c8f0ff;
+}
+
+.nav-agent-place-card strong {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: #ffffff;
 }
 
 .world-reticle-overlay {
@@ -3476,8 +3783,8 @@
   }
   .world-nav-tabs {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 0.16rem !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 0.14rem !important;
   }
   .world-nav-tab {
     font-size: 0.52rem !important;

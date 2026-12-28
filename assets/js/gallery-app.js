@@ -373,6 +373,30 @@
     ]);
   }
 
+  function createMinimalPileCard(project, idx) {
+    const mediaList = Array.isArray(project.media) ? project.media : [];
+    const primaryVisual = mediaList.length > 0
+      ? (renderMediaPreviewNode(mediaList[0], project.title, false) || buildBlueprintSvg(project.blueprintType, project.code))
+      : buildBlueprintSvg(project.blueprintType, project.code);
+
+    const targetHref = `gallery.html?focus=${encodeURIComponent(project.id || '')}`;
+    return SEC.el('a', {
+      href: targetHref,
+      className: `pile-card pile-card--${idx % 6}`,
+      'aria-label': `View ${project.title} details in Crafts & Software Gallery`
+    }, [
+      SEC.el('div', { className: 'pile-card__media' }, [
+        primaryVisual,
+        SEC.el('span', { className: 'pile-card__code', text: project.code || 'CRAFT' }),
+        SEC.el('span', { className: 'pile-card__cat', text: project.categoryLabel || project.category || 'BUILD' })
+      ]),
+      SEC.el('div', { className: 'pile-card__caption' }, [
+        SEC.el('strong', { className: 'pile-card__title', text: project.title }),
+        SEC.el('span', { className: 'pile-card__sub', text: `${project.platform || 'Cross-Platform'} • Details →` })
+      ])
+    ]);
+  }
+
   function bootGallery() {
     const projects = getPublishedNiches();
 
@@ -386,10 +410,10 @@
     if (featuredMount) {
       featuredMount.textContent = '';
       const featuredList = projects.filter((p) => p.featured);
-      (featuredList.length ? featuredList : projects.slice(0, 4)).forEach((proj) => {
-        featuredMount.appendChild(createProjectCard(proj));
+      const pileItems = (featuredList.length ? featuredList : projects).slice(0, 6);
+      pileItems.forEach((proj, idx) => {
+        featuredMount.appendChild(createMinimalPileCard(proj, idx));
       });
-      if (global.FS_HOLO) global.FS_HOLO.attachHoloCardPhysics(featuredMount);
       if (global.FS_KINETIC) global.FS_KINETIC.observe(featuredMount);
     }
 
@@ -402,6 +426,7 @@
 
     const urlParams = new URLSearchParams(global.location.search || '');
     const initialFilter = (urlParams.get('category') || '').trim().toLowerCase();
+    const focusId = (urlParams.get('focus') || '').trim();
     let activeCategory = filterBtns.some((b) => b.dataset.galleryFilter === initialFilter) ? initialFilter : 'all';
     if (activeCategory !== 'all') {
       filterBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.galleryFilter === activeCategory));
@@ -460,6 +485,13 @@
     }
 
     renderList();
+
+    if (focusId) {
+      const targetProj = projects.find((p) => p.id === focusId);
+      if (targetProj) {
+        setTimeout(() => openProjectInspector(targetProj), 140);
+      }
+    }
   }
 
   document.addEventListener('DOMContentLoaded', bootGallery);

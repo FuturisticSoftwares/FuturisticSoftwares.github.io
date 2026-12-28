@@ -299,6 +299,7 @@
   let worldWin = null;
   let activeMapMode = 'satellite-3d';
   let activeOptics = 'std';
+  const nvgSavedPaintCache = new Map();
   let activeIntelTab = 'feed';
   let activeWarfareTab = 'groups';
   let activeDoctrineView = 'methods';
@@ -603,6 +604,16 @@
   let publicNavModeActive = false;
   let navFocusActive = false;
   let savedNavFocusSnapshot = null;
+  const agentNavState = {
+    query: '',
+    running: false,
+    toolName: '',
+    summary: '',
+    weather: null,
+    places: [],
+    gmapsUrl: '',
+    error: ''
+  };
   const shareState = {
     active: false,
     name: 'Cabin Castle',
@@ -615,7 +626,12 @@
     broadcastLive: false,
     heartbeatTimer: null,
     lastSync: '',
-    error: ''
+    error: '',
+    pinnedLoc: null,
+    pickupLoc: null,
+    dropoffLoc: null,
+    crosshairMode: '',
+    crosshairArmedAt: 0
   };
   let liveShareBroadcastChannel = null;
   try {
@@ -634,11 +650,18 @@
     liveId: '',
     name: '',
     note: '',
+    pinnedLabel: '',
     lat: null,
     lon: null,
     acc: 0,
     speedKmh: 0,
     heading: null,
+    pickupLat: null,
+    pickupLon: null,
+    pickupName: '',
+    dropoffLat: null,
+    dropoffLon: null,
+    dropoffName: '',
     destLat: null,
     destLon: null,
     destName: '',
@@ -723,7 +746,9 @@
         railKm: Number(railKm.toFixed(2)),
         totalKm: Number((railKm + nearA.distKm + nearB.distKm).toFixed(2)),
         totalMin: Math.round(walkMin + railMin),
-        coords: segStns.map((s) => [s.lon, s.lat]),
+        coords: typeof TRANSIT_RAIL_DB.sliceTrackBetween === 'function'
+          ? TRANSIT_RAIL_DB.sliceTrackBetween(lineA, stA.lon, stA.lat, stB.lon, stB.lat)
+          : segStns.map((s) => [s.lon, s.lat]),
         summary: `Board ${lineA.code} at ${stA.name} (${formatDistMetric(nearA.distKm * 1000)} walk) → ride ${stopsCount} stop${stopsCount === 1 ? '' : 's'} → alight at ${stB.name} (${formatDistMetric(nearB.distKm * 1000)} to destination).`
       };
     }
@@ -763,7 +788,12 @@
       railKm: Number(railKm.toFixed(2)),
       totalKm: Number((railKm + nearA.distKm + nearB.distKm).toFixed(2)),
       totalMin: Math.round(walkMin + railMin),
-      coords: [...seg1.map((s) => [s.lon, s.lat]), ...seg2.map((s) => [s.lon, s.lat])],
+      coords: typeof TRANSIT_RAIL_DB.sliceTrackBetween === 'function'
+        ? [
+            ...TRANSIT_RAIL_DB.sliceTrackBetween(lineA, stA.lon, stA.lat, bestXfer.s1.lon, bestXfer.s1.lat),
+            ...TRANSIT_RAIL_DB.sliceTrackBetween(lineB, bestXfer.s2.lon, bestXfer.s2.lat, stB.lon, stB.lat)
+          ]
+        : [...seg1.map((s) => [s.lon, s.lat]), ...seg2.map((s) => [s.lon, s.lat])],
       summary: `Board ${lineA.code} at ${stA.name} (${stops1} stops) → transfer at ${bestXfer.s1.name} ↔ ${bestXfer.s2.name} (${lineB.code}) → ride ${stops2} stops → alight at ${stB.name}.`
     };
   }
@@ -835,26 +865,451 @@
     };
   }
 
+  function getMapCenterLonLat() {
+    const lat = mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lat : canvasView.lat;
+    const lon = mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lng : canvasView.lon;
+    return { lat: Number(Number(lat).toFixed(6)), lon: Number(Number(lon).toFixed(6)) };
+  }
+
+  function getEffectiveShareCoords() {
+    if (shareState.pinnedLoc && Number.isFinite(shareState.pinnedLoc.lat) && Number.isFinite(shareState.pinnedLoc.lon)) {
+      return {
+        lat: shareState.pinnedLoc.lat,
+        lon: shareState.pinnedLoc.lon,
+        label: shareState.pinnedLoc.label || 'Pinned Current Location',
+        source: 'PINNED'
+      };
+    }
+    if (Number.isFinite(gpsState.lat) && Number.isFinite(gpsState.lon)) {
+      return {
+        lat: gpsState.lat,
+        lon: gpsState.lon,
+        label: gpsState.address || (gpsState.enabled ? 'Live Device GPS' : 'Detected Location'),
+        source: gpsState.enabled ? 'GPS' : (gpsState.source || 'AUTO')
+      };
+    }
+    if (shareState.pickupLoc && Number.isFinite(shareState.pickupLoc.lat) && Number.isFinite(shareState.pickupLoc.lon)) {
+      return {
+        lat: shareState.pickupLoc.lat,
+        lon: shareState.pickupLoc.lon,
+        label: shareState.pickupLoc.label || 'Pick-Up Location',
+        source: 'PICK-UP'
+      };
+    }
+    const c = getMapCenterLonLat();
+    return { lat: c.lat, lon: c.lon, label: 'Map Center', source: 'MAP' };
+  }
+
+  function reverseGeocodePinLabel(lat, lon, onResolved) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=17&addressdetails=1`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d) return;
+        const a = d.address || {};
+        const parts = [
+          d.name || a.road || a.amenity || a.building || '',
+          a.suburb || a.neighbourhood || a.village || a.quarter || '',
+          a.city || a.town || a.municipality || a.county || ''
+        ].filter(Boolean);
+        const clean = SEC.sanitizeText(parts.join(', ') || d.display_name || '', 96);
+        if (clean && typeof onResolved === 'function') onResolved(clean);
+      })
+      .catch(() => {});
+  }
+
+  function updateCrosshairReadout() {
+    const box = document.getElementById('nav-center-crosshair');
+    if (!box || box.hasAttribute('hidden')) return;
+    const c = getMapCenterLonLat();
+    const coordsEl = document.getElementById('nav-crosshair-coords');
+    if (coordsEl) {
+      coordsEl.textContent = `${c.lat.toFixed(6)}, ${c.lon.toFixed(6)} • ${approxMgrs(c.lat, c.lon)}`;
+    }
+  }
+
+  function setCrosshairMode(mode) {
+    shareState.crosshairMode = mode || '';
+    shareState.crosshairArmedAt = shareState.crosshairMode ? Date.now() : 0;
+    const box = document.getElementById('nav-center-crosshair');
+    const titleEl = document.getElementById('nav-crosshair-mode-lbl');
+    const confirmBtn = document.getElementById('nav-crosshair-confirm-btn');
+    const railBtn = document.getElementById('world-cam-crosshair-btn');
+    if (railBtn) railBtn.classList.toggle('is-active', Boolean(shareState.crosshairMode));
+    if (box) {
+      box.classList.remove('is-mode-current', 'is-mode-pickup', 'is-mode-dropoff', 'is-mode-route');
+      if (!shareState.crosshairMode) {
+        box.setAttribute('hidden', '');
+      } else {
+        box.removeAttribute('hidden');
+        const modeMeta = {
+          current: { cls: 'is-mode-current', lbl: '⊕ AIM CROSSHAIR: PIN CURRENT LOCATION', btn: '📌 PIN CURRENT HERE' },
+          pickup: { cls: 'is-mode-pickup', lbl: '⊕ AIM CROSSHAIR: SET PICK-UP LOCATION', btn: '🟢 SET PICK-UP HERE' },
+          dropoff: { cls: 'is-mode-dropoff', lbl: '⊕ AIM CROSSHAIR: SET DROP-OFF LOCATION', btn: '🔴 SET DROP-OFF HERE' },
+          'route-origin': { cls: 'is-mode-pickup', lbl: '⊕ AIM CROSSHAIR: ROUTE START (A)', btn: '✓ SET START HERE' },
+          'route-dest': { cls: 'is-mode-dropoff', lbl: '⊕ AIM CROSSHAIR: ROUTE DESTINATION (B)', btn: '✓ SET DESTINATION HERE' }
+        }[shareState.crosshairMode] || { cls: 'is-mode-current', lbl: '⊕ AIM CROSSHAIR TO PIN LOCATION', btn: '✓ PIN HERE' };
+        box.classList.add(modeMeta.cls);
+        if (titleEl) titleEl.textContent = modeMeta.lbl;
+        if (confirmBtn) confirmBtn.textContent = modeMeta.btn;
+        updateCrosshairReadout();
+      }
+    }
+    renderNavDrawerBody();
+  }
+
+  function commitCrosshairPin(overrideLon, overrideLat) {
+    const mode = shareState.crosshairMode || 'current';
+    const c = (Number.isFinite(overrideLat) && Number.isFinite(overrideLon))
+      ? { lat: Number(Number(overrideLat).toFixed(6)), lon: Number(Number(overrideLon).toFixed(6)) }
+      : getMapCenterLonLat();
+    const coordLbl = `${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}`;
+
+    if (mode === 'pickup') {
+      const pin = { lat: c.lat, lon: c.lon, label: `Pick-Up (${coordLbl})` };
+      shareState.pickupLoc = pin;
+      navState.origin = { name: pin.label, lon: c.lon, lat: c.lat };
+      navState.originText = pin.label;
+      reverseGeocodePinLabel(c.lat, c.lon, (addr) => {
+        if (shareState.pickupLoc === pin) {
+          pin.label = addr;
+          if (navState.origin && Math.abs(navState.origin.lat - c.lat) < 0.0001) {
+            navState.origin.name = addr;
+            navState.originText = addr;
+          }
+          if (shareState.active) publishShareBeacon();
+          else renderNavDrawerBody();
+          drawSynchronizedOverlayFrame(performance.now());
+        }
+      });
+      if (global.FS_HUD) global.FS_HUD.showToast(`🟢 Pick-Up Location pinned at ${coordLbl}`);
+    } else if (mode === 'dropoff') {
+      const pin = { lat: c.lat, lon: c.lon, label: `Drop-Off (${coordLbl})` };
+      shareState.dropoffLoc = pin;
+      navState.dest = { name: pin.label, lon: c.lon, lat: c.lat };
+      navState.destText = pin.label;
+      reverseGeocodePinLabel(c.lat, c.lon, (addr) => {
+        if (shareState.dropoffLoc === pin) {
+          pin.label = addr;
+          if (navState.dest && Math.abs(navState.dest.lat - c.lat) < 0.0001) {
+            navState.dest.name = addr;
+            navState.destText = addr;
+          }
+          if (shareState.active) publishShareBeacon();
+          else renderNavDrawerBody();
+          drawSynchronizedOverlayFrame(performance.now());
+        }
+      });
+      if (global.FS_HUD) global.FS_HUD.showToast(`🔴 Drop-Off Location pinned at ${coordLbl}`);
+    } else if (mode === 'route-origin') {
+      navState.origin = { name: `Pinned Start (${coordLbl})`, lon: c.lon, lat: c.lat };
+      navState.originText = coordLbl;
+      reverseGeocodePinLabel(c.lat, c.lon, (addr) => {
+        if (navState.origin && Math.abs(navState.origin.lat - c.lat) < 0.0001) {
+          navState.origin.name = addr;
+          navState.originText = addr;
+          renderNavDrawerBody();
+        }
+      });
+      if (global.FS_HUD) global.FS_HUD.showToast(`✓ Route Origin pinned at ${coordLbl}`);
+    } else if (mode === 'route-dest') {
+      navState.dest = { name: `Pinned Dest (${coordLbl})`, lon: c.lon, lat: c.lat };
+      navState.destText = coordLbl;
+      reverseGeocodePinLabel(c.lat, c.lon, (addr) => {
+        if (navState.dest && Math.abs(navState.dest.lat - c.lat) < 0.0001) {
+          navState.dest.name = addr;
+          navState.destText = addr;
+          renderNavDrawerBody();
+        }
+      });
+      if (global.FS_HUD) global.FS_HUD.showToast(`✓ Route Destination pinned at ${coordLbl}`);
+    } else {
+      const pin = { lat: c.lat, lon: c.lon, label: `Pinned Location (${coordLbl})` };
+      shareState.pinnedLoc = pin;
+      gpsState.lat = c.lat;
+      gpsState.lon = c.lon;
+      gpsState.acc = 10;
+      gpsState.source = 'PIN';
+      gpsState.updatedAt = new Date().toISOString();
+      gpsState.error = '';
+      reverseGeocodePinLabel(c.lat, c.lon, (addr) => {
+        if (shareState.pinnedLoc === pin) {
+          pin.label = addr;
+          gpsState.address = addr;
+          if (shareState.active) publishShareBeacon();
+          else renderNavDrawerBody();
+          drawSynchronizedOverlayFrame(performance.now());
+        }
+      });
+      if (global.FS_HUD) global.FS_HUD.showToast(`📌 Current Location pinned at ${coordLbl}`);
+    }
+
+    setCrosshairMode('');
+    if (shareState.active) {
+      shareState.shareUrl = buildShareLocationUrl();
+      publishShareBeacon();
+    } else {
+      renderNavDrawerBody();
+    }
+    drawSynchronizedOverlayFrame(performance.now());
+  }
+
+  function unpinShareLocation(which) {
+    if (which === 'current' || which === 'all') {
+      shareState.pinnedLoc = null;
+      if (!gpsState.enabled && gpsState.source === 'PIN') {
+        gpsState.lat = null;
+        gpsState.lon = null;
+        gpsState.address = '';
+        gpsState.source = '';
+      }
+      if (global.FS_HUD && which === 'current') global.FS_HUD.showToast('Current Location pin removed (Unpinned).');
+    }
+    if (which === 'pickup' || which === 'all') {
+      shareState.pickupLoc = null;
+      if (global.FS_HUD && which === 'pickup') global.FS_HUD.showToast('Pick-Up Location unpinned.');
+    }
+    if (which === 'dropoff' || which === 'all') {
+      shareState.dropoffLoc = null;
+      if (global.FS_HUD && which === 'dropoff') global.FS_HUD.showToast('Drop-Off Location unpinned.');
+    }
+    if (shareState.active) {
+      shareState.shareUrl = buildShareLocationUrl();
+      publishShareBeacon();
+    } else {
+      renderNavDrawerBody();
+    }
+    drawSynchronizedOverlayFrame(performance.now());
+  }
+
+  function buildFreeGoogleMapsPlaceUrl(lat, lon, label) {
+    const q = (Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)))
+      ? `${Number(lat).toFixed(6)},${Number(lon).toFixed(6)}`
+      : String(label || '');
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  }
+
+  function buildFreeGoogleMapsDirUrl(orig, dest, mode) {
+    const oStr = orig && Number.isFinite(Number(orig.lat)) ? `${Number(orig.lat).toFixed(6)},${Number(orig.lon).toFixed(6)}` : (orig && orig.name ? orig.name : '');
+    const dStr = dest && Number.isFinite(Number(dest.lat)) ? `${Number(dest.lat).toFixed(6)},${Number(dest.lon).toFixed(6)}` : (dest && dest.name ? dest.name : '');
+    const gMode = mode === 'walking' ? 'walking' : (mode === 'cycling' ? 'bicycling' : (mode === 'transit' ? 'transit' : 'driving'));
+    const p = new URLSearchParams({ api: '1', travelmode: gMode });
+    if (oStr) p.set('origin', oStr);
+    if (dStr) p.set('destination', dStr);
+    return `https://www.google.com/maps/dir/?${p.toString()}`;
+  }
+
+  function wmoCodeToText(code) {
+    const c = Number(code);
+    if (c === 0) return 'Clear Sky';
+    if (c <= 3) return 'Partly Cloudy';
+    if (c === 45 || c === 48) return 'Fog / Mist';
+    if (c >= 51 && c <= 57) return 'Drizzle';
+    if (c >= 61 && c <= 67) return 'Rain';
+    if (c >= 71 && c <= 77) return 'Snow';
+    if (c >= 80 && c <= 82) return 'Rain Showers';
+    if (c >= 95) return 'Thunderstorm';
+    return 'Fair Weather';
+  }
+
+  async function runFreeGeoAgent(rawPrompt) {
+    const q = SEC.sanitizeText(rawPrompt || agentNavState.query || '', 180).trim();
+    if (!q) return;
+    agentNavState.query = q;
+    agentNavState.running = true;
+    agentNavState.error = '';
+    agentNavState.weather = null;
+    agentNavState.places = [];
+    agentNavState.gmapsUrl = '';
+    agentNavState.summary = 'Thinking & selecting live zero-key geospatial tool...';
+    renderNavDrawerBody();
+
+    const lower = q.toLowerCase();
+    const anchor = getEffectiveShareCoords();
+
+    try {
+      // TOOL 1: lookup_weather (100% Free Keyless Open-Meteo Live Weather + 3-Day Forecast)
+      if (/\b(weather|forecast|rain|temperature|temp|storm|typhoon|wind|humidity|uv)\b/.test(lower)) {
+        agentNavState.toolName = 'lookup_weather (Open-Meteo Free)';
+        let targetLat = anchor.lat;
+        let targetLon = anchor.lon;
+        let placeLabel = anchor.label || `${anchor.lat.toFixed(4)}, ${anchor.lon.toFixed(4)}`;
+        const placeMatch = q.match(/\b(?:in|at|for|near)\s+([a-z0-9\s,.'-]{2,60})$/i);
+        if (placeMatch && placeMatch[1] && !/^(here|me|my location)$/i.test(placeMatch[1].trim())) {
+          const geoR = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(placeMatch[1].trim())}`);
+          const geoJ = geoR.ok ? await geoR.json() : [];
+          if (Array.isArray(geoJ) && geoJ[0]) {
+            targetLat = Number(geoJ[0].lat);
+            targetLon = Number(geoJ[0].lon);
+            placeLabel = SEC.sanitizeText(geoJ[0].display_name || placeMatch[1], 72);
+            flyToPoint(targetLon, targetLat, 11.5, 36);
+          }
+        }
+        const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(targetLat)}&longitude=${encodeURIComponent(targetLon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`;
+        const wr = await fetch(wUrl);
+        if (!wr.ok) throw new Error(`Weather API HTTP ${wr.status}`);
+        const wj = await wr.json();
+        const cur = wj.current || {};
+        const daily = wj.daily || {};
+        const cond = wmoCodeToText(cur.weather_code);
+        agentNavState.weather = {
+          place: placeLabel,
+          lat: targetLat,
+          lon: targetLon,
+          tempC: cur.temperature_2m,
+          feelsC: cur.apparent_temperature,
+          humidity: cur.relative_humidity_2m,
+          windKmh: cur.wind_speed_10m,
+          precipMm: cur.precipitation,
+          condition: cond,
+          days: (daily.time || []).slice(0, 3).map((d, i) => ({
+            date: d,
+            cond: wmoCodeToText((daily.weather_code || [])[i]),
+            maxC: (daily.temperature_2m_max || [])[i],
+            minC: (daily.temperature_2m_min || [])[i],
+            rainPct: (daily.precipitation_probability_max || [])[i]
+          }))
+        };
+        agentNavState.gmapsUrl = buildFreeGoogleMapsPlaceUrl(targetLat, targetLon, placeLabel);
+        agentNavState.summary = `${placeLabel}: ${cur.temperature_2m}°C (${cond}), Humidity ${cur.relative_humidity_2m}%, Wind ${cur.wind_speed_10m} km/h.`;
+        agentNavState.running = false;
+        renderNavDrawerBody();
+        return;
+      }
+
+      // TOOL 2: nearest_rail (Exact Road-Aligned PH & Global Rail Advisor)
+      if (/\b(nearest|closest)\s+(train|rail|lrt|mrt|pnr|subway|metro|station|busway)\b/.test(lower)) {
+        agentNavState.toolName = 'rail_commute_finder (Exact OSM Rail DB)';
+        const list = (TRANSIT_RAIL_DB.ALL_TRANSIT_STATIONS || [])
+          .map((st) => ({ st, distKm: computeGreatCircleKm(anchor.lon, anchor.lat, st.lon, st.lat) }))
+          .sort((a, b) => a.distKm - b.distKm)
+          .slice(0, 6);
+        agentNavState.places = list.map(({ st, distKm }) => ({
+          name: `${st.lineCode} • ${st.name}`,
+          subtitle: `${st.city}, ${st.country} • ${formatDistMetric(distKm * 1000)} away${st.hub ? ` • ${st.hub}` : ''}`,
+          lat: st.lat,
+          lon: st.lon,
+          gmapsUrl: buildFreeGoogleMapsPlaceUrl(st.lat, st.lon, st.name)
+        }));
+        if (list[0]) flyToPoint(list[0].st.lon, list[0].st.lat, 14.2, 46);
+        agentNavState.summary = list[0]
+          ? `Found ${list.length} closest rail stations. Nearest: ${list[0].st.lineCode} ${list[0].st.name} (${formatDistMetric(list[0].distKm * 1000)}).`
+          : 'No nearby rail stations found.';
+        agentNavState.running = false;
+        renderNavDrawerBody();
+        return;
+      }
+
+      // TOOL 3: compute_routes (Natural Language "route from X to Y" / "navigate to X" / "commute from X to Y")
+      const fromToMatch = q.match(/\b(?:route|directions|navigate|commute|drive|go|travel|distance)\s+(?:from\s+)?(.+?)\s+to\s+(.+)$/i);
+      const navToMatch = !fromToMatch && q.match(/\b(?:route|directions|navigate|drive|go|take me)\s+to\s+(.+)$/i);
+      if (fromToMatch || navToMatch) {
+        agentNavState.toolName = 'compute_routes (OSRM + PH/Global Rail)';
+        if (fromToMatch) {
+          navState.originText = fromToMatch[1].trim();
+          navState.destText = fromToMatch[2].trim();
+        } else if (navToMatch) {
+          navState.originText = `${anchor.lat.toFixed(6)}, ${anchor.lon.toFixed(6)}`;
+          navState.destText = navToMatch[1].trim();
+        }
+        if (/\b(commute|train|lrt|mrt|rail|subway)\b/.test(lower)) navState.mode = 'transit';
+        else if (/\b(walk|walking)\b/.test(lower)) navState.mode = 'walking';
+        else if (/\b(bike|cycling|bicycle)\b/.test(lower)) navState.mode = 'cycling';
+        else if (/\b(moto|motorcycle)\b/.test(lower)) navState.mode = 'moto';
+        else navState.mode = 'driving';
+        await computeNavRoute(false);
+        const r = navState.route;
+        agentNavState.gmapsUrl = buildFreeGoogleMapsDirUrl(navState.origin, navState.dest, navState.mode);
+        agentNavState.summary = r
+          ? `Route ready (${navState.mode.toUpperCase()}): ${formatDistMetric(r.distanceMeters)} • ETA ${r.etaText}${r.railHint ? ` • Rail option: ${r.railHint.lineA.code} (${r.railHint.totalMin} min)` : ''}.`
+          : `Prepared route from "${navState.originText}" to "${navState.destText}". Open VOICE NAV tab for turn-by-turn guidance.`;
+        agentNavState.running = false;
+        renderNavDrawerBody();
+        return;
+      }
+
+      // TOOL 4 & 5: search_along_route / search_places (100% Free Keyless OpenStreetMap Nominatim Bounded Search!)
+      const isAlong = /\b(along|on the way|route)\b/.test(lower) && navState.route && Array.isArray(navState.route.coords) && navState.route.coords.length >= 2;
+      agentNavState.toolName = isAlong ? 'search_along_route (OSM Live)' : 'search_places (OSM Nominatim Free)';
+      let searchCenterLon = anchor.lon;
+      let searchCenterLat = anchor.lat;
+      let padLon = 0.08;
+      let padLat = 0.08;
+      if (isAlong) {
+        const mid = navState.route.coords[Math.floor(navState.route.coords.length / 2)];
+        searchCenterLon = mid[0];
+        searchCenterLat = mid[1];
+        padLon = 0.14;
+        padLat = 0.14;
+      }
+      const cleanTerm = q
+        .replace(/\b(find|search|show|locate|near me|nearby|along my route|along route|along the route|on the way|around here)\b/gi, '')
+        .trim() || 'restaurant';
+      const vb = `${(searchCenterLon - padLon).toFixed(4)},${(searchCenterLat + padLat).toFixed(4)},${(searchCenterLon + padLon).toFixed(4)},${(searchCenterLat - padLat).toFixed(4)}`;
+      const bounded = !/\b(in|at|near)\s+[a-z]{3,}/i.test(cleanTerm);
+      const nomUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=7&addressdetails=1&q=${encodeURIComponent(cleanTerm)}${bounded ? `&viewbox=${vb}&bounded=1` : ''}`;
+      let resp = await fetch(nomUrl);
+      let items = resp.ok ? await resp.json() : [];
+      if ((!Array.isArray(items) || !items.length) && bounded) {
+        resp = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=7&addressdetails=1&q=${encodeURIComponent(cleanTerm)}&viewbox=${vb}`);
+        items = resp.ok ? await resp.json() : [];
+      }
+      agentNavState.places = (Array.isArray(items) ? items : []).map((it) => {
+        const lat = Number(it.lat);
+        const lon = Number(it.lon);
+        const distKm = computeGreatCircleKm(anchor.lon, anchor.lat, lon, lat);
+        const shortName = it.name || (it.display_name || '').split(',')[0] || cleanTerm;
+        return {
+          name: SEC.sanitizeText(shortName, 64),
+          subtitle: `${formatDistMetric(distKm * 1000)} • ${SEC.sanitizeText(it.display_name || '', 84)}`,
+          lat,
+          lon,
+          gmapsUrl: buildFreeGoogleMapsPlaceUrl(lat, lon, shortName)
+        };
+      });
+      if (agentNavState.places[0]) {
+        flyToPoint(agentNavState.places[0].lon, agentNavState.places[0].lat, 14.5, 48);
+        agentNavState.gmapsUrl = agentNavState.places[0].gmapsUrl;
+      }
+      agentNavState.summary = agentNavState.places.length
+        ? `Found ${agentNavState.places.length} verified places for "${cleanTerm}"${isAlong ? ' along your active route' : ''}. Click FLY, NAV, PICK-UP, DROP-OFF, or G-MAPS on any result.`
+        : `No live matches found for "${cleanTerm}" in this sector. Try adding a city name (e.g. "hospitals in Makati").`;
+    } catch (err) {
+      agentNavState.error = `Agent tool unavailable: ${SEC.sanitizeText(err && err.message || 'Network timeout', 96)}`;
+      agentNavState.summary = '';
+    }
+    agentNavState.running = false;
+    renderNavDrawerBody();
+  }
+
   function buildShareLocationUrl() {
     const base = `${global.location.origin}${global.location.pathname}`;
-    const lat = Number.isFinite(gpsState.lat) ? gpsState.lat : (mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lat : canvasView.lat);
-    const lon = Number.isFinite(gpsState.lon) ? gpsState.lon : (mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lng : canvasView.lon);
+    const eff = getEffectiveShareCoords();
     const params = new URLSearchParams({
       shareloc: '1',
-      lat: Number(lat).toFixed(6),
-      lon: Number(lon).toFixed(6),
+      lat: Number(eff.lat).toFixed(6),
+      lon: Number(eff.lon).toFixed(6),
       name: SEC.sanitizeText(shareState.name || 'Live Location', 48),
       ts: new Date().toISOString()
     });
+    if (eff.label) params.set('lbl', SEC.sanitizeText(eff.label, 80));
     if (Number.isFinite(gpsState.acc) && gpsState.acc > 0) params.set('acc', String(Math.round(gpsState.acc)));
     if (Number.isFinite(gpsState.speedKmh) && gpsState.speedKmh > 0) params.set('spd', String(Math.round(gpsState.speedKmh)));
     if (Number.isFinite(gpsState.heading)) params.set('hdg', String(Math.round(gpsState.heading)));
     if (shareState.note) params.set('note', SEC.sanitizeText(shareState.note, 100));
     if (shareState.id) params.set('liveid', shareState.id);
-    if (navState.dest && Number.isFinite(navState.dest.lat)) {
-      params.set('dlat', Number(navState.dest.lat).toFixed(6));
-      params.set('dlon', Number(navState.dest.lon).toFixed(6));
-      params.set('dname', SEC.sanitizeText(navState.dest.name || 'Destination', 60));
+    if (shareState.pickupLoc && Number.isFinite(shareState.pickupLoc.lat)) {
+      params.set('plat', Number(shareState.pickupLoc.lat).toFixed(6));
+      params.set('plon', Number(shareState.pickupLoc.lon).toFixed(6));
+      params.set('plbl', SEC.sanitizeText(shareState.pickupLoc.label || 'Pick-Up Location', 72));
+    }
+    const dropObj = (shareState.dropoffLoc && Number.isFinite(shareState.dropoffLoc.lat))
+      ? { lat: shareState.dropoffLoc.lat, lon: shareState.dropoffLoc.lon, name: shareState.dropoffLoc.label || 'Drop-Off Location' }
+      : (navState.dest && Number.isFinite(navState.dest.lat) ? { lat: navState.dest.lat, lon: navState.dest.lon, name: navState.dest.name || 'Destination' } : null);
+    if (dropObj) {
+      params.set('dlat', Number(dropObj.lat).toFixed(6));
+      params.set('dlon', Number(dropObj.lon).toFixed(6));
+      params.set('dname', SEC.sanitizeText(dropObj.name, 72));
       if (navState.route && navState.route.etaText) params.set('eta', navState.route.etaText);
     }
     return `${base}?${params.toString()}`;
@@ -862,25 +1317,36 @@
 
   async function publishShareBeacon() {
     if (!shareState.active) return;
-    const lat = Number.isFinite(gpsState.lat) ? gpsState.lat : (mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lat : canvasView.lat);
-    const lon = Number.isFinite(gpsState.lon) ? gpsState.lon : (mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lng : canvasView.lon);
+    const eff = getEffectiveShareCoords();
+    const lat = eff.lat;
+    const lon = eff.lon;
     if (!shareState.id) {
       shareState.id = `${Date.now().toString(16)}${Math.floor(Math.random() * 1e8).toString(16)}`;
     }
+    const dropObj = (shareState.dropoffLoc && Number.isFinite(shareState.dropoffLoc.lat))
+      ? { lat: shareState.dropoffLoc.lat, lon: shareState.dropoffLoc.lon, name: shareState.dropoffLoc.label || 'Drop-Off Location' }
+      : (navState.dest && Number.isFinite(navState.dest.lat) ? { lat: navState.dest.lat, lon: navState.dest.lon, name: navState.dest.name || 'Destination' } : null);
     const payload = {
       id: shareState.id,
       secret: shareState.secret || undefined,
       name: shareState.name || 'Live Location',
       note: shareState.note || '',
+      pinnedLabel: eff.label || '',
       ttlHours: shareState.ttlHours || 4,
       lat: Number(Number(lat).toFixed(6)),
       lon: Number(Number(lon).toFixed(6)),
       acc: gpsState.acc || 0,
       speedKmh: gpsState.speedKmh || 0,
       heading: gpsState.heading,
-      destLat: navState.dest ? navState.dest.lat : null,
-      destLon: navState.dest ? navState.dest.lon : null,
-      destName: navState.dest ? navState.dest.name : '',
+      pickupLat: shareState.pickupLoc ? shareState.pickupLoc.lat : null,
+      pickupLon: shareState.pickupLoc ? shareState.pickupLoc.lon : null,
+      pickupName: shareState.pickupLoc ? shareState.pickupLoc.label : '',
+      dropoffLat: dropObj ? dropObj.lat : null,
+      dropoffLon: dropObj ? dropObj.lon : null,
+      dropoffName: dropObj ? dropObj.name : '',
+      destLat: dropObj ? dropObj.lat : null,
+      destLon: dropObj ? dropObj.lon : null,
+      destName: dropObj ? dropObj.name : '',
       etaText: navState.route ? navState.route.etaText : '',
       updatedAt: new Date().toISOString()
     };
@@ -1853,10 +2319,21 @@
     sharedIncomingState.heading = d.heading != null ? d.heading : sharedIncomingState.heading;
     if (d.name) sharedIncomingState.name = SEC.sanitizeText(d.name, 64);
     if (d.note) sharedIncomingState.note = SEC.sanitizeText(d.note, 140);
-    if (Number.isFinite(Number(d.destLat)) && Number.isFinite(Number(d.destLon))) {
-      sharedIncomingState.destLat = Number(d.destLat);
-      sharedIncomingState.destLon = Number(d.destLon);
-      sharedIncomingState.destName = SEC.sanitizeText(d.destName || 'Destination', 64);
+    if (d.pinnedLabel) sharedIncomingState.pinnedLabel = SEC.sanitizeText(d.pinnedLabel, 96);
+    if (Number.isFinite(Number(d.pickupLat)) && Number.isFinite(Number(d.pickupLon))) {
+      sharedIncomingState.pickupLat = Number(d.pickupLat);
+      sharedIncomingState.pickupLon = Number(d.pickupLon);
+      sharedIncomingState.pickupName = SEC.sanitizeText(d.pickupName || 'Pick-Up Location', 72);
+    }
+    const dl = Number.isFinite(Number(d.dropoffLat)) ? Number(d.dropoffLat) : Number(d.destLat);
+    const dn = Number.isFinite(Number(d.dropoffLon)) ? Number(d.dropoffLon) : Number(d.destLon);
+    if (Number.isFinite(dl) && Number.isFinite(dn)) {
+      sharedIncomingState.dropoffLat = dl;
+      sharedIncomingState.dropoffLon = dn;
+      sharedIncomingState.dropoffName = SEC.sanitizeText(d.dropoffName || d.destName || 'Drop-Off Location', 72);
+      sharedIncomingState.destLat = dl;
+      sharedIncomingState.destLon = dn;
+      sharedIncomingState.destName = sharedIncomingState.dropoffName;
       sharedIncomingState.etaText = SEC.sanitizeText(d.etaText || '', 48);
     }
     sharedIncomingState.updatedAt = d.updatedAt || new Date().toISOString();
@@ -1933,13 +2410,24 @@
       sharedIncomingState.speedKmh = Number.isFinite(Number(sp.get('spd'))) ? Number(sp.get('spd')) : 0;
       sharedIncomingState.heading = sp.get('hdg') !== null && Number.isFinite(Number(sp.get('hdg'))) ? Number(sp.get('hdg')) : null;
       sharedIncomingState.updatedAt = SEC.sanitizeText(sp.get('ts') || new Date().toISOString(), 32);
+      sharedIncomingState.pinnedLabel = SEC.sanitizeText(sp.get('lbl') || '', 96);
       sharedIncomingState.status = liveId ? 'CONNECTING LIVE REAL-TIME GPS STREAM...' : 'SHARED GPS LOCATION LOCKED';
+      const pLat = Number(sp.get('plat'));
+      const pLon = Number(sp.get('plon'));
+      if (sp.get('plat') !== null && sp.get('plon') !== null && Number.isFinite(pLat) && Number.isFinite(pLon)) {
+        sharedIncomingState.pickupLat = Number(pLat.toFixed(6));
+        sharedIncomingState.pickupLon = Number(pLon.toFixed(6));
+        sharedIncomingState.pickupName = SEC.sanitizeText(sp.get('plbl') || 'Pick-Up Location', 72);
+      }
       const dLat = Number(sp.get('dlat'));
       const dLon = Number(sp.get('dlon'));
-      if (Number.isFinite(dLat) && Number.isFinite(dLon)) {
-        sharedIncomingState.destLat = dLat;
-        sharedIncomingState.destLon = dLon;
-        sharedIncomingState.destName = SEC.sanitizeText(sp.get('dname') || 'Destination', 64);
+      if (sp.get('dlat') !== null && sp.get('dlon') !== null && Number.isFinite(dLat) && Number.isFinite(dLon)) {
+        sharedIncomingState.dropoffLat = Number(dLat.toFixed(6));
+        sharedIncomingState.dropoffLon = Number(dLon.toFixed(6));
+        sharedIncomingState.dropoffName = SEC.sanitizeText(sp.get('dname') || 'Drop-Off Location', 72);
+        sharedIncomingState.destLat = sharedIncomingState.dropoffLat;
+        sharedIncomingState.destLon = sharedIncomingState.dropoffLon;
+        sharedIncomingState.destName = sharedIncomingState.dropoffName;
         sharedIncomingState.etaText = SEC.sanitizeText(sp.get('eta') || '', 48);
       }
 
@@ -1991,21 +2479,45 @@
 
     // If viewing an incoming shared location from Family / Friends, show top live tracker banner on BOTH tabs!
     if (sharedIncomingState.active && Number.isFinite(sharedIncomingState.lat)) {
+      const hasSharedPickup = Number.isFinite(sharedIncomingState.pickupLat) && Number.isFinite(sharedIncomingState.pickupLon);
+      const hasSharedDrop = Number.isFinite(sharedIncomingState.dropoffLat) && Number.isFinite(sharedIncomingState.dropoffLon);
       body.appendChild(
         SEC.el('div', { className: 'nav-friend-banner' }, [
           SEC.el('strong', { text: `📡 LIVE SHARED LOCATION // ${sharedIncomingState.name}` }),
           SEC.el('span', { text: `${sharedIncomingState.status}` }),
           SEC.el('span', { text: `GPS: ${Number(sharedIncomingState.lat).toFixed(6)}, ${Number(sharedIncomingState.lon).toFixed(6)} [${approxMgrs(sharedIncomingState.lat, sharedIncomingState.lon)}]${sharedIncomingState.acc ? ` • ±${sharedIncomingState.acc}m` : ''}` }),
+          ...(sharedIncomingState.pinnedLabel ? [SEC.el('span', { text: `📌 PINNED: ${sharedIncomingState.pinnedLabel}` })] : []),
           SEC.el('span', { text: `SPEED: ${sharedIncomingState.speedKmh} km/h • NOTE: ${sharedIncomingState.note}` }),
-          ...(sharedIncomingState.etaText ? [SEC.el('span', { text: `HEADING TO: ${sharedIncomingState.destName} (${sharedIncomingState.etaText})` })] : []),
+          ...(hasSharedPickup ? [SEC.el('span', { text: `🟢 PICK-UP: ${sharedIncomingState.pickupName} (${sharedIncomingState.pickupLat.toFixed(5)}, ${sharedIncomingState.pickupLon.toFixed(5)})` })] : []),
+          ...(hasSharedDrop ? [SEC.el('span', { text: `🔴 DROP-OFF: ${sharedIncomingState.dropoffName} (${sharedIncomingState.dropoffLat.toFixed(5)}, ${sharedIncomingState.dropoffLon.toFixed(5)})${sharedIncomingState.etaText ? ` • ${sharedIncomingState.etaText}` : ''}` })] : []),
           SEC.el('div', { className: 'world-float-win__controls' }, [
             SEC.el('button', {
-              type: 'button', className: 'world-mini-btn world-mini-btn--ok', text: '🎯 TRACK ON MAP',
+              type: 'button', className: 'world-mini-btn world-mini-btn--ok', text: '🎯 TRACK LIVE',
               onClick: () => flyToPoint(sharedIncomingState.lon, sharedIncomingState.lat, 16.4, 34)
             }),
+            ...(hasSharedPickup ? [SEC.el('button', {
+              type: 'button', className: 'world-mini-btn', text: '🟢 PICK-UP',
+              onClick: () => flyToPoint(sharedIncomingState.pickupLon, sharedIncomingState.pickupLat, 16.4, 42)
+            })] : []),
+            ...(hasSharedDrop ? [SEC.el('button', {
+              type: 'button', className: 'world-mini-btn', text: '🔴 DROP-OFF',
+              onClick: () => flyToPoint(sharedIncomingState.dropoffLon, sharedIncomingState.dropoffLat, 16.4, 42)
+            })] : []),
             SEC.el('button', {
-              type: 'button', className: 'world-mini-btn is-active', text: '🧭 NAVIGATE TO THEM',
-              onClick: () => openDirectionsToTarget({ name: sharedIncomingState.name, lon: sharedIncomingState.lon, lat: sharedIncomingState.lat })
+              type: 'button', className: 'world-mini-btn is-active', text: hasSharedPickup && hasSharedDrop ? '🧭 ROUTE PICK-UP→DROP' : '🧭 NAVIGATE TO THEM',
+              onClick: () => {
+                if (hasSharedPickup && hasSharedDrop) {
+                  navState.origin = { name: sharedIncomingState.pickupName, lon: sharedIncomingState.pickupLon, lat: sharedIncomingState.pickupLat };
+                  navState.originText = sharedIncomingState.pickupName;
+                  navState.dest = { name: sharedIncomingState.dropoffName, lon: sharedIncomingState.dropoffLon, lat: sharedIncomingState.dropoffLat };
+                  navState.destText = sharedIncomingState.dropoffName;
+                  navState.tab = 'route';
+                  renderNavDrawerBody();
+                  computeNavRoute(false);
+                } else {
+                  openDirectionsToTarget({ name: sharedIncomingState.name, lon: sharedIncomingState.lon, lat: sharedIncomingState.lat });
+                }
+              }
             })
           ])
         ])
@@ -2036,38 +2548,56 @@
         SEC.el('div', { className: 'world-drawer-section-lbl', text: 'A // ORIGIN (AUTO-DETECTED / OPTIONAL GPS)' }),
         SEC.el('div', { className: 'nav-input-row' }, [
           origIn,
-          SEC.el('button', {
-            type: 'button',
-            className: `world-mini-btn${gpsState.enabled ? ' world-mini-btn--ok is-active' : ''}`,
-            text: gpsState.enabled ? '📡 GPS ON' : '📡 GPS',
-            title: 'Optional: Lock Exact Device GPS Coordinates (Click again to turn GPS off)',
-            onClick: () => {
-              if (gpsState.enabled) {
-                stopDeviceGps();
-              } else {
-                enableDeviceGps((lon, lat) => {
-                  gpsState.source = 'GPS';
-                  navState.originText = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-                  navState.origin = { name: 'My Current GPS Location', lon, lat };
-                  flyToPoint(lon, lat, 15.6, 34);
-                  renderNavDrawerBody();
-                });
+          SEC.el('div', { className: 'nav-input-actions' }, [
+            SEC.el('button', {
+              type: 'button',
+              className: `world-mini-btn${shareState.crosshairMode === 'route-origin' ? ' is-active' : ''}`,
+              text: '⊕',
+              title: 'Aim Crosshair on Map to Pick Origin',
+              onClick: (e) => { e.stopPropagation(); setCrosshairMode(shareState.crosshairMode === 'route-origin' ? '' : 'route-origin'); }
+            }),
+            SEC.el('button', {
+              type: 'button',
+              className: `world-mini-btn${gpsState.enabled ? ' world-mini-btn--ok is-active' : ''}`,
+              text: gpsState.enabled ? '📡 GPS ON' : '📡 GPS',
+              title: 'Optional: Lock Exact Device GPS Coordinates (Click again to turn GPS off)',
+              onClick: () => {
+                if (gpsState.enabled) {
+                  stopDeviceGps();
+                } else {
+                  enableDeviceGps((lon, lat) => {
+                    gpsState.source = 'GPS';
+                    navState.originText = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+                    navState.origin = { name: 'My Current GPS Location', lon, lat };
+                    flyToPoint(lon, lat, 15.6, 34);
+                    renderNavDrawerBody();
+                  });
+                }
               }
-            }
-          })
+            })
+          ])
         ]),
         SEC.el('div', { className: 'world-drawer-section-lbl', text: 'B // DESTINATION PLACE OR LANDMARK' }),
         SEC.el('div', { className: 'nav-input-row' }, [
           destIn,
-          SEC.el('button', {
-            type: 'button', className: 'world-mini-btn', text: '⇅', title: 'Swap Origin & Destination',
-            onClick: () => {
-              const tmp = navState.originText;
-              navState.originText = navState.destText;
-              navState.destText = tmp;
-              renderNavDrawerBody();
-            }
-          })
+          SEC.el('div', { className: 'nav-input-actions' }, [
+            SEC.el('button', {
+              type: 'button',
+              className: `world-mini-btn${shareState.crosshairMode === 'route-dest' ? ' is-active' : ''}`,
+              text: '⊕',
+              title: 'Aim Crosshair on Map to Pick Destination',
+              onClick: (e) => { e.stopPropagation(); setCrosshairMode(shareState.crosshairMode === 'route-dest' ? '' : 'route-dest'); }
+            }),
+            SEC.el('button', {
+              type: 'button', className: 'world-mini-btn', text: '⇅', title: 'Swap Origin & Destination',
+              onClick: () => {
+                const tmp = navState.originText;
+                navState.originText = navState.destText;
+                navState.destText = tmp;
+                renderNavDrawerBody();
+              }
+            })
+          ])
         ]),
         SEC.el('div', { className: 'nav-mode-row' }, [
           ['driving', '🚗 DRIVE'],
@@ -2211,6 +2741,14 @@
                   text: '🔊 SPEAK',
                   title: 'Read current street maneuver aloud via Voice Navigator',
                   onClick: () => speakNavPrompt(`${curStep.text}. Distance ${formatDistMetric(curStep.distanceM)}.`, true)
+                }),
+                SEC.el('a', {
+                  href: buildFreeGoogleMapsDirUrl(navState.origin, navState.dest, navState.mode),
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'world-mini-btn',
+                  title: 'Open this exact route in Google Maps (100% Free Universal URL — No API Key Required)',
+                  text: '↗ G-MAPS'
                 })
               ])
             ])
@@ -2226,6 +2764,146 @@
             }, [
               SEC.el('span', { text: `${st.arrow} ${idx + 1}. ${st.text}` }),
               SEC.el('span', { text: formatDistMetric(st.distanceM) })
+            ])
+          );
+        });
+      }
+      return;
+    }
+
+    // TAB 2: FREE ZERO-KEY AGENTIC AI MAP ASSISTANT (search_places, search_along_route, compute_routes, lookup_weather, nearest_rail + Free Google Maps Handoff!)
+    if (navState.tab === 'agent') {
+      body.appendChild(
+        SEC.el('div', { className: 'nav-agent-banner' }, [
+          SEC.el('strong', { text: '🤖 FREE AGENTIC AI MAP TOOLS (ZERO API KEY • ZERO SUBSCRIPTION)' }),
+          SEC.el('span', { text: 'Ask naturally to search places, inspect live weather, find stops along your route, calculate road/rail commutes, or hand off to Google Maps for free.' })
+        ])
+      );
+
+      const agentInput = SEC.el('input', {
+        type: 'text',
+        id: 'nav-agent-query-input',
+        className: 'osint-input',
+        placeholder: 'Ask AI: "hospitals near Makati", "weather in Baguio", "route Manila to Tagaytay"...',
+        value: agentNavState.query,
+        autocomplete: 'off'
+      });
+      agentInput.addEventListener('input', () => { agentNavState.query = agentInput.value; });
+
+      body.appendChild(
+        SEC.el('form', {
+          className: 'osint-form',
+          onSubmit: (e) => { e.preventDefault(); runFreeGeoAgent(agentInput.value); }
+        }, [
+          SEC.el('div', { className: 'nav-input-row' }, [
+            agentInput,
+            SEC.el('button', {
+              type: 'submit',
+              className: 'world-mini-btn world-mini-btn--ok',
+              text: agentNavState.running ? '⏳…' : '⚡ ASK AI',
+              disabled: agentNavState.running
+            })
+          ])
+        ])
+      );
+
+      body.appendChild(
+        SEC.el('div', { className: 'nav-agent-chips' }, [
+          ['🌤️ WEATHER HERE', 'weather here'],
+          ['⛽ FUEL NEARBY', 'gas station near me'],
+          ['🏥 HOSPITALS', 'hospital near me'],
+          ['☕ FOOD / CAFES', 'cafe restaurant near me'],
+          ['🛣️ ALONG ROUTE', 'gas station along my route'],
+          ['🚇 NEAREST RAIL', 'nearest train station']
+        ].map(([lbl, promptStr]) =>
+          SEC.el('button', {
+            type: 'button',
+            className: 'world-mini-btn',
+            text: lbl,
+            onClick: () => runFreeGeoAgent(promptStr)
+          })
+        ))
+      );
+
+      if (agentNavState.toolName || agentNavState.summary || agentNavState.error) {
+        body.appendChild(
+          SEC.el('div', { className: 'nav-share-box' }, [
+            ...(agentNavState.toolName ? [SEC.el('strong', { text: `⚡ TOOL: ${agentNavState.toolName}` })] : []),
+            ...(agentNavState.summary ? [SEC.el('span', { text: agentNavState.summary })] : []),
+            ...(agentNavState.error ? [SEC.el('span', { text: agentNavState.error })] : []),
+            ...(agentNavState.gmapsUrl ? [
+              SEC.el('div', { className: 'world-float-win__controls' }, [
+                SEC.el('a', {
+                  href: agentNavState.gmapsUrl,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'world-mini-btn world-mini-btn--ok',
+                  text: '↗ OPEN IN GOOGLE MAPS (FREE)'
+                }),
+                ...(navState.route ? [SEC.el('button', {
+                  type: 'button',
+                  className: 'world-mini-btn is-active',
+                  text: '🧭 OPEN TURN-BY-TURN',
+                  onClick: () => { navState.tab = 'route'; renderNavDrawerBody(); }
+                })] : [])
+              ])
+            ] : [])
+          ])
+        );
+      }
+
+      if (agentNavState.weather) {
+        const w = agentNavState.weather;
+        body.appendChild(
+          SEC.el('div', { className: 'nav-rail-advisor' }, [
+            SEC.el('strong', { text: `🌤️ LIVE WEATHER // ${w.place}` }),
+            SEC.el('span', { text: `NOW: ${w.tempC}°C (Feels ${w.feelsC}°C) • ${w.condition} • Humidity ${w.humidity}% • Wind ${w.windKmh} km/h • Rain ${w.precipMm} mm` }),
+            ...(w.days || []).map((d) =>
+              SEC.el('span', { text: `${d.date}: ${d.cond} • ${d.minC}°C – ${d.maxC}°C • Rain ${d.rainPct ?? 0}%` })
+            )
+          ])
+        );
+      }
+
+      if (agentNavState.places.length) {
+        body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: `LIVE VERIFIED PLACES (${agentNavState.places.length})` }));
+        agentNavState.places.forEach((pl) => {
+          body.appendChild(
+            SEC.el('div', { className: 'nav-agent-place-card' }, [
+              SEC.el('strong', { text: pl.name }),
+              SEC.el('span', { text: pl.subtitle }),
+              SEC.el('div', { className: 'world-float-win__controls' }, [
+                SEC.el('button', {
+                  type: 'button', className: 'world-mini-btn', text: '🎯 FLY',
+                  onClick: () => flyToPoint(pl.lon, pl.lat, 16.0, 46)
+                }),
+                SEC.el('button', {
+                  type: 'button', className: 'world-mini-btn world-mini-btn--ok', text: '🧭 NAV',
+                  onClick: () => openDirectionsToTarget({ name: pl.name, lon: pl.lon, lat: pl.lat })
+                }),
+                SEC.el('button', {
+                  type: 'button', className: 'world-mini-btn', text: '🟢 PICK-UP',
+                  onClick: () => {
+                    shareState.pickupLoc = { lat: pl.lat, lon: pl.lon, label: pl.name };
+                    navState.tab = 'share';
+                    renderNavDrawerBody();
+                    drawSynchronizedOverlayFrame(performance.now());
+                  }
+                }),
+                SEC.el('button', {
+                  type: 'button', className: 'world-mini-btn', text: '🔴 DROP',
+                  onClick: () => {
+                    shareState.dropoffLoc = { lat: pl.lat, lon: pl.lon, label: pl.name };
+                    navState.tab = 'share';
+                    renderNavDrawerBody();
+                    drawSynchronizedOverlayFrame(performance.now());
+                  }
+                }),
+                SEC.el('a', {
+                  href: pl.gmapsUrl, target: '_blank', rel: 'noopener noreferrer',
+                  className: 'world-mini-btn', text: '↗ G-MAPS'
+                })
+              ])
             ])
           );
         });
@@ -2332,7 +3010,7 @@
       return;
     }
 
-    // TAB 2: REAL-TIME FAMILY & FRIENDS LOCATION SHARING SYSTEM
+    // TAB 2: REAL-TIME FAMILY & FRIENDS LOCATION SHARING SYSTEM (PIN/UNPIN CURRENT + PICK-UP + DROP-OFF + CROSSHAIR!)
     const nameIn = SEC.el('input', {
       type: 'text', className: 'osint-input', placeholder: 'Your Name / Callsign (e.g., Cabin Castle)',
       value: shareState.name
@@ -2342,7 +3020,7 @@
       if (shareState.active) shareState.shareUrl = buildShareLocationUrl();
     });
     const noteIn = SEC.el('input', {
-      type: 'text', className: 'osint-input', placeholder: 'Status Message for Family / Friends (e.g., On my way home)',
+      type: 'text', className: 'osint-input', placeholder: 'Status Message for Family / Friends (e.g., Waiting at Pick-Up)',
       value: shareState.note
     });
     noteIn.addEventListener('input', () => {
@@ -2363,7 +3041,146 @@
       return o;
     }));
 
-    body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: 'REAL-TIME GPS LOCATION SHARING (FAMILY & FRIENDS)' }));
+    const hasPinnedCurrent = Boolean(shareState.pinnedLoc && Number.isFinite(shareState.pinnedLoc.lat));
+    const hasPickup = Boolean(shareState.pickupLoc && Number.isFinite(shareState.pickupLoc.lat));
+    const hasDropoff = Boolean(shareState.dropoffLoc && Number.isFinite(shareState.dropoffLoc.lat));
+
+    body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: '1 // PIN LOCATIONS WITH CROSSHAIR BEFORE SHARING' }));
+
+    // A. PIN / UNPIN CURRENT LOCATION CARD
+    body.appendChild(
+      SEC.el('div', { className: `nav-pin-card${hasPinnedCurrent ? ' is-pinned' : ''}` }, [
+        SEC.el('div', { className: 'nav-pin-card__head' }, [
+          SEC.el('strong', { text: hasPinnedCurrent ? '📌 CURRENT LOCATION: PINNED' : (gpsState.enabled ? '📡 CURRENT LOCATION: LIVE GPS' : '📌 CURRENT LOCATION: UNPINNED') }),
+          ...(hasPinnedCurrent ? [SEC.el('button', {
+            type: 'button', className: 'world-mini-btn', text: '🎯 VIEW',
+            onClick: () => flyToPoint(shareState.pinnedLoc.lon, shareState.pinnedLoc.lat, 16.2, 42)
+          })] : [])
+        ]),
+        SEC.el('span', {
+          className: 'nav-pin-card__coord',
+          text: hasPinnedCurrent
+            ? `${shareState.pinnedLoc.label} • ${shareState.pinnedLoc.lat.toFixed(6)}, ${shareState.pinnedLoc.lon.toFixed(6)}`
+            : (Number.isFinite(gpsState.lat)
+              ? `${gpsState.address || 'Auto GPS Lock'} • ${gpsState.lat.toFixed(6)}, ${gpsState.lon.toFixed(6)}`
+              : 'Aim crosshair on map, click PIN, or enable live GPS.')
+        }),
+        SEC.el('div', { className: 'world-float-win__controls' }, [
+          SEC.el('button', {
+            type: 'button',
+            className: `world-mini-btn${shareState.crosshairMode === 'current' ? ' is-active' : ''}`,
+            text: shareState.crosshairMode === 'current' ? '⊕ AIMING…' : '⊕ CROSSHAIR PIN',
+            title: 'Show center map crosshair to aim & pin your exact current location',
+            onClick: (e) => { e.stopPropagation(); setCrosshairMode(shareState.crosshairMode === 'current' ? '' : 'current'); }
+          }),
+          SEC.el('button', {
+            type: 'button',
+            className: `world-mini-btn ${hasPinnedCurrent ? 'world-mini-btn--danger' : 'world-mini-btn--ok'}`,
+            text: hasPinnedCurrent ? '✖ UNPIN' : '📌 PIN CENTER',
+            onClick: () => {
+              if (hasPinnedCurrent) unpinShareLocation('current');
+              else { shareState.crosshairMode = 'current'; commitCrosshairPin(); }
+            }
+          }),
+          SEC.el('button', {
+            type: 'button',
+            className: `world-mini-btn ${gpsState.enabled ? 'world-mini-btn--ok is-active' : ''}`,
+            text: gpsState.enabled ? '📡 GPS ON' : '📡 GPS',
+            onClick: () => {
+              if (gpsState.enabled) stopDeviceGps();
+              else enableDeviceGps((lon, lat) => { gpsState.source = 'GPS'; flyToPoint(lon, lat, 16.2, 34); });
+            }
+          })
+        ])
+      ])
+    );
+
+    // B. PICK-UP LOCATION PIN / UNPIN CARD
+    body.appendChild(
+      SEC.el('div', { className: `nav-pin-card nav-pin-card--pickup${hasPickup ? ' is-pinned' : ''}` }, [
+        SEC.el('div', { className: 'nav-pin-card__head' }, [
+          SEC.el('strong', { text: hasPickup ? '🟢 PICK-UP LOCATION: PINNED' : '🟢 PICK-UP LOCATION (OPTIONAL)' }),
+          ...(hasPickup ? [SEC.el('button', {
+            type: 'button', className: 'world-mini-btn', text: '🎯 VIEW',
+            onClick: () => flyToPoint(shareState.pickupLoc.lon, shareState.pickupLoc.lat, 16.2, 42)
+          })] : [])
+        ]),
+        SEC.el('span', {
+          className: 'nav-pin-card__coord',
+          text: hasPickup
+            ? `${shareState.pickupLoc.label} • ${shareState.pickupLoc.lat.toFixed(6)}, ${shareState.pickupLoc.lon.toFixed(6)}`
+            : 'Use crosshair or tap map to set exact Pick-Up spot before sharing.'
+        }),
+        SEC.el('div', { className: 'world-float-win__controls' }, [
+          SEC.el('button', {
+            type: 'button',
+            className: `world-mini-btn world-mini-btn--ok${shareState.crosshairMode === 'pickup' ? ' is-active' : ''}`,
+            text: shareState.crosshairMode === 'pickup' ? '⊕ AIMING PICK-UP…' : '⊕ PIN PICK-UP',
+            onClick: (e) => { e.stopPropagation(); setCrosshairMode(shareState.crosshairMode === 'pickup' ? '' : 'pickup'); }
+          }),
+          SEC.el('button', {
+            type: 'button', className: 'world-mini-btn', text: '◎ USE CURRENT',
+            onClick: () => {
+              const eff = getEffectiveShareCoords();
+              shareState.pickupLoc = { lat: eff.lat, lon: eff.lon, label: eff.label || `${eff.lat.toFixed(6)}, ${eff.lon.toFixed(6)}` };
+              if (shareState.active) publishShareBeacon();
+              else renderNavDrawerBody();
+              drawSynchronizedOverlayFrame(performance.now());
+              if (global.FS_HUD) global.FS_HUD.showToast('🟢 Pick-Up set to your Current Location!');
+            }
+          }),
+          ...(hasPickup ? [SEC.el('button', {
+            type: 'button', className: 'world-mini-btn world-mini-btn--danger', text: '✖ UNPIN',
+            onClick: () => unpinShareLocation('pickup')
+          })] : [])
+        ])
+      ])
+    );
+
+    // C. DROP-OFF LOCATION PIN / UNPIN CARD
+    body.appendChild(
+      SEC.el('div', { className: `nav-pin-card nav-pin-card--dropoff${hasDropoff ? ' is-pinned' : ''}` }, [
+        SEC.el('div', { className: 'nav-pin-card__head' }, [
+          SEC.el('strong', { text: hasDropoff ? '🔴 DROP-OFF LOCATION: PINNED' : '🔴 DROP-OFF LOCATION (OPTIONAL)' }),
+          ...(hasDropoff ? [SEC.el('button', {
+            type: 'button', className: 'world-mini-btn', text: '🎯 VIEW',
+            onClick: () => flyToPoint(shareState.dropoffLoc.lon, shareState.dropoffLoc.lat, 16.2, 42)
+          })] : [])
+        ]),
+        SEC.el('span', {
+          className: 'nav-pin-card__coord',
+          text: hasDropoff
+            ? `${shareState.dropoffLoc.label} • ${shareState.dropoffLoc.lat.toFixed(6)}, ${shareState.dropoffLoc.lon.toFixed(6)}`
+            : 'Use crosshair or tap map to drop exact Drop-Off destination pin.'
+        }),
+        SEC.el('div', { className: 'world-float-win__controls' }, [
+          SEC.el('button', {
+            type: 'button',
+            className: `world-mini-btn${shareState.crosshairMode === 'dropoff' ? ' is-active' : ''}`,
+            text: shareState.crosshairMode === 'dropoff' ? '⊕ AIMING DROP-OFF…' : '⊕ PIN DROP-OFF',
+            onClick: (e) => { e.stopPropagation(); setCrosshairMode(shareState.crosshairMode === 'dropoff' ? '' : 'dropoff'); }
+          }),
+          ...(hasPickup && hasDropoff ? [SEC.el('button', {
+            type: 'button', className: 'world-mini-btn world-mini-btn--ok', text: '🧭 ROUTE A→B',
+            onClick: () => {
+              navState.origin = { name: shareState.pickupLoc.label, lon: shareState.pickupLoc.lon, lat: shareState.pickupLoc.lat };
+              navState.originText = shareState.pickupLoc.label;
+              navState.dest = { name: shareState.dropoffLoc.label, lon: shareState.dropoffLoc.lon, lat: shareState.dropoffLoc.lat };
+              navState.destText = shareState.dropoffLoc.label;
+              navState.tab = 'route';
+              renderNavDrawerBody();
+              computeNavRoute(false);
+            }
+          })] : []),
+          ...(hasDropoff ? [SEC.el('button', {
+            type: 'button', className: 'world-mini-btn world-mini-btn--danger', text: '✖ UNPIN',
+            onClick: () => unpinShareLocation('dropoff')
+          })] : [])
+        ])
+      ])
+    );
+
+    body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: '2 // REAL-TIME LIVE LOCATION LINK (FAMILY & FRIENDS)' }));
     body.appendChild(nameIn);
     body.appendChild(noteIn);
     body.appendChild(ttlSel);
@@ -2372,18 +3189,8 @@
       SEC.el('div', { className: 'world-float-win__controls' }, [
         SEC.el('button', {
           type: 'button',
-          className: `world-mini-btn ${gpsState.enabled ? 'world-mini-btn--ok is-active' : ''}`,
-          text: gpsState.enabled ? '📡 GPS ON' : '📡 GPS',
-          title: 'Optional: Lock Exact Device GPS',
-          onClick: () => {
-            if (gpsState.enabled) stopDeviceGps();
-            else enableDeviceGps((lon, lat) => { gpsState.source = 'GPS'; flyToPoint(lon, lat, 16.2, 34); });
-          }
-        }),
-        SEC.el('button', {
-          type: 'button',
           className: `world-mini-btn ${shareState.active ? 'world-mini-btn--danger' : 'world-mini-btn--ok'}`,
-          text: shareState.active ? '■ STOP' : '📡 SHARE LINK',
+          text: shareState.active ? '■ STOP LIVE SHARE' : '📡 GENERATE LIVE SHARE LINK',
           onClick: () => {
             if (shareState.active) stopLiveLocationSharing();
             else startLiveLocationSharing();
@@ -2392,51 +3199,24 @@
         SEC.el('button', {
           type: 'button',
           className: `world-mini-btn${navState.autoFollowGps ? ' is-active' : ''}`,
-          text: navState.autoFollowGps ? '🎯 FOLLOW' : '○ FOLLOW',
+          text: navState.autoFollowGps ? '🎯 FOLLOW ON' : '○ FOLLOW',
           onClick: () => {
             navState.autoFollowGps = !navState.autoFollowGps;
             renderNavDrawerBody();
           }
         }),
-        SEC.el('button', {
-          type: 'button',
-          className: 'world-mini-btn',
-          text: '📍 PIN',
-          title: 'Pin current map center coordinates (optional if no device GPS)',
-          onClick: () => {
-            const cLat = mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lat : canvasView.lat;
-            const cLon = mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lng : canvasView.lon;
-            gpsState.lat = Number(Number(cLat).toFixed(6));
-            gpsState.lon = Number(Number(cLon).toFixed(6));
-            gpsState.acc = 15;
-            gpsState.source = 'PIN';
-            gpsState.updatedAt = new Date().toISOString();
-            gpsState.error = '';
-            if (shareState.active) publishShareBeacon();
-            else renderNavDrawerBody();
-            drawSynchronizedOverlayFrame(performance.now());
-            if (global.FS_HUD) global.FS_HUD.showToast(`Pinned map coordinates: ${gpsState.lat}, ${gpsState.lon}`);
-          }
-        })
-      ])
-    );
-
-    body.appendChild(
-      SEC.el('div', { className: 'nav-share-box' }, [
-        SEC.el('strong', { text: gpsState.enabled ? '● LIVE DEVICE GPS TELEMETRY' : '○ DEVICE GPS STANDBY' }),
-        SEC.el('span', { text: Number.isFinite(gpsState.lat) ? `EXACT GPS : ${formatCoordPrecise(gpsState.lat, gpsState.lon)} [${approxMgrs(gpsState.lat, gpsState.lon)}]` : 'Click "ENABLE DEVICE GPS" to lock your real device coordinates (or share current map view).' }),
-        ...(Number.isFinite(gpsState.lat) ? [
-          SEC.el('span', { text: `ACCURACY  : ±${gpsState.acc || 0} m • SPEED: ${gpsState.speedKmh} km/h${gpsState.heading !== null ? ` • HDG: ${gpsState.heading}°` : ''}` }),
-          ...(gpsState.address ? [SEC.el('span', { text: `ADDRESS   : ${gpsState.address}` })] : [])
-        ] : [])
+        ...(hasPinnedCurrent || hasPickup || hasDropoff ? [SEC.el('button', {
+          type: 'button', className: 'world-mini-btn', text: '✖ UNPIN ALL',
+          onClick: () => unpinShareLocation('all')
+        })] : [])
       ])
     );
 
     if (shareState.active && shareState.shareUrl) {
       body.appendChild(
         SEC.el('div', { className: 'nav-share-box' }, [
-          SEC.el('strong', { text: shareState.serverLive ? '● REAL-TIME CONTINUOUS LIVE BEACON LINK ACTIVE' : '● DIRECT PARAMETER LIVE SHARE LINK READY' }),
-          SEC.el('span', { text: 'Send this link to your family, loved ones, or friends — when they open it in any browser, it automatically zooms straight to your real-time location with a 1-click Navigate button!' }),
+          SEC.el('strong', { text: shareState.serverLive ? '● REAL-TIME LIVE SHARE LINK ACTIVE (INCLUDES ALL PINS!)' : '● DIRECT LIVE SHARE LINK READY (INCLUDES ALL PINS!)' }),
+          SEC.el('span', { text: 'Anyone clicking this link sees your Live Location, Pick-Up & Drop-Off pins in any browser — ZERO login required!' }),
           SEC.el('div', { className: 'nav-share-url', text: shareState.shareUrl }),
           SEC.el('div', { className: 'world-float-win__controls' }, [
             SEC.el('button', {
@@ -2453,7 +3233,7 @@
               onClick: () => {
                 if (navigator.share) {
                   navigator.share({
-                    title: `${shareState.name} — Real-Time Location`,
+                    title: `${shareState.name} — Live Shared Location`,
                     text: `${shareState.note || 'Track my real-time location live:'}`,
                     url: shareState.shareUrl
                   }).catch(() => {});
@@ -2464,7 +3244,7 @@
               }
             }),
             SEC.el('button', {
-              type: 'button', className: 'world-mini-btn', text: '↻ REFRESH GPS',
+              type: 'button', className: 'world-mini-btn', text: '↻ SYNC LIVE',
               onClick: () => publishShareBeacon()
             }),
             SEC.el('a', {
@@ -3266,7 +4046,19 @@
     };
   }
 
-  /* Smart WebGL Night-Vision (NVG) — Tints Satellite/Terrain Green WHILE EXCLUDING PUBLIC ROADS! */
+  /* Smart WebGL Night-Vision (NVG) — Tints Satellite/Terrain/3D Buildings Green WHILE EXCLUDING PUBLIC ROADS & Fully Restoring STD! */
+  function setCachedNvgPaint(layerId, prop, nvgValue, isNvg) {
+    const cacheKey = `${activeMapMode}::${layerId}::${prop}`;
+    if (isNvg) {
+      if (!nvgSavedPaintCache.has(cacheKey)) {
+        nvgSavedPaintCache.set(cacheKey, mapInstance.getPaintProperty(layerId, prop));
+      }
+      mapInstance.setPaintProperty(layerId, prop, nvgValue);
+    } else if (nvgSavedPaintCache.has(cacheKey)) {
+      mapInstance.setPaintProperty(layerId, prop, nvgSavedPaintCache.get(cacheKey));
+    }
+  }
+
   function applyWebglOptics() {
     const stage = document.getElementById('world-stage');
     if (stage) {
@@ -3281,8 +4073,9 @@
 
     style.layers.forEach((layer) => {
       const id = String(layer.id || '').toLowerCase();
-      // ALWAYS EXCLUDE PUBLIC ROADS, HIGHWAYS, STREETS, BRIDGES, RAIL & ROAD LABELS FROM NVG GREEN TINT!
-      const isPublicRoadOrLabel = /road|highway|motorway|trunk|primary|secondary|tertiary|street|bridge|tunnel|transport|label|place|name|shield|ferry|rail|city|town|capital|state|country|region/.test(id);
+      // ALWAYS EXCLUDE PUBLIC ROADS, HIGHWAYS, STREETS, BRIDGES, RAIL & ROAD LABELS FROM NVG GREEN TINT
+      // (while still allowing base OpenStreetMap raster 'osm-streets' to receive NVG phosphor optics!)
+      const isPublicRoadOrLabel = id !== 'osm-streets' && /road|highway|motorway|trunk|primary|secondary|tertiary|street|bridge|tunnel|transport|label|place|name|shield|ferry|rail|city|town|capital|state|country|region/.test(id);
 
       try {
         // Ensure ALL Cities, Streets, Capitals, Regions & States labels stay CRISP & VISIBLE across EVERY map mode!
@@ -3305,20 +4098,20 @@
             mapInstance.setPaintProperty(layer.id, 'raster-brightness-min', isNvg ? 0.14 : 0);
             mapInstance.setPaintProperty(layer.id, 'raster-opacity', 1.0);
           } else {
-            // Base Satellite / Terrain gets authentic phosphor NVG Night-Vision green look
+            // Base Satellite / OSM / Terrain gets authentic phosphor NVG Night-Vision green look
             mapInstance.setPaintProperty(layer.id, 'raster-hue-rotate', isNvg ? 92 : 0);
             mapInstance.setPaintProperty(layer.id, 'raster-saturation', isNvg ? 0.75 : 0);
             mapInstance.setPaintProperty(layer.id, 'raster-contrast', isNvg ? 0.28 : 0);
             mapInstance.setPaintProperty(layer.id, 'raster-brightness-max', isNvg ? 0.72 : 1.0);
           }
         } else if (layer.type === 'background') {
-          if (isNvg) mapInstance.setPaintProperty(layer.id, 'background-color', '#03150a');
+          setCachedNvgPaint(layer.id, 'background-color', '#03150a', isNvg);
         } else if (layer.type === 'fill' && !isPublicRoadOrLabel) {
-          if (isNvg) {
-            if (/water/.test(id)) mapInstance.setPaintProperty(layer.id, 'fill-color', '#021c0c');
-            else if (/park|wood|forest|grass|land/.test(id)) mapInstance.setPaintProperty(layer.id, 'fill-color', '#083318');
-            else if (/building/.test(id)) mapInstance.setPaintProperty(layer.id, 'fill-color', '#0c4521');
-          }
+          if (/water/.test(id)) setCachedNvgPaint(layer.id, 'fill-color', '#021c0c', isNvg);
+          else if (/park|wood|forest|grass|land/.test(id)) setCachedNvgPaint(layer.id, 'fill-color', '#083318', isNvg);
+          else if (/building/.test(id)) setCachedNvgPaint(layer.id, 'fill-color', '#0c4521', isNvg);
+        } else if (layer.type === 'fill-extrusion' && !isPublicRoadOrLabel) {
+          setCachedNvgPaint(layer.id, 'fill-extrusion-color', '#116432', isNvg);
         }
       } catch (_e) { /* skip non-paintable layer properties */ }
     });
@@ -3511,8 +4304,13 @@
   const FS_GLOBAL_ROAD_LAYER_IDS = [
     'fs-world-trunk-roads-line',
     'fs-global-road-minor',
+    'fs-global-road-tertiary',
     'fs-global-road-secondary',
+    'fs-global-road-primary-casing',
     'fs-global-road-primary',
+    'fs-global-road-trunk-casing',
+    'fs-global-road-trunk',
+    'fs-global-road-motorway-casing',
     'fs-global-road-motorway',
     'fs-global-transit-bus-ferry',
     'fs-global-road-names'
@@ -3523,6 +4321,10 @@
     'fs-global-rail-casing',
     'fs-global-rail-line',
     'fs-global-rail-ties',
+    'fs-ph-rail-casing',
+    'fs-ph-rail-solid',
+    'fs-ph-rail-dashed',
+    'fs-ph-rail-stations',
     'fs-global-rail-names'
   ];
   const FS_GLOBAL_TERMINAL_PORT_LAYER_IDS = [
@@ -3680,72 +4482,156 @@
         }
       }
 
-      // A. Worldwide Minor & City Public Streets (z12-z19)
+      // A. Worldwide Minor & Local City Public Streets (z12.5-z19)
       if (!mapInstance.getLayer('fs-global-road-minor')) {
         mapInstance.addLayer({
           id: 'fs-global-road-minor',
           type: 'line',
           source: vecSourceId,
           'source-layer': 'transportation',
-          minzoom: 12,
+          minzoom: 12.5,
           filter: ['in', ['get', 'class'], ['literal', ['minor', 'service']]],
           layout: { 'line-cap': 'round', 'line-join': 'round', visibility: roadVis },
           paint: {
-            'line-color': isLightBasemap ? 'rgba(30, 82, 128, 0.45)' : 'rgba(148, 224, 255, 0.42)',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 15, 1.5, 18, 2.8]
+            'line-color': isLightBasemap ? 'rgba(71, 85, 105, 0.42)' : 'rgba(148, 210, 255, 0.36)',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 12.5, 0.6, 15, 1.4, 18, 2.6]
           }
         });
       }
 
-      // B. Worldwide Secondary & Tertiary Public Arterial Roads (z9-z19)
+      // B1. Worldwide Municipal & Collector Public Roads (Tertiary — Soft Violet, z10-z19)
+      if (!mapInstance.getLayer('fs-global-road-tertiary')) {
+        mapInstance.addLayer({
+          id: 'fs-global-road-tertiary',
+          type: 'line',
+          source: vecSourceId,
+          'source-layer': 'transportation',
+          minzoom: 10,
+          filter: ['==', ['get', 'class'], 'tertiary'],
+          layout: { 'line-cap': 'round', 'line-join': 'round', visibility: roadVis },
+          paint: {
+            'line-color': isLightBasemap ? 'rgba(124, 58, 237, 0.72)' : 'rgba(167, 139, 250, 0.78)',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.9, 13, 1.9, 16, 3.1]
+          }
+        });
+      }
+
+      // B2. Worldwide & Philippines PROVINCIAL PUBLIC ROADS (Secondary — Vibrant Emerald Green, z7.5-z19)
       if (!mapInstance.getLayer('fs-global-road-secondary')) {
         mapInstance.addLayer({
           id: 'fs-global-road-secondary',
           type: 'line',
           source: vecSourceId,
           'source-layer': 'transportation',
-          minzoom: 8.5,
-          filter: ['in', ['get', 'class'], ['literal', ['secondary', 'tertiary']]],
+          minzoom: 7.5,
+          filter: ['==', ['get', 'class'], 'secondary'],
           layout: { 'line-cap': 'round', 'line-join': 'round', visibility: roadVis },
           paint: {
-            'line-color': isLightBasemap ? 'rgba(14, 116, 144, 0.62)' : 'rgba(92, 226, 255, 0.62)',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 8.5, 0.75, 12, 1.7, 16, 3.6]
+            'line-color': isLightBasemap ? '#059669' : '#34d399',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 7.5, 0.9, 11, 2.0, 15, 3.8],
+            'line-opacity': isLightBasemap ? 0.84 : 0.88
           }
         });
       }
 
-      // C. Worldwide Trunk & Primary National Highways (z5.5-z19)
+      // C1. Worldwide & Philippines MAJOR PRIMARY HIGHWAYS (Primary — Electric Cyan, z6-z19)
+      if (!mapInstance.getLayer('fs-global-road-primary-casing')) {
+        mapInstance.addLayer({
+          id: 'fs-global-road-primary-casing',
+          type: 'line',
+          source: vecSourceId,
+          'source-layer': 'transportation',
+          minzoom: 6,
+          filter: ['==', ['get', 'class'], 'primary'],
+          layout: { 'line-cap': 'round', 'line-join': 'round', visibility: roadVis },
+          paint: {
+            'line-color': isLightBasemap ? 'rgba(255, 255, 255, 0.85)' : 'rgba(2, 16, 28, 0.88)',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.8, 10, 3.6, 15, 6.0],
+            'line-opacity': 0.85
+          }
+        });
+      }
       if (!mapInstance.getLayer('fs-global-road-primary')) {
         mapInstance.addLayer({
           id: 'fs-global-road-primary',
           type: 'line',
           source: vecSourceId,
           'source-layer': 'transportation',
-          minzoom: 5.5,
-          filter: ['in', ['get', 'class'], ['literal', ['primary', 'trunk']]],
+          minzoom: 6,
+          filter: ['==', ['get', 'class'], 'primary'],
           layout: { 'line-cap': 'round', 'line-join': 'round', visibility: roadVis },
           paint: {
             'line-color': isLightBasemap ? '#0284c7' : '#38ecff',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 5.5, 0.85, 10, 2.0, 15, 4.2],
-            'line-opacity': isLightBasemap ? 0.72 : 0.82
+            'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.0, 10, 2.3, 15, 4.3],
+            'line-opacity': 0.92
           }
         });
       }
 
-      // D. Worldwide Motorways & Expressways (z4-z19)
+      // C2. Worldwide & Philippines NATIONAL HIGH-EXPRESS / TRUNK HIGHWAYS (Maharlika AH26, MacArthur, EDSA, C5 — Bright Amber Gold, z4.5-z19)
+      if (!mapInstance.getLayer('fs-global-road-trunk-casing')) {
+        mapInstance.addLayer({
+          id: 'fs-global-road-trunk-casing',
+          type: 'line',
+          source: vecSourceId,
+          'source-layer': 'transportation',
+          minzoom: 4.5,
+          filter: ['==', ['get', 'class'], 'trunk'],
+          layout: { 'line-cap': 'round', 'line-join': 'round', visibility: roadVis },
+          paint: {
+            'line-color': '#1c1100',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 2.2, 8, 3.8, 13, 6.2, 17, 8.2],
+            'line-opacity': 0.9
+          }
+        });
+      }
+      if (!mapInstance.getLayer('fs-global-road-trunk')) {
+        mapInstance.addLayer({
+          id: 'fs-global-road-trunk',
+          type: 'line',
+          source: vecSourceId,
+          'source-layer': 'transportation',
+          minzoom: 4.5,
+          filter: ['==', ['get', 'class'], 'trunk'],
+          layout: { 'line-cap': 'round', 'line-join': 'round', visibility: roadVis },
+          paint: {
+            'line-color': isLightBasemap ? '#d97706' : '#fbbf24',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 4.5, 1.3, 8, 2.4, 13, 4.3, 17, 6.0],
+            'line-opacity': 0.96
+          }
+        });
+      }
+
+      // D. Worldwide & Philippines TOLL EXPRESSWAYS / MOTORWAYS (TPLEX, SCTEX, NLEX, Skyway, SLEX, CALAX, CAVITEX, STAR, CCLEX — Electric Orange-Red, z3.5-z19)
+      if (!mapInstance.getLayer('fs-global-road-motorway-casing')) {
+        mapInstance.addLayer({
+          id: 'fs-global-road-motorway-casing',
+          type: 'line',
+          source: vecSourceId,
+          'source-layer': 'transportation',
+          minzoom: 3.5,
+          filter: ['==', ['get', 'class'], 'motorway'],
+          layout: { 'line-cap': 'round', 'line-join': 'round', visibility: roadVis },
+          paint: {
+            'line-color': '#220700',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 3.5, 2.6, 8, 4.6, 13, 7.2, 17, 9.6],
+            'line-opacity': 0.94
+          }
+        });
+      }
       if (!mapInstance.getLayer('fs-global-road-motorway')) {
         mapInstance.addLayer({
           id: 'fs-global-road-motorway',
           type: 'line',
           source: vecSourceId,
           'source-layer': 'transportation',
-          minzoom: 4,
+          minzoom: 3.5,
           filter: ['==', ['get', 'class'], 'motorway'],
           layout: { 'line-cap': 'round', 'line-join': 'round', visibility: roadVis },
           paint: {
-            'line-color': isLightBasemap ? '#ea580c' : '#64f6ff',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1.0, 8, 2.1, 13, 3.8, 17, 6.2],
-            'line-opacity': 0.9
+            'line-color': '#ff5a1f',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 3.5, 1.6, 8, 3.0, 13, 5.0, 17, 7.0],
+            'line-opacity': 0.98
           }
         });
       }
@@ -3829,7 +4715,105 @@
         });
       }
 
-      // G. Crisp Worldwide Road / Highway & Train Rail Route Names (when font glyphs are loaded)
+      // F2. EXACT METER-ACCURATE ROAD/VIADUCT-ALIGNED PHILIPPINES LRT/MRT/PNR/SUBWAY/BRT WEBGL LAYERS (Zero Straight-Line Hopping!)
+      const phRailLines = TRANSIT_RAIL_DB.PH_METRO_MANILA_LINES || [];
+      if (phRailLines.length) {
+        const phLineGeo = {
+          type: 'FeatureCollection',
+          features: phRailLines
+            .filter((ln) => Array.isArray(ln.track) && ln.track.length >= 2)
+            .map((ln) => ({
+              type: 'Feature',
+              properties: { id: ln.id, code: ln.code, name: ln.name, color: ln.color || '#10b981', dashed: Boolean(ln.dashed) },
+              geometry: { type: 'LineString', coordinates: ln.track }
+            }))
+        };
+        const phStnGeo = {
+          type: 'FeatureCollection',
+          features: phRailLines.flatMap((ln) =>
+            (ln.stations || []).map((st, idx) => ({
+              type: 'Feature',
+              properties: {
+                id: `${ln.id}-S${idx + 1}`,
+                code: ln.code,
+                name: st.name,
+                color: ln.color || '#10b981',
+                isHub: Boolean(st.hub) || idx === 0 || idx === (ln.stations.length - 1)
+              },
+              geometry: { type: 'Point', coordinates: [st.lon, st.lat] }
+            }))
+          )
+        };
+        if (!mapInstance.getSource('fs-ph-rail-lines-src')) {
+          mapInstance.addSource('fs-ph-rail-lines-src', { type: 'geojson', data: phLineGeo });
+        }
+        if (!mapInstance.getSource('fs-ph-rail-stations-src')) {
+          mapInstance.addSource('fs-ph-rail-stations-src', { type: 'geojson', data: phStnGeo });
+        }
+        if (!mapInstance.getLayer('fs-ph-rail-casing')) {
+          mapInstance.addLayer({
+            id: 'fs-ph-rail-casing',
+            type: 'line',
+            source: 'fs-ph-rail-lines-src',
+            minzoom: 5.5,
+            layout: { 'line-cap': 'round', 'line-join': 'round', visibility: railVis },
+            paint: {
+              'line-color': '#020812',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 6, 3.0, 10, 5.2, 14, 7.6, 17, 10.0],
+              'line-opacity': 0.92
+            }
+          });
+        }
+        if (!mapInstance.getLayer('fs-ph-rail-solid')) {
+          mapInstance.addLayer({
+            id: 'fs-ph-rail-solid',
+            type: 'line',
+            source: 'fs-ph-rail-lines-src',
+            minzoom: 5.5,
+            filter: ['==', ['get', 'dashed'], false],
+            layout: { 'line-cap': 'round', 'line-join': 'round', visibility: railVis },
+            paint: {
+              'line-color': ['get', 'color'],
+              'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.8, 10, 3.2, 14, 4.8, 17, 6.4],
+              'line-opacity': 0.98
+            }
+          });
+        }
+        if (!mapInstance.getLayer('fs-ph-rail-dashed')) {
+          mapInstance.addLayer({
+            id: 'fs-ph-rail-dashed',
+            type: 'line',
+            source: 'fs-ph-rail-lines-src',
+            minzoom: 5.5,
+            filter: ['==', ['get', 'dashed'], true],
+            layout: { 'line-cap': 'round', 'line-join': 'round', visibility: railVis },
+            paint: {
+              'line-color': ['get', 'color'],
+              'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.6, 10, 2.8, 14, 4.2, 17, 5.6],
+              'line-dasharray': [2.5, 1.8],
+              'line-opacity': 0.88
+            }
+          });
+        }
+        if (!mapInstance.getLayer('fs-ph-rail-stations')) {
+          mapInstance.addLayer({
+            id: 'fs-ph-rail-stations',
+            type: 'circle',
+            source: 'fs-ph-rail-stations-src',
+            minzoom: 9.5,
+            layout: { visibility: railVis },
+            paint: {
+              'circle-radius': ['case', ['get', 'isHub'], 5.2, 3.6],
+              'circle-color': '#03101d',
+              'circle-stroke-color': ['get', 'color'],
+              'circle-stroke-width': ['case', ['get', 'isHub'], 2.4, 1.8],
+              'circle-opacity': 0.98
+            }
+          });
+        }
+      }
+
+      // G. Crisp Color-Coded Worldwide Expressway, National Highway, Provincial Road & Train Rail Route Names
       if (hasGlyphs) {
         if (!mapInstance.getLayer('fs-global-road-names')) {
           mapInstance.addLayer({
@@ -3837,20 +4821,27 @@
             type: 'symbol',
             source: vecSourceId,
             'source-layer': 'transportation_name',
-            minzoom: 10,
+            minzoom: 8.5,
             filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary']]],
             layout: {
               'symbol-placement': 'line',
               'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name'], ['get', 'ref']],
               'text-font': ['Noto Sans Regular'],
-              'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9.5, 15, 11.5],
-              'symbol-spacing': 320,
+              'text-size': ['interpolate', ['linear'], ['zoom'], 8.5, 9.2, 14, 11.8],
+              'symbol-spacing': 290,
               visibility: roadVis
             },
             paint: {
-              'text-color': isLightBasemap ? '#0f172a' : '#d8f6ff',
+              'text-color': [
+                'match', ['get', 'class'],
+                'motorway', isLightBasemap ? '#c2410c' : '#ffb38a',
+                'trunk', isLightBasemap ? '#b45309' : '#fde68a',
+                'primary', isLightBasemap ? '#0369a1' : '#9beeff',
+                'secondary', isLightBasemap ? '#047857' : '#6ee7b7',
+                isLightBasemap ? '#5b21b6' : '#ddd6fe'
+              ],
               'text-halo-color': isLightBasemap ? '#ffffff' : '#020812',
-              'text-halo-width': 1.4
+              'text-halo-width': 1.5
             }
           });
         }
@@ -4009,6 +5000,7 @@
       : (isGlobeProjection ? 'REAL 3D GLOBE' : 'FLAT TACTICAL');
     const optTag = activeOptics === 'nvg' ? ' • NVG (ROADS EXCLUDED)' : (activeOptics !== 'std' ? ` • ${activeOptics.toUpperCase()}` : '');
     el.textContent = `[${label}${optTag}] • ${formatCoord(c.lat, c.lng)} • MGRS ${approxMgrs(c.lat, c.lng)} • z${z.toFixed(1)} • ${Math.round(p)}°`;
+    updateCrosshairReadout();
   }
 
   /* ---------- 6. Real-Time Live Data Polling (Local Proxy + Direct Static GitHub Pages CORS Fallbacks!) ---------- */
@@ -8082,6 +9074,9 @@
           const isRailRt = /train|subway|light_rail|tram|monorail/i.test(rt.mode || '');
           if (isRailRt && !layerState.trains) return;
           if (!isRailRt && !layerState.roadsTraffic) return;
+          // Inside Metro Manila / PH Rail zone, our exact meter-accurate OSM WebGL layers (fs-ph-rail-*) already render all LRT/MRT/PNR/BRT lines with zero straight-line jumps!
+          const p0 = rt.pts && rt.pts[0];
+          if (p0 && p0[1] >= 14.20 && p0[1] <= 15.22 && p0[0] >= 120.50 && p0[0] <= 121.20) return;
           const col = modeColors[rt.mode] || '#2ef2a4';
           ctx.save();
           ctx.strokeStyle = col;
@@ -8092,13 +9087,16 @@
           let started = false;
           let prevX = 0;
           let prevY = 0;
+          let prevLon = null;
+          let prevLat = null;
           rt.pts.forEach(([lon, lat]) => {
             const p = projectLonLat(lon, lat, w, h, offX, offY);
-            if (!p.visible) { started = false; return; }
-            if (started && Math.hypot(p.x - prevX, p.y - prevY) > w * 0.55) started = false;
+            if (!p.visible) { started = false; prevLon = null; prevLat = null; return; }
+            const geoGap = (prevLon !== null && prevLat !== null) ? Math.hypot(lon - prevLon, lat - prevLat) : 0;
+            if (started && (geoGap > 0.009 || Math.hypot(p.x - prevX, p.y - prevY) > w * 0.4)) started = false;
             if (!started) { ctx.moveTo(p.x, p.y); started = true; }
             else ctx.lineTo(p.x, p.y);
-            prevX = p.x; prevY = p.y;
+            prevX = p.x; prevY = p.y; prevLon = lon; prevLat = lat;
           });
           ctx.stroke();
           ctx.setLineDash([]);
@@ -8160,32 +9158,37 @@
     }
 
     if (layerState.trains) {
-      // A. Official Color-Coded Philippines Metro Manila Rail (LRT-1, LRT-2, MRT-3, MRT-7, Subway, PNR, NSCR, EDSA BRT) + Global UrbanRail.net Systems!
+      // A. Official Road/Viaduct-Aligned Philippines Rail (LRT-1, LRT-2, MRT-3, MRT-7, Subway, PNR, NSCR, EDSA BRT) + Global UrbanRail.net Systems!
+      const hasWebglPhRail = Boolean(mapInstance && !offlineCanvasFallback && mapInstance.getLayer && mapInstance.getLayer('fs-ph-rail-solid'));
       (TRANSIT_RAIL_DB.ALL_TRANSIT_LINES || []).forEach((line, lIdx) => {
         const stns = line.stations || [];
         if (stns.length < 2) return;
-        const pts = stns.map((s) => [s.lon, s.lat]);
+        const hasExactTrack = Array.isArray(line.track) && line.track.length >= 2;
+        const pts = hasExactTrack ? line.track : stns.map((s) => [s.lon, s.lat]);
         const col = line.color || '#ffb648';
-        ctx.save();
-        ctx.strokeStyle = col;
-        ctx.globalAlpha = line.dashed ? 0.72 : 0.92;
-        ctx.lineWidth = isCityZoom ? 3.4 : (isRegionZoom ? 2.4 : 1.4);
-        if (line.dashed) ctx.setLineDash([7, 4]);
-        ctx.beginPath();
-        let started = false;
-        let prevX = 0;
-        let prevY = 0;
-        pts.forEach(([lon, lat]) => {
-          const p = projectLonLat(lon, lat, w, h, offX, offY);
-          if (!p.visible) { started = false; return; }
-          if (started && Math.hypot(p.x - prevX, p.y - prevY) > w * 0.65) started = false;
-          if (!started) { ctx.moveTo(p.x, p.y); started = true; }
-          else ctx.lineTo(p.x, p.y);
-          prevX = p.x; prevY = p.y;
-        });
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
+        // When MapLibre WebGL already draws exact meter-accurate OSM viaduct lines (fs-ph-rail-*), skip duplicate canvas line stroke (keep offline + global fallback!)
+        if (!(hasWebglPhRail && hasExactTrack)) {
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = line.dashed ? 0.72 : 0.92;
+          ctx.lineWidth = isCityZoom ? 3.4 : (isRegionZoom ? 2.4 : 1.4);
+          if (line.dashed) ctx.setLineDash([7, 4]);
+          ctx.beginPath();
+          let started = false;
+          let prevX = 0;
+          let prevY = 0;
+          pts.forEach(([lon, lat]) => {
+            const p = projectLonLat(lon, lat, w, h, offX, offY);
+            if (!p.visible) { started = false; return; }
+            if (started && Math.hypot(p.x - prevX, p.y - prevY) > w * 0.65) started = false;
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+            prevX = p.x; prevY = p.y;
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
 
         // Moving live train / BRT vehicle along operational line
         if (!line.dashed) {
@@ -8956,6 +9959,67 @@
           drawNonOverlappingLabel(navLbl, lp.x + 12, lp.y - 6, '#9effe8');
         }
       }
+      ctx.restore();
+    }
+
+    // Pinned Current Location, Pick-Up & Drop-Off Markers (For Live Location Sharing!)
+    const drawPinBeacon = (lon, lat, color, ringRgba, label) => {
+      const pp = projectLonLat(lon, lat, w, h, offX, offY);
+      if (!pp.visible) return null;
+      const rad = 11 + Math.sin(now * 0.0055) * 3.8;
+      ctx.save();
+      ctx.fillStyle = ringRgba;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(pp.x, pp.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#03101d';
+      ctx.beginPath(); ctx.arc(pp.x, pp.y, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(pp.x, pp.y, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawNonOverlappingLabel(label, pp.x + 11, pp.y - 4, color);
+      return pp;
+    };
+
+    if (shareState.pinnedLoc && Number.isFinite(shareState.pinnedLoc.lat)) {
+      drawPinBeacon(
+        shareState.pinnedLoc.lon,
+        shareState.pinnedLoc.lat,
+        '#38ecff',
+        'rgba(56, 236, 255, 0.18)',
+        `📌 PINNED: ${shareState.pinnedLoc.label}`
+      );
+    }
+
+    const activePickup = (shareState.pickupLoc && Number.isFinite(shareState.pickupLoc.lat))
+      ? shareState.pickupLoc
+      : (sharedIncomingState.active && Number.isFinite(sharedIncomingState.pickupLat)
+        ? { lon: sharedIncomingState.pickupLon, lat: sharedIncomingState.pickupLat, label: sharedIncomingState.pickupName || 'Pick-Up' }
+        : null);
+    const activeDropoff = (shareState.dropoffLoc && Number.isFinite(shareState.dropoffLoc.lat))
+      ? shareState.dropoffLoc
+      : (sharedIncomingState.active && Number.isFinite(sharedIncomingState.dropoffLat)
+        ? { lon: sharedIncomingState.dropoffLon, lat: sharedIncomingState.dropoffLat, label: sharedIncomingState.dropoffName || 'Drop-Off' }
+        : null);
+
+    let puProj = null;
+    let doProj = null;
+    if (activePickup) {
+      puProj = drawPinBeacon(activePickup.lon, activePickup.lat, '#2ef2a4', 'rgba(46, 242, 164, 0.2)', `🟢 PICK-UP: ${activePickup.label}`);
+    }
+    if (activeDropoff) {
+      doProj = drawPinBeacon(activeDropoff.lon, activeDropoff.lat, '#ff5a6e', 'rgba(255, 90, 110, 0.2)', `🔴 DROP-OFF: ${activeDropoff.label}`);
+    }
+    if (puProj && doProj && !navState.route) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(46, 242, 164, 0.72)';
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(puProj.x, puProj.y);
+      ctx.lineTo(doProj.x, doProj.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore();
     }
 
@@ -10869,13 +11933,14 @@
           updateLowerThirdCoords();
           drawSynchronizedOverlayFrame(performance.now(), true);
         });
-        // If remote vector style (e.g. openfreemap over slow Tor) fails to load, gracefully keep Real 3D Globe with local vector base + Esri tiles!
+        // Only fall back to offline radar if the remote style JSON itself completely fails to load (NEVER on single aborted map tiles during flyTo!)
         mapInstance.on('error', (ev) => {
+          if (ev && (ev.sourceId || ev.tile)) return;
           const msg = String(ev && ev.error && ev.error.message || '');
-          if (typeof styleDef === 'string' && /failed to fetch|networkerror|load|style|403|404|502|503/i.test(msg)) {
-            if (mapInstance && !mapInstance.isStyleLoaded()) {
-              try { mapInstance.setStyle(buildOfflineRadarMapStyle()); } catch (_e) { /* ignore */ }
-            }
+          const curStyle = mapInstance && mapInstance.getStyle ? mapInstance.getStyle() : null;
+          const hasLayers = Boolean(curStyle && Array.isArray(curStyle.layers) && curStyle.layers.length >= 3);
+          if (typeof styleDef === 'string' && !hasLayers && /failed to fetch|networkerror|style|403|404|502|503/i.test(msg)) {
+            try { mapInstance.setStyle(buildOfflineRadarMapStyle()); } catch (_e) { /* ignore */ }
           }
         });
         // Synchronized canvas overlay on MapLibre render frames (deduplicated against rAF for crisp FPS!)
@@ -12384,12 +13449,22 @@
 
   function bindStageInteractions(stage, radarCanvas) {
     stage.addEventListener('click', (e) => {
-      if (e.target.closest('.world-layers-drawer') || e.target.closest('.world-warfare-drawer') || e.target.closest('.world-search-drawer') || e.target.closest('.world-gov-drawer') || e.target.closest('.world-archive-drawer') || e.target.closest('.world-nav-drawer') || e.target.closest('.world-map-nav-dock') || e.target.closest('.world-incidents-drawer') || e.target.closest('.world-camera-rail') || e.target.closest('.world-click-inspector') || e.target.closest('.world-lower-third')) {
+      // Ignore clicks from buttons that detached while re-rendering a drawer (prevents accidental click-through!)
+      if (!e.target || !e.target.isConnected) return;
+      if (e.target.closest('.world-layers-drawer') || e.target.closest('.world-warfare-drawer') || e.target.closest('.world-search-drawer') || e.target.closest('.world-gov-drawer') || e.target.closest('.world-archive-drawer') || e.target.closest('.world-nav-drawer') || e.target.closest('.world-map-nav-dock') || e.target.closest('.world-incidents-drawer') || e.target.closest('.world-camera-rail') || e.target.closest('.world-click-inspector') || e.target.closest('.world-lower-third') || e.target.closest('.nav-center-crosshair') || e.target.closest('.nav-road-rail-legend')) {
         return;
       }
       const rect = stage.getBoundingClientRect();
       const cx = e.clientX - rect.left;
       const cy = e.clientY - rect.top;
+      // Direct Click-to-Pin while Crosshair Mode is active!
+      if (shareState.crosshairMode && (Date.now() - (shareState.crosshairArmedAt || 0) > 250) && mapInstance && !offlineCanvasFallback && typeof mapInstance.unproject === 'function') {
+        const ll = mapInstance.unproject([cx, cy]);
+        if (ll && Number.isFinite(ll.lat) && Number.isFinite(ll.lng)) {
+          commitCrosshairPin(ll.lng, ll.lat);
+          return;
+        }
+      }
       let best = null;
       let bestDist = 24;
       for (let i = 0; i < clickableObjects.length; i += 1) {
@@ -12839,9 +13914,10 @@
     );
     navDrawer.appendChild(
       SEC.el('div', { className: 'world-nav-tabs' }, [
-        ['route', '🧭 VOICE NAV'],
-        ['rail', '🚇 RAIL MAP'],
-        ['share', '📡 LIVE SHARE']
+        ['route', '🧭 NAV'],
+        ['agent', '🤖 AI'],
+        ['rail', '🚇 RAIL'],
+        ['share', '📡 SHARE']
       ].map(([tid, tlbl]) =>
         SEC.el('button', {
           type: 'button',
@@ -13000,10 +14076,18 @@
     // 3. Vertical Camera + Optics Rail: [+] [-] [3D] [GLB] [RST] + [STD] [NVG] [FLIR] [CRT] DIRECTLY UNDERNEATH!
     const opticsBtns = [];
     ['std', 'nvg', 'flir', 'crt'].forEach((opt) => {
+      const optCls = opt === 'nvg'
+        ? ' world-cam-btn--nvg'
+        : (opt === 'flir' ? ' world-cam-btn--flir' : (opt === 'crt' ? ' world-cam-btn--crt' : ''));
       const b = SEC.el('button', {
         type: 'button',
-        className: `world-cam-btn${opt === 'nvg' ? ' world-cam-btn--nvg' : (opt === 'flir' ? ' world-cam-btn--flir' : '')}${opt === 'std' ? ' is-active' : ''}`,
-        title: opt === 'nvg' ? 'Night Vision (Excludes Public Roads!)' : `Optics: ${opt.toUpperCase()}`,
+        className: `world-cam-btn${optCls}${opt === 'std' ? ' is-active' : ''}`,
+        dataset: { opticsMode: opt },
+        title: opt === 'nvg'
+          ? 'Night Vision Optics (Preserves Public Roads & Labels!)'
+          : (opt === 'flir'
+            ? 'Thermal FLIR Tactical Map Optics'
+            : (opt === 'crt' ? 'CRT Phosphor Scanline Tactical Optics' : 'Standard Crisp Map Optics')),
         text: opt.toUpperCase(),
         onClick: () => {
           activeOptics = opt;
@@ -13085,8 +14169,16 @@
           else if (mapInstance) { isGlobeProjection = true; applyGlobeProjection(); mapInstance.flyTo({ center: [121.0, 14.6], zoom: 1.85, pitch: 16, bearing: 0, speed: 1.4 }); }
         }
       }),
-      SEC.el('div', { className: 'world-cam-divider world-admin-only-ctrl', 'aria-hidden': 'true' }),
-      ...opticsBtns.map((ob) => { ob.classList.add('world-admin-only-ctrl'); return ob; }),
+      SEC.el('button', {
+        type: 'button',
+        id: 'world-cam-crosshair-btn',
+        className: 'world-cam-btn world-cam-btn--crosshair',
+        title: 'Toggle Precision Map Crosshair for Pinning Live Share / Pick-Up / Drop-Off Locations',
+        text: '⊕',
+        onClick: (e) => { e.stopPropagation(); setCrosshairMode(shareState.crosshairMode ? '' : 'current'); }
+      }),
+      SEC.el('div', { className: 'world-cam-divider', 'aria-hidden': 'true' }),
+      ...opticsBtns,
       SEC.el('div', { className: 'world-cam-divider', 'aria-hidden': 'true' }),
       layersToggleBtn,
       SEC.el('div', { className: 'world-cam-pair' }, [animBtn, navToggleBtn])
@@ -13112,6 +14204,50 @@
     stage.appendChild(SEC.el('div', { id: 'world-live-clock', className: 'world-live-clock', text: 'SYNCING LIVE CLOCK...' }));
     stage.appendChild(camRail);
     stage.appendChild(SEC.el('aside', { id: 'world-click-inspector', className: 'world-click-inspector', hidden: true, 'aria-live': 'polite' }));
+    stage.appendChild(
+      SEC.el('div', { id: 'nav-center-crosshair', className: 'nav-center-crosshair', hidden: true, 'aria-live': 'polite' }, [
+        SEC.el('div', { id: 'nav-crosshair-mode-lbl', className: 'nav-crosshair-lbl', text: '⊕ AIM CROSSHAIR: PIN LOCATION' }),
+        SEC.el('div', { className: 'nav-crosshair-reticle', 'aria-hidden': 'true' }, [
+          SEC.el('span', { className: 'nav-ch-ring' }),
+          SEC.el('span', { className: 'nav-ch-h' }),
+          SEC.el('span', { className: 'nav-ch-v' }),
+          SEC.el('span', { className: 'nav-ch-dot' })
+        ]),
+        SEC.el('div', { id: 'nav-crosshair-coords', className: 'nav-crosshair-coords', text: '14.599500, 120.984200' }),
+        SEC.el('div', { className: 'nav-crosshair-actions' }, [
+          SEC.el('button', {
+            type: 'button',
+            id: 'nav-crosshair-confirm-btn',
+            className: 'world-mini-btn world-mini-btn--ok',
+            text: '📌 PIN HERE',
+            onClick: () => commitCrosshairPin()
+          }),
+          SEC.el('button', {
+            type: 'button',
+            id: 'nav-crosshair-cancel-btn',
+            className: 'world-mini-btn world-mini-btn--danger',
+            text: '✖',
+            title: 'Close Crosshair',
+            onClick: () => setCrosshairMode('')
+          })
+        ])
+      ])
+    );
+    stage.appendChild(
+      SEC.el('div', { id: 'nav-road-rail-legend', className: 'nav-road-rail-legend world-pubnav-only-ctrl', 'aria-label': 'Public Highway, Expressway, Provincial Road & Rail Line Color Legend' }, [
+        SEC.el('span', { className: 'nrl-item', title: 'Toll Expressways / Motorways (TPLEX, SCTEX, NLEX, Skyway, SLEX, CALAX, CAVITEX, STAR, CCLEX & Global Motorways)' }, [SEC.el('i', { className: 'nrl-swatch nrl-sw--expy' }), 'EXPY']),
+        SEC.el('span', { className: 'nrl-item', title: 'National Express / Trunk Highways (Maharlika AH26, MacArthur, EDSA, C5 & Global Trunk Highways)' }, [SEC.el('i', { className: 'nrl-swatch nrl-sw--trunk' }), 'NAT\'L HWY']),
+        SEC.el('span', { className: 'nrl-item', title: 'Major Primary Highways & City Arterials' }, [SEC.el('i', { className: 'nrl-swatch nrl-sw--primary' }), 'PRIMARY']),
+        SEC.el('span', { className: 'nrl-item', title: 'Provincial Public Roads (Secondary Network)' }, [SEC.el('i', { className: 'nrl-swatch nrl-sw--prov' }), 'PROVINCIAL']),
+        SEC.el('span', { className: 'nrl-item', title: 'Municipal / Collector Roads (Tertiary)' }, [SEC.el('i', { className: 'nrl-swatch nrl-sw--muni' }), 'MUNICIPAL']),
+        SEC.el('span', { className: 'nrl-sep', text: '|' }),
+        SEC.el('span', { className: 'nrl-item', title: 'LRT Line 1 (Green Line • Road-Aligned Viaduct)' }, [SEC.el('i', { className: 'nrl-swatch nrl-sw--lrt1' }), 'LRT-1']),
+        SEC.el('span', { className: 'nrl-item', title: 'LRT Line 2 (Purple Line • Recto – Antipolo)' }, [SEC.el('i', { className: 'nrl-swatch nrl-sw--lrt2' }), 'LRT-2']),
+        SEC.el('span', { className: 'nrl-item', title: 'MRT Line 3 (Blue Line • EDSA)' }, [SEC.el('i', { className: 'nrl-swatch nrl-sw--mrt3' }), 'MRT-3']),
+        SEC.el('span', { className: 'nrl-item', title: 'PNR Metro Commuter & NSCR Rail' }, [SEC.el('i', { className: 'nrl-swatch nrl-sw--pnr' }), 'PNR']),
+        SEC.el('span', { className: 'nrl-item', title: 'EDSA Carousel BRT Dedicated Busway' }, [SEC.el('i', { className: 'nrl-swatch nrl-sw--brt' }), 'BRT'])
+      ])
+    );
     stage.appendChild(
       SEC.el('div', { id: 'world-lower-third', className: 'world-lower-third' }, [
         SEC.el('span', { id: 'world-lt-coords', className: 'world-lt-coords', text: '[REAL 3D GLOBE] • INITIALIZING...' }),

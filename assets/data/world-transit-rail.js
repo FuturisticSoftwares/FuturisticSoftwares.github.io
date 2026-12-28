@@ -1,508 +1,7865 @@
 /* ============================================================================
  * FuturisticSoftwares — Complete Philippines Mass Transit Rail System
  * (LRT-1, LRT-2, MRT-3, MRT-7, Metro Manila Subway, PNR Metro Commuter,
- * NSCR Clark–Calamba, PNR Bicol & EDSA Carousel BRT) + Worldwide UrbanRail.net
- * Metro, Subway & Light Rail Networks Dataset
+ * NSCR Clark–Calamba, PNR Bicol & EDSA Carousel BRT — Meter-Accurate OSM
+ * Viaduct & Public Road Track Alignment!) + Worldwide UrbanRail.net Networks
  * ============================================================================ */
 
 (function initWorldTransitRail(global) {
   'use strict';
 
   const PH_METRO_MANILA_LINES = [
-    {
-      id: 'PH-LRT-1',
-      code: 'LRT-1',
-      name: 'Manila LRT Line 1 (Green Line • FPJ Roosevelt – Dr. Santos)',
-      country: 'Philippines',
-      city: 'Metro Manila',
-      mode: 'light_rail',
-      operator: 'LRMC / LRTA',
-      status: 'OPERATIONAL (25 STATIONS)',
-      color: '#10b981',
-      speedKmh: 52,
-      dashed: false,
-      stations: [
-        { code: 'L1-01', name: 'Fernando Poe Jr. (Roosevelt)', lon: 121.0211, lat: 14.6576, hub: 'EDSA Carousel' },
-        { code: 'L1-02', name: 'Balintawak', lon: 121.0039, lat: 14.6574, hub: 'EDSA Carousel' },
-        { code: 'L1-03', name: 'Monumento', lon: 120.9838, lat: 14.6543, hub: 'EDSA Carousel / Caloocan' },
-        { code: 'L1-04', name: '5th Avenue (LRT-1)', lon: 120.9836, lat: 14.6444 },
-        { code: 'L1-05', name: 'R. Papa', lon: 120.9823, lat: 14.6361 },
-        { code: 'L1-06', name: 'Abad Santos', lon: 120.9814, lat: 14.6305 },
-        { code: 'L1-07', name: 'Blumentritt (LRT-1)', lon: 120.9829, lat: 14.6227, hub: 'PNR Blumentritt Transfer' },
-        { code: 'L1-08', name: 'Tayuman', lon: 120.9828, lat: 14.6167 },
-        { code: 'L1-09', name: 'Bambang', lon: 120.9824, lat: 14.6111 },
-        { code: 'L1-10', name: 'Doroteo Jose', lon: 120.9821, lat: 14.6054, hub: 'LRT-2 Recto Transfer' },
-        { code: 'L1-11', name: 'Carriedo', lon: 120.9814, lat: 14.5992 },
-        { code: 'L1-12', name: 'Central Terminal', lon: 120.9816, lat: 14.5928, hub: 'Pasig River Ferry Lawton' },
-        { code: 'L1-13', name: 'United Nations', lon: 120.9846, lat: 14.5825 },
-        { code: 'L1-14', name: 'Pedro Gil', lon: 120.9881, lat: 14.5766 },
-        { code: 'L1-15', name: 'Quirino', lon: 120.9916, lat: 14.5703 },
-        { code: 'L1-16', name: 'Vito Cruz (LRT-1)', lon: 120.9947, lat: 14.5633 },
-        { code: 'L1-17', name: 'Gil Puyat', lon: 120.9972, lat: 14.5542, hub: 'Buendia Provincial Bus Hub' },
-        { code: 'L1-18', name: 'Libertad', lon: 120.9986, lat: 14.5477 },
-        { code: 'L1-19', name: 'EDSA (LRT-1)', lon: 121.0006, lat: 14.5388, hub: 'MRT-3 Taft Ave Transfer' },
-        { code: 'L1-20', name: 'Baclaran', lon: 120.9983, lat: 14.5343 },
-        { code: 'L1-21', name: 'Redemptorist–Aseana', lon: 120.9930, lat: 14.5303 },
-        { code: 'L1-22', name: 'MIA Road', lon: 120.9930, lat: 14.5186 },
-        { code: 'L1-23', name: 'PITX (Asia World)', lon: 120.9912, lat: 14.5101, hub: 'Parañaque Integrated Terminal Exchange' },
-        { code: 'L1-24', name: 'Ninoy Aquino Avenue', lon: 120.9911, lat: 14.4991 },
-        { code: 'L1-25', name: 'Dr. Santos (Sucat)', lon: 120.9896, lat: 14.4853 }
+  {
+    "id": "PH-LRT-1",
+    "code": "LRT-1",
+    "name": "Manila LRT Line 1 (Green Line • FPJ Roosevelt – Dr. Santos)",
+    "country": "Philippines",
+    "city": "Metro Manila",
+    "mode": "light_rail",
+    "operator": "LRMC / LRTA",
+    "status": "OPERATIONAL (25 STATIONS)",
+    "color": "#10b981",
+    "speedKmh": 52,
+    "dashed": false,
+    "stations": [
+      {
+        "code": "L1-01",
+        "name": "Fernando Poe Jr. (Roosevelt)",
+        "lon": 121.02069,
+        "lat": 14.65762,
+        "hub": "EDSA Carousel"
+      },
+      {
+        "code": "L1-02",
+        "name": "Balintawak",
+        "lon": 121.0039,
+        "lat": 14.65744,
+        "hub": "EDSA Carousel"
+      },
+      {
+        "code": "L1-03",
+        "name": "Monumento",
+        "lon": 120.98387,
+        "lat": 14.6543,
+        "hub": "EDSA Carousel / Caloocan"
+      },
+      {
+        "code": "L1-04",
+        "name": "5th Avenue (LRT-1)",
+        "lon": 120.98353,
+        "lat": 14.6444
+      },
+      {
+        "code": "L1-05",
+        "name": "R. Papa",
+        "lon": 120.9823,
+        "lat": 14.6361
+      },
+      {
+        "code": "L1-06",
+        "name": "Abad Santos",
+        "lon": 120.98147,
+        "lat": 14.63056
+      },
+      {
+        "code": "L1-07",
+        "name": "Blumentritt (LRT-1)",
+        "lon": 120.98289,
+        "lat": 14.6227,
+        "hub": "PNR Blumentritt Transfer"
+      },
+      {
+        "code": "L1-08",
+        "name": "Tayuman",
+        "lon": 120.98271,
+        "lat": 14.6167
+      },
+      {
+        "code": "L1-09",
+        "name": "Bambang",
+        "lon": 120.98244,
+        "lat": 14.6111
+      },
+      {
+        "code": "L1-10",
+        "name": "Doroteo Jose",
+        "lon": 120.98201,
+        "lat": 14.60541,
+        "hub": "LRT-2 Recto Transfer"
+      },
+      {
+        "code": "L1-11",
+        "name": "Carriedo",
+        "lon": 120.98136,
+        "lat": 14.59921
+      },
+      {
+        "code": "L1-12",
+        "name": "Central Terminal",
+        "lon": 120.98158,
+        "lat": 14.5928,
+        "hub": "Pasig River Ferry Lawton"
+      },
+      {
+        "code": "L1-13",
+        "name": "United Nations",
+        "lon": 120.98463,
+        "lat": 14.58252
+      },
+      {
+        "code": "L1-14",
+        "name": "Pedro Gil",
+        "lon": 120.98802,
+        "lat": 14.57656
+      },
+      {
+        "code": "L1-15",
+        "name": "Quirino",
+        "lon": 120.99153,
+        "lat": 14.57026
+      },
+      {
+        "code": "L1-16",
+        "name": "Vito Cruz (LRT-1)",
+        "lon": 120.99479,
+        "lat": 14.56334
+      },
+      {
+        "code": "L1-17",
+        "name": "Gil Puyat",
+        "lon": 120.99709,
+        "lat": 14.55418,
+        "hub": "Buendia Provincial Bus Hub"
+      },
+      {
+        "code": "L1-18",
+        "name": "Libertad",
+        "lon": 120.99859,
+        "lat": 14.5477
+      },
+      {
+        "code": "L1-19",
+        "name": "EDSA (LRT-1)",
+        "lon": 121.00061,
+        "lat": 14.5388,
+        "hub": "MRT-3 Taft Ave Transfer"
+      },
+      {
+        "code": "L1-20",
+        "name": "Baclaran",
+        "lon": 120.99831,
+        "lat": 14.53429
+      },
+      {
+        "code": "L1-21",
+        "name": "Redemptorist–Aseana",
+        "lon": 120.99295,
+        "lat": 14.53029
+      },
+      {
+        "code": "L1-22",
+        "name": "MIA Road",
+        "lon": 120.99298,
+        "lat": 14.5186
+      },
+      {
+        "code": "L1-23",
+        "name": "PITX (Asia World)",
+        "lon": 120.99167,
+        "lat": 14.50999,
+        "hub": "Parañaque Integrated Terminal Exchange"
+      },
+      {
+        "code": "L1-24",
+        "name": "Ninoy Aquino Avenue",
+        "lon": 120.99125,
+        "lat": 14.50213
+      },
+      {
+        "code": "L1-25",
+        "name": "Dr. Santos (Sucat)",
+        "lon": 120.98946,
+        "lat": 14.48537
+      }
+    ],
+    "track": [
+      [
+        121.02069,
+        14.65762
+      ],
+      [
+        121.01996,
+        14.65768
+      ],
+      [
+        121.0161,
+        14.65762
+      ],
+      [
+        121.01224,
+        14.65757
+      ],
+      [
+        121.00837,
+        14.65751
+      ],
+      [
+        121.00451,
+        14.65745
+      ],
+      [
+        121.00065,
+        14.6574
+      ],
+      [
+        120.99679,
+        14.65734
+      ],
+      [
+        120.99292,
+        14.65728
+      ],
+      [
+        120.98906,
+        14.65723
+      ],
+      [
+        120.9852,
+        14.65717
+      ],
+      [
+        120.9846,
+        14.65705
+      ],
+      [
+        120.98425,
+        14.65683
+      ],
+      [
+        120.98405,
+        14.65653
+      ],
+      [
+        120.98393,
+        14.65613
+      ],
+      [
+        120.98381,
+        14.65266
+      ],
+      [
+        120.98369,
+        14.64919
+      ],
+      [
+        120.98358,
+        14.64571
+      ],
+      [
+        120.98346,
+        14.64224
+      ],
+      [
+        120.98334,
+        14.63877
+      ],
+      [
+        120.98314,
+        14.63789
+      ],
+      [
+        120.98197,
+        14.63539
+      ],
+      [
+        120.9808,
+        14.63289
+      ],
+      [
+        120.98068,
+        14.63245
+      ],
+      [
+        120.98068,
+        14.6319
+      ],
+      [
+        120.98088,
+        14.63128
+      ],
+      [
+        120.98142,
+        14.63061
+      ],
+      [
+        120.98273,
+        14.62921
+      ],
+      [
+        120.98294,
+        14.62877
+      ],
+      [
+        120.98305,
+        14.62811
+      ],
+      [
+        120.98294,
+        14.62437
+      ],
+      [
+        120.98283,
+        14.62064
+      ],
+      [
+        120.98271,
+        14.6169
+      ],
+      [
+        120.9826,
+        14.61316
+      ],
+      [
+        120.9823,
+        14.60926
+      ],
+      [
+        120.98201,
+        14.60535
+      ],
+      [
+        120.98185,
+        14.60254
+      ],
+      [
+        120.98128,
+        14.5987
+      ],
+      [
+        120.98092,
+        14.59781
+      ],
+      [
+        120.98081,
+        14.59739
+      ],
+      [
+        120.98068,
+        14.59585
+      ],
+      [
+        120.98135,
+        14.5935
+      ],
+      [
+        120.9818,
+        14.59215
+      ],
+      [
+        120.98188,
+        14.59172
+      ],
+      [
+        120.98195,
+        14.59051
+      ],
+      [
+        120.98217,
+        14.58883
+      ],
+      [
+        120.98197,
+        14.58756
+      ],
+      [
+        120.98207,
+        14.58701
+      ],
+      [
+        120.98371,
+        14.58413
+      ],
+      [
+        120.98535,
+        14.58125
+      ],
+      [
+        120.98699,
+        14.57837
+      ],
+      [
+        120.98863,
+        14.57549
+      ],
+      [
+        120.99019,
+        14.57268
+      ],
+      [
+        120.99175,
+        14.56986
+      ],
+      [
+        120.99346,
+        14.56619
+      ],
+      [
+        120.99517,
+        14.56252
+      ],
+      [
+        120.99604,
+        14.55875
+      ],
+      [
+        120.99691,
+        14.55499
+      ],
+      [
+        120.99778,
+        14.55122
+      ],
+      [
+        120.99864,
+        14.54746
+      ],
+      [
+        120.99951,
+        14.54369
+      ],
+      [
+        121.00038,
+        14.53993
+      ],
+      [
+        121.0007,
+        14.53838
+      ],
+      [
+        121.00072,
+        14.53798
+      ],
+      [
+        121.00063,
+        14.53749
+      ],
+      [
+        121.00033,
+        14.53689
+      ],
+      [
+        120.99861,
+        14.53467
+      ],
+      [
+        120.99689,
+        14.53245
+      ],
+      [
+        120.99664,
+        14.53231
+      ],
+      [
+        120.99641,
+        14.53226
+      ],
+      [
+        120.99381,
+        14.53211
+      ],
+      [
+        120.99352,
+        14.53204
+      ],
+      [
+        120.99309,
+        14.53179
+      ],
+      [
+        120.99284,
+        14.53127
+      ],
+      [
+        120.99308,
+        14.52905
+      ],
+      [
+        120.99332,
+        14.52684
+      ],
+      [
+        120.99332,
+        14.52475
+      ],
+      [
+        120.99333,
+        14.52267
+      ],
+      [
+        120.99324,
+        14.52098
+      ],
+      [
+        120.99287,
+        14.5176
+      ],
+      [
+        120.99251,
+        14.51423
+      ],
+      [
+        120.99221,
+        14.51219
+      ],
+      [
+        120.99137,
+        14.50877
+      ],
+      [
+        120.99092,
+        14.50715
+      ],
+      [
+        120.98976,
+        14.50424
+      ],
+      [
+        120.98968,
+        14.50361
+      ],
+      [
+        120.98975,
+        14.50325
+      ],
+      [
+        120.9899,
+        14.50291
+      ],
+      [
+        120.99012,
+        14.50263
+      ],
+      [
+        120.9905,
+        14.50234
+      ],
+      [
+        120.99083,
+        14.5022
+      ],
+      [
+        120.99118,
+        14.50213
+      ],
+      [
+        120.99265,
+        14.50206
+      ],
+      [
+        120.99303,
+        14.50198
+      ],
+      [
+        120.9935,
+        14.50175
+      ],
+      [
+        120.99389,
+        14.50141
+      ],
+      [
+        120.99417,
+        14.50096
+      ],
+      [
+        120.99432,
+        14.50045
+      ],
+      [
+        120.99436,
+        14.49789
+      ],
+      [
+        120.99426,
+        14.49745
+      ],
+      [
+        120.99405,
+        14.49706
+      ],
+      [
+        120.99296,
+        14.4959
+      ],
+      [
+        120.99271,
+        14.49558
+      ],
+      [
+        120.99253,
+        14.49523
+      ],
+      [
+        120.99242,
+        14.49485
+      ],
+      [
+        120.99192,
+        14.49196
+      ],
+      [
+        120.99143,
+        14.48906
+      ],
+      [
+        120.9912,
+        14.48858
+      ],
+      [
+        120.99057,
+        14.4876
+      ],
+      [
+        120.9894,
+        14.48525
       ]
-    },
-    {
-      id: 'PH-LRT-1-EXT',
-      code: 'LRT-1 EXT',
-      name: 'LRT-1 Cavite Extension Phase 2 (Dr. Santos – Niog)',
-      country: 'Philippines',
-      city: 'Metro Manila / Cavite',
-      mode: 'light_rail',
-      operator: 'LRMC / DOTr',
-      status: 'UNDER CONSTRUCTION (CAVITE EXT)',
-      color: '#34d399',
-      speedKmh: 52,
-      dashed: true,
-      stations: [
-        { code: 'L1E-01', name: 'Dr. Santos (Sucat)', lon: 120.9896, lat: 14.4853 },
-        { code: 'L1E-02', name: 'Las Piñas (LRT-1 Ext)', lon: 120.9828, lat: 14.4728 },
-        { code: 'L1E-03', name: 'Zapote (LRT-1 Ext)', lon: 120.9718, lat: 14.4608 },
-        { code: 'L1E-04', name: 'Niog Bacoor (LRT-1 Ext)', lon: 120.9570, lat: 14.4426 }
+    ]
+  },
+  {
+    "id": "PH-LRT-1-EXT",
+    "code": "LRT-1 EXT",
+    "name": "LRT-1 Cavite Extension Phase 2 (Dr. Santos – Niog)",
+    "country": "Philippines",
+    "city": "Metro Manila / Cavite",
+    "mode": "light_rail",
+    "operator": "LRMC / DOTr",
+    "status": "UNDER CONSTRUCTION (CAVITE EXT)",
+    "color": "#34d399",
+    "speedKmh": 52,
+    "dashed": true,
+    "stations": [
+      {
+        "code": "L1E-01",
+        "name": "Dr. Santos (Sucat)",
+        "lon": 120.98943,
+        "lat": 14.48523
+      },
+      {
+        "code": "L1E-02",
+        "name": "Las Piñas (LRT-1 Ext)",
+        "lon": 120.98123,
+        "lat": 14.47487
+      },
+      {
+        "code": "L1E-03",
+        "name": "Zapote (LRT-1 Ext)",
+        "lon": 120.9718,
+        "lat": 14.4608
+      },
+      {
+        "code": "L1E-04",
+        "name": "Niog Bacoor (LRT-1 Ext)",
+        "lon": 120.95693,
+        "lat": 14.443
+      }
+    ],
+    "track": [
+      [
+        120.98943,
+        14.48523
+      ],
+      [
+        120.98829,
+        14.48296
+      ],
+      [
+        120.98715,
+        14.48068
+      ],
+      [
+        120.98518,
+        14.47875
+      ],
+      [
+        120.98322,
+        14.47681
+      ],
+      [
+        120.98125,
+        14.47488
+      ],
+      [
+        120.98073,
+        14.47451
+      ],
+      [
+        120.98016,
+        14.47418
+      ],
+      [
+        120.97922,
+        14.47402
+      ],
+      [
+        120.97711,
+        14.47462
+      ],
+      [
+        120.97609,
+        14.4747
+      ],
+      [
+        120.97532,
+        14.47468
+      ],
+      [
+        120.97448,
+        14.47459
+      ],
+      [
+        120.97256,
+        14.47409
+      ],
+      [
+        120.97107,
+        14.4735
+      ],
+      [
+        120.96988,
+        14.47283
+      ],
+      [
+        120.96908,
+        14.47261
+      ],
+      [
+        120.96532,
+        14.47117
+      ],
+      [
+        120.96465,
+        14.47101
+      ],
+      [
+        120.96392,
+        14.47067
+      ],
+      [
+        120.96165,
+        14.46935
+      ],
+      [
+        120.96089,
+        14.46876
+      ],
+      [
+        120.95982,
+        14.46754
+      ],
+      [
+        120.95963,
+        14.46723
+      ],
+      [
+        120.95939,
+        14.46657
+      ],
+      [
+        120.95933,
+        14.46538
+      ],
+      [
+        120.95958,
+        14.46233
+      ],
+      [
+        120.95983,
+        14.45928
+      ],
+      [
+        120.96017,
+        14.45725
+      ],
+      [
+        120.96044,
+        14.45629
+      ],
+      [
+        120.96048,
+        14.45465
+      ],
+      [
+        120.96071,
+        14.45261
+      ],
+      [
+        120.96067,
+        14.45155
+      ],
+      [
+        120.96092,
+        14.45073
+      ],
+      [
+        120.96168,
+        14.44932
+      ],
+      [
+        120.9608,
+        14.44874
+      ],
+      [
+        120.96187,
+        14.44725
+      ],
+      [
+        120.96062,
+        14.44656
+      ],
+      [
+        120.96036,
+        14.44634
+      ],
+      [
+        120.95839,
+        14.44528
+      ],
+      [
+        120.95739,
+        14.44506
+      ],
+      [
+        120.95717,
+        14.44464
+      ],
+      [
+        120.9572,
+        14.44425
+      ],
+      [
+        120.95802,
+        14.44424
+      ],
+      [
+        120.95794,
+        14.4439
+      ],
+      [
+        120.9574,
+        14.44394
+      ],
+      [
+        120.9567,
+        14.4438
+      ],
+      [
+        120.95687,
+        14.44299
+      ],
+      [
+        120.95693,
+        14.443
       ]
-    },
-    {
-      id: 'PH-LRT-2',
-      code: 'LRT-2',
-      name: 'Manila LRT Line 2 (Purple Line • Recto – Antipolo)',
-      country: 'Philippines',
-      city: 'Metro Manila / Rizal',
-      mode: 'subway',
-      operator: 'LRTA',
-      status: 'OPERATIONAL (13 STATIONS)',
-      color: '#a855f7',
-      speedKmh: 62,
-      dashed: false,
-      stations: [
-        { code: 'L2-01', name: 'Recto', lon: 120.9834, lat: 14.6035, hub: 'LRT-1 Doroteo Jose Transfer' },
-        { code: 'L2-02', name: 'Legarda', lon: 120.9926, lat: 14.6009 },
-        { code: 'L2-03', name: 'Pureza', lon: 121.0052, lat: 14.6017, hub: 'PNR Santa Mesa Nearby' },
-        { code: 'L2-04', name: 'V. Mapa', lon: 121.0172, lat: 14.6041 },
-        { code: 'L2-05', name: 'J. Ruiz', lon: 121.0262, lat: 14.6105 },
-        { code: 'L2-06', name: 'Gilmore', lon: 121.0342, lat: 14.6135 },
-        { code: 'L2-07', name: 'Betty Go-Belmonte', lon: 121.0428, lat: 14.6185 },
-        { code: 'L2-08', name: 'Araneta Center–Cubao (LRT-2)', lon: 121.0535, lat: 14.6228, hub: 'MRT-3 Cubao Transfer / Bus Terminal' },
-        { code: 'L2-09', name: 'Anonas', lon: 121.0647, lat: 14.6280, hub: 'Metro Manila Subway Transfer' },
-        { code: 'L2-10', name: 'Katipunan', lon: 121.0727, lat: 14.6309 },
-        { code: 'L2-11', name: 'Santolan (LRT-2)', lon: 121.0860, lat: 14.6222 },
-        { code: 'L2-12', name: 'Marikina–Pasig', lon: 121.1003, lat: 14.6204 },
-        { code: 'L2-13', name: 'Antipolo (Masinag)', lon: 121.1213, lat: 14.6248 }
+    ]
+  },
+  {
+    "id": "PH-LRT-2",
+    "code": "LRT-2",
+    "name": "Manila LRT Line 2 (Purple Line • Recto – Antipolo)",
+    "country": "Philippines",
+    "city": "Metro Manila / Rizal",
+    "mode": "subway",
+    "operator": "LRTA",
+    "status": "OPERATIONAL (13 STATIONS)",
+    "color": "#a855f7",
+    "speedKmh": 62,
+    "dashed": false,
+    "stations": [
+      {
+        "code": "L2-01",
+        "name": "Recto",
+        "lon": 120.98398,
+        "lat": 14.60347,
+        "hub": "LRT-1 Doroteo Jose Transfer"
+      },
+      {
+        "code": "L2-02",
+        "name": "Legarda",
+        "lon": 120.99261,
+        "lat": 14.60087
+      },
+      {
+        "code": "L2-03",
+        "name": "Pureza",
+        "lon": 121.0052,
+        "lat": 14.6017,
+        "hub": "PNR Santa Mesa Nearby"
+      },
+      {
+        "code": "L2-04",
+        "name": "V. Mapa",
+        "lon": 121.01717,
+        "lat": 14.60412
+      },
+      {
+        "code": "L2-05",
+        "name": "J. Ruiz",
+        "lon": 121.02617,
+        "lat": 14.61057
+      },
+      {
+        "code": "L2-06",
+        "name": "Gilmore",
+        "lon": 121.03418,
+        "lat": 14.61353
+      },
+      {
+        "code": "L2-07",
+        "name": "Betty Go-Belmonte",
+        "lon": 121.04276,
+        "lat": 14.61856
+      },
+      {
+        "code": "L2-08",
+        "name": "Araneta Center–Cubao (LRT-2)",
+        "lon": 121.05337,
+        "lat": 14.62305,
+        "hub": "MRT-3 Cubao Transfer / Bus Terminal"
+      },
+      {
+        "code": "L2-09",
+        "name": "Anonas",
+        "lon": 121.0647,
+        "lat": 14.62799,
+        "hub": "Metro Manila Subway Transfer"
+      },
+      {
+        "code": "L2-10",
+        "name": "Katipunan",
+        "lon": 121.07267,
+        "lat": 14.63096
+      },
+      {
+        "code": "L2-11",
+        "name": "Santolan (LRT-2)",
+        "lon": 121.08588,
+        "lat": 14.62208
+      },
+      {
+        "code": "L2-12",
+        "name": "Marikina–Pasig",
+        "lon": 121.10031,
+        "lat": 14.62037
+      },
+      {
+        "code": "L2-13",
+        "name": "Antipolo (Masinag)",
+        "lon": 121.12131,
+        "lat": 14.62476
+      }
+    ],
+    "track": [
+      [
+        120.98398,
+        14.60347
+      ],
+      [
+        120.98491,
+        14.60321
+      ],
+      [
+        120.98761,
+        14.60194
+      ],
+      [
+        120.9903,
+        14.60067
+      ],
+      [
+        120.99075,
+        14.60052
+      ],
+      [
+        120.99119,
+        14.60048
+      ],
+      [
+        120.99164,
+        14.60057
+      ],
+      [
+        120.99356,
+        14.60116
+      ],
+      [
+        120.9938,
+        14.60118
+      ],
+      [
+        120.9945,
+        14.60108
+      ],
+      [
+        120.99561,
+        14.60063
+      ],
+      [
+        120.99608,
+        14.60055
+      ],
+      [
+        120.99633,
+        14.60056
+      ],
+      [
+        120.99718,
+        14.60079
+      ],
+      [
+        120.99764,
+        14.60085
+      ],
+      [
+        120.99852,
+        14.60064
+      ],
+      [
+        120.99901,
+        14.60063
+      ],
+      [
+        120.99938,
+        14.60069
+      ],
+      [
+        121.00031,
+        14.60105
+      ],
+      [
+        121.00203,
+        14.60127
+      ],
+      [
+        121.00346,
+        14.60154
+      ],
+      [
+        121.00724,
+        14.60188
+      ],
+      [
+        121.01102,
+        14.60223
+      ],
+      [
+        121.0148,
+        14.60257
+      ],
+      [
+        121.01551,
+        14.60272
+      ],
+      [
+        121.01591,
+        14.60292
+      ],
+      [
+        121.01613,
+        14.6031
+      ],
+      [
+        121.01813,
+        14.60506
+      ],
+      [
+        121.02013,
+        14.60703
+      ],
+      [
+        121.02213,
+        14.60899
+      ],
+      [
+        121.02277,
+        14.60945
+      ],
+      [
+        121.02601,
+        14.61052
+      ],
+      [
+        121.02925,
+        14.61159
+      ],
+      [
+        121.03249,
+        14.61266
+      ],
+      [
+        121.03308,
+        14.6129
+      ],
+      [
+        121.03541,
+        14.61424
+      ],
+      [
+        121.03774,
+        14.61558
+      ],
+      [
+        121.04095,
+        14.61749
+      ],
+      [
+        121.04417,
+        14.6194
+      ],
+      [
+        121.04651,
+        14.62015
+      ],
+      [
+        121.04848,
+        14.62087
+      ],
+      [
+        121.0518,
+        14.6223
+      ],
+      [
+        121.05386,
+        14.62328
+      ],
+      [
+        121.05592,
+        14.62426
+      ],
+      [
+        121.05921,
+        14.62589
+      ],
+      [
+        121.0625,
+        14.62751
+      ],
+      [
+        121.06337,
+        14.62777
+      ],
+      [
+        121.06713,
+        14.62838
+      ],
+      [
+        121.07006,
+        14.62969
+      ],
+      [
+        121.07251,
+        14.63088
+      ],
+      [
+        121.07496,
+        14.63208
+      ],
+      [
+        121.07575,
+        14.63238
+      ],
+      [
+        121.07622,
+        14.63247
+      ],
+      [
+        121.07666,
+        14.63242
+      ],
+      [
+        121.07705,
+        14.63229
+      ],
+      [
+        121.07787,
+        14.63166
+      ],
+      [
+        121.07824,
+        14.63125
+      ],
+      [
+        121.07991,
+        14.62888
+      ],
+      [
+        121.08158,
+        14.6265
+      ],
+      [
+        121.08287,
+        14.62499
+      ],
+      [
+        121.08379,
+        14.62405
+      ],
+      [
+        121.08674,
+        14.62128
+      ],
+      [
+        121.08735,
+        14.62079
+      ],
+      [
+        121.08962,
+        14.61909
+      ],
+      [
+        121.09013,
+        14.61883
+      ],
+      [
+        121.09081,
+        14.61864
+      ],
+      [
+        121.09152,
+        14.61859
+      ],
+      [
+        121.09239,
+        14.61871
+      ],
+      [
+        121.09601,
+        14.61947
+      ],
+      [
+        121.09964,
+        14.62022
+      ],
+      [
+        121.10326,
+        14.62098
+      ],
+      [
+        121.10689,
+        14.62174
+      ],
+      [
+        121.11051,
+        14.6225
+      ],
+      [
+        121.11413,
+        14.62326
+      ],
+      [
+        121.11776,
+        14.62401
+      ],
+      [
+        121.12138,
+        14.62477
       ]
-    },
-    {
-      id: 'PH-MRT-3',
-      code: 'MRT-3',
-      name: 'Manila MRT Line 3 (Blue Line • EDSA North Ave – Taft Ave)',
-      country: 'Philippines',
-      city: 'Metro Manila',
-      mode: 'light_rail',
-      operator: 'DOTr MRT-3',
-      status: 'OPERATIONAL (13 STATIONS)',
-      color: '#38bdf8',
-      speedKmh: 60,
-      dashed: false,
-      stations: [
-        { code: 'M3-01', name: 'North Avenue (Grand Central)', lon: 121.0322, lat: 14.6522, hub: 'LRT-1 / MRT-7 / Subway / EDSA Carousel' },
-        { code: 'M3-02', name: 'Quezon Avenue (MRT-3)', lon: 121.0385, lat: 14.6428, hub: 'EDSA Carousel' },
-        { code: 'M3-03', name: 'GMA–Kamuning', lon: 121.0434, lat: 14.6352 },
-        { code: 'M3-04', name: 'Araneta Center–Cubao (MRT-3)', lon: 121.0511, lat: 14.6195, hub: 'LRT-2 Cubao Transfer' },
-        { code: 'M3-05', name: 'Santolan–Annapolis', lon: 121.0564, lat: 14.6079, hub: 'EDSA Carousel' },
-        { code: 'M3-06', name: 'Ortigas', lon: 121.0567, lat: 14.5878, hub: 'EDSA Carousel' },
-        { code: 'M3-07', name: 'Shaw Boulevard', lon: 121.0536, lat: 14.5812 },
-        { code: 'M3-08', name: 'Boni', lon: 121.0482, lat: 14.5738 },
-        { code: 'M3-09', name: 'Guadalupe', lon: 121.0454, lat: 14.5673, hub: 'Pasig River Ferry / EDSA Carousel' },
-        { code: 'M3-10', name: 'Buendia (MRT-3)', lon: 121.0342, lat: 14.5543, hub: 'EDSA Carousel' },
-        { code: 'M3-11', name: 'Ayala', lon: 121.0281, lat: 14.5491, hub: 'One Ayala / BGC Bus / EDSA Carousel' },
-        { code: 'M3-12', name: 'Magallanes', lon: 121.0195, lat: 14.5420, hub: 'PNR EDSA Transfer' },
-        { code: 'M3-13', name: 'Taft Avenue', lon: 121.0002, lat: 14.5378, hub: 'LRT-1 EDSA Transfer / EDSA Carousel' }
+    ]
+  },
+  {
+    "id": "PH-MRT-3",
+    "code": "MRT-3",
+    "name": "Manila MRT Line 3 (Blue Line • EDSA North Ave – Taft Ave)",
+    "country": "Philippines",
+    "city": "Metro Manila",
+    "mode": "light_rail",
+    "operator": "DOTr MRT-3",
+    "status": "OPERATIONAL (13 STATIONS)",
+    "color": "#38bdf8",
+    "speedKmh": 60,
+    "dashed": false,
+    "stations": [
+      {
+        "code": "M3-01",
+        "name": "North Avenue (Grand Central)",
+        "lon": 121.03227,
+        "lat": 14.65224,
+        "hub": "LRT-1 / MRT-7 / Subway / EDSA Carousel"
+      },
+      {
+        "code": "M3-02",
+        "name": "Quezon Avenue (MRT-3)",
+        "lon": 121.03844,
+        "lat": 14.64276,
+        "hub": "EDSA Carousel"
+      },
+      {
+        "code": "M3-03",
+        "name": "GMA–Kamuning",
+        "lon": 121.04338,
+        "lat": 14.63519
+      },
+      {
+        "code": "M3-04",
+        "name": "Araneta Center–Cubao (MRT-3)",
+        "lon": 121.05105,
+        "lat": 14.61948,
+        "hub": "LRT-2 Cubao Transfer"
+      },
+      {
+        "code": "M3-05",
+        "name": "Santolan–Annapolis",
+        "lon": 121.05638,
+        "lat": 14.60789,
+        "hub": "EDSA Carousel"
+      },
+      {
+        "code": "M3-06",
+        "name": "Ortigas",
+        "lon": 121.05668,
+        "lat": 14.58781,
+        "hub": "EDSA Carousel"
+      },
+      {
+        "code": "M3-07",
+        "name": "Shaw Boulevard",
+        "lon": 121.05352,
+        "lat": 14.58126
+      },
+      {
+        "code": "M3-08",
+        "name": "Boni",
+        "lon": 121.04817,
+        "lat": 14.57382
+      },
+      {
+        "code": "M3-09",
+        "name": "Guadalupe",
+        "lon": 121.0456,
+        "lat": 14.56724,
+        "hub": "Pasig River Ferry / EDSA Carousel"
+      },
+      {
+        "code": "M3-10",
+        "name": "Buendia (MRT-3)",
+        "lon": 121.03417,
+        "lat": 14.55434,
+        "hub": "EDSA Carousel"
+      },
+      {
+        "code": "M3-11",
+        "name": "Ayala",
+        "lon": 121.02803,
+        "lat": 14.54918,
+        "hub": "One Ayala / BGC Bus / EDSA Carousel"
+      },
+      {
+        "code": "M3-12",
+        "name": "Magallanes",
+        "lon": 121.01946,
+        "lat": 14.54205,
+        "hub": "PNR EDSA Transfer"
+      },
+      {
+        "code": "M3-13",
+        "name": "Taft Avenue",
+        "lon": 121.00189,
+        "lat": 14.5376,
+        "hub": "LRT-1 EDSA Transfer / EDSA Carousel"
+      }
+    ],
+    "track": [
+      [
+        121.032,
+        14.65265
+      ],
+      [
+        121.03413,
+        14.64939
+      ],
+      [
+        121.03625,
+        14.64612
+      ],
+      [
+        121.03838,
+        14.64286
+      ],
+      [
+        121.04051,
+        14.6396
+      ],
+      [
+        121.04263,
+        14.63633
+      ],
+      [
+        121.04476,
+        14.63307
+      ],
+      [
+        121.04507,
+        14.6325
+      ],
+      [
+        121.04663,
+        14.6291
+      ],
+      [
+        121.04819,
+        14.6257
+      ],
+      [
+        121.04976,
+        14.6223
+      ],
+      [
+        121.05132,
+        14.6189
+      ],
+      [
+        121.05288,
+        14.6155
+      ],
+      [
+        121.05444,
+        14.6121
+      ],
+      [
+        121.05601,
+        14.6087
+      ],
+      [
+        121.05757,
+        14.6053
+      ],
+      [
+        121.05913,
+        14.6019
+      ],
+      [
+        121.05948,
+        14.60072
+      ],
+      [
+        121.05969,
+        14.59945
+      ],
+      [
+        121.05972,
+        14.59811
+      ],
+      [
+        121.05953,
+        14.59668
+      ],
+      [
+        121.059,
+        14.5954
+      ],
+      [
+        121.05816,
+        14.59296
+      ],
+      [
+        121.05753,
+        14.59094
+      ],
+      [
+        121.05718,
+        14.58927
+      ],
+      [
+        121.05638,
+        14.58692
+      ],
+      [
+        121.05558,
+        14.58456
+      ],
+      [
+        121.05534,
+        14.58399
+      ],
+      [
+        121.0549,
+        14.58323
+      ],
+      [
+        121.05262,
+        14.57998
+      ],
+      [
+        121.05187,
+        14.57881
+      ],
+      [
+        121.0503,
+        14.57671
+      ],
+      [
+        121.04873,
+        14.57461
+      ],
+      [
+        121.04742,
+        14.57274
+      ],
+      [
+        121.04694,
+        14.5718
+      ],
+      [
+        121.04664,
+        14.57098
+      ],
+      [
+        121.04573,
+        14.56767
+      ],
+      [
+        121.04473,
+        14.56444
+      ],
+      [
+        121.04405,
+        14.56316
+      ],
+      [
+        121.04371,
+        14.56267
+      ],
+      [
+        121.04301,
+        14.56185
+      ],
+      [
+        121.04052,
+        14.55971
+      ],
+      [
+        121.03802,
+        14.55758
+      ],
+      [
+        121.03553,
+        14.55544
+      ],
+      [
+        121.03356,
+        14.55385
+      ],
+      [
+        121.03099,
+        14.55168
+      ],
+      [
+        121.02842,
+        14.54951
+      ],
+      [
+        121.02585,
+        14.54733
+      ],
+      [
+        121.02328,
+        14.54516
+      ],
+      [
+        121.02071,
+        14.54299
+      ],
+      [
+        121.0189,
+        14.54163
+      ],
+      [
+        121.01725,
+        14.5407
+      ],
+      [
+        121.0163,
+        14.54026
+      ],
+      [
+        121.01477,
+        14.53966
+      ],
+      [
+        121.01361,
+        14.53929
+      ],
+      [
+        121.01181,
+        14.53893
+      ],
+      [
+        121.0078,
+        14.53842
+      ],
+      [
+        121.00379,
+        14.53791
+      ],
+      [
+        121.00339,
+        14.5378
+      ],
+      [
+        121.00189,
+        14.5376
       ]
-    },
-    {
-      id: 'PH-PNR-METRO',
-      code: 'PNR',
-      name: 'PNR Metro Commuter Rail (Governor Pascual / Tutuban – Calamba)',
-      country: 'Philippines',
-      city: 'Metro Manila / Laguna',
-      mode: 'train',
-      operator: 'Philippine National Railways (PNR / NSCR)',
-      status: 'PNR OFFICIAL ROUTE / NSCR UPGRADE',
-      color: '#f59e0b',
-      speedKmh: 72,
-      dashed: false,
-      stations: [
-        { code: 'PNR-01', name: 'Governor Pascual (PNR)', lon: 120.9646, lat: 14.6615 },
-        { code: 'PNR-02', name: 'Acacia (PNR)', lon: 120.9685, lat: 14.6520 },
-        { code: 'PNR-03', name: 'Sangandaan (PNR)', lon: 120.9718, lat: 14.6438 },
-        { code: 'PNR-04', name: '5th Avenue C-3 (PNR)', lon: 120.9742, lat: 14.6378 },
-        { code: 'PNR-05', name: 'Solis (PNR)', lon: 120.9739, lat: 14.6263 },
-        { code: 'PNR-06', name: 'Tutuban Central Station (PNR)', lon: 120.9730, lat: 14.6100, hub: 'PNR Main Terminal / NSCR Hub' },
-        { code: 'PNR-07', name: 'Blumentritt (PNR)', lon: 120.9810, lat: 14.6220, hub: 'LRT-1 Blumentritt Transfer' },
-        { code: 'PNR-08', name: 'Laon Laan (PNR)', lon: 120.9869, lat: 14.6152 },
-        { code: 'PNR-09', name: 'España (PNR)', lon: 120.9965, lat: 14.6074 },
-        { code: 'PNR-10', name: 'Santa Mesa (PNR)', lon: 121.0102, lat: 14.6012, hub: 'LRT-2 Pureza Nearby' },
-        { code: 'PNR-11', name: 'Pandacan (PNR)', lon: 121.0072, lat: 14.5880 },
-        { code: 'PNR-12', name: 'Paco (PNR)', lon: 120.9998, lat: 14.5784 },
-        { code: 'PNR-13', name: 'San Andres (PNR)', lon: 121.0017, lat: 14.5720 },
-        { code: 'PNR-14', name: 'Vito Cruz (PNR)', lon: 121.0036, lat: 14.5656 },
-        { code: 'PNR-15', name: 'Dela Rosa (PNR)', lon: 121.0091, lat: 14.5576 },
-        { code: 'PNR-16', name: 'Pasay Road (PNR)', lon: 121.0138, lat: 14.5504 },
-        { code: 'PNR-17', name: 'EDSA (PNR)', lon: 121.0177, lat: 14.5416, hub: 'MRT-3 Magallanes Transfer' },
-        { code: 'PNR-18', name: 'Nichols (PNR)', lon: 121.0294, lat: 14.5249 },
-        { code: 'PNR-19', name: 'FTI (PNR / NSCR)', lon: 121.0398, lat: 14.5048, hub: 'Metro Manila Subway Transfer' },
-        { code: 'PNR-20', name: 'Bicutan (PNR)', lon: 121.0454, lat: 14.4879 },
-        { code: 'PNR-21', name: 'Sucat (PNR)', lon: 121.0504, lat: 14.4535 },
-        { code: 'PNR-22', name: 'Alabang (PNR)', lon: 121.0470, lat: 14.4167, hub: 'South Integrated Transport Hub' },
-        { code: 'PNR-23', name: 'Muntinlupa (PNR)', lon: 121.0462, lat: 14.3941 },
-        { code: 'PNR-24', name: 'San Pedro (PNR)', lon: 121.0537, lat: 14.3646 },
-        { code: 'PNR-25', name: 'Pacita MG (PNR)', lon: 121.0574, lat: 14.3514 },
-        { code: 'PNR-26', name: 'Golden City 1 (PNR)', lon: 121.0725, lat: 14.3372 },
-        { code: 'PNR-27', name: 'Biñan (PNR)', lon: 121.0807, lat: 14.3340 },
-        { code: 'PNR-28', name: 'Santa Rosa (PNR)', lon: 121.1112, lat: 14.3121 },
-        { code: 'PNR-29', name: 'Cabuyao (PNR)', lon: 121.1243, lat: 14.2775 },
-        { code: 'PNR-30', name: 'Mamatid (PNR)', lon: 121.1502, lat: 14.2371 },
-        { code: 'PNR-31', name: 'Calamba (PNR)', lon: 121.1653, lat: 14.2117 }
+    ]
+  },
+  {
+    "id": "PH-PNR-METRO",
+    "code": "PNR",
+    "name": "PNR Metro Commuter Rail (Governor Pascual / Tutuban – Calamba)",
+    "country": "Philippines",
+    "city": "Metro Manila / Laguna",
+    "mode": "train",
+    "operator": "Philippine National Railways (PNR / NSCR)",
+    "status": "PNR OFFICIAL ROUTE / NSCR UPGRADE",
+    "color": "#f59e0b",
+    "speedKmh": 72,
+    "dashed": false,
+    "stations": [
+      {
+        "code": "PNR-01",
+        "name": "Governor Pascual (PNR)",
+        "lon": 120.9646,
+        "lat": 14.6615
+      },
+      {
+        "code": "PNR-02",
+        "name": "Acacia (PNR)",
+        "lon": 120.9685,
+        "lat": 14.652
+      },
+      {
+        "code": "PNR-03",
+        "name": "Sangandaan (PNR)",
+        "lon": 120.97628,
+        "lat": 14.64464
+      },
+      {
+        "code": "PNR-04",
+        "name": "5th Avenue C-3 (PNR)",
+        "lon": 120.97698,
+        "lat": 14.63745
+      },
+      {
+        "code": "PNR-05",
+        "name": "Solis (PNR)",
+        "lon": 120.97544,
+        "lat": 14.6261
+      },
+      {
+        "code": "PNR-06",
+        "name": "Tutuban Central Station (PNR)",
+        "lon": 120.973,
+        "lat": 14.61,
+        "hub": "PNR Main Terminal / NSCR Hub"
+      },
+      {
+        "code": "PNR-07",
+        "name": "Blumentritt (PNR)",
+        "lon": 120.98109,
+        "lat": 14.62287,
+        "hub": "LRT-1 Blumentritt Transfer"
+      },
+      {
+        "code": "PNR-08",
+        "name": "Laon Laan (PNR)",
+        "lon": 120.9869,
+        "lat": 14.6152
+      },
+      {
+        "code": "PNR-09",
+        "name": "España (PNR)",
+        "lon": 120.99918,
+        "lat": 14.6098
+      },
+      {
+        "code": "PNR-10",
+        "name": "Santa Mesa (PNR)",
+        "lon": 121.01001,
+        "lat": 14.60099,
+        "hub": "LRT-2 Pureza Nearby"
+      },
+      {
+        "code": "PNR-11",
+        "name": "Pandacan (PNR)",
+        "lon": 121.00695,
+        "lat": 14.5882
+      },
+      {
+        "code": "PNR-12",
+        "name": "Paco (PNR)",
+        "lon": 120.99909,
+        "lat": 14.57897
+      },
+      {
+        "code": "PNR-13",
+        "name": "San Andres (PNR)",
+        "lon": 121.00052,
+        "lat": 14.5714
+      },
+      {
+        "code": "PNR-14",
+        "name": "Vito Cruz (PNR)",
+        "lon": 121.00363,
+        "lat": 14.56562
+      },
+      {
+        "code": "PNR-15",
+        "name": "Dela Rosa (PNR)",
+        "lon": 121.0082,
+        "lat": 14.55714
+      },
+      {
+        "code": "PNR-16",
+        "name": "Pasay Road (PNR)",
+        "lon": 121.01225,
+        "lat": 14.54962
+      },
+      {
+        "code": "PNR-17",
+        "name": "EDSA (PNR)",
+        "lon": 121.01681,
+        "lat": 14.54115,
+        "hub": "MRT-3 Magallanes Transfer"
+      },
+      {
+        "code": "PNR-18",
+        "name": "Nichols (PNR)",
+        "lon": 121.02639,
+        "lat": 14.52338
+      },
+      {
+        "code": "PNR-19",
+        "name": "FTI (PNR / NSCR)",
+        "lon": 121.03712,
+        "lat": 14.50345,
+        "hub": "Metro Manila Subway Transfer"
+      },
+      {
+        "code": "PNR-20",
+        "name": "Bicutan (PNR)",
+        "lon": 121.04548,
+        "lat": 14.48794
+      },
+      {
+        "code": "PNR-21",
+        "name": "Sucat (PNR)",
+        "lon": 121.05102,
+        "lat": 14.45343
+      },
+      {
+        "code": "PNR-22",
+        "name": "Alabang (PNR)",
+        "lon": 121.04771,
+        "lat": 14.4167,
+        "hub": "South Integrated Transport Hub"
+      },
+      {
+        "code": "PNR-23",
+        "name": "Muntinlupa (PNR)",
+        "lon": 121.04761,
+        "lat": 14.39409
+      },
+      {
+        "code": "PNR-24",
+        "name": "San Pedro (PNR)",
+        "lon": 121.05376,
+        "lat": 14.36463
+      },
+      {
+        "code": "PNR-25",
+        "name": "Pacita MG (PNR)",
+        "lon": 121.06021,
+        "lat": 14.35285
+      },
+      {
+        "code": "PNR-26",
+        "name": "Golden City 1 (PNR)",
+        "lon": 121.07346,
+        "lat": 14.33822
+      },
+      {
+        "code": "PNR-27",
+        "name": "Biñan (PNR)",
+        "lon": 121.07959,
+        "lat": 14.33282
+      },
+      {
+        "code": "PNR-28",
+        "name": "Santa Rosa (PNR)",
+        "lon": 121.1112,
+        "lat": 14.3121
+      },
+      {
+        "code": "PNR-29",
+        "name": "Cabuyao (PNR)",
+        "lon": 121.12688,
+        "lat": 14.27849
+      },
+      {
+        "code": "PNR-30",
+        "name": "Mamatid (PNR)",
+        "lon": 121.1502,
+        "lat": 14.2371
+      },
+      {
+        "code": "PNR-31",
+        "name": "Calamba (PNR)",
+        "lon": 121.1653,
+        "lat": 14.2117
+      }
+    ],
+    "track": [
+      [
+        120.97336,
+        14.66202
+      ],
+      [
+        120.97368,
+        14.65805
+      ],
+      [
+        120.974,
+        14.65607
+      ],
+      [
+        120.97474,
+        14.65236
+      ],
+      [
+        120.97548,
+        14.64865
+      ],
+      [
+        120.97622,
+        14.64494
+      ],
+      [
+        120.97696,
+        14.64123
+      ],
+      [
+        120.97715,
+        14.63985
+      ],
+      [
+        120.97711,
+        14.63844
+      ],
+      [
+        120.97666,
+        14.6351
+      ],
+      [
+        120.9762,
+        14.63175
+      ],
+      [
+        120.97575,
+        14.62841
+      ],
+      [
+        120.97529,
+        14.62506
+      ],
+      [
+        120.97484,
+        14.62172
+      ],
+      [
+        120.97786,
+        14.62319
+      ],
+      [
+        120.98073,
+        14.62291
+      ],
+      [
+        120.98361,
+        14.62262
+      ],
+      [
+        120.98648,
+        14.62234
+      ],
+      [
+        120.98735,
+        14.62201
+      ],
+      [
+        120.98775,
+        14.62173
+      ],
+      [
+        120.99056,
+        14.6188
+      ],
+      [
+        120.99336,
+        14.61587
+      ],
+      [
+        120.99617,
+        14.61294
+      ],
+      [
+        120.99898,
+        14.61001
+      ],
+      [
+        121.00178,
+        14.60708
+      ],
+      [
+        121.00459,
+        14.60415
+      ],
+      [
+        121.00558,
+        14.60349
+      ],
+      [
+        121.00775,
+        14.60274
+      ],
+      [
+        121.00822,
+        14.60245
+      ],
+      [
+        121.01042,
+        14.60065
+      ],
+      [
+        121.01263,
+        14.59885
+      ],
+      [
+        121.01328,
+        14.59795
+      ],
+      [
+        121.01349,
+        14.59727
+      ],
+      [
+        121.0135,
+        14.59646
+      ],
+      [
+        121.01304,
+        14.59535
+      ],
+      [
+        121.0106,
+        14.59248
+      ],
+      [
+        121.00816,
+        14.58962
+      ],
+      [
+        121.00572,
+        14.58676
+      ],
+      [
+        121.00328,
+        14.58389
+      ],
+      [
+        121.00084,
+        14.58103
+      ],
+      [
+        120.9984,
+        14.57816
+      ],
+      [
+        120.998,
+        14.57699
+      ],
+      [
+        120.99809,
+        14.57591
+      ],
+      [
+        120.99998,
+        14.57239
+      ],
+      [
+        121.00188,
+        14.56888
+      ],
+      [
+        121.00377,
+        14.56536
+      ],
+      [
+        121.00567,
+        14.56185
+      ],
+      [
+        121.00756,
+        14.55833
+      ],
+      [
+        121.00945,
+        14.55482
+      ],
+      [
+        121.01135,
+        14.5513
+      ],
+      [
+        121.01324,
+        14.54778
+      ],
+      [
+        121.01513,
+        14.54427
+      ],
+      [
+        121.01703,
+        14.54075
+      ],
+      [
+        121.01892,
+        14.53724
+      ],
+      [
+        121.02082,
+        14.53372
+      ],
+      [
+        121.02271,
+        14.53021
+      ],
+      [
+        121.0246,
+        14.52669
+      ],
+      [
+        121.0265,
+        14.52317
+      ],
+      [
+        121.02839,
+        14.51966
+      ],
+      [
+        121.03029,
+        14.51614
+      ],
+      [
+        121.03218,
+        14.51263
+      ],
+      [
+        121.03407,
+        14.50911
+      ],
+      [
+        121.03597,
+        14.50559
+      ],
+      [
+        121.03786,
+        14.50208
+      ],
+      [
+        121.03975,
+        14.49856
+      ],
+      [
+        121.04165,
+        14.49505
+      ],
+      [
+        121.04354,
+        14.49153
+      ],
+      [
+        121.04544,
+        14.48802
+      ],
+      [
+        121.04733,
+        14.4845
+      ],
+      [
+        121.0489,
+        14.48113
+      ],
+      [
+        121.05048,
+        14.47775
+      ],
+      [
+        121.0509,
+        14.47646
+      ],
+      [
+        121.05097,
+        14.47559
+      ],
+      [
+        121.05088,
+        14.47314
+      ],
+      [
+        121.05079,
+        14.47069
+      ],
+      [
+        121.05107,
+        14.46926
+      ],
+      [
+        121.05215,
+        14.46632
+      ],
+      [
+        121.05233,
+        14.46492
+      ],
+      [
+        121.05187,
+        14.4609
+      ],
+      [
+        121.05141,
+        14.45688
+      ],
+      [
+        121.05096,
+        14.45286
+      ],
+      [
+        121.0505,
+        14.44884
+      ],
+      [
+        121.05004,
+        14.44482
+      ],
+      [
+        121.04958,
+        14.4408
+      ],
+      [
+        121.04912,
+        14.43678
+      ],
+      [
+        121.04867,
+        14.43276
+      ],
+      [
+        121.04821,
+        14.42874
+      ],
+      [
+        121.04775,
+        14.42472
+      ],
+      [
+        121.04773,
+        14.42075
+      ],
+      [
+        121.04771,
+        14.41678
+      ],
+      [
+        121.0477,
+        14.41281
+      ],
+      [
+        121.04768,
+        14.40884
+      ],
+      [
+        121.04766,
+        14.40487
+      ],
+      [
+        121.04764,
+        14.40091
+      ],
+      [
+        121.04763,
+        14.39694
+      ],
+      [
+        121.04761,
+        14.39297
+      ],
+      [
+        121.04759,
+        14.389
+      ],
+      [
+        121.04757,
+        14.38503
+      ],
+      [
+        121.04756,
+        14.38106
+      ],
+      [
+        121.04754,
+        14.37709
+      ],
+      [
+        121.04769,
+        14.37595
+      ],
+      [
+        121.0479,
+        14.37531
+      ],
+      [
+        121.04978,
+        14.37188
+      ],
+      [
+        121.05166,
+        14.36845
+      ],
+      [
+        121.05354,
+        14.36502
+      ],
+      [
+        121.05542,
+        14.36159
+      ],
+      [
+        121.05731,
+        14.35815
+      ],
+      [
+        121.05919,
+        14.35472
+      ],
+      [
+        121.06107,
+        14.35129
+      ],
+      [
+        121.06295,
+        14.34786
+      ],
+      [
+        121.06366,
+        14.34686
+      ],
+      [
+        121.06667,
+        14.34421
+      ],
+      [
+        121.06967,
+        14.34156
+      ],
+      [
+        121.07268,
+        14.33891
+      ],
+      [
+        121.07569,
+        14.33626
+      ],
+      [
+        121.0787,
+        14.33361
+      ],
+      [
+        121.0817,
+        14.33096
+      ],
+      [
+        121.08471,
+        14.32831
+      ],
+      [
+        121.08772,
+        14.32566
+      ],
+      [
+        121.09072,
+        14.323
+      ],
+      [
+        121.09373,
+        14.32035
+      ],
+      [
+        121.09674,
+        14.3177
+      ],
+      [
+        121.09975,
+        14.31505
+      ],
+      [
+        121.10275,
+        14.3124
+      ],
+      [
+        121.10576,
+        14.30975
+      ],
+      [
+        121.10877,
+        14.3071
+      ],
+      [
+        121.11178,
+        14.30445
+      ],
+      [
+        121.11478,
+        14.3018
+      ],
+      [
+        121.11779,
+        14.29915
+      ],
+      [
+        121.11883,
+        14.29797
+      ],
+      [
+        121.11935,
+        14.29696
+      ],
+      [
+        121.12052,
+        14.29409
+      ],
+      [
+        121.1217,
+        14.29122
+      ],
+      [
+        121.12287,
+        14.28835
+      ],
+      [
+        121.12434,
+        14.28474
+      ],
+      [
+        121.12581,
+        14.28113
+      ],
+      [
+        121.12728,
+        14.27752
+      ],
+      [
+        121.12875,
+        14.27391
+      ],
+      [
+        121.13022,
+        14.2703
+      ],
+      [
+        121.13169,
+        14.26669
+      ],
+      [
+        121.13316,
+        14.26308
+      ],
+      [
+        121.13463,
+        14.25947
+      ],
+      [
+        121.1361,
+        14.25586
+      ],
+      [
+        121.13756,
+        14.25225
+      ],
+      [
+        121.13903,
+        14.24864
+      ],
+      [
+        121.1405,
+        14.24503
+      ],
+      [
+        121.14197,
+        14.24142
+      ],
+      [
+        121.14344,
+        14.23781
+      ],
+      [
+        121.14491,
+        14.2342
+      ],
+      [
+        121.14638,
+        14.23059
+      ],
+      [
+        121.14785,
+        14.22698
+      ],
+      [
+        121.14932,
+        14.22337
+      ],
+      [
+        121.15095,
+        14.22029
+      ],
+      [
+        121.15257,
+        14.21721
+      ],
+      [
+        121.1542,
+        14.21413
+      ],
+      [
+        121.15582,
+        14.21105
+      ],
+      [
+        121.15745,
+        14.20797
       ]
-    },
-    {
-      id: 'PH-NSCR-NORTH',
-      code: 'NSCR-N',
-      name: 'PNR North-South Commuter Railway (Tutuban – Malolos – Clark Airport)',
-      country: 'Philippines',
-      city: 'Metro Manila / Bulacan / Pampanga',
-      mode: 'train',
-      operator: 'DOTr / PNR NSCR',
-      status: 'UNDER CONSTRUCTION (160 KM/H EXPRESS)',
-      color: '#fbbf24',
-      speedKmh: 120,
-      dashed: true,
-      stations: [
-        { code: 'NN-01', name: 'Tutuban (NSCR)', lon: 120.9730, lat: 14.6100 },
-        { code: 'NN-02', name: 'Caloocan (NSCR)', lon: 120.9735, lat: 14.6512 },
-        { code: 'NN-03', name: 'Valenzuela (NSCR)', lon: 120.9678, lat: 14.6922 },
-        { code: 'NN-04', name: 'Meycauayan (NSCR)', lon: 120.9585, lat: 14.7365 },
-        { code: 'NN-05', name: 'Marilao (NSCR)', lon: 120.9498, lat: 14.7582 },
-        { code: 'NN-06', name: 'Bocaue (NSCR)', lon: 120.9278, lat: 14.7995 },
-        { code: 'NN-07', name: 'Balagtas (NSCR)', lon: 120.9082, lat: 14.8152 },
-        { code: 'NN-08', name: 'Guiguinto (NSCR)', lon: 120.8758, lat: 14.8325 },
-        { code: 'NN-09', name: 'Malolos (NSCR)', lon: 120.8114, lat: 14.8433 },
-        { code: 'NN-10', name: 'Calumpit (NSCR)', lon: 120.7680, lat: 14.9154 },
-        { code: 'NN-11', name: 'Apalit (NSCR)', lon: 120.7582, lat: 14.9502 },
-        { code: 'NN-12', name: 'San Fernando Pampanga (NSCR)', lon: 120.6897, lat: 15.0286 },
-        { code: 'NN-13', name: 'Angeles (NSCR)', lon: 120.5924, lat: 15.1342 },
-        { code: 'NN-14', name: 'Clark (NSCR)', lon: 120.5795, lat: 15.1718 },
-        { code: 'NN-15', name: 'Clark International Airport (CRK)', lon: 120.5469, lat: 15.1862, hub: 'Clark Int’l Airport Terminal' }
+    ]
+  },
+  {
+    "id": "PH-NSCR-NORTH",
+    "code": "NSCR-N",
+    "name": "PNR North-South Commuter Railway (Tutuban – Malolos – Clark Airport)",
+    "country": "Philippines",
+    "city": "Metro Manila / Bulacan / Pampanga",
+    "mode": "train",
+    "operator": "DOTr / PNR NSCR",
+    "status": "UNDER CONSTRUCTION (160 KM/H EXPRESS)",
+    "color": "#fbbf24",
+    "speedKmh": 120,
+    "dashed": true,
+    "stations": [
+      {
+        "code": "NN-01",
+        "name": "Tutuban (NSCR)",
+        "lon": 120.97241,
+        "lat": 14.61014
+      },
+      {
+        "code": "NN-02",
+        "name": "Caloocan (NSCR)",
+        "lon": 120.97493,
+        "lat": 14.65146
+      },
+      {
+        "code": "NN-03",
+        "name": "Valenzuela (NSCR)",
+        "lon": 120.96566,
+        "lat": 14.69158
+      },
+      {
+        "code": "NN-04",
+        "name": "Meycauayan (NSCR)",
+        "lon": 120.96134,
+        "lat": 14.73744
+      },
+      {
+        "code": "NN-05",
+        "name": "Marilao (NSCR)",
+        "lon": 120.95202,
+        "lat": 14.75924
+      },
+      {
+        "code": "NN-06",
+        "name": "Bocaue (NSCR)",
+        "lon": 120.93094,
+        "lat": 14.80137
+      },
+      {
+        "code": "NN-07",
+        "name": "Balagtas (NSCR)",
+        "lon": 120.9082,
+        "lat": 14.8152
+      },
+      {
+        "code": "NN-08",
+        "name": "Guiguinto (NSCR)",
+        "lon": 120.87548,
+        "lat": 14.83178
+      },
+      {
+        "code": "NN-09",
+        "name": "Malolos (NSCR)",
+        "lon": 120.8114,
+        "lat": 14.8433
+      },
+      {
+        "code": "NN-10",
+        "name": "Calumpit (NSCR)",
+        "lon": 120.76583,
+        "lat": 14.91522
+      },
+      {
+        "code": "NN-11",
+        "name": "Apalit (NSCR)",
+        "lon": 120.7582,
+        "lat": 14.9502
+      },
+      {
+        "code": "NN-12",
+        "name": "San Fernando Pampanga (NSCR)",
+        "lon": 120.68707,
+        "lat": 15.02653
+      },
+      {
+        "code": "NN-13",
+        "name": "Angeles (NSCR)",
+        "lon": 120.59516,
+        "lat": 15.13763
+      },
+      {
+        "code": "NN-14",
+        "name": "Clark (NSCR)",
+        "lon": 120.5826,
+        "lat": 15.17221
+      },
+      {
+        "code": "NN-15",
+        "name": "Clark International Airport (CRK)",
+        "lon": 120.54688,
+        "lat": 15.18615,
+        "hub": "Clark Int’l Airport Terminal"
+      }
+    ],
+    "track": [
+      [
+        120.9724,
+        14.6101
+      ],
+      [
+        120.97304,
+        14.61268
+      ],
+      [
+        120.97369,
+        14.61526
+      ],
+      [
+        120.97411,
+        14.61737
+      ],
+      [
+        120.97453,
+        14.61949
+      ],
+      [
+        120.97492,
+        14.62279
+      ],
+      [
+        120.97532,
+        14.62609
+      ],
+      [
+        120.97584,
+        14.62937
+      ],
+      [
+        120.97637,
+        14.63266
+      ],
+      [
+        120.97675,
+        14.63625
+      ],
+      [
+        120.97714,
+        14.63985
+      ],
+      [
+        120.97645,
+        14.64349
+      ],
+      [
+        120.97576,
+        14.64713
+      ],
+      [
+        120.97506,
+        14.65077
+      ],
+      [
+        120.97437,
+        14.65441
+      ],
+      [
+        120.97368,
+        14.65805
+      ],
+      [
+        120.97339,
+        14.66167
+      ],
+      [
+        120.9731,
+        14.66528
+      ],
+      [
+        120.9728,
+        14.6689
+      ],
+      [
+        120.97251,
+        14.67252
+      ],
+      [
+        120.97222,
+        14.67613
+      ],
+      [
+        120.97193,
+        14.67975
+      ],
+      [
+        120.97106,
+        14.68164
+      ],
+      [
+        120.96953,
+        14.68433
+      ],
+      [
+        120.96799,
+        14.68701
+      ],
+      [
+        120.96646,
+        14.6897
+      ],
+      [
+        120.96571,
+        14.69142
+      ],
+      [
+        120.96459,
+        14.69504
+      ],
+      [
+        120.96348,
+        14.69867
+      ],
+      [
+        120.96236,
+        14.70229
+      ],
+      [
+        120.96125,
+        14.70592
+      ],
+      [
+        120.96013,
+        14.70954
+      ],
+      [
+        120.96037,
+        14.71191
+      ],
+      [
+        120.96137,
+        14.71537
+      ],
+      [
+        120.96237,
+        14.71884
+      ],
+      [
+        120.96337,
+        14.72231
+      ],
+      [
+        120.96437,
+        14.72577
+      ],
+      [
+        120.96459,
+        14.72706
+      ],
+      [
+        120.96447,
+        14.72814
+      ],
+      [
+        120.9635,
+        14.73135
+      ],
+      [
+        120.96231,
+        14.73472
+      ],
+      [
+        120.96111,
+        14.73808
+      ],
+      [
+        120.95992,
+        14.74145
+      ],
+      [
+        120.95872,
+        14.74481
+      ],
+      [
+        120.95753,
+        14.74818
+      ],
+      [
+        120.95581,
+        14.75163
+      ],
+      [
+        120.95409,
+        14.75508
+      ],
+      [
+        120.95237,
+        14.75853
+      ],
+      [
+        120.95065,
+        14.76198
+      ],
+      [
+        120.94893,
+        14.76543
+      ],
+      [
+        120.94721,
+        14.76888
+      ],
+      [
+        120.9455,
+        14.77234
+      ],
+      [
+        120.94378,
+        14.77579
+      ],
+      [
+        120.94206,
+        14.77924
+      ],
+      [
+        120.94034,
+        14.78269
+      ],
+      [
+        120.93862,
+        14.78614
+      ],
+      [
+        120.9369,
+        14.78959
+      ],
+      [
+        120.93518,
+        14.79304
+      ],
+      [
+        120.9338,
+        14.79577
+      ],
+      [
+        120.93242,
+        14.79849
+      ],
+      [
+        120.93104,
+        14.80122
+      ],
+      [
+        120.93016,
+        14.8026
+      ],
+      [
+        120.92885,
+        14.80406
+      ],
+      [
+        120.92598,
+        14.80674
+      ],
+      [
+        120.92311,
+        14.80942
+      ],
+      [
+        120.92024,
+        14.81209
+      ],
+      [
+        120.91737,
+        14.81477
+      ],
+      [
+        120.91449,
+        14.81745
+      ],
+      [
+        120.91162,
+        14.82013
+      ],
+      [
+        120.90875,
+        14.82281
+      ],
+      [
+        120.90588,
+        14.82548
+      ],
+      [
+        120.90301,
+        14.82816
+      ],
+      [
+        120.90014,
+        14.83084
+      ],
+      [
+        120.89897,
+        14.83156
+      ],
+      [
+        120.89778,
+        14.83192
+      ],
+      [
+        120.89674,
+        14.83199
+      ],
+      [
+        120.89319,
+        14.83145
+      ],
+      [
+        120.88964,
+        14.83091
+      ],
+      [
+        120.88609,
+        14.83037
+      ],
+      [
+        120.88254,
+        14.82983
+      ],
+      [
+        120.8804,
+        14.82991
+      ],
+      [
+        120.87829,
+        14.83071
+      ],
+      [
+        120.87617,
+        14.8315
+      ],
+      [
+        120.87235,
+        14.83308
+      ],
+      [
+        120.86853,
+        14.83465
+      ],
+      [
+        120.8647,
+        14.83623
+      ],
+      [
+        120.86088,
+        14.8378
+      ],
+      [
+        120.85706,
+        14.83938
+      ],
+      [
+        120.85386,
+        14.84012
+      ],
+      [
+        120.85066,
+        14.84087
+      ],
+      [
+        120.84745,
+        14.84161
+      ],
+      [
+        120.84425,
+        14.84235
+      ],
+      [
+        120.84059,
+        14.84355
+      ],
+      [
+        120.83694,
+        14.84475
+      ],
+      [
+        120.83328,
+        14.84595
+      ],
+      [
+        120.82963,
+        14.84715
+      ],
+      [
+        120.82597,
+        14.84835
+      ],
+      [
+        120.82232,
+        14.84955
+      ],
+      [
+        120.81866,
+        14.85075
+      ],
+      [
+        120.81679,
+        14.85167
+      ],
+      [
+        120.81509,
+        14.85307
+      ],
+      [
+        120.81252,
+        14.85597
+      ],
+      [
+        120.80995,
+        14.85888
+      ],
+      [
+        120.80738,
+        14.86178
+      ],
+      [
+        120.80481,
+        14.86468
+      ],
+      [
+        120.80224,
+        14.86759
+      ],
+      [
+        120.79968,
+        14.87049
+      ],
+      [
+        120.79711,
+        14.8734
+      ],
+      [
+        120.79454,
+        14.8763
+      ],
+      [
+        120.79197,
+        14.8792
+      ],
+      [
+        120.7894,
+        14.88211
+      ],
+      [
+        120.78683,
+        14.88501
+      ],
+      [
+        120.78404,
+        14.88797
+      ],
+      [
+        120.78126,
+        14.89092
+      ],
+      [
+        120.77847,
+        14.89388
+      ],
+      [
+        120.77569,
+        14.89684
+      ],
+      [
+        120.7729,
+        14.8998
+      ],
+      [
+        120.77012,
+        14.90275
+      ],
+      [
+        120.76733,
+        14.90571
+      ],
+      [
+        120.76677,
+        14.90681
+      ],
+      [
+        120.7665,
+        14.90793
+      ],
+      [
+        120.76619,
+        14.91137
+      ],
+      [
+        120.76587,
+        14.91481
+      ],
+      [
+        120.76556,
+        14.91824
+      ],
+      [
+        120.76524,
+        14.92168
+      ],
+      [
+        120.76493,
+        14.92512
+      ],
+      [
+        120.76445,
+        14.92676
+      ],
+      [
+        120.76304,
+        14.93024
+      ],
+      [
+        120.76164,
+        14.93245
+      ],
+      [
+        120.76073,
+        14.93332
+      ],
+      [
+        120.75851,
+        14.93497
+      ],
+      [
+        120.75629,
+        14.93661
+      ],
+      [
+        120.75417,
+        14.93908
+      ],
+      [
+        120.75206,
+        14.94154
+      ],
+      [
+        120.74994,
+        14.94401
+      ],
+      [
+        120.74782,
+        14.94648
+      ],
+      [
+        120.74565,
+        14.94866
+      ],
+      [
+        120.74393,
+        14.9499
+      ],
+      [
+        120.74052,
+        14.95183
+      ],
+      [
+        120.73712,
+        14.95375
+      ],
+      [
+        120.73371,
+        14.95568
+      ],
+      [
+        120.73031,
+        14.9576
+      ],
+      [
+        120.7269,
+        14.95953
+      ],
+      [
+        120.72568,
+        14.96031
+      ],
+      [
+        120.72453,
+        14.96138
+      ],
+      [
+        120.72377,
+        14.96238
+      ],
+      [
+        120.72245,
+        14.96494
+      ],
+      [
+        120.72187,
+        14.96876
+      ],
+      [
+        120.72128,
+        14.97258
+      ],
+      [
+        120.7207,
+        14.9764
+      ],
+      [
+        120.72012,
+        14.98023
+      ],
+      [
+        120.71954,
+        14.98405
+      ],
+      [
+        120.71895,
+        14.98787
+      ],
+      [
+        120.71837,
+        14.99169
+      ],
+      [
+        120.71692,
+        14.99495
+      ],
+      [
+        120.71551,
+        14.99751
+      ],
+      [
+        120.71344,
+        15.00003
+      ],
+      [
+        120.71052,
+        15.00289
+      ],
+      [
+        120.70761,
+        15.00576
+      ],
+      [
+        120.70469,
+        15.00862
+      ],
+      [
+        120.70177,
+        15.01149
+      ],
+      [
+        120.69885,
+        15.01435
+      ],
+      [
+        120.69594,
+        15.01721
+      ],
+      [
+        120.69302,
+        15.02008
+      ],
+      [
+        120.6901,
+        15.02294
+      ],
+      [
+        120.68747,
+        15.02606
+      ],
+      [
+        120.68484,
+        15.02918
+      ],
+      [
+        120.6822,
+        15.03231
+      ],
+      [
+        120.67957,
+        15.03543
+      ],
+      [
+        120.67694,
+        15.03855
+      ],
+      [
+        120.67474,
+        15.04155
+      ],
+      [
+        120.67255,
+        15.04455
+      ],
+      [
+        120.67035,
+        15.04755
+      ],
+      [
+        120.66816,
+        15.05055
+      ],
+      [
+        120.66596,
+        15.05355
+      ],
+      [
+        120.6644,
+        15.05656
+      ],
+      [
+        120.66284,
+        15.05957
+      ],
+      [
+        120.66179,
+        15.06106
+      ],
+      [
+        120.65946,
+        15.06426
+      ],
+      [
+        120.65713,
+        15.06746
+      ],
+      [
+        120.65479,
+        15.07065
+      ],
+      [
+        120.65246,
+        15.07385
+      ],
+      [
+        120.65013,
+        15.07705
+      ],
+      [
+        120.6478,
+        15.08025
+      ],
+      [
+        120.64547,
+        15.08344
+      ],
+      [
+        120.64313,
+        15.08664
+      ],
+      [
+        120.6408,
+        15.08984
+      ],
+      [
+        120.63847,
+        15.09304
+      ],
+      [
+        120.63614,
+        15.09624
+      ],
+      [
+        120.6338,
+        15.09943
+      ],
+      [
+        120.63147,
+        15.10263
+      ],
+      [
+        120.62914,
+        15.10583
+      ],
+      [
+        120.62698,
+        15.10864
+      ],
+      [
+        120.62482,
+        15.11145
+      ],
+      [
+        120.62288,
+        15.11416
+      ],
+      [
+        120.62094,
+        15.11688
+      ],
+      [
+        120.61899,
+        15.11959
+      ],
+      [
+        120.61705,
+        15.12231
+      ],
+      [
+        120.61511,
+        15.12502
+      ],
+      [
+        120.61402,
+        15.12617
+      ],
+      [
+        120.6129,
+        15.12702
+      ],
+      [
+        120.61016,
+        15.1286
+      ],
+      [
+        120.60742,
+        15.13017
+      ],
+      [
+        120.60467,
+        15.13174
+      ],
+      [
+        120.60193,
+        15.13332
+      ],
+      [
+        120.59891,
+        15.1352
+      ],
+      [
+        120.59588,
+        15.13709
+      ],
+      [
+        120.59464,
+        15.13802
+      ],
+      [
+        120.59353,
+        15.1393
+      ],
+      [
+        120.59244,
+        15.1413
+      ],
+      [
+        120.59118,
+        15.14467
+      ],
+      [
+        120.58992,
+        15.14805
+      ],
+      [
+        120.58866,
+        15.15142
+      ],
+      [
+        120.58741,
+        15.15479
+      ],
+      [
+        120.58615,
+        15.15816
+      ],
+      [
+        120.58489,
+        15.16154
+      ],
+      [
+        120.58363,
+        15.16491
+      ],
+      [
+        120.58314,
+        15.16843
+      ],
+      [
+        120.58264,
+        15.17194
+      ],
+      [
+        120.58215,
+        15.17546
+      ],
+      [
+        120.58165,
+        15.17898
+      ],
+      [
+        120.58116,
+        15.1825
+      ],
+      [
+        120.58066,
+        15.18601
+      ],
+      [
+        120.58017,
+        15.18953
+      ],
+      [
+        120.58049,
+        15.18737
+      ],
+      [
+        120.58161,
+        15.18731
+      ],
+      [
+        120.58216,
+        15.18765
+      ],
+      [
+        120.58451,
+        15.1881
+      ],
+      [
+        120.58549,
+        15.18439
+      ],
+      [
+        120.58648,
+        15.18067
+      ],
+      [
+        120.58746,
+        15.17696
+      ],
+      [
+        120.58827,
+        15.17347
+      ],
+      [
+        120.58909,
+        15.16999
+      ],
+      [
+        120.58895,
+        15.16978
+      ],
+      [
+        120.58806,
+        15.16942
+      ],
+      [
+        120.58819,
+        15.16871
+      ],
+      [
+        120.58807,
+        15.16842
+      ],
+      [
+        120.58475,
+        15.16736
+      ],
+      [
+        120.58187,
+        15.16691
+      ],
+      [
+        120.57898,
+        15.16646
+      ],
+      [
+        120.5761,
+        15.16601
+      ],
+      [
+        120.57282,
+        15.16649
+      ],
+      [
+        120.56954,
+        15.16698
+      ],
+      [
+        120.56626,
+        15.16746
+      ],
+      [
+        120.56354,
+        15.16723
+      ],
+      [
+        120.56081,
+        15.16699
+      ],
+      [
+        120.55997,
+        15.16671
+      ],
+      [
+        120.5573,
+        15.16538
+      ],
+      [
+        120.55463,
+        15.16404
+      ],
+      [
+        120.55296,
+        15.16358
+      ],
+      [
+        120.55141,
+        15.16369
+      ],
+      [
+        120.54783,
+        15.16506
+      ],
+      [
+        120.54543,
+        15.16692
+      ],
+      [
+        120.54303,
+        15.16877
+      ],
+      [
+        120.54063,
+        15.17063
+      ],
+      [
+        120.54128,
+        15.17264
+      ],
+      [
+        120.5406,
+        15.17497
+      ],
+      [
+        120.54062,
+        15.17601
+      ],
+      [
+        120.5417,
+        15.17876
+      ],
+      [
+        120.54277,
+        15.18151
+      ],
+      [
+        120.54385,
+        15.18426
+      ],
+      [
+        120.544,
+        15.18511
+      ],
+      [
+        120.5439,
+        15.18607
+      ],
+      [
+        120.54459,
+        15.18607
+      ],
+      [
+        120.54636,
+        15.18541
+      ],
+      [
+        120.54669,
+        15.18623
+      ],
+      [
+        120.54688,
+        15.18615
       ]
-    },
-    {
-      id: 'PH-PNR-BICOL',
-      code: 'PNR-BICOL',
-      name: 'PNR Bicol Commuter Rail (Sipocot – Naga – Legazpi)',
-      country: 'Philippines',
-      city: 'Bicol Region',
-      mode: 'train',
-      operator: 'Philippine National Railways (PNR)',
-      status: 'OPERATIONAL REGIONAL COMMUTER',
-      color: '#fb923c',
-      speedKmh: 65,
-      dashed: false,
-      stations: [
-        { code: 'PB-01', name: 'Sipocot (PNR Bicol)', lon: 122.9767, lat: 13.7689 },
-        { code: 'PB-02', name: 'Libmanan (PNR Bicol)', lon: 123.0604, lat: 13.6968 },
-        { code: 'PB-03', name: 'Pamplona (PNR Bicol)', lon: 123.0882, lat: 13.5912 },
-        { code: 'PB-04', name: 'Naga Central Station (PNR)', lon: 123.1844, lat: 13.6228, hub: 'Bicol Rail Hub' },
-        { code: 'PB-05', name: 'Pili (PNR Bicol)', lon: 123.2742, lat: 13.5558 },
-        { code: 'PB-06', name: 'Iriga (PNR Bicol)', lon: 123.4126, lat: 13.4216 },
-        { code: 'PB-07', name: 'Polangui (PNR Bicol)', lon: 123.4856, lat: 13.2932 },
-        { code: 'PB-08', name: 'Ligao (PNR Bicol)', lon: 123.5382, lat: 13.2414 },
-        { code: 'PB-09', name: 'Legazpi Station (PNR Bicol)', lon: 123.7491, lat: 13.1445 }
+    ]
+  },
+  {
+    "id": "PH-PNR-BICOL",
+    "code": "PNR-BICOL",
+    "name": "PNR Bicol Commuter Rail (Sipocot – Naga – Legazpi)",
+    "country": "Philippines",
+    "city": "Bicol Region",
+    "mode": "train",
+    "operator": "Philippine National Railways (PNR)",
+    "status": "OPERATIONAL REGIONAL COMMUTER",
+    "color": "#fb923c",
+    "speedKmh": 65,
+    "dashed": false,
+    "stations": [
+      {
+        "code": "PB-01",
+        "name": "Sipocot (PNR Bicol)",
+        "lon": 122.97766,
+        "lat": 13.76878
+      },
+      {
+        "code": "PB-02",
+        "name": "Libmanan (PNR Bicol)",
+        "lon": 123.05705,
+        "lat": 13.69563
+      },
+      {
+        "code": "PB-03",
+        "name": "Pamplona (PNR Bicol)",
+        "lon": 123.08752,
+        "lat": 13.58861
+      },
+      {
+        "code": "PB-04",
+        "name": "Naga Central Station (PNR)",
+        "lon": 123.187,
+        "lat": 13.62092,
+        "hub": "Bicol Rail Hub"
+      },
+      {
+        "code": "PB-05",
+        "name": "Pili (PNR Bicol)",
+        "lon": 123.2723,
+        "lat": 13.55467
+      },
+      {
+        "code": "PB-06",
+        "name": "Iriga (PNR Bicol)",
+        "lon": 123.40987,
+        "lat": 13.42192
+      },
+      {
+        "code": "PB-07",
+        "name": "Polangui (PNR Bicol)",
+        "lon": 123.4856,
+        "lat": 13.2932
+      },
+      {
+        "code": "PB-08",
+        "name": "Ligao (PNR Bicol)",
+        "lon": 123.53857,
+        "lat": 13.24284
+      },
+      {
+        "code": "PB-09",
+        "name": "Legazpi Station (PNR Bicol)",
+        "lon": 123.74814,
+        "lat": 13.14466
+      }
+    ],
+    "track": [
+      [
+        122.97766,
+        13.7688
+      ],
+      [
+        122.97726,
+        13.76574
+      ],
+      [
+        122.97739,
+        13.76394
+      ],
+      [
+        122.97826,
+        13.76047
+      ],
+      [
+        122.97914,
+        13.75701
+      ],
+      [
+        122.98038,
+        13.75513
+      ],
+      [
+        122.98363,
+        13.75307
+      ],
+      [
+        122.98689,
+        13.75102
+      ],
+      [
+        122.98843,
+        13.74926
+      ],
+      [
+        122.98997,
+        13.74749
+      ],
+      [
+        122.99124,
+        13.7465
+      ],
+      [
+        122.99486,
+        13.74516
+      ],
+      [
+        122.99847,
+        13.74382
+      ],
+      [
+        123.00135,
+        13.74173
+      ],
+      [
+        123.00423,
+        13.73965
+      ],
+      [
+        123.00711,
+        13.73756
+      ],
+      [
+        123.00922,
+        13.73555
+      ],
+      [
+        123.01133,
+        13.73354
+      ],
+      [
+        123.01248,
+        13.73324
+      ],
+      [
+        123.01488,
+        13.73347
+      ],
+      [
+        123.01729,
+        13.7337
+      ],
+      [
+        123.01897,
+        13.73359
+      ],
+      [
+        123.02058,
+        13.733
+      ],
+      [
+        123.02279,
+        13.73174
+      ],
+      [
+        123.025,
+        13.73048
+      ],
+      [
+        123.02763,
+        13.72767
+      ],
+      [
+        123.03027,
+        13.72487
+      ],
+      [
+        123.0329,
+        13.72206
+      ],
+      [
+        123.03554,
+        13.71925
+      ],
+      [
+        123.03817,
+        13.71645
+      ],
+      [
+        123.04081,
+        13.71364
+      ],
+      [
+        123.04344,
+        13.71083
+      ],
+      [
+        123.04607,
+        13.70803
+      ],
+      [
+        123.04871,
+        13.70522
+      ],
+      [
+        123.05134,
+        13.70241
+      ],
+      [
+        123.05398,
+        13.69961
+      ],
+      [
+        123.05661,
+        13.6968
+      ],
+      [
+        123.05762,
+        13.69407
+      ],
+      [
+        123.05864,
+        13.69133
+      ],
+      [
+        123.05965,
+        13.6886
+      ],
+      [
+        123.06001,
+        13.68676
+      ],
+      [
+        123.05991,
+        13.68566
+      ],
+      [
+        123.0589,
+        13.68243
+      ],
+      [
+        123.0579,
+        13.67919
+      ],
+      [
+        123.05689,
+        13.67596
+      ],
+      [
+        123.05588,
+        13.67273
+      ],
+      [
+        123.05569,
+        13.67079
+      ],
+      [
+        123.05605,
+        13.66809
+      ],
+      [
+        123.05695,
+        13.66425
+      ],
+      [
+        123.05784,
+        13.6604
+      ],
+      [
+        123.05874,
+        13.65656
+      ],
+      [
+        123.05963,
+        13.65271
+      ],
+      [
+        123.06053,
+        13.64887
+      ],
+      [
+        123.06142,
+        13.64503
+      ],
+      [
+        123.06232,
+        13.64118
+      ],
+      [
+        123.06321,
+        13.63734
+      ],
+      [
+        123.06411,
+        13.63349
+      ],
+      [
+        123.065,
+        13.62965
+      ],
+      [
+        123.0659,
+        13.6258
+      ],
+      [
+        123.06679,
+        13.62196
+      ],
+      [
+        123.06769,
+        13.61812
+      ],
+      [
+        123.06858,
+        13.61427
+      ],
+      [
+        123.06948,
+        13.61043
+      ],
+      [
+        123.07037,
+        13.60658
+      ],
+      [
+        123.07127,
+        13.60274
+      ],
+      [
+        123.07198,
+        13.6005
+      ],
+      [
+        123.0727,
+        13.59826
+      ],
+      [
+        123.07373,
+        13.59671
+      ],
+      [
+        123.07498,
+        13.59543
+      ],
+      [
+        123.07776,
+        13.59381
+      ],
+      [
+        123.08054,
+        13.5922
+      ],
+      [
+        123.08332,
+        13.59058
+      ],
+      [
+        123.0861,
+        13.58896
+      ],
+      [
+        123.08879,
+        13.58829
+      ],
+      [
+        123.09185,
+        13.5885
+      ],
+      [
+        123.09587,
+        13.58947
+      ],
+      [
+        123.09989,
+        13.59044
+      ],
+      [
+        123.1039,
+        13.59142
+      ],
+      [
+        123.10792,
+        13.59239
+      ],
+      [
+        123.11194,
+        13.59336
+      ],
+      [
+        123.11596,
+        13.59433
+      ],
+      [
+        123.11998,
+        13.5953
+      ],
+      [
+        123.12399,
+        13.59628
+      ],
+      [
+        123.12801,
+        13.59725
+      ],
+      [
+        123.13203,
+        13.59822
+      ],
+      [
+        123.13605,
+        13.59919
+      ],
+      [
+        123.14007,
+        13.60016
+      ],
+      [
+        123.14409,
+        13.60113
+      ],
+      [
+        123.1481,
+        13.60211
+      ],
+      [
+        123.15212,
+        13.60308
+      ],
+      [
+        123.15614,
+        13.60405
+      ],
+      [
+        123.16016,
+        13.60502
+      ],
+      [
+        123.16418,
+        13.60599
+      ],
+      [
+        123.16819,
+        13.60697
+      ],
+      [
+        123.17221,
+        13.60794
+      ],
+      [
+        123.17623,
+        13.60891
+      ],
+      [
+        123.17791,
+        13.6098
+      ],
+      [
+        123.17953,
+        13.61117
+      ],
+      [
+        123.18149,
+        13.61372
+      ],
+      [
+        123.18345,
+        13.61628
+      ],
+      [
+        123.1854,
+        13.61884
+      ],
+      [
+        123.18736,
+        13.62139
+      ],
+      [
+        123.18886,
+        13.62228
+      ],
+      [
+        123.19043,
+        13.62234
+      ],
+      [
+        123.19438,
+        13.62179
+      ],
+      [
+        123.19833,
+        13.62124
+      ],
+      [
+        123.20098,
+        13.6204
+      ],
+      [
+        123.20345,
+        13.61887
+      ],
+      [
+        123.20654,
+        13.61653
+      ],
+      [
+        123.20962,
+        13.6142
+      ],
+      [
+        123.21271,
+        13.61186
+      ],
+      [
+        123.2158,
+        13.60952
+      ],
+      [
+        123.21888,
+        13.60719
+      ],
+      [
+        123.22197,
+        13.60485
+      ],
+      [
+        123.22505,
+        13.60252
+      ],
+      [
+        123.22814,
+        13.60018
+      ],
+      [
+        123.23123,
+        13.59784
+      ],
+      [
+        123.23431,
+        13.59551
+      ],
+      [
+        123.2374,
+        13.59317
+      ],
+      [
+        123.24,
+        13.59018
+      ],
+      [
+        123.2426,
+        13.58719
+      ],
+      [
+        123.2452,
+        13.5842
+      ],
+      [
+        123.2478,
+        13.58121
+      ],
+      [
+        123.25058,
+        13.57835
+      ],
+      [
+        123.25335,
+        13.57549
+      ],
+      [
+        123.25613,
+        13.57263
+      ],
+      [
+        123.2589,
+        13.56977
+      ],
+      [
+        123.26168,
+        13.56691
+      ],
+      [
+        123.26446,
+        13.56405
+      ],
+      [
+        123.26723,
+        13.56119
+      ],
+      [
+        123.27001,
+        13.55833
+      ],
+      [
+        123.27199,
+        13.55517
+      ],
+      [
+        123.27397,
+        13.552
+      ],
+      [
+        123.27595,
+        13.54884
+      ],
+      [
+        123.27793,
+        13.54567
+      ],
+      [
+        123.27991,
+        13.54251
+      ],
+      [
+        123.28189,
+        13.53935
+      ],
+      [
+        123.28387,
+        13.53618
+      ],
+      [
+        123.28585,
+        13.53302
+      ],
+      [
+        123.28792,
+        13.5301
+      ],
+      [
+        123.28998,
+        13.52718
+      ],
+      [
+        123.29205,
+        13.52426
+      ],
+      [
+        123.29411,
+        13.52135
+      ],
+      [
+        123.29618,
+        13.51843
+      ],
+      [
+        123.29824,
+        13.51551
+      ],
+      [
+        123.30031,
+        13.51259
+      ],
+      [
+        123.30144,
+        13.51138
+      ],
+      [
+        123.30454,
+        13.50876
+      ],
+      [
+        123.30764,
+        13.50613
+      ],
+      [
+        123.31074,
+        13.50351
+      ],
+      [
+        123.31384,
+        13.50089
+      ],
+      [
+        123.31694,
+        13.49826
+      ],
+      [
+        123.32003,
+        13.49564
+      ],
+      [
+        123.32313,
+        13.49302
+      ],
+      [
+        123.32623,
+        13.49039
+      ],
+      [
+        123.32933,
+        13.48777
+      ],
+      [
+        123.33243,
+        13.48514
+      ],
+      [
+        123.33553,
+        13.48252
+      ],
+      [
+        123.33863,
+        13.4799
+      ],
+      [
+        123.34173,
+        13.47727
+      ],
+      [
+        123.34483,
+        13.47465
+      ],
+      [
+        123.34793,
+        13.47203
+      ],
+      [
+        123.35102,
+        13.4694
+      ],
+      [
+        123.35412,
+        13.46678
+      ],
+      [
+        123.35722,
+        13.46416
+      ],
+      [
+        123.36032,
+        13.46153
+      ],
+      [
+        123.36342,
+        13.45891
+      ],
+      [
+        123.36686,
+        13.4571
+      ],
+      [
+        123.3703,
+        13.45529
+      ],
+      [
+        123.37374,
+        13.45348
+      ],
+      [
+        123.37718,
+        13.45167
+      ],
+      [
+        123.38062,
+        13.44986
+      ],
+      [
+        123.38406,
+        13.44805
+      ],
+      [
+        123.38751,
+        13.44624
+      ],
+      [
+        123.39095,
+        13.44443
+      ],
+      [
+        123.39439,
+        13.44262
+      ],
+      [
+        123.39783,
+        13.44081
+      ],
+      [
+        123.40127,
+        13.439
+      ],
+      [
+        123.40471,
+        13.43719
+      ],
+      [
+        123.40815,
+        13.43538
+      ],
+      [
+        123.40958,
+        13.43423
+      ],
+      [
+        123.41075,
+        13.43204
+      ],
+      [
+        123.41086,
+        13.42976
+      ],
+      [
+        123.41043,
+        13.42633
+      ],
+      [
+        123.41,
+        13.4229
+      ],
+      [
+        123.40956,
+        13.41946
+      ],
+      [
+        123.40913,
+        13.41603
+      ],
+      [
+        123.4087,
+        13.4126
+      ],
+      [
+        123.40784,
+        13.41025
+      ],
+      [
+        123.4053,
+        13.40723
+      ],
+      [
+        123.40277,
+        13.4042
+      ],
+      [
+        123.40023,
+        13.40118
+      ],
+      [
+        123.3977,
+        13.39816
+      ],
+      [
+        123.39516,
+        13.39513
+      ],
+      [
+        123.39263,
+        13.39211
+      ],
+      [
+        123.39009,
+        13.38909
+      ],
+      [
+        123.38755,
+        13.38606
+      ],
+      [
+        123.38502,
+        13.38304
+      ],
+      [
+        123.38248,
+        13.38002
+      ],
+      [
+        123.37995,
+        13.377
+      ],
+      [
+        123.37741,
+        13.37397
+      ],
+      [
+        123.37488,
+        13.37095
+      ],
+      [
+        123.37234,
+        13.36793
+      ],
+      [
+        123.36981,
+        13.3649
+      ],
+      [
+        123.36727,
+        13.36188
+      ],
+      [
+        123.3667,
+        13.36083
+      ],
+      [
+        123.36566,
+        13.35751
+      ],
+      [
+        123.3659,
+        13.35619
+      ],
+      [
+        123.36659,
+        13.35521
+      ],
+      [
+        123.36763,
+        13.35462
+      ],
+      [
+        123.37115,
+        13.35341
+      ],
+      [
+        123.37467,
+        13.3522
+      ],
+      [
+        123.37819,
+        13.35099
+      ],
+      [
+        123.3817,
+        13.34977
+      ],
+      [
+        123.38522,
+        13.34856
+      ],
+      [
+        123.38874,
+        13.34735
+      ],
+      [
+        123.39131,
+        13.34534
+      ],
+      [
+        123.39389,
+        13.34333
+      ],
+      [
+        123.39715,
+        13.3413
+      ],
+      [
+        123.40042,
+        13.33926
+      ],
+      [
+        123.40368,
+        13.33723
+      ],
+      [
+        123.40695,
+        13.33519
+      ],
+      [
+        123.41021,
+        13.33315
+      ],
+      [
+        123.41347,
+        13.33112
+      ],
+      [
+        123.41674,
+        13.32908
+      ],
+      [
+        123.42,
+        13.32705
+      ],
+      [
+        123.42112,
+        13.32685
+      ],
+      [
+        123.42363,
+        13.32702
+      ],
+      [
+        123.42614,
+        13.32719
+      ],
+      [
+        123.42805,
+        13.32699
+      ],
+      [
+        123.43191,
+        13.32603
+      ],
+      [
+        123.43578,
+        13.32506
+      ],
+      [
+        123.43964,
+        13.32409
+      ],
+      [
+        123.4435,
+        13.32313
+      ],
+      [
+        123.44733,
+        13.3224
+      ],
+      [
+        123.45115,
+        13.32167
+      ],
+      [
+        123.45498,
+        13.32095
+      ],
+      [
+        123.45881,
+        13.32022
+      ],
+      [
+        123.46263,
+        13.31949
+      ],
+      [
+        123.46646,
+        13.31876
+      ],
+      [
+        123.46877,
+        13.31787
+      ],
+      [
+        123.47185,
+        13.31628
+      ],
+      [
+        123.47492,
+        13.3147
+      ],
+      [
+        123.478,
+        13.31311
+      ],
+      [
+        123.48107,
+        13.31152
+      ],
+      [
+        123.48299,
+        13.30959
+      ],
+      [
+        123.48508,
+        13.30693
+      ],
+      [
+        123.48718,
+        13.30428
+      ],
+      [
+        123.48858,
+        13.30242
+      ],
+      [
+        123.48956,
+        13.30059
+      ],
+      [
+        123.49039,
+        13.29687
+      ],
+      [
+        123.49121,
+        13.29314
+      ],
+      [
+        123.49204,
+        13.28941
+      ],
+      [
+        123.49287,
+        13.28569
+      ],
+      [
+        123.4937,
+        13.28196
+      ],
+      [
+        123.49452,
+        13.27824
+      ],
+      [
+        123.49535,
+        13.27451
+      ],
+      [
+        123.49618,
+        13.27079
+      ],
+      [
+        123.497,
+        13.26706
+      ],
+      [
+        123.49783,
+        13.26334
+      ],
+      [
+        123.49826,
+        13.26225
+      ],
+      [
+        123.49931,
+        13.26089
+      ],
+      [
+        123.5016,
+        13.25961
+      ],
+      [
+        123.50522,
+        13.25795
+      ],
+      [
+        123.50883,
+        13.2563
+      ],
+      [
+        123.51245,
+        13.25464
+      ],
+      [
+        123.51606,
+        13.25298
+      ],
+      [
+        123.51968,
+        13.25133
+      ],
+      [
+        123.5233,
+        13.24967
+      ],
+      [
+        123.52691,
+        13.24801
+      ],
+      [
+        123.53053,
+        13.24635
+      ],
+      [
+        123.53414,
+        13.2447
+      ],
+      [
+        123.53776,
+        13.24304
+      ],
+      [
+        123.53978,
+        13.24255
+      ],
+      [
+        123.54385,
+        13.24245
+      ],
+      [
+        123.54792,
+        13.24235
+      ],
+      [
+        123.55199,
+        13.24225
+      ],
+      [
+        123.55488,
+        13.24116
+      ],
+      [
+        123.55776,
+        13.24007
+      ],
+      [
+        123.56065,
+        13.23898
+      ],
+      [
+        123.56226,
+        13.23811
+      ],
+      [
+        123.56499,
+        13.23523
+      ],
+      [
+        123.56773,
+        13.23236
+      ],
+      [
+        123.57046,
+        13.22948
+      ],
+      [
+        123.5732,
+        13.22661
+      ],
+      [
+        123.57593,
+        13.22373
+      ],
+      [
+        123.57867,
+        13.22086
+      ],
+      [
+        123.5814,
+        13.21798
+      ],
+      [
+        123.58278,
+        13.21716
+      ],
+      [
+        123.58499,
+        13.21654
+      ],
+      [
+        123.58719,
+        13.21592
+      ],
+      [
+        123.58809,
+        13.21545
+      ],
+      [
+        123.59017,
+        13.21258
+      ],
+      [
+        123.59225,
+        13.2097
+      ],
+      [
+        123.59517,
+        13.20739
+      ],
+      [
+        123.5981,
+        13.20508
+      ],
+      [
+        123.60102,
+        13.20277
+      ],
+      [
+        123.60394,
+        13.20046
+      ],
+      [
+        123.60687,
+        13.19815
+      ],
+      [
+        123.60979,
+        13.19584
+      ],
+      [
+        123.61228,
+        13.19333
+      ],
+      [
+        123.61477,
+        13.19083
+      ],
+      [
+        123.61726,
+        13.18832
+      ],
+      [
+        123.62047,
+        13.18657
+      ],
+      [
+        123.6212,
+        13.18507
+      ],
+      [
+        123.62161,
+        13.1827
+      ],
+      [
+        123.62201,
+        13.18033
+      ],
+      [
+        123.62138,
+        13.17772
+      ],
+      [
+        123.62075,
+        13.17511
+      ],
+      [
+        123.6209,
+        13.17403
+      ],
+      [
+        123.6216,
+        13.17305
+      ],
+      [
+        123.62396,
+        13.17101
+      ],
+      [
+        123.62632,
+        13.16897
+      ],
+      [
+        123.62738,
+        13.16844
+      ],
+      [
+        123.62916,
+        13.16831
+      ],
+      [
+        123.63219,
+        13.16936
+      ],
+      [
+        123.63522,
+        13.17041
+      ],
+      [
+        123.63656,
+        13.17025
+      ],
+      [
+        123.63769,
+        13.16942
+      ],
+      [
+        123.63978,
+        13.16641
+      ],
+      [
+        123.64188,
+        13.1634
+      ],
+      [
+        123.64397,
+        13.16039
+      ],
+      [
+        123.64603,
+        13.15825
+      ],
+      [
+        123.64808,
+        13.15612
+      ],
+      [
+        123.65014,
+        13.15398
+      ],
+      [
+        123.65188,
+        13.15068
+      ],
+      [
+        123.65363,
+        13.14738
+      ],
+      [
+        123.65537,
+        13.14408
+      ],
+      [
+        123.65711,
+        13.14079
+      ],
+      [
+        123.65885,
+        13.13749
+      ],
+      [
+        123.6606,
+        13.13419
+      ],
+      [
+        123.66234,
+        13.13089
+      ],
+      [
+        123.66328,
+        13.12988
+      ],
+      [
+        123.66475,
+        13.1295
+      ],
+      [
+        123.66616,
+        13.1299
+      ],
+      [
+        123.66924,
+        13.13235
+      ],
+      [
+        123.67232,
+        13.1348
+      ],
+      [
+        123.6754,
+        13.13724
+      ],
+      [
+        123.67848,
+        13.13969
+      ],
+      [
+        123.68021,
+        13.13975
+      ],
+      [
+        123.68312,
+        13.13835
+      ],
+      [
+        123.68499,
+        13.13839
+      ],
+      [
+        123.68627,
+        13.13903
+      ],
+      [
+        123.68927,
+        13.14124
+      ],
+      [
+        123.69226,
+        13.14345
+      ],
+      [
+        123.69556,
+        13.14483
+      ],
+      [
+        123.69645,
+        13.14588
+      ],
+      [
+        123.69669,
+        13.14739
+      ],
+      [
+        123.69527,
+        13.1509
+      ],
+      [
+        123.69384,
+        13.1544
+      ],
+      [
+        123.69376,
+        13.15525
+      ],
+      [
+        123.69447,
+        13.15721
+      ],
+      [
+        123.69518,
+        13.15916
+      ],
+      [
+        123.69602,
+        13.15993
+      ],
+      [
+        123.69655,
+        13.16006
+      ],
+      [
+        123.69777,
+        13.16011
+      ],
+      [
+        123.70069,
+        13.15889
+      ],
+      [
+        123.70429,
+        13.15795
+      ],
+      [
+        123.70696,
+        13.15654
+      ],
+      [
+        123.70903,
+        13.15406
+      ],
+      [
+        123.70994,
+        13.15342
+      ],
+      [
+        123.71347,
+        13.15192
+      ],
+      [
+        123.71699,
+        13.15043
+      ],
+      [
+        123.72052,
+        13.14893
+      ],
+      [
+        123.72224,
+        13.14875
+      ],
+      [
+        123.72495,
+        13.14932
+      ],
+      [
+        123.72766,
+        13.14989
+      ],
+      [
+        123.72899,
+        13.14979
+      ],
+      [
+        123.73013,
+        13.14906
+      ],
+      [
+        123.73156,
+        13.14724
+      ],
+      [
+        123.73298,
+        13.14543
+      ],
+      [
+        123.7338,
+        13.14478
+      ],
+      [
+        123.73751,
+        13.14336
+      ],
+      [
+        123.74122,
+        13.14194
+      ],
+      [
+        123.74263,
+        13.14175
+      ],
+      [
+        123.74497,
+        13.14219
+      ],
+      [
+        123.74698,
+        13.14337
+      ],
+      [
+        123.74814,
+        13.14466
       ]
-    },
-    {
-      id: 'PH-MRT-7',
-      code: 'MRT-7',
-      name: 'Manila MRT Line 7 (Red Line • North Ave – San Jose del Monte)',
-      country: 'Philippines',
-      city: 'Metro Manila / Bulacan',
-      mode: 'subway',
-      operator: 'SMC / DOTr MRT-7',
-      status: 'TESTING / UNDER CONSTRUCTION (14 STATIONS)',
-      color: '#ef4444',
-      speedKmh: 75,
-      dashed: true,
-      stations: [
-        { code: 'M7-01', name: 'North Avenue Grand Central (MRT-7)', lon: 121.0322, lat: 14.6522, hub: 'Unified Grand Central' },
-        { code: 'M7-02', name: 'Quezon Memorial Circle', lon: 121.0493, lat: 14.6515 },
-        { code: 'M7-03', name: 'University Avenue (UP Diliman)', lon: 121.0578, lat: 14.6552 },
-        { code: 'M7-04', name: 'Tandang Sora (Commonwealth)', lon: 121.0695, lat: 14.6648 },
-        { code: 'M7-05', name: 'Don Antonio', lon: 121.0785, lat: 14.6762 },
-        { code: 'M7-06', name: 'Batasan', lon: 121.0846, lat: 14.6853 },
-        { code: 'M7-07', name: 'Manggahan (Commonwealth)', lon: 121.0806, lat: 14.6967 },
-        { code: 'M7-08', name: 'Doña Carmen', lon: 121.0752, lat: 14.7072 },
-        { code: 'M7-09', name: 'Regalado (Fairview)', lon: 121.0697, lat: 14.7195 },
-        { code: 'M7-10', name: 'Mindanao Avenue (Fairview)', lon: 121.0616, lat: 14.7324 },
-        { code: 'M7-11', name: 'Quirino (MRT-7)', lon: 121.0680, lat: 14.7392 },
-        { code: 'M7-12', name: 'Sacred Heart', lon: 121.0748, lat: 14.7568 },
-        { code: 'M7-13', name: 'Tala (Caloocan)', lon: 121.0760, lat: 14.7732 },
-        { code: 'M7-14', name: 'San Jose del Monte (Bulacan)', lon: 121.0734, lat: 14.7876 }
+    ]
+  },
+  {
+    "id": "PH-MRT-7",
+    "code": "MRT-7",
+    "name": "Manila MRT Line 7 (Red Line • North Ave – San Jose del Monte)",
+    "country": "Philippines",
+    "city": "Metro Manila / Bulacan",
+    "mode": "subway",
+    "operator": "SMC / DOTr MRT-7",
+    "status": "TESTING / UNDER CONSTRUCTION (14 STATIONS)",
+    "color": "#ef4444",
+    "speedKmh": 75,
+    "dashed": true,
+    "stations": [
+      {
+        "code": "M7-01",
+        "name": "North Avenue Grand Central (MRT-7)",
+        "lon": 121.0335,
+        "lat": 14.6549,
+        "hub": "Unified Grand Central"
+      },
+      {
+        "code": "M7-02",
+        "name": "Quezon Memorial Circle",
+        "lon": 121.04916,
+        "lat": 14.65242
+      },
+      {
+        "code": "M7-03",
+        "name": "University Avenue (UP Diliman)",
+        "lon": 121.05696,
+        "lat": 14.65639
+      },
+      {
+        "code": "M7-04",
+        "name": "Tandang Sora (Commonwealth)",
+        "lon": 121.06956,
+        "lat": 14.66472
+      },
+      {
+        "code": "M7-05",
+        "name": "Don Antonio",
+        "lon": 121.08102,
+        "lat": 14.67445
+      },
+      {
+        "code": "M7-06",
+        "name": "Batasan",
+        "lon": 121.08612,
+        "lat": 14.68469
+      },
+      {
+        "code": "M7-07",
+        "name": "Manggahan (Commonwealth)",
+        "lon": 121.0806,
+        "lat": 14.6967
+      },
+      {
+        "code": "M7-08",
+        "name": "Doña Carmen",
+        "lon": 121.07481,
+        "lat": 14.70521
+      },
+      {
+        "code": "M7-09",
+        "name": "Regalado (Fairview)",
+        "lon": 121.0697,
+        "lat": 14.7195
+      },
+      {
+        "code": "M7-10",
+        "name": "Mindanao Avenue (Fairview)",
+        "lon": 121.06122,
+        "lat": 14.7324
+      },
+      {
+        "code": "M7-11",
+        "name": "Quirino (MRT-7)",
+        "lon": 121.07077,
+        "lat": 14.73674
+      },
+      {
+        "code": "M7-12",
+        "name": "Sacred Heart",
+        "lon": 121.0748,
+        "lat": 14.7568
+      },
+      {
+        "code": "M7-13",
+        "name": "Tala (Caloocan)",
+        "lon": 121.07734,
+        "lat": 14.77375
+      },
+      {
+        "code": "M7-14",
+        "name": "San Jose del Monte (Bulacan)",
+        "lon": 121.0734,
+        "lat": 14.78741
+      }
+    ],
+    "track": [
+      [
+        121.0335,
+        14.6549
+      ],
+      [
+        121.03662,
+        14.65421
+      ],
+      [
+        121.03974,
+        14.65351
+      ],
+      [
+        121.04286,
+        14.65282
+      ],
+      [
+        121.04598,
+        14.65213
+      ],
+      [
+        121.04691,
+        14.65211
+      ],
+      [
+        121.04908,
+        14.65241
+      ],
+      [
+        121.05126,
+        14.65271
+      ],
+      [
+        121.05161,
+        14.65285
+      ],
+      [
+        121.05484,
+        14.65499
+      ],
+      [
+        121.05807,
+        14.65712
+      ],
+      [
+        121.0613,
+        14.65926
+      ],
+      [
+        121.06452,
+        14.66139
+      ],
+      [
+        121.06775,
+        14.66353
+      ],
+      [
+        121.07098,
+        14.66566
+      ],
+      [
+        121.07421,
+        14.6678
+      ],
+      [
+        121.07589,
+        14.66902
+      ],
+      [
+        121.07759,
+        14.67049
+      ],
+      [
+        121.07931,
+        14.67223
+      ],
+      [
+        121.07985,
+        14.67288
+      ],
+      [
+        121.08184,
+        14.67556
+      ],
+      [
+        121.08294,
+        14.67749
+      ],
+      [
+        121.08385,
+        14.67943
+      ],
+      [
+        121.08525,
+        14.68267
+      ],
+      [
+        121.08665,
+        14.68592
+      ],
+      [
+        121.08705,
+        14.68717
+      ],
+      [
+        121.08725,
+        14.68836
+      ],
+      [
+        121.08731,
+        14.69083
+      ],
+      [
+        121.08736,
+        14.69329
+      ],
+      [
+        121.08737,
+        14.69693
+      ],
+      [
+        121.08726,
+        14.69926
+      ],
+      [
+        121.08691,
+        14.70051
+      ],
+      [
+        121.08628,
+        14.70181
+      ],
+      [
+        121.08578,
+        14.70259
+      ],
+      [
+        121.08494,
+        14.70348
+      ],
+      [
+        121.0841,
+        14.70412
+      ],
+      [
+        121.0837,
+        14.70434
+      ],
+      [
+        121.08331,
+        14.70453
+      ],
+      [
+        121.08218,
+        14.70488
+      ],
+      [
+        121.07993,
+        14.70511
+      ],
+      [
+        121.07754,
+        14.70513
+      ],
+      [
+        121.07514,
+        14.70515
+      ],
+      [
+        121.07393,
+        14.70537
+      ],
+      [
+        121.0705,
+        14.70646
+      ],
+      [
+        121.06975,
+        14.70652
+      ],
+      [
+        121.06765,
+        14.7065
+      ],
+      [
+        121.06555,
+        14.70649
+      ],
+      [
+        121.0649,
+        14.70661
+      ],
+      [
+        121.0642,
+        14.70697
+      ],
+      [
+        121.06385,
+        14.70727
+      ],
+      [
+        121.06134,
+        14.71026
+      ],
+      [
+        121.06122,
+        14.71054
+      ],
+      [
+        121.06122,
+        14.7144
+      ],
+      [
+        121.06122,
+        14.71826
+      ],
+      [
+        121.06122,
+        14.72211
+      ],
+      [
+        121.06122,
+        14.72597
+      ],
+      [
+        121.06122,
+        14.72983
+      ],
+      [
+        121.06122,
+        14.73369
+      ],
+      [
+        121.06127,
+        14.73421
+      ],
+      [
+        121.06141,
+        14.73463
+      ],
+      [
+        121.0619,
+        14.73512
+      ],
+      [
+        121.06248,
+        14.73538
+      ],
+      [
+        121.06579,
+        14.73544
+      ],
+      [
+        121.06909,
+        14.7355
+      ],
+      [
+        121.0698,
+        14.73571
+      ],
+      [
+        121.07132,
+        14.73731
+      ],
+      [
+        121.07265,
+        14.73803
+      ],
+      [
+        121.07431,
+        14.73936
+      ],
+      [
+        121.07566,
+        14.74109
+      ],
+      [
+        121.07625,
+        14.74146
+      ],
+      [
+        121.07711,
+        14.74175
+      ],
+      [
+        121.07749,
+        14.74203
+      ],
+      [
+        121.07773,
+        14.74235
+      ],
+      [
+        121.07786,
+        14.74275
+      ],
+      [
+        121.0779,
+        14.74463
+      ],
+      [
+        121.07812,
+        14.74521
+      ],
+      [
+        121.07831,
+        14.74543
+      ],
+      [
+        121.07863,
+        14.74564
+      ],
+      [
+        121.08002,
+        14.74608
+      ],
+      [
+        121.08052,
+        14.74632
+      ],
+      [
+        121.08195,
+        14.74756
+      ],
+      [
+        121.0825,
+        14.74823
+      ],
+      [
+        121.08464,
+        14.75144
+      ],
+      [
+        121.0848,
+        14.75202
+      ],
+      [
+        121.08512,
+        14.7558
+      ],
+      [
+        121.08586,
+        14.75852
+      ],
+      [
+        121.08662,
+        14.7606
+      ],
+      [
+        121.08659,
+        14.76287
+      ],
+      [
+        121.08647,
+        14.7635
+      ],
+      [
+        121.08539,
+        14.76527
+      ],
+      [
+        121.0843,
+        14.76705
+      ],
+      [
+        121.08399,
+        14.76738
+      ],
+      [
+        121.08353,
+        14.7676
+      ],
+      [
+        121.08166,
+        14.76807
+      ],
+      [
+        121.08127,
+        14.76825
+      ],
+      [
+        121.07879,
+        14.77064
+      ],
+      [
+        121.078,
+        14.7712
+      ],
+      [
+        121.07782,
+        14.77165
+      ],
+      [
+        121.07789,
+        14.77258
+      ],
+      [
+        121.07734,
+        14.77375
+      ],
+      [
+        121.07748,
+        14.77457
+      ],
+      [
+        121.07737,
+        14.77514
+      ],
+      [
+        121.07709,
+        14.77535
+      ],
+      [
+        121.07623,
+        14.77568
+      ],
+      [
+        121.076,
+        14.77589
+      ],
+      [
+        121.07524,
+        14.77712
+      ],
+      [
+        121.07451,
+        14.7781
+      ],
+      [
+        121.07414,
+        14.7792
+      ],
+      [
+        121.074,
+        14.77995
+      ],
+      [
+        121.07412,
+        14.78104
+      ],
+      [
+        121.07471,
+        14.783
+      ],
+      [
+        121.07452,
+        14.78388
+      ],
+      [
+        121.07479,
+        14.78467
+      ],
+      [
+        121.0747,
+        14.78614
+      ],
+      [
+        121.07481,
+        14.78699
+      ],
+      [
+        121.07407,
+        14.78698
+      ],
+      [
+        121.07407,
+        14.78741
+      ],
+      [
+        121.0734,
+        14.78741
       ]
-    },
-    {
-      id: 'PH-MMSP-9',
-      code: 'SUBWAY',
-      name: 'Metro Manila Subway Line 9 (Valenzuela – BGC – NAIA T3 – Bicutan)',
-      country: 'Philippines',
-      city: 'Metro Manila',
-      mode: 'subway',
-      operator: 'DOTr MMSP',
-      status: 'UNDER CONSTRUCTION (17 UNDERGROUND STATIONS)',
-      color: '#eab308',
-      speedKmh: 80,
-      dashed: true,
-      stations: [
-        { code: 'SW-01', name: 'East Valenzuela (Subway)', lon: 121.0056, lat: 14.7034 },
-        { code: 'SW-02', name: 'Quirino Highway (Subway)', lon: 121.0188, lat: 14.6872 },
-        { code: 'SW-03', name: 'Tandang Sora (Subway)', lon: 121.0282, lat: 14.6754 },
-        { code: 'SW-04', name: 'North Avenue (Subway)', lon: 121.0322, lat: 14.6522, hub: 'Unified Grand Central' },
-        { code: 'SW-05', name: 'Quezon Avenue (Subway)', lon: 121.0389, lat: 14.6421 },
-        { code: 'SW-06', name: 'East Avenue (Subway)', lon: 121.0488, lat: 14.6365 },
-        { code: 'SW-07', name: 'Anonas (Subway)', lon: 121.0642, lat: 14.6275, hub: 'LRT-2 Anonas Transfer' },
-        { code: 'SW-08', name: 'Camp Aguinaldo (Subway)', lon: 121.0630, lat: 14.6095 },
-        { code: 'SW-09', name: 'Ortigas (Subway)', lon: 121.0628, lat: 14.5858 },
-        { code: 'SW-10', name: 'Shaw (Subway)', lon: 121.0620, lat: 14.5742 },
-        { code: 'SW-11', name: 'Kalayaan Avenue (Subway)', lon: 121.0558, lat: 14.5608 },
-        { code: 'SW-12', name: 'Bonifacio Global City / BGC (Subway)', lon: 121.0504, lat: 14.5502 },
-        { code: 'SW-13', name: 'Lawton (Subway)', lon: 121.0454, lat: 14.5345 },
-        { code: 'SW-14', name: 'Senate–DepEd (Subway)', lon: 121.0434, lat: 14.5208 },
-        { code: 'SW-15', name: 'FTI (Subway)', lon: 121.0398, lat: 14.5048, hub: 'PNR / NSCR FTI Transfer' },
-        { code: 'SW-16', name: 'NAIA Terminal 3 (Subway)', lon: 121.0194, lat: 14.5204, hub: 'NAIA Int’l Airport T3' },
-        { code: 'SW-17', name: 'Bicutan (Subway)', lon: 121.0454, lat: 14.4879, hub: 'NSCR Bicutan Transfer' }
+    ]
+  },
+  {
+    "id": "PH-MMSP-9",
+    "code": "SUBWAY",
+    "name": "Metro Manila Subway Line 9 (Valenzuela – BGC – NAIA T3 – Bicutan)",
+    "country": "Philippines",
+    "city": "Metro Manila",
+    "mode": "subway",
+    "operator": "DOTr MMSP",
+    "status": "UNDER CONSTRUCTION (17 UNDERGROUND STATIONS)",
+    "color": "#eab308",
+    "speedKmh": 80,
+    "dashed": true,
+    "stations": [
+      {
+        "code": "SW-01",
+        "name": "East Valenzuela (Subway)",
+        "lon": 121.0056,
+        "lat": 14.7034
+      },
+      {
+        "code": "SW-02",
+        "name": "Quirino Highway (Subway)",
+        "lon": 121.0188,
+        "lat": 14.6872
+      },
+      {
+        "code": "SW-03",
+        "name": "Tandang Sora (Subway)",
+        "lon": 121.03211,
+        "lat": 14.6755
+      },
+      {
+        "code": "SW-04",
+        "name": "North Avenue (Subway)",
+        "lon": 121.03458,
+        "lat": 14.65151,
+        "hub": "Unified Grand Central"
+      },
+      {
+        "code": "SW-05",
+        "name": "Quezon Avenue (Subway)",
+        "lon": 121.0392,
+        "lat": 14.64228
+      },
+      {
+        "code": "SW-06",
+        "name": "East Avenue (Subway)",
+        "lon": 121.04894,
+        "lat": 14.63707
+      },
+      {
+        "code": "SW-07",
+        "name": "Anonas (Subway)",
+        "lon": 121.06389,
+        "lat": 14.62723,
+        "hub": "LRT-2 Anonas Transfer"
+      },
+      {
+        "code": "SW-08",
+        "name": "Camp Aguinaldo (Subway)",
+        "lon": 121.063,
+        "lat": 14.6095
+      },
+      {
+        "code": "SW-09",
+        "name": "Ortigas (Subway)",
+        "lon": 121.06411,
+        "lat": 14.58579
+      },
+      {
+        "code": "SW-10",
+        "name": "Shaw (Subway)",
+        "lon": 121.06109,
+        "lat": 14.57494
+      },
+      {
+        "code": "SW-11",
+        "name": "Kalayaan Avenue (Subway)",
+        "lon": 121.05656,
+        "lat": 14.56055
+      },
+      {
+        "code": "SW-12",
+        "name": "Bonifacio Global City / BGC (Subway)",
+        "lon": 121.0545,
+        "lat": 14.5489
+      },
+      {
+        "code": "SW-13",
+        "name": "Lawton (Subway)",
+        "lon": 121.04348,
+        "lat": 14.53807
+      },
+      {
+        "code": "SW-14",
+        "name": "Senate–DepEd (Subway)",
+        "lon": 121.0434,
+        "lat": 14.5208
+      },
+      {
+        "code": "SW-15",
+        "name": "FTI (Subway)",
+        "lon": 121.03704,
+        "lat": 14.50341,
+        "hub": "PNR / NSCR FTI Transfer"
+      },
+      {
+        "code": "SW-16",
+        "name": "NAIA Terminal 3 (Subway)",
+        "lon": 121.02217,
+        "lat": 14.52251,
+        "hub": "NAIA Int’l Airport T3"
+      },
+      {
+        "code": "SW-17",
+        "name": "Bicutan (Subway)",
+        "lon": 121.04552,
+        "lat": 14.48796,
+        "hub": "NSCR Bicutan Transfer"
+      }
+    ],
+    "track": [
+      [
+        121.01421,
+        14.70564
+      ],
+      [
+        121.01503,
+        14.70326
+      ],
+      [
+        121.0163,
+        14.70061
+      ],
+      [
+        121.01695,
+        14.69954
+      ],
+      [
+        121.01909,
+        14.69724
+      ],
+      [
+        121.02122,
+        14.69493
+      ],
+      [
+        121.02336,
+        14.69263
+      ],
+      [
+        121.02394,
+        14.69226
+      ],
+      [
+        121.0252,
+        14.69206
+      ],
+      [
+        121.02597,
+        14.69173
+      ],
+      [
+        121.02779,
+        14.69004
+      ],
+      [
+        121.02962,
+        14.68836
+      ],
+      [
+        121.03098,
+        14.68696
+      ],
+      [
+        121.03142,
+        14.68621
+      ],
+      [
+        121.03171,
+        14.6855
+      ],
+      [
+        121.03189,
+        14.68373
+      ],
+      [
+        121.03197,
+        14.6806
+      ],
+      [
+        121.03205,
+        14.67746
+      ],
+      [
+        121.03214,
+        14.67432
+      ],
+      [
+        121.03222,
+        14.67119
+      ],
+      [
+        121.03229,
+        14.67076
+      ],
+      [
+        121.03262,
+        14.66972
+      ],
+      [
+        121.03315,
+        14.66879
+      ],
+      [
+        121.03515,
+        14.6665
+      ],
+      [
+        121.03593,
+        14.66534
+      ],
+      [
+        121.03659,
+        14.66379
+      ],
+      [
+        121.0369,
+        14.66215
+      ],
+      [
+        121.03689,
+        14.66075
+      ],
+      [
+        121.03671,
+        14.65965
+      ],
+      [
+        121.03603,
+        14.65683
+      ],
+      [
+        121.03535,
+        14.65401
+      ],
+      [
+        121.03431,
+        14.65064
+      ],
+      [
+        121.03426,
+        14.65
+      ],
+      [
+        121.03449,
+        14.64921
+      ],
+      [
+        121.03574,
+        14.64763
+      ],
+      [
+        121.03722,
+        14.64534
+      ],
+      [
+        121.0387,
+        14.64306
+      ],
+      [
+        121.04018,
+        14.64077
+      ],
+      [
+        121.04151,
+        14.63915
+      ],
+      [
+        121.04236,
+        14.6386
+      ],
+      [
+        121.04293,
+        14.63837
+      ],
+      [
+        121.04547,
+        14.63782
+      ],
+      [
+        121.04802,
+        14.63728
+      ],
+      [
+        121.05169,
+        14.63642
+      ],
+      [
+        121.05537,
+        14.63557
+      ],
+      [
+        121.0565,
+        14.63507
+      ],
+      [
+        121.05719,
+        14.6345
+      ],
+      [
+        121.0594,
+        14.6321
+      ],
+      [
+        121.06162,
+        14.62969
+      ],
+      [
+        121.06383,
+        14.62729
+      ],
+      [
+        121.06604,
+        14.62489
+      ],
+      [
+        121.06646,
+        14.62423
+      ],
+      [
+        121.06682,
+        14.62333
+      ],
+      [
+        121.0676,
+        14.62023
+      ],
+      [
+        121.06839,
+        14.61713
+      ],
+      [
+        121.06917,
+        14.61403
+      ],
+      [
+        121.06995,
+        14.61093
+      ],
+      [
+        121.07033,
+        14.61005
+      ],
+      [
+        121.07053,
+        14.609
+      ],
+      [
+        121.07056,
+        14.60808
+      ],
+      [
+        121.07014,
+        14.60498
+      ],
+      [
+        121.06911,
+        14.60231
+      ],
+      [
+        121.06904,
+        14.60191
+      ],
+      [
+        121.06908,
+        14.60138
+      ],
+      [
+        121.06979,
+        14.59819
+      ],
+      [
+        121.06987,
+        14.59715
+      ],
+      [
+        121.06979,
+        14.59609
+      ],
+      [
+        121.06952,
+        14.59508
+      ],
+      [
+        121.06907,
+        14.59424
+      ],
+      [
+        121.06703,
+        14.5925
+      ],
+      [
+        121.06499,
+        14.59076
+      ],
+      [
+        121.06464,
+        14.59027
+      ],
+      [
+        121.06426,
+        14.58913
+      ],
+      [
+        121.06413,
+        14.58815
+      ],
+      [
+        121.06412,
+        14.58605
+      ],
+      [
+        121.0641,
+        14.58395
+      ],
+      [
+        121.06378,
+        14.58258
+      ],
+      [
+        121.0637,
+        14.58032
+      ],
+      [
+        121.06363,
+        14.57806
+      ],
+      [
+        121.06339,
+        14.57757
+      ],
+      [
+        121.062,
+        14.57598
+      ],
+      [
+        121.06061,
+        14.57439
+      ],
+      [
+        121.06038,
+        14.57408
+      ],
+      [
+        121.06014,
+        14.57349
+      ],
+      [
+        121.06008,
+        14.57256
+      ],
+      [
+        121.0602,
+        14.57088
+      ],
+      [
+        121.06011,
+        14.57044
+      ],
+      [
+        121.05903,
+        14.56745
+      ],
+      [
+        121.05796,
+        14.56445
+      ],
+      [
+        121.05688,
+        14.56146
+      ],
+      [
+        121.05581,
+        14.55847
+      ],
+      [
+        121.05483,
+        14.55532
+      ],
+      [
+        121.05476,
+        14.55427
+      ],
+      [
+        121.05488,
+        14.55369
+      ],
+      [
+        121.05545,
+        14.55261
+      ],
+      [
+        121.05557,
+        14.55206
+      ],
+      [
+        121.05474,
+        14.5496
+      ],
+      [
+        121.05391,
+        14.54715
+      ],
+      [
+        121.05355,
+        14.54656
+      ],
+      [
+        121.05275,
+        14.54594
+      ],
+      [
+        121.05029,
+        14.54542
+      ],
+      [
+        121.04943,
+        14.54501
+      ],
+      [
+        121.04866,
+        14.54442
+      ],
+      [
+        121.04814,
+        14.54387
+      ],
+      [
+        121.04781,
+        14.54333
+      ],
+      [
+        121.0473,
+        14.54171
+      ],
+      [
+        121.04685,
+        14.54071
+      ],
+      [
+        121.04626,
+        14.53995
+      ],
+      [
+        121.0447,
+        14.5387
+      ],
+      [
+        121.04348,
+        14.53807
+      ],
+      [
+        121.04077,
+        14.53689
+      ],
+      [
+        121.03805,
+        14.5357
+      ],
+      [
+        121.03534,
+        14.53452
+      ],
+      [
+        121.03221,
+        14.533
+      ],
+      [
+        121.02908,
+        14.53148
+      ],
+      [
+        121.02594,
+        14.52996
+      ],
+      [
+        121.02281,
+        14.52844
+      ],
+      [
+        121.02219,
+        14.52791
+      ],
+      [
+        121.02174,
+        14.52722
+      ],
+      [
+        121.02141,
+        14.52634
+      ],
+      [
+        121.02123,
+        14.5253
+      ],
+      [
+        121.02131,
+        14.52436
+      ],
+      [
+        121.02161,
+        14.52333
+      ],
+      [
+        121.02217,
+        14.52251
+      ],
+      [
+        121.02288,
+        14.52192
+      ],
+      [
+        121.02414,
+        14.52112
+      ],
+      [
+        121.02494,
+        14.5204
+      ],
+      [
+        121.02692,
+        14.51849
+      ],
+      [
+        121.0289,
+        14.51657
+      ],
+      [
+        121.03134,
+        14.51405
+      ],
+      [
+        121.03317,
+        14.51063
+      ],
+      [
+        121.035,
+        14.50721
+      ],
+      [
+        121.03684,
+        14.5038
+      ],
+      [
+        121.03867,
+        14.50038
+      ],
+      [
+        121.04059,
+        14.49687
+      ],
+      [
+        121.04132,
+        14.49575
+      ],
+      [
+        121.04278,
+        14.49304
+      ],
+      [
+        121.04425,
+        14.49033
+      ],
+      [
+        121.04571,
+        14.48762
       ]
-    },
-    {
-      id: 'PH-EDSA-BRT',
-      code: 'EDSA-BRT',
-      name: 'EDSA Carousel Busway BRT (Monumento – MOA – PITX 24/7 Dedicated Lane)',
-      country: 'Philippines',
-      city: 'Metro Manila',
-      mode: 'bus',
-      operator: 'DOTr / MMDA EDSA Busway',
-      status: 'OPERATIONAL 24/7 BRT',
-      color: '#2ef2a4',
-      speedKmh: 42,
-      dashed: false,
-      stations: [
-        { code: 'BRT-01', name: 'Monumento Busway', lon: 120.9841, lat: 14.6546 },
-        { code: 'BRT-02', name: 'Balintawak Busway', lon: 121.0042, lat: 14.6572 },
-        { code: 'BRT-03', name: 'Roosevelt / FPJ Busway', lon: 121.0211, lat: 14.6573 },
-        { code: 'BRT-04', name: 'North Avenue Busway', lon: 121.0320, lat: 14.6518 },
-        { code: 'BRT-05', name: 'Quezon Avenue Busway', lon: 121.0384, lat: 14.6426 },
-        { code: 'BRT-06', name: 'Nepa Q-Mart Busway', lon: 121.0468, lat: 14.6288 },
-        { code: 'BRT-07', name: 'Main Avenue Cubao Busway', lon: 121.0531, lat: 14.6148 },
-        { code: 'BRT-08', name: 'Ortigas Busway', lon: 121.0566, lat: 14.5876 },
-        { code: 'BRT-09', name: 'Guadalupe Busway', lon: 121.0452, lat: 14.5671 },
-        { code: 'BRT-10', name: 'Ayala / One Ayala Busway', lon: 121.0282, lat: 14.5490 },
-        { code: 'BRT-11', name: 'Taft Avenue Busway', lon: 121.0004, lat: 14.5376 },
-        { code: 'BRT-12', name: 'SM Mall of Asia (MOA) Busway', lon: 120.9822, lat: 14.5352 },
-        { code: 'BRT-13', name: 'PITX Intermodal Terminal', lon: 120.9912, lat: 14.5101 }
+    ]
+  },
+  {
+    "id": "PH-EDSA-BRT",
+    "code": "EDSA-BRT",
+    "name": "EDSA Carousel Busway BRT (Monumento – MOA – PITX 24/7 Dedicated Lane)",
+    "country": "Philippines",
+    "city": "Metro Manila",
+    "mode": "bus",
+    "operator": "DOTr / MMDA EDSA Busway",
+    "status": "OPERATIONAL 24/7 BRT",
+    "color": "#2ef2a4",
+    "speedKmh": 42,
+    "dashed": false,
+    "stations": [
+      {
+        "code": "BRT-01",
+        "name": "Monumento Busway",
+        "lon": 120.98613,
+        "lat": 14.65722
+      },
+      {
+        "code": "BRT-02",
+        "name": "Balintawak Busway",
+        "lon": 121.0042,
+        "lat": 14.65747
+      },
+      {
+        "code": "BRT-03",
+        "name": "Roosevelt / FPJ Busway",
+        "lon": 121.02114,
+        "lat": 14.6576
+      },
+      {
+        "code": "BRT-04",
+        "name": "North Avenue Busway",
+        "lon": 121.03247,
+        "lat": 14.65209
+      },
+      {
+        "code": "BRT-05",
+        "name": "Quezon Avenue Busway",
+        "lon": 121.03857,
+        "lat": 14.6427
+      },
+      {
+        "code": "BRT-06",
+        "name": "Nepa Q-Mart Busway",
+        "lon": 121.04684,
+        "lat": 14.62882
+      },
+      {
+        "code": "BRT-07",
+        "name": "Main Avenue Cubao Busway",
+        "lon": 121.05326,
+        "lat": 14.61487
+      },
+      {
+        "code": "BRT-08",
+        "name": "Ortigas Busway",
+        "lon": 121.05669,
+        "lat": 14.58757
+      },
+      {
+        "code": "BRT-09",
+        "name": "Guadalupe Busway",
+        "lon": 121.04559,
+        "lat": 14.567
+      },
+      {
+        "code": "BRT-10",
+        "name": "Ayala / One Ayala Busway",
+        "lon": 121.02816,
+        "lat": 14.54904
+      },
+      {
+        "code": "BRT-11",
+        "name": "Taft Avenue Busway",
+        "lon": 121.00036,
+        "lat": 14.53744
+      },
+      {
+        "code": "BRT-12",
+        "name": "SM Mall of Asia (MOA) Busway",
+        "lon": 120.9822,
+        "lat": 14.5352
+      },
+      {
+        "code": "BRT-13",
+        "name": "PITX Intermodal Terminal",
+        "lon": 120.99153,
+        "lat": 14.50965
+      }
+    ],
+    "track": [
+      [
+        120.98613,
+        14.65722
+      ],
+      [
+        120.98994,
+        14.65727
+      ],
+      [
+        120.99374,
+        14.65733
+      ],
+      [
+        120.99755,
+        14.65738
+      ],
+      [
+        121.00136,
+        14.65743
+      ],
+      [
+        121.00516,
+        14.65749
+      ],
+      [
+        121.00897,
+        14.65754
+      ],
+      [
+        121.01278,
+        14.65759
+      ],
+      [
+        121.01658,
+        14.65765
+      ],
+      [
+        121.02039,
+        14.6577
+      ],
+      [
+        121.02185,
+        14.6575
+      ],
+      [
+        121.02579,
+        14.65663
+      ],
+      [
+        121.02973,
+        14.65576
+      ],
+      [
+        121.03002,
+        14.65563
+      ],
+      [
+        121.03033,
+        14.65532
+      ],
+      [
+        121.03153,
+        14.65351
+      ],
+      [
+        121.03272,
+        14.65171
+      ],
+      [
+        121.03477,
+        14.64855
+      ],
+      [
+        121.03682,
+        14.64539
+      ],
+      [
+        121.03887,
+        14.64223
+      ],
+      [
+        121.04093,
+        14.63907
+      ],
+      [
+        121.04298,
+        14.63591
+      ],
+      [
+        121.04503,
+        14.63275
+      ],
+      [
+        121.04659,
+        14.62936
+      ],
+      [
+        121.04815,
+        14.62598
+      ],
+      [
+        121.04971,
+        14.62259
+      ],
+      [
+        121.05127,
+        14.61921
+      ],
+      [
+        121.05282,
+        14.61582
+      ],
+      [
+        121.05438,
+        14.61244
+      ],
+      [
+        121.05594,
+        14.60905
+      ],
+      [
+        121.0575,
+        14.60567
+      ],
+      [
+        121.05906,
+        14.60228
+      ],
+      [
+        121.05956,
+        14.60074
+      ],
+      [
+        121.0598,
+        14.5989
+      ],
+      [
+        121.05969,
+        14.59714
+      ],
+      [
+        121.05938,
+        14.59577
+      ],
+      [
+        121.05826,
+        14.59228
+      ],
+      [
+        121.05713,
+        14.58878
+      ],
+      [
+        121.05625,
+        14.58638
+      ],
+      [
+        121.05538,
+        14.58398
+      ],
+      [
+        121.0544,
+        14.58233
+      ],
+      [
+        121.0521,
+        14.57912
+      ],
+      [
+        121.0498,
+        14.5759
+      ],
+      [
+        121.0475,
+        14.57269
+      ],
+      [
+        121.0467,
+        14.57096
+      ],
+      [
+        121.04587,
+        14.568
+      ],
+      [
+        121.04504,
+        14.56505
+      ],
+      [
+        121.04464,
+        14.56404
+      ],
+      [
+        121.04378,
+        14.56261
+      ],
+      [
+        121.04306,
+        14.56178
+      ],
+      [
+        121.0425,
+        14.56126
+      ],
+      [
+        121.03981,
+        14.55895
+      ],
+      [
+        121.03711,
+        14.55663
+      ],
+      [
+        121.03449,
+        14.5545
+      ],
+      [
+        121.03215,
+        14.55245
+      ],
+      [
+        121.02981,
+        14.5504
+      ],
+      [
+        121.0279,
+        14.54883
+      ],
+      [
+        121.02758,
+        14.54865
+      ],
+      [
+        121.02531,
+        14.54675
+      ],
+      [
+        121.02303,
+        14.54484
+      ],
+      [
+        121.02076,
+        14.54294
+      ],
+      [
+        121.01899,
+        14.54158
+      ],
+      [
+        121.01802,
+        14.54096
+      ],
+      [
+        121.01701,
+        14.54048
+      ],
+      [
+        121.01566,
+        14.53989
+      ],
+      [
+        121.01419,
+        14.53935
+      ],
+      [
+        121.01183,
+        14.53889
+      ],
+      [
+        121.00782,
+        14.53837
+      ],
+      [
+        121.00381,
+        14.53785
+      ],
+      [
+        121.00313,
+        14.53767
+      ],
+      [
+        121.00121,
+        14.53742
+      ],
+      [
+        121.00056,
+        14.5374
+      ],
+      [
+        121.00007,
+        14.53751
+      ],
+      [
+        120.99744,
+        14.53773
+      ],
+      [
+        120.99542,
+        14.53769
+      ],
+      [
+        120.99228,
+        14.537
+      ],
+      [
+        120.98914,
+        14.5363
+      ],
+      [
+        120.98905,
+        14.5362
+      ],
+      [
+        120.98923,
+        14.53465
+      ],
+      [
+        120.98957,
+        14.53266
+      ],
+      [
+        120.98999,
+        14.52888
+      ],
+      [
+        120.99042,
+        14.5251
+      ],
+      [
+        120.9909,
+        14.52154
+      ],
+      [
+        120.99095,
+        14.51936
+      ],
+      [
+        120.99089,
+        14.51778
+      ],
+      [
+        120.99068,
+        14.51678
+      ],
+      [
+        120.99028,
+        14.51335
+      ],
+      [
+        120.98934,
+        14.51005
+      ],
+      [
+        120.98865,
+        14.50809
+      ],
+      [
+        120.98985,
+        14.5077
+      ],
+      [
+        120.99106,
+        14.50786
+      ],
+      [
+        120.99153,
+        14.50965
       ]
-    }
-  ];
+    ]
+  }
+];
 
   // Global UrbanRail.net Metro, Subway & Light Rail Systems across Asia, Europe, Americas, Middle East, Africa & Oceania
   const GLOBAL_URBANRAIL_NETWORKS = [
-    {
-      id: 'UR-JP-TYO', code: 'TYO-M', name: 'Tokyo Metro & JR Yamanote Loop (urbanrail.net)', city: 'Tokyo', country: 'Japan', mode: 'subway', color: '#22c55e', speedKmh: 72, status: 'OPERATIONAL • 13 LINES / 286 STNS',
-      stations: [
-        { name: 'Tokyo Station', lon: 139.7671, lat: 35.6812 }, { name: 'Ueno', lon: 139.7774, lat: 35.7138 },
-        { name: 'Ikebukuro', lon: 139.7109, lat: 35.7295 }, { name: 'Shinjuku', lon: 139.7006, lat: 35.6896 },
-        { name: 'Shibuya', lon: 139.7016, lat: 35.6580 }, { name: 'Shinagawa', lon: 139.7387, lat: 35.6284 },
-        { name: 'Tokyo Station', lon: 139.7671, lat: 35.6812 }
-      ]
-    },
-    {
-      id: 'UR-JP-OSA', code: 'OSA-M', name: 'Osaka Metro Midosuji & Loop Line (urbanrail.net)', city: 'Osaka', country: 'Japan', mode: 'subway', color: '#ef4444', speedKmh: 68, status: 'OPERATIONAL • 9 LINES / 133 STNS',
-      stations: [
-        { name: 'Shin-Osaka', lon: 135.5001, lat: 34.7335 }, { name: 'Umeda (Osaka)', lon: 135.4983, lat: 34.7025 },
-        { name: 'Namba', lon: 135.5006, lat: 34.6669 }, { name: 'Tennoji', lon: 135.5136, lat: 34.6474 }
-      ]
-    },
-    {
-      id: 'UR-KR-SEL', code: 'SEL-M', name: 'Seoul Metropolitan Subway Line 2 Circle (urbanrail.net)', city: 'Seoul', country: 'South Korea', mode: 'subway', color: '#10b981', speedKmh: 76, status: 'OPERATIONAL • 23 LINES / 768 STNS',
-      stations: [
-        { name: 'Seoul Station', lon: 126.9707, lat: 37.5547 }, { name: 'City Hall', lon: 126.9771, lat: 37.5657 },
-        { name: 'Hongik Univ.', lon: 126.9245, lat: 37.5572 }, { name: 'Gangnam', lon: 127.0276, lat: 37.4979 },
-        { name: 'Jamsil', lon: 127.1002, lat: 37.5133 }, { name: 'Dongdaemun', lon: 127.0079, lat: 37.5651 },
-        { name: 'City Hall', lon: 126.9771, lat: 37.5657 }
-      ]
-    },
-    {
-      id: 'UR-SG-MRT', code: 'SG-MRT', name: 'Singapore MRT North-South / East-West / Circle (urbanrail.net)', city: 'Singapore', country: 'Singapore', mode: 'subway', color: '#22c55e', speedKmh: 80, status: 'OPERATIONAL • 6 LINES / 142 STNS',
-      stations: [
-        { name: 'Changi Airport MRT', lon: 103.9886, lat: 1.3574 }, { name: 'Paya Lebar', lon: 103.8926, lat: 1.3181 },
-        { name: 'Bugis', lon: 103.8560, lat: 1.3005 }, { name: 'Raffles Place', lon: 103.8515, lat: 1.2839 },
-        { name: 'Orchard', lon: 103.8322, lat: 1.3041 }, { name: 'Jurong East', lon: 103.7422, lat: 1.3331 },
-        { name: 'Woodlands', lon: 103.7865, lat: 1.4369 }
-      ]
-    },
-    {
-      id: 'UR-HK-MTR', code: 'HK-MTR', name: 'Hong Kong MTR Island / Tsuen Wan / Airport Express', city: 'Hong Kong', country: 'Hong Kong', mode: 'subway', color: '#e11d48', speedKmh: 85, status: 'OPERATIONAL • 10 LINES / 98 STNS',
-      stations: [
-        { name: 'HK Int’l Airport', lon: 113.9369, lat: 22.3159 }, { name: 'Tsing Yi', lon: 114.1071, lat: 22.3585 },
-        { name: 'West Kowloon / Austin', lon: 114.1647, lat: 22.3036 }, { name: 'Central', lon: 114.1577, lat: 22.2819 },
-        { name: 'Causeway Bay', lon: 114.1849, lat: 22.2801 }, { name: 'Tsim Sha Tsui', lon: 114.1722, lat: 22.2974 }
-      ]
-    },
-    {
-      id: 'UR-TW-TPE', code: 'TPE-MRT', name: 'Taipei Metro MRT Red & Blue Lines (urbanrail.net)', city: 'Taipei', country: 'Taiwan', mode: 'subway', color: '#0284c7', speedKmh: 75, status: 'OPERATIONAL • 6 LINES / 131 STNS',
-      stations: [
-        { name: 'Tamsui', lon: 121.4456, lat: 25.1678 }, { name: 'Taipei Main Station', lon: 121.5170, lat: 25.0478 },
-        { name: 'Ximen', lon: 121.5082, lat: 25.0421 }, { name: 'Taipei 101 / World Trade', lon: 121.5637, lat: 25.0331 },
-        { name: 'Nangang Exhibition', lon: 121.6175, lat: 25.0553 }
-      ]
-    },
-    {
-      id: 'UR-TH-BKK', code: 'BKK-BTS', name: 'Bangkok BTS Skytrain & MRT Blue Line (urbanrail.net)', city: 'Bangkok', country: 'Thailand', mode: 'light_rail', color: '#84cc16', speedKmh: 70, status: 'OPERATIONAL • 8 LINES / 200+ STNS',
-      stations: [
-        { name: 'Krung Thep Aphiwat / Bang Sue', lon: 100.5409, lat: 13.8040 }, { name: 'Mo Chit / Chatuchak', lon: 100.5538, lat: 13.8024 },
-        { name: 'Siam Interchange', lon: 100.5341, lat: 13.7456 }, { name: 'Asok / Sukhumvit', lon: 100.5603, lat: 13.7370 },
-        { name: 'Suvarnabhumi Airport Rail', lon: 100.7520, lat: 13.6976 }
-      ]
-    },
-    {
-      id: 'UR-MY-KUL', code: 'KL-MRT', name: 'Kuala Lumpur RapidKL LRT / MRT / KLIA Ekspres', city: 'Kuala Lumpur', country: 'Malaysia', mode: 'subway', color: '#0ea5e9', speedKmh: 80, status: 'OPERATIONAL • 7 LINES / 150+ STNS',
-      stations: [
-        { name: 'KL Sentral', lon: 101.6860, lat: 3.1342 }, { name: 'KLCC Petronas', lon: 101.7136, lat: 3.1588 },
-        { name: 'Bukit Bintang', lon: 101.7112, lat: 3.1466 }, { name: 'Putrajaya Sentral', lon: 101.6710, lat: 2.9315 },
-        { name: 'KLIA Terminal', lon: 101.7037, lat: 2.7544 }
-      ]
-    },
-    {
-      id: 'UR-ID-JKT', code: 'JKT-MRT', name: 'Jakarta MRT North-South, Jabodebek LRT & Whoosh HSR', city: 'Jakarta', country: 'Indonesia', mode: 'subway', color: '#14b8a6', speedKmh: 80, status: 'OPERATIONAL • MRT + LRT + KRL',
-      stations: [
-        { name: 'Bundaran HI', lon: 106.8230, lat: -6.1919 }, { name: 'Dukuh Atas BNI Hub', lon: 106.8228, lat: -6.2008 },
-        { name: 'Blok M BCA', lon: 106.7981, lat: -6.2444 }, { name: 'Lebak Bulus Grab', lon: 106.7749, lat: -6.2894 },
-        { name: 'Halim HSR Station', lon: 106.8858, lat: -6.2458 }
-      ]
-    },
-    {
-      id: 'UR-CN-BJS', code: 'BJS-SUB', name: 'Beijing Subway Core Lines 1, 2 & 10 (urbanrail.net)', city: 'Beijing', country: 'China', mode: 'subway', color: '#dc2626', speedKmh: 80, status: 'OPERATIONAL • 27 LINES / 490 STNS',
-      stations: [
-        { name: 'Beijing West', lon: 116.3220, lat: 39.8949 }, { name: 'Tiananmen West', lon: 116.3912, lat: 39.9074 },
-        { name: 'Guomao CBD', lon: 116.4618, lat: 39.9091 }, { name: 'Beijing South HSR', lon: 116.3789, lat: 39.8651 }
-      ]
-    },
-    {
-      id: 'UR-CN-SHA', code: 'SHA-M', name: 'Shanghai Metro Lines 2, 10 & Maglev (urbanrail.net)', city: 'Shanghai', country: 'China', mode: 'subway', color: '#16a34a', speedKmh: 85, status: 'OPERATIONAL • 20 LINES / 508 STNS',
-      stations: [
-        { name: 'Hongqiao Railway Hub', lon: 121.3204, lat: 31.1941 }, { name: 'People’s Square', lon: 121.4748, lat: 31.2328 },
-        { name: 'Lujiazui Pudong', lon: 121.5023, lat: 31.2382 }, { name: 'Pudong Airport Maglev', lon: 121.8058, lat: 31.1506 }
-      ]
-    },
-    {
-      id: 'UR-IN-DEL', code: 'DEL-M', name: 'Delhi Metro Yellow / Blue / Airport Express', city: 'New Delhi', country: 'India', mode: 'subway', color: '#facc15', speedKmh: 80, status: 'OPERATIONAL • 10 LINES / 288 STNS',
-      stations: [
-        { name: 'New Delhi Metro Hub', lon: 77.2207, lat: 28.6429 }, { name: 'Rajiv Chowk', lon: 77.2195, lat: 28.6328 },
-        { name: 'Hauz Khas', lon: 77.2067, lat: 28.5433 }, { name: 'IGI Airport T3 Express', lon: 77.0869, lat: 28.5562 }
-      ]
-    },
-    {
-      id: 'UR-AE-DXB', code: 'DXB-M', name: 'Dubai Metro Red & Green Lines (urbanrail.net)', city: 'Dubai', country: 'UAE', mode: 'subway', color: '#ef4444', speedKmh: 85, status: 'OPERATIONAL • DRIVERLESS METRO',
-      stations: [
-        { name: 'DXB Airport T3', lon: 55.3573, lat: 25.2491 }, { name: 'Union Interchange', lon: 55.3138, lat: 25.2666 },
-        { name: 'Burj Khalifa / Dubai Mall', lon: 55.2695, lat: 25.2012 }, { name: 'DMCC / Dubai Marina', lon: 55.1388, lat: 25.0706 },
-        { name: 'Expo 2020', lon: 55.1456, lat: 24.9613 }
-      ]
-    },
-    {
-      id: 'UR-UK-LON', code: 'LON-U', name: 'London Underground & Elizabeth Line (urbanrail.net)', city: 'London', country: 'United Kingdom', mode: 'subway', color: '#9333ea', speedKmh: 75, status: 'OPERATIONAL • 11+ LINES / 272 STNS',
-      stations: [
-        { name: 'Heathrow T2/3', lon: -0.4543, lat: 51.4714 }, { name: 'Paddington', lon: -0.1759, lat: 51.5154 },
-        { name: 'King’s Cross St Pancras', lon: -0.1238, lat: 51.5308 }, { name: 'Liverpool Street', lon: -0.0823, lat: 51.5178 },
-        { name: 'Canary Wharf', lon: -0.0195, lat: 51.5036 }, { name: 'Waterloo', lon: -0.1132, lat: 51.5031 }
-      ]
-    },
-    {
-      id: 'UR-FR-PAR', code: 'PAR-M', name: 'Paris Métro & RER A/B/E Network (urbanrail.net)', city: 'Paris', country: 'France', mode: 'subway', color: '#f59e0b', speedKmh: 70, status: 'OPERATIONAL • 16 LINES / 320 STNS',
-      stations: [
-        { name: 'La Défense', lon: 2.2385, lat: 48.8919 }, { name: 'Charles de Gaulle–Étoile', lon: 2.2950, lat: 48.8738 },
-        { name: 'Châtelet–Les Halles', lon: 2.3470, lat: 48.8617 }, { name: 'Gare du Nord', lon: 2.3553, lat: 48.8809 },
-        { name: 'Gare de Lyon', lon: 2.3744, lat: 48.8443 }
-      ]
-    },
-    {
-      id: 'UR-DE-BER', code: 'BER-U', name: 'Berlin U-Bahn & S-Bahn Ring (urbanrail.net)', city: 'Berlin', country: 'Germany', mode: 'subway', color: '#eab308', speedKmh: 65, status: 'OPERATIONAL • U-BAHN + S-BAHN',
-      stations: [
-        { name: 'Berlin Hauptbahnhof', lon: 13.3695, lat: 52.5251 }, { name: 'Alexanderplatz', lon: 13.4132, lat: 52.5219 },
-        { name: 'Potsdamer Platz', lon: 13.3761, lat: 52.5096 }, { name: 'Zoologischer Garten', lon: 13.3326, lat: 52.5069 },
-        { name: 'Ostkreuz', lon: 13.4691, lat: 52.5030 }
-      ]
-    },
-    {
-      id: 'UR-ES-MAD', code: 'MAD-M', name: 'Madrid Metro & Cercanías (urbanrail.net)', city: 'Madrid', country: 'Spain', mode: 'subway', color: '#2563eb', speedKmh: 70, status: 'OPERATIONAL • 13 LINES / 302 STNS',
-      stations: [
-        { name: 'Chamartín', lon: -3.6824, lat: 40.4721 }, { name: 'Nuevos Ministerios', lon: -3.6921, lat: 40.4462 },
-        { name: 'Sol', lon: -3.7038, lat: 40.4169 }, { name: 'Atocha', lon: -3.6906, lat: 40.4065 },
-        { name: 'Aeropuerto T4', lon: -3.5933, lat: 40.4918 }
-      ]
-    },
-    {
-      id: 'UR-US-NYC', code: 'NYC-M', name: 'New York City Subway & LIRR Core (urbanrail.net)', city: 'New York', country: 'United States', mode: 'subway', color: '#3b82f6', speedKmh: 65, status: 'OPERATIONAL • 24/7 • 472 STNS',
-      stations: [
-        { name: 'Times Sq–42 St', lon: -73.9875, lat: 40.7557 }, { name: 'Penn Station (34 St)', lon: -73.9935, lat: 40.7505 },
-        { name: 'Grand Central–42 St', lon: -73.9772, lat: 40.7527 }, { name: 'Fulton St / WTC Hub', lon: -74.0094, lat: 40.7104 },
-        { name: 'Atlantic Ave–Barclays', lon: -73.9775, lat: 40.6844 }, { name: 'Jamaica AirTrain JFK', lon: -73.8085, lat: 40.7005 }
-      ]
-    },
-    {
-      id: 'UR-US-CHI', code: 'CHI-L', name: 'Chicago “L” Elevated Loop & O’Hare Blue Line', city: 'Chicago', country: 'United States', mode: 'light_rail', color: '#0ea5e9', speedKmh: 65, status: 'OPERATIONAL • 8 LINES / 145 STNS',
-      stations: [
-        { name: 'O’Hare CTA', lon: -87.9047, lat: 41.9776 }, { name: 'Clark/Lake Loop', lon: -87.6309, lat: 41.8857 },
-        { name: 'Chicago Union Station', lon: -87.6403, lat: 41.8787 }, { name: 'Midway Orange Line', lon: -87.7418, lat: 41.7866 }
-      ]
-    },
-    {
-      id: 'UR-CA-TOR', code: 'TOR-TTC', name: 'Toronto TTC Subway Line 1 & UP Express', city: 'Toronto', country: 'Canada', mode: 'subway', color: '#facc15', speedKmh: 70, status: 'OPERATIONAL • 4 LINES + GO RAIL',
-      stations: [
-        { name: 'Pearson Airport UP', lon: -79.6130, lat: 43.6817 }, { name: 'Toronto Union Station', lon: -79.3806, lat: 43.6452 },
-        { name: 'Bloor–Yonge', lon: -79.3860, lat: 43.6709 }, { name: 'Finch', lon: -79.4149, lat: 43.7805 }
-      ]
-    },
-    {
-      id: 'UR-MX-CDMX', code: 'CDMX-M', name: 'Mexico City Metro & Tren Suburbano (urbanrail.net)', city: 'Mexico City', country: 'Mexico', mode: 'subway', color: '#ec4899', speedKmh: 65, status: 'OPERATIONAL • 12 LINES / 195 STNS',
-      stations: [
-        { name: 'Buenavista', lon: -99.1528, lat: 19.4465 }, { name: 'Zócalo / Pino Suárez', lon: -99.1332, lat: 19.4326 },
-        { name: 'Pantitlán Hub', lon: -99.0721, lat: 19.4153 }, { name: 'Observatorio', lon: -99.2004, lat: 19.3982 }
-      ]
-    },
-    {
-      id: 'UR-BR-SAO', code: 'SAO-M', name: 'São Paulo Metrô & CPTM Network (urbanrail.net)', city: 'São Paulo', country: 'Brazil', mode: 'subway', color: '#2563eb', speedKmh: 75, status: 'OPERATIONAL • 13 LINES',
-      stations: [
-        { name: 'Estação da Luz', lon: -46.6350, lat: -23.5350 }, { name: 'Sé Central', lon: -46.6333, lat: -23.5503 },
-        { name: 'Consolação / Paulista', lon: -46.6607, lat: -23.5558 }, { name: 'Pinheiros', lon: -46.7016, lat: -23.5672 }
-      ]
-    },
-    {
-      id: 'UR-AU-SYD', code: 'SYD-M', name: 'Sydney Metro & Sydney Trains Core (urbanrail.net)', city: 'Sydney', country: 'Australia', mode: 'subway', color: '#14b8a6', speedKmh: 85, status: 'OPERATIONAL • DRIVERLESS METRO',
-      stations: [
-        { name: 'Chatswood', lon: 151.1810, lat: -33.7969 }, { name: 'Martin Place / Barangaroo', lon: 151.2108, lat: -33.8678 },
-        { name: 'Sydney Central', lon: 151.2063, lat: -33.8832 }, { name: 'Sydenham', lon: 151.1662, lat: -33.9148 }
-      ]
-    },
-    {
-      id: 'UR-EG-CAI', code: 'CAI-M', name: 'Cairo Metro Lines 1, 2 & 3 (urbanrail.net)', city: 'Cairo', country: 'Egypt', mode: 'subway', color: '#10b981', speedKmh: 70, status: 'OPERATIONAL • AFRICA #1 METRO',
-      stations: [
-        { name: 'Al-Shohadaa / Ramses', lon: 31.2461, lat: 30.0619 }, { name: 'Sadat (Tahrir Sq)', lon: 31.2357, lat: 30.0444 },
-        { name: 'Attaba', lon: 31.2468, lat: 30.0525 }, { name: 'Adly Mansour LRT Hub', lon: 31.4212, lat: 30.1469 }
-      ]
+  {
+    "id": "UR-JP-TYO",
+    "code": "TYO-M",
+    "name": "Tokyo Metro & JR Yamanote Loop (urbanrail.net)",
+    "city": "Tokyo",
+    "country": "Japan",
+    "mode": "subway",
+    "color": "#22c55e",
+    "speedKmh": 72,
+    "status": "OPERATIONAL • 13 LINES / 286 STNS",
+    "stations": [
+      {
+        "name": "Tokyo Station",
+        "lon": 139.7671,
+        "lat": 35.6812
+      },
+      {
+        "name": "Ueno",
+        "lon": 139.7774,
+        "lat": 35.7138
+      },
+      {
+        "name": "Ikebukuro",
+        "lon": 139.7109,
+        "lat": 35.7295
+      },
+      {
+        "name": "Shinjuku",
+        "lon": 139.7006,
+        "lat": 35.6896
+      },
+      {
+        "name": "Shibuya",
+        "lon": 139.7016,
+        "lat": 35.658
+      },
+      {
+        "name": "Shinagawa",
+        "lon": 139.7387,
+        "lat": 35.6284
+      },
+      {
+        "name": "Tokyo Station",
+        "lon": 139.7671,
+        "lat": 35.6812
+      }
+    ]
+  },
+  {
+    "id": "UR-JP-OSA",
+    "code": "OSA-M",
+    "name": "Osaka Metro Midosuji & Loop Line (urbanrail.net)",
+    "city": "Osaka",
+    "country": "Japan",
+    "mode": "subway",
+    "color": "#ef4444",
+    "speedKmh": 68,
+    "status": "OPERATIONAL • 9 LINES / 133 STNS",
+    "stations": [
+      {
+        "name": "Shin-Osaka",
+        "lon": 135.5001,
+        "lat": 34.7335
+      },
+      {
+        "name": "Umeda (Osaka)",
+        "lon": 135.4983,
+        "lat": 34.7025
+      },
+      {
+        "name": "Namba",
+        "lon": 135.5006,
+        "lat": 34.6669
+      },
+      {
+        "name": "Tennoji",
+        "lon": 135.5136,
+        "lat": 34.6474
+      }
+    ]
+  },
+  {
+    "id": "UR-KR-SEL",
+    "code": "SEL-M",
+    "name": "Seoul Metropolitan Subway Line 2 Circle (urbanrail.net)",
+    "city": "Seoul",
+    "country": "South Korea",
+    "mode": "subway",
+    "color": "#10b981",
+    "speedKmh": 76,
+    "status": "OPERATIONAL • 23 LINES / 768 STNS",
+    "stations": [
+      {
+        "name": "Seoul Station",
+        "lon": 126.9707,
+        "lat": 37.5547
+      },
+      {
+        "name": "City Hall",
+        "lon": 126.9771,
+        "lat": 37.5657
+      },
+      {
+        "name": "Hongik Univ.",
+        "lon": 126.9245,
+        "lat": 37.5572
+      },
+      {
+        "name": "Gangnam",
+        "lon": 127.0276,
+        "lat": 37.4979
+      },
+      {
+        "name": "Jamsil",
+        "lon": 127.1002,
+        "lat": 37.5133
+      },
+      {
+        "name": "Dongdaemun",
+        "lon": 127.0079,
+        "lat": 37.5651
+      },
+      {
+        "name": "City Hall",
+        "lon": 126.9771,
+        "lat": 37.5657
+      }
+    ]
+  },
+  {
+    "id": "UR-SG-MRT",
+    "code": "SG-MRT",
+    "name": "Singapore MRT North-South / East-West / Circle (urbanrail.net)",
+    "city": "Singapore",
+    "country": "Singapore",
+    "mode": "subway",
+    "color": "#22c55e",
+    "speedKmh": 80,
+    "status": "OPERATIONAL • 6 LINES / 142 STNS",
+    "stations": [
+      {
+        "name": "Changi Airport MRT",
+        "lon": 103.9886,
+        "lat": 1.3574
+      },
+      {
+        "name": "Paya Lebar",
+        "lon": 103.8926,
+        "lat": 1.3181
+      },
+      {
+        "name": "Bugis",
+        "lon": 103.856,
+        "lat": 1.3005
+      },
+      {
+        "name": "Raffles Place",
+        "lon": 103.8515,
+        "lat": 1.2839
+      },
+      {
+        "name": "Orchard",
+        "lon": 103.8322,
+        "lat": 1.3041
+      },
+      {
+        "name": "Jurong East",
+        "lon": 103.7422,
+        "lat": 1.3331
+      },
+      {
+        "name": "Woodlands",
+        "lon": 103.7865,
+        "lat": 1.4369
+      }
+    ]
+  },
+  {
+    "id": "UR-HK-MTR",
+    "code": "HK-MTR",
+    "name": "Hong Kong MTR Island / Tsuen Wan / Airport Express",
+    "city": "Hong Kong",
+    "country": "Hong Kong",
+    "mode": "subway",
+    "color": "#e11d48",
+    "speedKmh": 85,
+    "status": "OPERATIONAL • 10 LINES / 98 STNS",
+    "stations": [
+      {
+        "name": "HK Int’l Airport",
+        "lon": 113.9369,
+        "lat": 22.3159
+      },
+      {
+        "name": "Tsing Yi",
+        "lon": 114.1071,
+        "lat": 22.3585
+      },
+      {
+        "name": "West Kowloon / Austin",
+        "lon": 114.1647,
+        "lat": 22.3036
+      },
+      {
+        "name": "Central",
+        "lon": 114.1577,
+        "lat": 22.2819
+      },
+      {
+        "name": "Causeway Bay",
+        "lon": 114.1849,
+        "lat": 22.2801
+      },
+      {
+        "name": "Tsim Sha Tsui",
+        "lon": 114.1722,
+        "lat": 22.2974
+      }
+    ]
+  },
+  {
+    "id": "UR-TW-TPE",
+    "code": "TPE-MRT",
+    "name": "Taipei Metro MRT Red & Blue Lines (urbanrail.net)",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "mode": "subway",
+    "color": "#0284c7",
+    "speedKmh": 75,
+    "status": "OPERATIONAL • 6 LINES / 131 STNS",
+    "stations": [
+      {
+        "name": "Tamsui",
+        "lon": 121.4456,
+        "lat": 25.1678
+      },
+      {
+        "name": "Taipei Main Station",
+        "lon": 121.517,
+        "lat": 25.0478
+      },
+      {
+        "name": "Ximen",
+        "lon": 121.5082,
+        "lat": 25.0421
+      },
+      {
+        "name": "Taipei 101 / World Trade",
+        "lon": 121.5637,
+        "lat": 25.0331
+      },
+      {
+        "name": "Nangang Exhibition",
+        "lon": 121.6175,
+        "lat": 25.0553
+      }
+    ]
+  },
+  {
+    "id": "UR-TH-BKK",
+    "code": "BKK-BTS",
+    "name": "Bangkok BTS Skytrain & MRT Blue Line (urbanrail.net)",
+    "city": "Bangkok",
+    "country": "Thailand",
+    "mode": "light_rail",
+    "color": "#84cc16",
+    "speedKmh": 70,
+    "status": "OPERATIONAL • 8 LINES / 200+ STNS",
+    "stations": [
+      {
+        "name": "Krung Thep Aphiwat / Bang Sue",
+        "lon": 100.5409,
+        "lat": 13.804
+      },
+      {
+        "name": "Mo Chit / Chatuchak",
+        "lon": 100.5538,
+        "lat": 13.8024
+      },
+      {
+        "name": "Siam Interchange",
+        "lon": 100.5341,
+        "lat": 13.7456
+      },
+      {
+        "name": "Asok / Sukhumvit",
+        "lon": 100.5603,
+        "lat": 13.737
+      },
+      {
+        "name": "Suvarnabhumi Airport Rail",
+        "lon": 100.752,
+        "lat": 13.6976
+      }
+    ]
+  },
+  {
+    "id": "UR-MY-KUL",
+    "code": "KL-MRT",
+    "name": "Kuala Lumpur RapidKL LRT / MRT / KLIA Ekspres",
+    "city": "Kuala Lumpur",
+    "country": "Malaysia",
+    "mode": "subway",
+    "color": "#0ea5e9",
+    "speedKmh": 80,
+    "status": "OPERATIONAL • 7 LINES / 150+ STNS",
+    "stations": [
+      {
+        "name": "KL Sentral",
+        "lon": 101.686,
+        "lat": 3.1342
+      },
+      {
+        "name": "KLCC Petronas",
+        "lon": 101.7136,
+        "lat": 3.1588
+      },
+      {
+        "name": "Bukit Bintang",
+        "lon": 101.7112,
+        "lat": 3.1466
+      },
+      {
+        "name": "Putrajaya Sentral",
+        "lon": 101.671,
+        "lat": 2.9315
+      },
+      {
+        "name": "KLIA Terminal",
+        "lon": 101.7037,
+        "lat": 2.7544
+      }
+    ]
+  },
+  {
+    "id": "UR-ID-JKT",
+    "code": "JKT-MRT",
+    "name": "Jakarta MRT North-South, Jabodebek LRT & Whoosh HSR",
+    "city": "Jakarta",
+    "country": "Indonesia",
+    "mode": "subway",
+    "color": "#14b8a6",
+    "speedKmh": 80,
+    "status": "OPERATIONAL • MRT + LRT + KRL",
+    "stations": [
+      {
+        "name": "Bundaran HI",
+        "lon": 106.823,
+        "lat": -6.1919
+      },
+      {
+        "name": "Dukuh Atas BNI Hub",
+        "lon": 106.8228,
+        "lat": -6.2008
+      },
+      {
+        "name": "Blok M BCA",
+        "lon": 106.7981,
+        "lat": -6.2444
+      },
+      {
+        "name": "Lebak Bulus Grab",
+        "lon": 106.7749,
+        "lat": -6.2894
+      },
+      {
+        "name": "Halim HSR Station",
+        "lon": 106.8858,
+        "lat": -6.2458
+      }
+    ]
+  },
+  {
+    "id": "UR-CN-BJS",
+    "code": "BJS-SUB",
+    "name": "Beijing Subway Core Lines 1, 2 & 10 (urbanrail.net)",
+    "city": "Beijing",
+    "country": "China",
+    "mode": "subway",
+    "color": "#dc2626",
+    "speedKmh": 80,
+    "status": "OPERATIONAL • 27 LINES / 490 STNS",
+    "stations": [
+      {
+        "name": "Beijing West",
+        "lon": 116.322,
+        "lat": 39.8949
+      },
+      {
+        "name": "Tiananmen West",
+        "lon": 116.3912,
+        "lat": 39.9074
+      },
+      {
+        "name": "Guomao CBD",
+        "lon": 116.4618,
+        "lat": 39.9091
+      },
+      {
+        "name": "Beijing South HSR",
+        "lon": 116.3789,
+        "lat": 39.8651
+      }
+    ]
+  },
+  {
+    "id": "UR-CN-SHA",
+    "code": "SHA-M",
+    "name": "Shanghai Metro Lines 2, 10 & Maglev (urbanrail.net)",
+    "city": "Shanghai",
+    "country": "China",
+    "mode": "subway",
+    "color": "#16a34a",
+    "speedKmh": 85,
+    "status": "OPERATIONAL • 20 LINES / 508 STNS",
+    "stations": [
+      {
+        "name": "Hongqiao Railway Hub",
+        "lon": 121.3204,
+        "lat": 31.1941
+      },
+      {
+        "name": "People’s Square",
+        "lon": 121.4748,
+        "lat": 31.2328
+      },
+      {
+        "name": "Lujiazui Pudong",
+        "lon": 121.5023,
+        "lat": 31.2382
+      },
+      {
+        "name": "Pudong Airport Maglev",
+        "lon": 121.8058,
+        "lat": 31.1506
+      }
+    ]
+  },
+  {
+    "id": "UR-IN-DEL",
+    "code": "DEL-M",
+    "name": "Delhi Metro Yellow / Blue / Airport Express",
+    "city": "New Delhi",
+    "country": "India",
+    "mode": "subway",
+    "color": "#facc15",
+    "speedKmh": 80,
+    "status": "OPERATIONAL • 10 LINES / 288 STNS",
+    "stations": [
+      {
+        "name": "New Delhi Metro Hub",
+        "lon": 77.2207,
+        "lat": 28.6429
+      },
+      {
+        "name": "Rajiv Chowk",
+        "lon": 77.2195,
+        "lat": 28.6328
+      },
+      {
+        "name": "Hauz Khas",
+        "lon": 77.2067,
+        "lat": 28.5433
+      },
+      {
+        "name": "IGI Airport T3 Express",
+        "lon": 77.0869,
+        "lat": 28.5562
+      }
+    ]
+  },
+  {
+    "id": "UR-AE-DXB",
+    "code": "DXB-M",
+    "name": "Dubai Metro Red & Green Lines (urbanrail.net)",
+    "city": "Dubai",
+    "country": "UAE",
+    "mode": "subway",
+    "color": "#ef4444",
+    "speedKmh": 85,
+    "status": "OPERATIONAL • DRIVERLESS METRO",
+    "stations": [
+      {
+        "name": "DXB Airport T3",
+        "lon": 55.3573,
+        "lat": 25.2491
+      },
+      {
+        "name": "Union Interchange",
+        "lon": 55.3138,
+        "lat": 25.2666
+      },
+      {
+        "name": "Burj Khalifa / Dubai Mall",
+        "lon": 55.2695,
+        "lat": 25.2012
+      },
+      {
+        "name": "DMCC / Dubai Marina",
+        "lon": 55.1388,
+        "lat": 25.0706
+      },
+      {
+        "name": "Expo 2020",
+        "lon": 55.1456,
+        "lat": 24.9613
+      }
+    ]
+  },
+  {
+    "id": "UR-UK-LON",
+    "code": "LON-U",
+    "name": "London Underground & Elizabeth Line (urbanrail.net)",
+    "city": "London",
+    "country": "United Kingdom",
+    "mode": "subway",
+    "color": "#9333ea",
+    "speedKmh": 75,
+    "status": "OPERATIONAL • 11+ LINES / 272 STNS",
+    "stations": [
+      {
+        "name": "Heathrow T2/3",
+        "lon": -0.4543,
+        "lat": 51.4714
+      },
+      {
+        "name": "Paddington",
+        "lon": -0.1759,
+        "lat": 51.5154
+      },
+      {
+        "name": "King’s Cross St Pancras",
+        "lon": -0.1238,
+        "lat": 51.5308
+      },
+      {
+        "name": "Liverpool Street",
+        "lon": -0.0823,
+        "lat": 51.5178
+      },
+      {
+        "name": "Canary Wharf",
+        "lon": -0.0195,
+        "lat": 51.5036
+      },
+      {
+        "name": "Waterloo",
+        "lon": -0.1132,
+        "lat": 51.5031
+      }
+    ]
+  },
+  {
+    "id": "UR-FR-PAR",
+    "code": "PAR-M",
+    "name": "Paris Métro & RER A/B/E Network (urbanrail.net)",
+    "city": "Paris",
+    "country": "France",
+    "mode": "subway",
+    "color": "#f59e0b",
+    "speedKmh": 70,
+    "status": "OPERATIONAL • 16 LINES / 320 STNS",
+    "stations": [
+      {
+        "name": "La Défense",
+        "lon": 2.2385,
+        "lat": 48.8919
+      },
+      {
+        "name": "Charles de Gaulle–Étoile",
+        "lon": 2.295,
+        "lat": 48.8738
+      },
+      {
+        "name": "Châtelet–Les Halles",
+        "lon": 2.347,
+        "lat": 48.8617
+      },
+      {
+        "name": "Gare du Nord",
+        "lon": 2.3553,
+        "lat": 48.8809
+      },
+      {
+        "name": "Gare de Lyon",
+        "lon": 2.3744,
+        "lat": 48.8443
+      }
+    ]
+  },
+  {
+    "id": "UR-DE-BER",
+    "code": "BER-U",
+    "name": "Berlin U-Bahn & S-Bahn Ring (urbanrail.net)",
+    "city": "Berlin",
+    "country": "Germany",
+    "mode": "subway",
+    "color": "#eab308",
+    "speedKmh": 65,
+    "status": "OPERATIONAL • U-BAHN + S-BAHN",
+    "stations": [
+      {
+        "name": "Berlin Hauptbahnhof",
+        "lon": 13.3695,
+        "lat": 52.5251
+      },
+      {
+        "name": "Alexanderplatz",
+        "lon": 13.4132,
+        "lat": 52.5219
+      },
+      {
+        "name": "Potsdamer Platz",
+        "lon": 13.3761,
+        "lat": 52.5096
+      },
+      {
+        "name": "Zoologischer Garten",
+        "lon": 13.3326,
+        "lat": 52.5069
+      },
+      {
+        "name": "Ostkreuz",
+        "lon": 13.4691,
+        "lat": 52.503
+      }
+    ]
+  },
+  {
+    "id": "UR-ES-MAD",
+    "code": "MAD-M",
+    "name": "Madrid Metro & Cercanías (urbanrail.net)",
+    "city": "Madrid",
+    "country": "Spain",
+    "mode": "subway",
+    "color": "#2563eb",
+    "speedKmh": 70,
+    "status": "OPERATIONAL • 13 LINES / 302 STNS",
+    "stations": [
+      {
+        "name": "Chamartín",
+        "lon": -3.6824,
+        "lat": 40.4721
+      },
+      {
+        "name": "Nuevos Ministerios",
+        "lon": -3.6921,
+        "lat": 40.4462
+      },
+      {
+        "name": "Sol",
+        "lon": -3.7038,
+        "lat": 40.4169
+      },
+      {
+        "name": "Atocha",
+        "lon": -3.6906,
+        "lat": 40.4065
+      },
+      {
+        "name": "Aeropuerto T4",
+        "lon": -3.5933,
+        "lat": 40.4918
+      }
+    ]
+  },
+  {
+    "id": "UR-US-NYC",
+    "code": "NYC-M",
+    "name": "New York City Subway & LIRR Core (urbanrail.net)",
+    "city": "New York",
+    "country": "United States",
+    "mode": "subway",
+    "color": "#3b82f6",
+    "speedKmh": 65,
+    "status": "OPERATIONAL • 24/7 • 472 STNS",
+    "stations": [
+      {
+        "name": "Times Sq–42 St",
+        "lon": -73.9875,
+        "lat": 40.7557
+      },
+      {
+        "name": "Penn Station (34 St)",
+        "lon": -73.9935,
+        "lat": 40.7505
+      },
+      {
+        "name": "Grand Central–42 St",
+        "lon": -73.9772,
+        "lat": 40.7527
+      },
+      {
+        "name": "Fulton St / WTC Hub",
+        "lon": -74.0094,
+        "lat": 40.7104
+      },
+      {
+        "name": "Atlantic Ave–Barclays",
+        "lon": -73.9775,
+        "lat": 40.6844
+      },
+      {
+        "name": "Jamaica AirTrain JFK",
+        "lon": -73.8085,
+        "lat": 40.7005
+      }
+    ]
+  },
+  {
+    "id": "UR-US-CHI",
+    "code": "CHI-L",
+    "name": "Chicago “L” Elevated Loop & O’Hare Blue Line",
+    "city": "Chicago",
+    "country": "United States",
+    "mode": "light_rail",
+    "color": "#0ea5e9",
+    "speedKmh": 65,
+    "status": "OPERATIONAL • 8 LINES / 145 STNS",
+    "stations": [
+      {
+        "name": "O’Hare CTA",
+        "lon": -87.9047,
+        "lat": 41.9776
+      },
+      {
+        "name": "Clark/Lake Loop",
+        "lon": -87.6309,
+        "lat": 41.8857
+      },
+      {
+        "name": "Chicago Union Station",
+        "lon": -87.6403,
+        "lat": 41.8787
+      },
+      {
+        "name": "Midway Orange Line",
+        "lon": -87.7418,
+        "lat": 41.7866
+      }
+    ]
+  },
+  {
+    "id": "UR-CA-TOR",
+    "code": "TOR-TTC",
+    "name": "Toronto TTC Subway Line 1 & UP Express",
+    "city": "Toronto",
+    "country": "Canada",
+    "mode": "subway",
+    "color": "#facc15",
+    "speedKmh": 70,
+    "status": "OPERATIONAL • 4 LINES + GO RAIL",
+    "stations": [
+      {
+        "name": "Pearson Airport UP",
+        "lon": -79.613,
+        "lat": 43.6817
+      },
+      {
+        "name": "Toronto Union Station",
+        "lon": -79.3806,
+        "lat": 43.6452
+      },
+      {
+        "name": "Bloor–Yonge",
+        "lon": -79.386,
+        "lat": 43.6709
+      },
+      {
+        "name": "Finch",
+        "lon": -79.4149,
+        "lat": 43.7805
+      }
+    ]
+  },
+  {
+    "id": "UR-MX-CDMX",
+    "code": "CDMX-M",
+    "name": "Mexico City Metro & Tren Suburbano (urbanrail.net)",
+    "city": "Mexico City",
+    "country": "Mexico",
+    "mode": "subway",
+    "color": "#ec4899",
+    "speedKmh": 65,
+    "status": "OPERATIONAL • 12 LINES / 195 STNS",
+    "stations": [
+      {
+        "name": "Buenavista",
+        "lon": -99.1528,
+        "lat": 19.4465
+      },
+      {
+        "name": "Zócalo / Pino Suárez",
+        "lon": -99.1332,
+        "lat": 19.4326
+      },
+      {
+        "name": "Pantitlán Hub",
+        "lon": -99.0721,
+        "lat": 19.4153
+      },
+      {
+        "name": "Observatorio",
+        "lon": -99.2004,
+        "lat": 19.3982
+      }
+    ]
+  },
+  {
+    "id": "UR-BR-SAO",
+    "code": "SAO-M",
+    "name": "São Paulo Metrô & CPTM Network (urbanrail.net)",
+    "city": "São Paulo",
+    "country": "Brazil",
+    "mode": "subway",
+    "color": "#2563eb",
+    "speedKmh": 75,
+    "status": "OPERATIONAL • 13 LINES",
+    "stations": [
+      {
+        "name": "Estação da Luz",
+        "lon": -46.635,
+        "lat": -23.535
+      },
+      {
+        "name": "Sé Central",
+        "lon": -46.6333,
+        "lat": -23.5503
+      },
+      {
+        "name": "Consolação / Paulista",
+        "lon": -46.6607,
+        "lat": -23.5558
+      },
+      {
+        "name": "Pinheiros",
+        "lon": -46.7016,
+        "lat": -23.5672
+      }
+    ]
+  },
+  {
+    "id": "UR-AU-SYD",
+    "code": "SYD-M",
+    "name": "Sydney Metro & Sydney Trains Core (urbanrail.net)",
+    "city": "Sydney",
+    "country": "Australia",
+    "mode": "subway",
+    "color": "#14b8a6",
+    "speedKmh": 85,
+    "status": "OPERATIONAL • DRIVERLESS METRO",
+    "stations": [
+      {
+        "name": "Chatswood",
+        "lon": 151.181,
+        "lat": -33.7969
+      },
+      {
+        "name": "Martin Place / Barangaroo",
+        "lon": 151.2108,
+        "lat": -33.8678
+      },
+      {
+        "name": "Sydney Central",
+        "lon": 151.2063,
+        "lat": -33.8832
+      },
+      {
+        "name": "Sydenham",
+        "lon": 151.1662,
+        "lat": -33.9148
+      }
+    ]
+  },
+  {
+    "id": "UR-EG-CAI",
+    "code": "CAI-M",
+    "name": "Cairo Metro Lines 1, 2 & 3 (urbanrail.net)",
+    "city": "Cairo",
+    "country": "Egypt",
+    "mode": "subway",
+    "color": "#10b981",
+    "speedKmh": 70,
+    "status": "OPERATIONAL • AFRICA #1 METRO",
+    "stations": [
+      {
+        "name": "Al-Shohadaa / Ramses",
+        "lon": 31.2461,
+        "lat": 30.0619
+      },
+      {
+        "name": "Sadat (Tahrir Sq)",
+        "lon": 31.2357,
+        "lat": 30.0444
+      },
+      {
+        "name": "Attaba",
+        "lon": 31.2468,
+        "lat": 30.0525
+      },
+      {
+        "name": "Adly Mansour LRT Hub",
+        "lon": 31.4212,
+        "lat": 30.1469
+      }
+    ]
+  }
+];
+
+  // Slice exact road/viaduct-aligned track between any two station points (zero straight-line hopping!)
+  function sliceTrackBetween(line, lonA, latA, lonB, latB) {
+    const tr = (line && Array.isArray(line.track) && line.track.length >= 2)
+      ? line.track
+      : ((line && Array.isArray(line.stations)) ? line.stations.map((s) => [s.lon, s.lat]) : []);
+    if (tr.length < 2) return [[lonA, latA], [lonB, latB]];
+    function nearestIdx(lon, lat) {
+      let best = 0;
+      let bd = Infinity;
+      for (let i = 0; i < tr.length; i += 1) {
+        const dx = tr[i][0] - lon;
+        const dy = tr[i][1] - lat;
+        const d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
     }
-  ];
+    const iA = nearestIdx(lonA, latA);
+    const iB = nearestIdx(lonB, latB);
+    const slice = tr.slice(Math.min(iA, iB), Math.max(iA, iB) + 1);
+    if (iA > iB) slice.reverse();
+    return slice.length >= 2 ? slice : [[lonA, latA], [lonB, latB]];
+  }
 
   // Flatten all stations with line metadata for instant search, routing & map rendering
   const ALL_TRANSIT_LINES = [...PH_METRO_MANILA_LINES, ...GLOBAL_URBANRAIL_NETWORKS];
@@ -534,6 +7891,7 @@
     PH_METRO_MANILA_LINES,
     GLOBAL_URBANRAIL_NETWORKS,
     ALL_TRANSIT_LINES,
-    ALL_TRANSIT_STATIONS
+    ALL_TRANSIT_STATIONS,
+    sliceTrackBetween
   });
 })(window);
