@@ -10,6 +10,8 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 **Headline:** FS-VAULT Visitor Fingerprint/IP Correlator Modal, 5,000-Row Persistent Forensic Log, Tunnel Privacy Lockdown, Custom Subdomain Bridge & CyberDeckOS v2.4.1 (`27 CyberSentry` + `NetWatch`)
 
 ### Added & Upgraded
+- **Auto-Hide Planet Callouts Across All Maps (`assets/js/world-ops.js`):**
+  - Automatically hides all Solar System planet callouts (`SUN`, `VENUS`, `MARS`, `JUPITER`, `MOON`, `CERES`, Asteroid/Kuiper belts) across **every map mode** whenever zooming in (`zoom >= 1.65`), panning/dragging/navigating (`movestart`/`zoomstart`/`dragstart`), isolating a live attack, or using `07 Nav & Share` — keeping all Earth and Cyber Warfare maps 100% crisp and clutter-free.
 - **Full-Screen Auto-Hide Navigation HUD (`assets/js/world-ops.js`, `assets/css/hud-widgets.css`):**
   - Automatically collapses the left `GPS VOICE NAVIGATOR & LIVE LOCATION SHARE` drawer the moment active navigation or Voice Preview begins, centering an ultra-minimal top Turn-by-Turn HUD (`STEP X/Y`, distance, street turn, `THEN:`, ETA, `◀`/`▶`, `Center`, `🔊`, `Panel`, `Share`, `Exit`) so 100% of the 3D Map stays unobstructed; clicking `Exit` stops navigation and automatically re-opens the drawer.
 - **FS-VAULT Studio Visitor Fingerprint & IP Passive Attribution (`backend/server.mjs`, `backend/admin-ui/admin.js`, `admin.html` — Local-Only Studio):**
