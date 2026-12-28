@@ -5,6 +5,18 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.10.0] — 2026-12-28 18:05:00 +08:00
+
+**Headline:** Sci-Fi Hacking Terminal HUD BIO DATA Profile (`/about.html`) with Sequential Typing, Glyph-Decode & Live Data-Crawling Animations
+
+### Added & Upgraded
+- **Sci-Fi Hacking Terminal HUD Backdrop (`assets/css/hud-widgets.css`, `assets/js/biodata-app.js`):**
+  - Transformed `BIO DATA // VERIFIED DEVELOPER PROFILE` on [about.html](about.html) into a dedicated theme-blended translucent **Sci-Fi Terminal HUD Dossier** with an animated drifting tactical micro-grid background, holographic CRT scan sweep, luminous 4-corner targeting brackets, HUD avatar scanner frame (`ID: VERIFIED` + 1px laser sweep), live terminal chrome (`FS-OS // BIO_TERMINAL.SH`), live UTC/hex signature readout, and a **`↻ REPLAY SCAN`** button.
+- **Sequential One-by-One Typing & Data-Crawling Engine:**
+  - Choreographed sequential real-time terminal reveal across every Bio Data field: (1) shell command boot crawl with blinking `█` cursor, (2) hex glyph-decode kicker, (3) typewriter developer title, (4) streaming `>` dossier summary, (5) one-by-one hex-decoded metadata cells (`[01] OWNER` through `[06] CLEARANCE`) with active glow highlights, (6) one-by-one skill telemetry bars sweeping smoothly `00% → target%`, and (7) a continuous ambient data-crawling marquee footer — respecting `prefers-reduced-motion` and all FS-VAULT Studio Bio Data toggles with zero `innerHTML` and strict CSP compliance.
+
+---
+
 ## [13.9.0] — 2026-12-28 17:48:00 +08:00
 
 **Headline:** Automatic Referral Link Detection & Bulk Importer, Google AdSense-Style Transparent HUD Square Ads, Minimal Right-Panel Ad Column & 10 Live Hostinger Partner Deals
