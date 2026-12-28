@@ -1285,7 +1285,10 @@
   }
 
   function buildShareLocationUrl() {
-    const base = `${global.location.origin}${global.location.pathname}`;
+    const origin = (global.location && global.location.origin && global.location.origin !== 'null')
+      ? global.location.origin
+      : 'https://futuristicsoftwares.github.io';
+    const base = `${origin}/index.html`;
     const eff = getEffectiveShareCoords();
     const params = new URLSearchParams({
       shareloc: '1',
@@ -1484,8 +1487,15 @@
         if (Number.isFinite(gpsState.heading)) navState.liveHeadingDeg = gpsState.heading;
         handleLiveGpsProgress(gpsState.lat, gpsState.lon);
         if (navState.autoFollowGps && mapInstance && !offlineCanvasFallback) {
-          mapInstance.easeTo({ center: [gpsState.lon, gpsState.lat], duration: 550 });
+          mapInstance.easeTo({
+            center: [gpsState.lon, gpsState.lat],
+            bearing: Number.isFinite(navState.liveHeadingDeg) ? navState.liveHeadingDeg : mapInstance.getBearing(),
+            pitch: 58,
+            zoom: Math.max(16.2, mapInstance.getZoom()),
+            duration: 550
+          });
         }
+        updateGoogleMapsTurnBanner();
       } else if (navState.autoFollowGps && shareState.active && mapInstance && !offlineCanvasFallback) {
         mapInstance.easeTo({ center: [gpsState.lon, gpsState.lat], duration: 550 });
       }
@@ -1746,10 +1756,78 @@
     renderNavDrawerBody();
   }
 
+  function updateGoogleMapsTurnBanner() {
+    const banner = document.getElementById('world-gmaps-nav-banner');
+    if (!banner) return;
+    const isNavigating = Boolean((navState.liveNavActive || navState.simActive) && navState.route && Array.isArray(navState.route.steps) && navState.route.steps.length);
+    if (!isNavigating) {
+      banner.hidden = true;
+      return;
+    }
+    banner.hidden = false;
+    const steps = navState.route.steps;
+    const curStep = steps[navState.activeStepIdx] || steps[steps.length - 1];
+    const nextStep = steps[navState.activeStepIdx + 1] || null;
+    const remDist = formatDistMetric(navState.route.remainingMeters ?? navState.route.distanceM);
+    const remEta = formatDurationEta(navState.route.remainingSeconds ?? navState.route.durationS);
+    const spdStr = gpsState.speedKmh > 0 ? `${Math.round(gpsState.speedKmh)} km/h` : (navState.simActive ? 'LIVE PREVIEW' : 'GPS LOCK');
+
+    let stepDistStr = formatDistMetric(curStep.distanceM || 0);
+    if (Array.isArray(navState.liveCursor) && Number.isFinite(curStep.lat) && Number.isFinite(curStep.lon)) {
+      const dm = Math.round(computeGreatCircleKm(navState.liveCursor[0], navState.liveCursor[1], curStep.lon, curStep.lat) * 1000);
+      if (Number.isFinite(dm)) stepDistStr = formatDistMetric(dm);
+    }
+
+    banner.textContent = '';
+    banner.appendChild(
+      SEC.el('div', { className: 'world-gmaps-banner__top' }, [
+        SEC.el('div', { className: 'world-gmaps-banner__arrow', text: curStep.arrow || '↑' }),
+        SEC.el('div', { className: 'world-gmaps-banner__main' }, [
+          SEC.el('div', { className: 'world-gmaps-banner__dist', text: stepDistStr }),
+          SEC.el('div', { className: 'world-gmaps-banner__text', text: curStep.text || 'Continue along route' }),
+          nextStep ? SEC.el('div', { className: 'world-gmaps-banner__then', text: `THEN: ${nextStep.text}` }) : null
+        ])
+      ])
+    );
+    banner.appendChild(
+      SEC.el('div', { className: 'world-gmaps-banner__foot' }, [
+        SEC.el('span', { text: `${remEta.durStr} (${remDist}) • ETA ${remEta.etaClock} • ${spdStr}` }),
+        SEC.el('div', { className: 'world-gmaps-banner__btns' }, [
+          SEC.el('button', {
+            type: 'button', className: 'world-mini-btn', text: 'Recenter',
+            onClick: () => {
+              navState.autoFollowGps = true;
+              if (Array.isArray(navState.liveCursor) && mapInstance && !offlineCanvasFallback) {
+                mapInstance.easeTo({ center: navState.liveCursor, bearing: navState.liveHeadingDeg || 0, pitch: 58, zoom: 16.5, duration: 500 });
+              }
+            }
+          }),
+          SEC.el('button', {
+            type: 'button', className: `world-mini-btn${navState.voiceEnabled ? ' is-active' : ''}`,
+            text: navState.voiceEnabled ? 'Voice ON' : 'Muted',
+            onClick: () => { navState.voiceEnabled = !navState.voiceEnabled; updateGoogleMapsTurnBanner(); renderNavDrawerBody(); }
+          }),
+          SEC.el('button', {
+            type: 'button', className: 'world-mini-btn world-mini-btn--ok', text: 'Share ETA',
+            onClick: () => { navState.tab = 'share'; startLiveLocationSharing(); renderNavDrawerBody(); }
+          }),
+          SEC.el('button', {
+            type: 'button', className: 'world-mini-btn world-mini-btn--danger', text: 'Exit',
+            onClick: () => stopLiveNavigation(true)
+          })
+        ])
+      ])
+    );
+  }
+
   function stopLiveNavigation(announce) {
     navState.liveNavActive = false;
     stopRouteSimulation();
     if (announce) speakNavPrompt('Navigation stopped.');
+    if (mapInstance && !offlineCanvasFallback) {
+      mapInstance.easeTo({ bearing: 0, pitch: 42, duration: 600 });
+    }
+    updateGoogleMapsTurnBanner();
     renderNavDrawerBody();
     drawSynchronizedOverlayFrame(performance.now());
   }
@@ -1764,13 +1842,24 @@
     const eta = formatDurationEta(navState.route.durationS);
     const firstStep = navState.route.steps[0];
     if (navState.origin) navState.liveCursor = [navState.origin.lon, navState.origin.lat];
+    if (navState.route.coords && navState.route.coords.length >= 2) {
+      navState.liveHeadingDeg = computeGeodesicBearingDeg(
+        navState.route.coords[0][0], navState.route.coords[0][1],
+        navState.route.coords[1][0], navState.route.coords[1][1]
+      );
+    }
     speakNavPrompt(`Navigation started to ${navState.dest?.name || 'destination'}. Total distance ${formatDistMetric(navState.route.distanceM)}. Estimated arrival at ${eta.etaClock}. ${firstStep ? firstStep.text : ''}`, true);
     enableDeviceGps((lon, lat) => {
       navState.liveCursor = [lon, lat];
       if (Number.isFinite(gpsState.heading)) navState.liveHeadingDeg = gpsState.heading;
-      flyToPoint(lon, lat, 16.2, 48);
+      if (mapInstance && !offlineCanvasFallback) {
+        mapInstance.easeTo({ center: [lon, lat], bearing: navState.liveHeadingDeg || 0, pitch: 58, zoom: 16.5, duration: 750 });
+      }
     });
-    if (navState.origin) flyToPoint(navState.origin.lon, navState.origin.lat, 15.8, 46);
+    if (navState.origin && mapInstance && !offlineCanvasFallback) {
+      mapInstance.easeTo({ center: [navState.origin.lon, navState.origin.lat], bearing: navState.liveHeadingDeg || 0, pitch: 58, zoom: 16.3, duration: 900 });
+    }
+    updateGoogleMapsTurnBanner();
     renderNavDrawerBody();
     drawSynchronizedOverlayFrame(performance.now());
   }
@@ -1829,9 +1918,16 @@
 
       if (now - lastUiMs > 650) {
         lastUiMs = now;
+        updateGoogleMapsTurnBanner();
         renderNavDrawerBody();
         if (mapInstance && !offlineCanvasFallback) {
-          mapInstance.easeTo({ center: [lon, lat], duration: 600 });
+          mapInstance.easeTo({
+            center: [lon, lat],
+            bearing: Number.isFinite(navState.liveHeadingDeg) ? navState.liveHeadingDeg : mapInstance.getBearing(),
+            pitch: 56,
+            zoom: Math.max(15.6, mapInstance.getZoom()),
+            duration: 600
+          });
         }
       }
       drawSynchronizedOverlayFrame(now);
@@ -1840,12 +1936,14 @@
         navState.activeStepIdx = Math.max(0, steps.length - 1);
         speakNavPrompt(`You have arrived at ${navState.dest?.name || 'your destination'}.`);
         stopRouteSimulation();
+        updateGoogleMapsTurnBanner();
         return;
       }
       navState.glideRaf = global.requestAnimationFrame(tickDrive);
     };
 
     navState.glideRaf = global.requestAnimationFrame(tickDrive);
+    updateGoogleMapsTurnBanner();
     renderNavDrawerBody();
   }
 
@@ -3215,6 +3313,7 @@
     );
 
     if (shareState.active && shareState.shareUrl) {
+      const eff = getEffectiveShareCoords();
       body.appendChild(
         SEC.el('div', { className: 'nav-share-box' }, [
           SEC.el('strong', { text: shareState.serverLive ? '● REAL-TIME LIVE SHARE LINK ACTIVE (INCLUDES ALL PINS!)' : '● DIRECT LIVE SHARE LINK READY (INCLUDES ALL PINS!)' }),
@@ -3252,6 +3351,11 @@
             SEC.el('a', {
               href: shareState.shareUrl, target: '_blank', rel: 'noopener noreferrer',
               className: 'world-mini-btn', text: '🔗 TEST LINK'
+            }),
+            SEC.el('a', {
+              href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${Number(eff.lat).toFixed(6)},${Number(eff.lon).toFixed(6)}`)}`,
+              target: '_blank', rel: 'noopener noreferrer',
+              className: 'world-mini-btn', text: '🗺 GOOGLE MAPS'
             })
           ])
         ])
@@ -14836,6 +14940,7 @@
     stage.appendChild(govDrawer);
     stage.appendChild(archiveDrawer);
     stage.appendChild(navDrawer);
+    stage.appendChild(SEC.el('div', { id: 'world-gmaps-nav-banner', className: 'world-gmaps-banner', hidden: true, 'aria-live': 'polite' }));
     stage.appendChild(incidentsDrawer);
     stage.appendChild(SEC.el('div', { id: 'world-counters-bar', className: 'world-counters-bar' }));
     stage.appendChild(SEC.el('div', { id: 'world-focus-trace-bar', className: 'world-focus-trace-bar', hidden: true, 'aria-live': 'polite' }));
@@ -15098,7 +15203,6 @@
   function openPublicNavigatorWindow(initialTab) {
     publicNavModeActive = true;
     navState.tab = initialTab || 'route';
-    const navEdge = document.getElementById('edge-tab-nav');
     const worldEdge = document.getElementById('edge-tab-world');
     if (worldWin && worldWin.classList.contains('is-vdisplay-embedded')) {
       unmountFromVirtualDisplay(false);
@@ -15109,7 +15213,7 @@
     syncModeSelectOptions(true);
     const titleEl = document.getElementById('world-win-title-text');
     if (titleEl) titleEl.textContent = '🧭 GPS VOICE NAVIGATOR, GLOBAL RAIL & LIVE LOCATION SHARE — PUBLIC FREE';
-    if (navEdge) navEdge.classList.add('is-active');
+    document.querySelectorAll('[data-open-navshare]').forEach((b) => b.classList.add('is-active'));
     if (worldEdge) worldEdge.classList.remove('is-active');
     if (global.FS_HUD) global.FS_HUD.playHudSfx('open');
 
@@ -15150,8 +15254,9 @@
     if (!shouldOpen) {
       publicNavModeActive = false;
       exitNav3DFullView();
+      updateGoogleMapsTurnBanner();
       if (worldWin) worldWin.classList.remove('is-public-nav-mode', 'is-world-visitor-mode');
-      if (navEdge) navEdge.classList.remove('is-active');
+      document.querySelectorAll('[data-open-navshare]').forEach((b) => b.classList.remove('is-active'));
       if (worldWin && worldWin.classList.contains('is-vdisplay-embedded')) {
         unmountFromVirtualDisplay(false);
         if (tab) tab.classList.remove('is-active');
@@ -15268,16 +15373,6 @@
     const rightDock = SEC.el('div', { id: 'hud-right-edge-dock', className: 'hud-edge-dock hud-edge-dock--right', role: 'region', 'aria-label': 'Right HUD Quick Drawers' }, [
       SEC.el('button', {
         type: 'button',
-        id: 'edge-tab-nav',
-        className: 'hud-edge-tab hud-edge-tab--nav',
-        'aria-label': 'Open Free Public GPS Voice Navigator, Rail Map & Live Location Sharing',
-        title: 'NAVIGATE & SHARE — Free Public GPS Voice Navigator, PH/Global Rail & Live Share (No Login)',
-        onClick: () => togglePublicNavigatorWindow('route')
-      }, [
-        SEC.el('span', { text: 'NAV & SHARE' })
-      ]),
-      SEC.el('button', {
-        type: 'button',
         id: 'edge-tab-cmd',
         className: 'hud-edge-tab hud-edge-tab--cmd',
         'aria-label': 'Open interactive HUD command deck (Ctrl+K)',
@@ -15294,6 +15389,33 @@
     document.body.appendChild(leftDock);
     document.body.appendChild(rightDock);
     syncWorldEdgeLockUi();
+
+    // Ensure "07 Nav & Share" top nav tab exists next to "06 CyberDeckOS" and wire all [data-open-navshare] triggers
+    const primaryNav = document.getElementById('hud-primary-nav');
+    if (primaryNav && !primaryNav.querySelector('[data-open-navshare]')) {
+      const navBtn = SEC.el('button', {
+        type: 'button',
+        className: 'hud-nav__link hud-nav__link--navshare',
+        'aria-label': 'Open GPS Voice Navigator and Live Location Share'
+      }, [
+        SEC.el('span', { className: 'hud-nav__code', text: '07' }),
+        ' Nav & Share'
+      ]);
+      navBtn.setAttribute('data-open-navshare', '');
+      primaryNav.appendChild(navBtn);
+    }
+    document.querySelectorAll('[data-open-navshare]').forEach((btn) => {
+      if (btn.dataset.navshareBound) return;
+      btn.dataset.navshareBound = '1';
+      btn.addEventListener('click', () => {
+        if (primaryNav && primaryNav.classList.contains('is-open')) {
+          primaryNav.classList.remove('is-open');
+          const mt = document.getElementById('hud-menu-toggle');
+          if (mt) mt.setAttribute('aria-expanded', 'false');
+        }
+        togglePublicNavigatorWindow('route');
+      });
+    });
 
     let _worldResizeTimer = null;
     global.addEventListener('resize', () => {
@@ -15349,7 +15471,11 @@
     parseAndActivateIncomingSharedLocation();
     try {
       const sp = new URLSearchParams(global.location.search || '');
-      if ((sp.get('world') === '1' || sp.get('cyberbrowser') === '1') && isWorldAdminUnlocked()) {
+      if (sp.get('opennav') === '1' && sp.get('shareloc') !== '1') {
+        setTimeout(() => {
+          openPublicNavigatorWindow(sp.get('navtab') || 'route');
+        }, 160);
+      } else if ((sp.get('world') === '1' || sp.get('cyberbrowser') === '1') && isWorldAdminUnlocked()) {
         setTimeout(() => {
           if (!worldWin || !worldWin.classList.contains('is-open')) toggleWorldWindow(true);
         }, 220);

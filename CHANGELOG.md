@@ -5,6 +5,19 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.14.1] — 2026-12-28 21:42:00 +08:00
+
+**Headline:** `07 Nav & Share` Top Navigation Tab Placement + Google Maps–Style Turn-by-Turn 3D Chase Navigator & Live Location Sharing
+
+### Added & Upgraded
+- **`07 Nav & Share` in Top Navigation Bar (`index.html`, `gallery.html`, `store.html`, `security.html`, `about.html`, `cyberdeckos.html`, `privacy-policy.html`, `terms.html`, `404.html`, `assets/css/hud.css`):**
+  - Relocated **Nav & Share** directly into the main top tab navigation bar immediately next to **`06 CyberDeckOS`** as **`07 Nav & Share`** (and removed the redundant vertical right-edge dock tab) with sleek responsive flex spacing and mobile drawer auto-close.
+- **Google Maps–Style Live Turn-by-Turn Navigation Banner & 3D Heading-Up Chase Camera (`assets/js/world-ops.js`, `assets/css/hud-widgets.css`):**
+  - Added a live floating Google Maps–style Turn-by-Turn HUD banner (`#world-gmaps-nav-banner`) over the 3D map showing the directional maneuver arrow, live distance to next turn, street instruction, upcoming `THEN:` maneuver, live remaining ETA/distance/speed, and 1-tap `Recenter`, `Voice ON/Muted`, `Share ETA`, and `Exit` actions.
+  - Enabled 3D Heading-Up Chase Camera (`bearing: heading`, `pitch: 58°`, `zoom: 16.4`) during live GPS navigation and live route preview, universal `?shareloc=1` shareable live location links pointing cleanly to `/index.html`, and a direct `🗺 GOOGLE MAPS` companion handoff button inside the Live Location Share drawer.
+
+---
+
 ## [13.14.0] — 2026-12-28 21:30:00 +08:00
 
 **Headline:** Larger Full-Detail Global Audience Geo-Map, Live Remote Visitor Bridge, Real-Time Orbital Network Counting, Zero-Overflow Layouts & CyberDeckOS v2.3.1 nf_tables 0-Leak Fix
@@ -19,8 +32,9 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
   - Added triple-layer loopback admin isolation (`cf-connecting-ip`, `x-forwarded-for`, `x-real-ip`, `cf-ray` strictly rejected with `404` on admin paths) and whitelisted `https://*.workers.dev` and `https://*.trycloudflare.com` in `connect-src` CSP across all HTML pages and hosting configs.
 - **Global Zero-Overflow & Non-Overlapping Layout Fixes (`backend/admin-ui/admin.css`, `assets/css/universal-devices.css`):**
   - Enforced `min-width: 0; max-width: 100%; overflow-wrap: anywhere;` across all Studio grids, panels, `cmd-copy-row` PowerShell command boxes, and public site containers — permanently eliminating horizontal blowout and overlapping `Copy` buttons on the Publish tab and all mobile/desktop screens.
-- **Synchronized CyberDeckOS `v2.3.1` Fixes (`FuturisticSoftwares/CyberDeckOS`):**
+- **Synchronized CyberDeckOS `v2.3.1` & CyberBrowser `v3.0.0 HYPER-TURBO` (`FuturisticSoftwares/CyberDeckOS`, `FuturisticSoftwares/CyberBrowser`):**
   - Fixed `iptables v1.8.11 (nf_tables): Bad ctstate "DNAT"` in `CYBER // ANONYMOUS MODE v3.5.0`, added Chromium/Chrome/CyberBrowser QUIC/DoH/WebRTC anti-leak policy, verified direct browser exit IP, fixed auto-engaging Multi-Identity slots (`ID-01 CH`–`ID-05 US`), upgraded WireGuard `.conf` import/paste + 1-click free WG-WARP `.conf` generator (`cyberdeck-vpn v1.1.0`), and added Full Administrator / Passwordless Root Profile (`NOPASSWD` sudo, Polkit Admin, `cyberdeck-admin-run`, right-click "Run as Administrator (Root)", and `24 Root Admin Terminal`).
+  - Upgraded **CyberBrowser v3.0.0 HYPER-TURBO** (O(1) 150+ Ad/Tracker/Cryptominer Blocker, 256 MB Disk Cache, GPU Rasterization, Zero-Copy, Smart HTTP/3 QUIC, Zero Telemetry Bloat & ms Load Timer), **Universal Hardware Drivers v2.0.0** (GPU + Wi-Fi/Realtek/Intel/Broadcom/MediaTek + Bluetooth + SOF Audio + Microcode + VM Guest Additions), and **CachyOS-Exceeding Optimizer v2.0.0** (TCP BBR + FQ + MGLRU + zstd ZRAM 75% + `split_lock_mitigate=0` + `irqbalance`/`earlyoom`/`preload` + ISO remaster script).
 
 ---
 
