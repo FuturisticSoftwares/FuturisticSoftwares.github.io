@@ -2509,6 +2509,25 @@
   display: none !important;
 }
 
+/* Ultra-minimal crisp compact controls across Desktop, Mobile, WebView & WebOS */
+.world-float-win.is-public-nav-mode .world-mini-btn {
+  padding: 0.18rem 0.42rem;
+  font-size: 0.54rem;
+  letter-spacing: 0.03em;
+  min-height: 22px;
+}
+
+.world-float-win.is-public-nav-mode .world-cam-btn {
+  min-width: 34px;
+  height: 20px;
+  padding: 0 0.24rem;
+  font-size: 0.5rem;
+}
+
+.world-float-win.is-public-nav-mode #world-space-bg {
+  display: none !important;
+}
+
 /* Public Edge Tab: NAV & SHARE placed cleanly next to CMD DECK [Ctrl+K] */
 .hud-edge-tab--nav {
   border-color: rgba(46, 242, 164, 0.62) !important;

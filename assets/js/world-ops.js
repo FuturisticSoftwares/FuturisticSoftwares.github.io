@@ -586,6 +586,7 @@
     error: '',
     voiceEnabled: true,
     autoFollowGps: true,
+    autoDetectGps: true,
     liveNavActive: false,
     simActive: false,
     simTimer: null,
@@ -1056,6 +1057,76 @@
     gpsState.enabled = false;
     renderNavDrawerBody();
     drawSynchronizedOverlayFrame(performance.now());
+  }
+
+  let autoDetectLocInFlight = false;
+  async function autoDetectCurrentLocation(forcePromptGps) {
+    if (!navState.autoDetectGps && !forcePromptGps) return;
+    if (gpsState.enabled && Number.isFinite(gpsState.lat) && Number.isFinite(gpsState.lon)) {
+      if (!navState.originText) {
+        navState.originText = gpsState.address ? gpsState.address.split(',').slice(0, 2).join(', ') : `${gpsState.lat.toFixed(6)}, ${gpsState.lon.toFixed(6)}`;
+        navState.origin = { name: navState.originText, lon: gpsState.lon, lat: gpsState.lat };
+        renderNavDrawerBody();
+      }
+      return;
+    }
+
+    // 1. If device GPS permission is already granted (or user explicitly requested GPS), lock exact live GPS!
+    let gpsPermState = '';
+    try {
+      if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+        const perm = await navigator.permissions.query({ name: 'geolocation' });
+        gpsPermState = perm ? String(perm.state || '') : '';
+      }
+    } catch (_e) { /* optional */ }
+
+    if (forcePromptGps || gpsPermState === 'granted') {
+      enableDeviceGps((lon, lat) => {
+        gpsState.source = 'GPS';
+        if (!navState.originText || navState.origin?.autoApprox) {
+          navState.originText = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+          navState.origin = { name: 'My Current GPS Location', lon, lat };
+        }
+        if (publicNavModeActive && !sharedIncomingState.active) {
+          flyToPoint(lon, lat, 14.8, 46);
+        }
+        renderNavDrawerBody();
+      });
+      return;
+    }
+
+    // 2. Non-intrusive automatic approximate current-location detection (optional GPS upgrade available in 1 tap!)
+    if (autoDetectLocInFlight || gpsState.source === 'IP-APPROX') return;
+    autoDetectLocInFlight = true;
+    try {
+      const resp = await fetch('https://ipwho.is/', { headers: { Accept: 'application/json' } });
+      if (resp.ok) {
+        const d = await resp.json();
+        const lat = Number(d && d.latitude);
+        const lon = Number(d && d.longitude);
+        if (d && d.success !== false && Number.isFinite(lat) && Number.isFinite(lon)) {
+          if (!gpsState.enabled) {
+            gpsState.lat = Number(lat.toFixed(6));
+            gpsState.lon = Number(lon.toFixed(6));
+            gpsState.acc = 1500;
+            gpsState.source = 'IP-APPROX';
+            gpsState.address = SEC.sanitizeText([d.city, d.region, d.country].filter(Boolean).join(', '), 120);
+            gpsState.updatedAt = new Date().toISOString();
+            if (!navState.originText) {
+              navState.originText = gpsState.address || `${gpsState.lat.toFixed(5)}, ${gpsState.lon.toFixed(5)}`;
+              navState.origin = { name: navState.originText, lon: gpsState.lon, lat: gpsState.lat, autoApprox: true };
+            }
+            if (publicNavModeActive && !sharedIncomingState.active) {
+              flyToPoint(gpsState.lon, gpsState.lat, 12.6, 46);
+            }
+            renderNavDrawerBody();
+            drawSynchronizedOverlayFrame(performance.now());
+          }
+        }
+      }
+    } catch (_e) { /* silent fallback */ } finally {
+      autoDetectLocInFlight = false;
+    }
   }
 
   async function resolveNavPlace(rawText) {
@@ -1637,12 +1708,13 @@
       };
       navFocusActive = true;
     }
-    // STRICT NAVIGATION FOCUS MODE: Hide ALL cyber attacks, red attack lines & non-navigation OSINT overlays!
-    // Show ONLY clean public roads, streets, 3D buildings, PH LRT/MRT/PNR & Global UrbanRail public transportation!
+    // STRICT NAVIGATION FOCUS MODE: Hide ALL cyber attacks, red attack lines, outer-space planets & non-navigation OSINT overlays!
+    // Show ONLY clean real-time 3D maps, public roads, streets, 3D buildings & Global Rail public transportation!
     layerState.attacks = false;
     layerState.network = false;
     layerState.incidentsDrawer = false;
     layerState.satellites = false;
+    layerState.spaceEnv = false;
     layerState.flights = false;
     layerState.ships = false;
     layerState.hazards = false;
@@ -1961,21 +2033,26 @@
         className: 'osint-form',
         onSubmit: (e) => { e.preventDefault(); computeNavRoute(false); }
       }, [
-        SEC.el('div', { className: 'world-drawer-section-lbl', text: 'A // ORIGIN (CURRENT LOCATION)' }),
+        SEC.el('div', { className: 'world-drawer-section-lbl', text: 'A // ORIGIN (AUTO-DETECTED / OPTIONAL GPS)' }),
         SEC.el('div', { className: 'nav-input-row' }, [
           origIn,
           SEC.el('button', {
             type: 'button',
             className: `world-mini-btn${gpsState.enabled ? ' world-mini-btn--ok is-active' : ''}`,
-            text: gpsState.enabled ? '📡 GPS ON' : '📡 MY GPS',
-            title: 'Enable Real-Time Device GPS Coordinates',
+            text: gpsState.enabled ? '📡 GPS ON' : '📡 GPS',
+            title: 'Optional: Lock Exact Device GPS Coordinates (Click again to turn GPS off)',
             onClick: () => {
-              enableDeviceGps((lon, lat) => {
-                navState.originText = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-                navState.origin = { name: 'My Current GPS Location', lon, lat };
-                flyToPoint(lon, lat, 15.6, 30);
-                renderNavDrawerBody();
-              });
+              if (gpsState.enabled) {
+                stopDeviceGps();
+              } else {
+                enableDeviceGps((lon, lat) => {
+                  gpsState.source = 'GPS';
+                  navState.originText = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+                  navState.origin = { name: 'My Current GPS Location', lon, lat };
+                  flyToPoint(lon, lat, 15.6, 34);
+                  renderNavDrawerBody();
+                });
+              }
             }
           })
         ]),
@@ -2014,15 +2091,26 @@
           SEC.el('button', {
             type: 'submit',
             className: 'world-mini-btn world-mini-btn--ok',
-            text: navState.loading ? 'CALCULATING ROUTE...' : '🧭 CALCULATE ROUTE & ETA'
+            text: navState.loading ? 'ROUTING...' : '🧭 ROUTE & ETA'
           }),
           SEC.el('button', {
             type: 'button',
             className: `world-mini-btn${navState.voiceEnabled ? ' is-active' : ''}`,
-            text: navState.voiceEnabled ? '🔊 VOICE: ON' : '🔇 VOICE: OFF',
+            text: navState.voiceEnabled ? '🔊 VOICE' : '🔇 MUTED',
             onClick: () => {
               navState.voiceEnabled = !navState.voiceEnabled;
               if (!navState.voiceEnabled && global.speechSynthesis) global.speechSynthesis.cancel();
+              renderNavDrawerBody();
+            }
+          }),
+          SEC.el('button', {
+            type: 'button',
+            className: `world-mini-btn${navState.autoDetectGps ? ' is-active' : ''}`,
+            text: navState.autoDetectGps ? '◎ AUTO-LOC' : '○ AUTO-LOC',
+            title: 'Toggle Automatic Current Location Detection (Optional GPS)',
+            onClick: () => {
+              navState.autoDetectGps = !navState.autoDetectGps;
+              if (navState.autoDetectGps) autoDetectCurrentLocation(false);
               renderNavDrawerBody();
             }
           }),
@@ -2285,16 +2373,17 @@
         SEC.el('button', {
           type: 'button',
           className: `world-mini-btn ${gpsState.enabled ? 'world-mini-btn--ok is-active' : ''}`,
-          text: gpsState.enabled ? '📡 GPS LOCKED' : '📡 ENABLE DEVICE GPS',
+          text: gpsState.enabled ? '📡 GPS ON' : '📡 GPS',
+          title: 'Optional: Lock Exact Device GPS',
           onClick: () => {
             if (gpsState.enabled) stopDeviceGps();
-            else enableDeviceGps((lon, lat) => flyToPoint(lon, lat, 16.2, 34));
+            else enableDeviceGps((lon, lat) => { gpsState.source = 'GPS'; flyToPoint(lon, lat, 16.2, 34); });
           }
         }),
         SEC.el('button', {
           type: 'button',
           className: `world-mini-btn ${shareState.active ? 'world-mini-btn--danger' : 'world-mini-btn--ok'}`,
-          text: shareState.active ? '■ STOP SHARING' : '📡 GENERATE LIVE SHARE LINK',
+          text: shareState.active ? '■ STOP' : '📡 SHARE LINK',
           onClick: () => {
             if (shareState.active) stopLiveLocationSharing();
             else startLiveLocationSharing();
@@ -2303,7 +2392,7 @@
         SEC.el('button', {
           type: 'button',
           className: `world-mini-btn${navState.autoFollowGps ? ' is-active' : ''}`,
-          text: navState.autoFollowGps ? '🎯 FOLLOW: ON' : '🎯 FOLLOW: OFF',
+          text: navState.autoFollowGps ? '🎯 FOLLOW' : '○ FOLLOW',
           onClick: () => {
             navState.autoFollowGps = !navState.autoFollowGps;
             renderNavDrawerBody();
@@ -2312,14 +2401,15 @@
         SEC.el('button', {
           type: 'button',
           className: 'world-mini-btn',
-          text: '📍 USE MAP PIN',
-          title: 'Use current map center coordinates if device has no hardware GPS sensor',
+          text: '📍 PIN',
+          title: 'Pin current map center coordinates (optional if no device GPS)',
           onClick: () => {
             const cLat = mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lat : canvasView.lat;
             const cLon = mapInstance && !offlineCanvasFallback ? mapInstance.getCenter().lng : canvasView.lon;
             gpsState.lat = Number(Number(cLat).toFixed(6));
             gpsState.lon = Number(Number(cLon).toFixed(6));
             gpsState.acc = 15;
+            gpsState.source = 'PIN';
             gpsState.updatedAt = new Date().toISOString();
             gpsState.error = '';
             if (shareState.active) publishShareBeacon();
@@ -6514,7 +6604,7 @@
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sctx.clearRect(0, 0, w, h);
 
-    if (!layerState.spaceEnv) return [];
+    if (!layerState.spaceEnv || publicNavModeActive || navFocusActive) return [];
 
     // Smoothly fade deep space as camera enters Earth's atmosphere (zoom >= 6.4 -> crisp street maps!)
     const spaceFade = zoom <= 3.6 ? 1 : (zoom >= 6.6 ? 0 : Math.max(0, 1 - (zoom - 3.6) / 3.0));
@@ -7065,8 +7155,8 @@
       nextHits.push({ x, y, r: Math.max(12, r), item });
     };
 
-    // LAYER 0: Real-Time Solar System Planet CALLOUT + LOWER-THIRD Telemetry Blocks (Clickable!)
-    if (layerState.spaceEnv && solarBodies.length && zoom < 5.6) {
+    // LAYER 0: Real-Time Solar System Planet CALLOUT + LOWER-THIRD Telemetry Blocks (Strictly hidden in Public Navigator / Nav Focus!)
+    if (layerState.spaceEnv && !publicNavModeActive && !navFocusActive && solarBodies.length && zoom < 5.6) {
       const calloutAlpha = zoom <= 3.2 ? 0.92 : Math.max(0.18, 1 - (zoom - 3.2) / 2.4);
       const showSubDetails = zoom <= 2.35;
       solarBodies.forEach((body) => {
@@ -10653,16 +10743,47 @@
     renderArchiveDrawerList();
   }
 
-  async function initOrSwitchMapMode(mode) {
-    activeMapMode = mode;
+  const PUBLIC_NAV_MAP_MODE_DEFS = [
+    ['openfreemap-3d', 'OpenFreeMap 3D (Streets & 3D Buildings)'],
+    ['satellite-3d', 'Real 3D Earth (Satellite + Public Roads)'],
+    ['dark-streets-3d', 'Dark 3D Streets (Tactical Slate Vector • Keyless)'],
+    ['osm-streets', 'OpenStreetMap (Live Global Streets)']
+  ];
+  const ALL_ADMIN_MAP_MODE_DEFS = [
+    ['satellite-3d', 'Real 3D Earth (Satellite + Public Roads)'],
+    ['cyber-warfare-3d', 'Cyber Warfare Live Threat Map (Norse/Radware Dark 3D)'],
+    ['dark-streets-3d', 'Dark 3D Streets (Tactical Slate Vector • Keyless)'],
+    ['esri-dark-streets', 'Dark Cyber Streets (Instant Global Dark • Keyless)'],
+    ['openfreemap-3d', 'OpenFreeMap 3D (Streets & 3D Buildings)'],
+    ['osm-streets', 'OpenStreetMap (Live Global Streets)'],
+    ['tactical-radar', 'Offline Tactical Cyber Radar (Accurate 3D Vector GIS • 0-Net)']
+  ];
+  const PUBLIC_NAV_ALLOWED_MODES = new Set(PUBLIC_NAV_MAP_MODE_DEFS.map((m) => m[0]));
+
+  function syncModeSelectOptions(publicOnly) {
     const modeSel = document.getElementById('world-mode-select');
-    if (modeSel && modeSel.value !== mode) modeSel.value = mode;
+    if (!modeSel) return;
+    const defs = publicOnly ? PUBLIC_NAV_MAP_MODE_DEFS : ALL_ADMIN_MAP_MODE_DEFS;
+    modeSel.textContent = '';
+    defs.forEach(([val, lbl]) => {
+      modeSel.appendChild(SEC.el('option', { value: val, text: lbl }));
+    });
+    const nextVal = publicOnly && !PUBLIC_NAV_ALLOWED_MODES.has(activeMapMode) ? 'openfreemap-3d' : activeMapMode;
+    if (defs.some((d) => d[0] === nextVal)) modeSel.value = nextVal;
+  }
+
+  async function initOrSwitchMapMode(mode) {
+    const safeMode = publicNavModeActive && !PUBLIC_NAV_ALLOWED_MODES.has(mode) ? 'openfreemap-3d' : mode;
+    mode = safeMode;
+    activeMapMode = safeMode;
+    const modeSel = document.getElementById('world-mode-select');
+    if (modeSel && modeSel.value !== safeMode) modeSel.value = safeMode;
     const mapDiv = document.getElementById('world-real3d-map');
     const radarCanvas = document.getElementById('world-ops-canvas');
     if (!mapDiv || !radarCanvas) return;
 
     // AUTO-ACTIVATE FULL LIVE CYBER WARFARE TRIO (Wide Desktop >=1380px) or Unobstructed Full-Globe Mode (CyberBrowser / Compact / Mobile)!
-    if (mode === 'cyber-warfare-3d') {
+    if (safeMode === 'cyber-warfare-3d') {
       if (isMobileViewport() || isCompactViewport()) {
         layerState.attacks = true;
         layerState.network = true;
@@ -12481,8 +12602,8 @@
     });
 
     const publicNavQuickBtn = SEC.el('button', {
-      type: 'button', id: 'world-pubnav-drawer-btn', className: 'world-mini-btn world-mini-btn--ok world-pubnav-only-ctrl is-active', text: '🧭 NAVIGATOR',
-      title: 'Show / Hide GPS Voice Navigator, PH/Global Rail & Live Location Share Panel',
+      type: 'button', id: 'world-pubnav-drawer-btn', className: 'world-mini-btn world-mini-btn--ok world-pubnav-only-ctrl is-active', text: '🧭 NAV',
+      title: 'Show / Hide GPS Voice Navigator, Global Rail & Live Location Share',
       onClick: () => {
         const willOpen = navDrawer.classList.contains('is-collapsed');
         openLeftDrawerExclusive(willOpen ? 'world-nav-drawer' : '');
@@ -12491,8 +12612,8 @@
     });
 
     const publicRailQuickBtn = SEC.el('button', {
-      type: 'button', id: 'world-pubnav-rail-btn', className: 'world-mini-btn world-pubnav-only-ctrl', text: '🚇 PH / GLOBAL RAIL',
-      title: 'Explore Philippines LRT/MRT/PNR/Subway & Worldwide UrbanRail.net Map',
+      type: 'button', id: 'world-pubnav-rail-btn', className: 'world-mini-btn world-pubnav-only-ctrl', text: '🚇 RAIL',
+      title: 'Explore Global Rail & Metro Transit Networks',
       onClick: () => {
         navState.tab = 'rail';
         openLeftDrawerExclusive('world-nav-drawer');
@@ -12502,8 +12623,8 @@
     });
 
     const publicShareQuickBtn = SEC.el('button', {
-      type: 'button', id: 'world-pubnav-share-btn', className: 'world-mini-btn world-pubnav-only-ctrl', text: '📡 LIVE SHARE',
-      title: 'Share Real-Time GPS Location Link with Family & Friends',
+      type: 'button', id: 'world-pubnav-share-btn', className: 'world-mini-btn world-pubnav-only-ctrl', text: '📡 SHARE',
+      title: 'Share Real-Time GPS Location Link',
       onClick: () => {
         navState.tab = 'share';
         openLeftDrawerExclusive('world-nav-drawer');
@@ -13209,9 +13330,11 @@
       unmountFromVirtualDisplay(false);
     }
     const win = ensureWorldWindow();
+    win.classList.remove('is-world-visitor-mode');
     win.classList.add('is-open', 'is-maximized', 'is-public-nav-mode');
+    syncModeSelectOptions(true);
     const titleEl = document.getElementById('world-win-title-text');
-    if (titleEl) titleEl.textContent = '🧭 GPS VOICE NAVIGATOR, PH/GLOBAL RAIL & LIVE LOCATION SHARE — PUBLIC FREE';
+    if (titleEl) titleEl.textContent = '🧭 GPS VOICE NAVIGATOR, GLOBAL RAIL & LIVE LOCATION SHARE — PUBLIC FREE';
     if (navEdge) navEdge.classList.add('is-active');
     if (worldEdge) worldEdge.classList.remove('is-active');
     if (global.FS_HUD) global.FS_HUD.playHudSfx('open');
@@ -13220,10 +13343,13 @@
       openLeftDrawerExclusive('world-nav-drawer');
       enterNav3DFullView(true);
       renderNavDrawerBody();
+      if (!sharedIncomingState.active && navState.autoDetectGps) {
+        autoDetectCurrentLocation(false);
+      }
       setTimeout(() => {
         if (mapInstance && !offlineCanvasFallback) {
           mapInstance.resize();
-          if (!sharedIncomingState.active && mapInstance.getZoom() < 8) {
+          if (!sharedIncomingState.active && !Number.isFinite(gpsState.lat) && mapInstance.getZoom() < 8) {
             flyToPoint(121.012, 14.588, 12.2, 48);
           }
         }
@@ -13293,6 +13419,7 @@
     const win = ensureWorldWindow();
     win.classList.remove('is-public-nav-mode');
     win.classList.toggle('is-world-visitor-mode', !adminClearance);
+    syncModeSelectOptions(false);
     const titleEl = document.getElementById('world-win-title-text');
     if (titleEl) {
       titleEl.textContent = adminClearance
