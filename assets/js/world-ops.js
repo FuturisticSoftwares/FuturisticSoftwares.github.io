@@ -8981,9 +8981,9 @@
       const pDst = projectLonLat(f.dstLon, f.dstLat, w, h, offX, offY);
 
       ctx.save();
-      // Wide crimson glowing aura
-      ctx.strokeStyle = 'rgba(255, 42, 75, 0.36)';
-      ctx.lineWidth = 7.2;
+      // Crisp thin crimson glowing aura (razor-thin high-visibility laser style)
+      ctx.strokeStyle = 'rgba(255, 42, 75, 0.28)';
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       let s0 = false; let px0 = 0; let py0 = 0;
       for (let i = 0; i < projArc.length; i += 1) {
@@ -8996,11 +8996,11 @@
       }
       ctx.stroke();
 
-      // Primary razor-sharp crimson bidirectional attack topology line
+      // Primary razor-thin bright crimson bidirectional attack topology line
       ctx.strokeStyle = '#ff2a4b';
-      ctx.lineWidth = 2.6;
-      ctx.shadowColor = 'rgba(255, 42, 75, 0.95)';
-      ctx.shadowBlur = 12;
+      ctx.lineWidth = 1.35;
+      ctx.shadowColor = 'rgba(255, 42, 75, 0.9)';
+      ctx.shadowBlur = 7;
       ctx.beginPath();
       let started = false; let visSegs = 0; let prevX = 0; let prevY = 0;
       for (let i = 0; i < projArc.length; i += 1) {
@@ -9019,20 +9019,20 @@
         for (let pk = 0; pk < 3; pk += 1) {
           const phase = ((now * 0.00056) + pk / 3) % 1;
           const headIdx = Math.min(projArc.length - 1, Math.floor(phase * projArc.length));
-          const tailIdx = Math.max(0, headIdx - 6);
+          const tailIdx = Math.max(0, headIdx - 5);
           const hPt = projArc[headIdx];
           const tPt = projArc[tailIdx];
           if (hPt && hPt.visible) {
             if (tPt && tPt.visible && Math.hypot(hPt.x - tPt.x, hPt.y - tPt.y) < w * 0.25) {
               ctx.strokeStyle = '#ff99aa';
-              ctx.lineWidth = 3.4;
+              ctx.lineWidth = 1.85;
               ctx.beginPath(); ctx.moveTo(tPt.x, tPt.y); ctx.lineTo(hPt.x, hPt.y); ctx.stroke();
             }
             ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(hPt.x, hPt.y, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(hPt.x, hPt.y, 2.1, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = '#ff2a4b';
-            ctx.lineWidth = 1.9;
-            ctx.beginPath(); ctx.arc(hPt.x, hPt.y, 6.0, 0, Math.PI * 2); ctx.stroke();
+            ctx.lineWidth = 1.25;
+            ctx.beginPath(); ctx.arc(hPt.x, hPt.y, 4.1, 0, Math.PI * 2); ctx.stroke();
           }
         }
 
@@ -9046,14 +9046,14 @@
           if (rh && rh.visible) {
             if (rt && rt.visible && Math.hypot(rh.x - rt.x, rh.y - rt.y) < w * 0.25) {
               ctx.strokeStyle = 'rgba(255, 182, 72, 0.85)';
-              ctx.lineWidth = 2.6;
+              ctx.lineWidth = 1.5;
               ctx.beginPath(); ctx.moveTo(rt.x, rt.y); ctx.lineTo(rh.x, rh.y); ctx.stroke();
             }
             ctx.fillStyle = '#ffd584';
-            ctx.beginPath(); ctx.arc(rh.x, rh.y, 2.7, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(rh.x, rh.y, 1.8, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = '#ff2a4b';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(rh.x, rh.y, 5.0, 0, Math.PI * 2); ctx.stroke();
+            ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.arc(rh.x, rh.y, 3.5, 0, Math.PI * 2); ctx.stroke();
           }
         }
 
@@ -9130,10 +9130,10 @@
           const projArc = gcPts.map(([lon, lat]) => projectLonLat(lon, lat, w, h, offX, offY));
 
           ctx.save();
-          // Soft outer aura in Cyber Warfare mode (Crimson / Ransomware Amber / Crypto Gold!)
+          // Soft ultra-thin outer aura in Cyber Warfare mode (Crimson / Ransomware Amber / Crypto Gold!)
           if (isCyberMode || isSelectedAtk) {
-            ctx.strokeStyle = isSelectedAtk ? 'rgba(255, 42, 75, 0.42)' : lineRgbaGlow;
-            ctx.lineWidth = isSelectedAtk ? 6.0 : (activeMapMode === 'cyber-warfare-3d' ? 4.8 : 4.0);
+            ctx.strokeStyle = isSelectedAtk ? 'rgba(255, 42, 75, 0.32)' : lineRgbaGlow;
+            ctx.lineWidth = isSelectedAtk ? 2.6 : (activeMapMode === 'cyber-warfare-3d' ? 1.85 : 1.55);
             ctx.beginPath();
             let s0 = false;
             let px0 = 0;
@@ -9149,14 +9149,14 @@
             ctx.stroke();
           }
 
-          // Primary crisp attack network topology line (Red / Ransomware Orange-Red / Crypto Gold!)
+          // Primary razor-thin yet vividly visible attack network topology line
           ctx.strokeStyle = isSelectedAtk
             ? lineCol
-            : (isCyberMode ? lineRgbaMain : 'rgba(255, 42, 75, 0.52)');
-          ctx.lineWidth = isSelectedAtk ? 2.6 : (activeMapMode === 'cyber-warfare-3d' ? 2.05 : 1.75);
+            : (isCyberMode ? lineRgbaMain : 'rgba(255, 42, 75, 0.56)');
+          ctx.lineWidth = isSelectedAtk ? 1.35 : (activeMapMode === 'cyber-warfare-3d' ? 0.92 : 0.8);
           if (isSelectedAtk) {
-            ctx.shadowColor = 'rgba(255, 42, 75, 0.9)';
-            ctx.shadowBlur = 10;
+            ctx.shadowColor = 'rgba(255, 42, 75, 0.85)';
+            ctx.shadowBlur = 6;
           }
           ctx.beginPath();
           let started = false;
@@ -9191,14 +9191,14 @@
               if (hPt && hPt.visible) {
                 if (tPt && tPt.visible && Math.hypot(hPt.x - tPt.x, hPt.y - tPt.y) < w * 0.25) {
                   ctx.strokeStyle = '#ff99aa';
-                  ctx.lineWidth = isSelectedAtk ? 3.2 : 2.4;
+                  ctx.lineWidth = isSelectedAtk ? 1.75 : 1.25;
                   ctx.beginPath(); ctx.moveTo(tPt.x, tPt.y); ctx.lineTo(hPt.x, hPt.y); ctx.stroke();
                 }
                 ctx.fillStyle = '#ffffff';
-                ctx.beginPath(); ctx.arc(hPt.x, hPt.y, isSelectedAtk ? 3.0 : 2.3, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(hPt.x, hPt.y, isSelectedAtk ? 2.0 : 1.45, 0, Math.PI * 2); ctx.fill();
                 ctx.strokeStyle = lineCol;
-                ctx.lineWidth = 1.8;
-                ctx.beginPath(); ctx.arc(hPt.x, hPt.y, isSelectedAtk ? 5.6 : 4.4, 0, Math.PI * 2); ctx.stroke();
+                ctx.lineWidth = 1.1;
+                ctx.beginPath(); ctx.arc(hPt.x, hPt.y, isSelectedAtk ? 3.8 : 2.9, 0, Math.PI * 2); ctx.stroke();
               }
             }
             // Real-Time Multi-Hop IP Hopping Transit Relays (Attacker IP -> IXP BGP Gateways -> Target Server IP!)
@@ -9276,13 +9276,13 @@
               const endX = anchorVisible.x + ux * rayLen;
               const endY = anchorVisible.y + uy * rayLen;
 
-              // Outer crimson glow + crisp inner bright red vector laser
-              ctx.strokeStyle = isSelectedAtk ? 'rgba(255, 42, 75, 0.38)' : 'rgba(255, 42, 75, 0.24)';
-              ctx.lineWidth = isSelectedAtk ? 6.8 : 4.8;
+              // Outer crimson glow + razor-thin crisp inner bright red vector laser
+              ctx.strokeStyle = isSelectedAtk ? 'rgba(255, 42, 75, 0.30)' : 'rgba(255, 42, 75, 0.20)';
+              ctx.lineWidth = isSelectedAtk ? 3.2 : 2.2;
               ctx.beginPath(); ctx.moveTo(anchorVisible.x, anchorVisible.y); ctx.lineTo(endX, endY); ctx.stroke();
 
-              ctx.strokeStyle = isSelectedAtk ? '#ff2a4b' : 'rgba(255, 42, 75, 0.9)';
-              ctx.lineWidth = isSelectedAtk ? 2.6 : 1.9;
+              ctx.strokeStyle = isSelectedAtk ? '#ff2a4b' : 'rgba(255, 42, 75, 0.92)';
+              ctx.lineWidth = isSelectedAtk ? 1.35 : 0.95;
               ctx.beginPath(); ctx.moveTo(anchorVisible.x, anchorVisible.y); ctx.lineTo(endX, endY); ctx.stroke();
 
               // Animated high-speed red/white telemetry pulses moving in exact attack flow direction (Origin -> Target)
@@ -9295,10 +9295,10 @@
                 const py = anchorVisible.y + uy * distAlong;
                 if (px >= 0 && px <= w && py >= 0 && py <= h) {
                   ctx.fillStyle = '#ffffff';
-                  ctx.beginPath(); ctx.arc(px, py, isSelectedAtk ? 2.9 : 2.3, 0, Math.PI * 2); ctx.fill();
+                  ctx.beginPath(); ctx.arc(px, py, isSelectedAtk ? 2.0 : 1.5, 0, Math.PI * 2); ctx.fill();
                   ctx.strokeStyle = '#ff2a4b';
-                  ctx.lineWidth = 1.6;
-                  ctx.beginPath(); ctx.arc(px, py, isSelectedAtk ? 5.5 : 4.4, 0, Math.PI * 2); ctx.stroke();
+                  ctx.lineWidth = 1.1;
+                  ctx.beginPath(); ctx.arc(px, py, isSelectedAtk ? 3.8 : 3.0, 0, Math.PI * 2); ctx.stroke();
                   registerHit(px, py, 11, buildAttackInspectorItem(atk));
                 }
               }
@@ -9421,8 +9421,8 @@
           const gcPts = sampleGreatCircle(atk.lon, atk.lat, sLon, sLat, 36);
           const projArc = gcPts.map(([lon, lat]) => projectLonLat(lon, lat, w, h, offX, offY));
           ctx.save();
-          ctx.strokeStyle = isAlert ? 'rgba(255, 42, 75, 0.92)' : 'rgba(255, 92, 118, 0.65)';
-          ctx.lineWidth = isAlert ? 2.2 : 1.5;
+          ctx.strokeStyle = isAlert ? 'rgba(255, 42, 75, 0.92)' : 'rgba(255, 92, 118, 0.72)';
+          ctx.lineWidth = isAlert ? 1.15 : 0.85;
           ctx.beginPath();
           let started = false;
           let visSegs = 0;
@@ -9443,10 +9443,10 @@
             const hp = projArc[hi];
             if (hp && hp.visible) {
               ctx.fillStyle = '#ffffff';
-              ctx.beginPath(); ctx.arc(hp.x, hp.y, 2.5, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(hp.x, hp.y, 1.65, 0, Math.PI * 2); ctx.fill();
               ctx.strokeStyle = '#ff2a4b';
-              ctx.lineWidth = 1.6;
-              ctx.beginPath(); ctx.arc(hp.x, hp.y, 4.8, 0, Math.PI * 2); ctx.stroke();
+              ctx.lineWidth = 1.1;
+              ctx.beginPath(); ctx.arc(hp.x, hp.y, 3.2, 0, Math.PI * 2); ctx.stroke();
             }
           }
           ctx.restore();
@@ -9522,8 +9522,8 @@
           const gcPts = sampleGreatCircle(Number(atk.lon), Number(atk.lat), sLon, sLat, 30);
           const projArc = gcPts.map(([lon, lat]) => projectLonLat(lon, lat, w, h, offX, offY));
           ctx.save();
-          ctx.strokeStyle = 'rgba(255, 42, 75, 0.78)';
-          ctx.lineWidth = 1.65;
+          ctx.strokeStyle = 'rgba(255, 42, 75, 0.82)';
+          ctx.lineWidth = 0.85;
           ctx.beginPath();
           let started = false;
           let visSegs = 0;
@@ -9544,10 +9544,10 @@
             const hp = projArc[hi];
             if (hp && hp.visible) {
               ctx.fillStyle = '#ffffff';
-              ctx.beginPath(); ctx.arc(hp.x, hp.y, 2.3, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(hp.x, hp.y, 1.5, 0, Math.PI * 2); ctx.fill();
               ctx.strokeStyle = '#ff2a4b';
-              ctx.lineWidth = 1.5;
-              ctx.beginPath(); ctx.arc(hp.x, hp.y, 4.5, 0, Math.PI * 2); ctx.stroke();
+              ctx.lineWidth = 1.05;
+              ctx.beginPath(); ctx.arc(hp.x, hp.y, 3.0, 0, Math.PI * 2); ctx.stroke();
             }
           }
           ctx.restore();

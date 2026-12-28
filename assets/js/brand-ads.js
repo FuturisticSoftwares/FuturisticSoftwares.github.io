@@ -25,7 +25,7 @@
         ctaLabel: 'Book This Ad Slot ↗',
         destinationUrl: 'https://futuristicsoftwares.github.io/about.html#contact',
         logoUrl: 'assets/img/logo-mark.svg',
-        bannerUrl: 'assets/img/store-banner-flagship.png',
+        bannerUrl: 'assets/img/og-banner.svg',
         placementSize: 'leaderboard',
         accent: 'cyan',
         status: 'active',
@@ -41,7 +41,7 @@
         ctaLabel: 'Advertise With Us ↗',
         destinationUrl: 'https://futuristicsoftwares.github.io/about.html#contact',
         logoUrl: 'assets/img/logo-mark.svg',
-        bannerUrl: 'assets/img/cyberdeck-hero-banner.png',
+        bannerUrl: 'assets/img/earth-realistic.jpg',
         placementSize: 'carousel',
         accent: 'emerald',
         status: 'active',
@@ -57,7 +57,7 @@
         ctaLabel: 'Sponsor Partnership ↗',
         destinationUrl: 'https://futuristicsoftwares.github.io/about.html#contact',
         logoUrl: 'assets/img/logo-mark.svg',
-        bannerUrl: 'assets/img/store-banner-hud.png',
+        bannerUrl: 'assets/img/og-banner.svg',
         placementSize: 'card',
         accent: 'amber',
         status: 'active',
@@ -278,8 +278,8 @@
       'aria-label': `Sponsored Brand Partner: ${ad.brandName}`
     }, [
       el('div', { className: 'fs-ad__head' }, [
-        el('span', { className: 'fs-ad__tag', text: ad.isHouseSlot ? 'ADHERE // BRAND PARTNER SLOT' : `SPONSORED // ${ad.tier || 'BRAND PARTNER'}` }),
-        el('span', { className: 'fs-ad__rot-pill', text: 'LIVE ROTATING PLACEMENT' })
+        el('span', { className: 'fs-ad__tag', text: ad.isHouseSlot ? 'ADHERE // BRAND PARTNER' : `SPONSOR // ${ad.tier || 'PARTNER'}` }),
+        el('span', { className: 'fs-ad__rot-pill', text: 'AD' })
       ]),
       el('div', { className: 'fs-ad__leader-body' }, [
         buildAdMediaThumb(ad, 'fs-ad__leader-thumb'),
@@ -317,7 +317,7 @@
       'aria-label': `Sponsored Brand Partner: ${ad.brandName}`
     }, [
       el('div', { className: 'fs-ad__head' }, [
-        el('span', { className: 'fs-ad__tag', text: ad.isHouseSlot ? 'ADHERE // FEATURED SLOT' : `SPONSORED // ${ad.tier || 'PARTNER'}` }),
+        el('span', { className: 'fs-ad__tag', text: ad.isHouseSlot ? 'ADHERE // SPONSOR SLOT' : `SPONSOR // ${ad.tier || 'PARTNER'}` }),
         el('span', { className: 'fs-ad__rot-pill', text: 'AD' })
       ]),
       el('div', { className: 'fs-ad__card-grid' }, [
@@ -328,17 +328,17 @@
             el('strong', { className: 'fs-ad__brand', text: ad.brandName })
           ]),
           el('h3', { className: 'fs-ad__headline', text: ad.headline }),
-          ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null,
-          el('div', { className: 'fs-ad__cta-row' }, [
-            el('a', {
-              href: dest,
-              target: '_blank',
-              rel: 'noopener noreferrer sponsored',
-              className: 'fs-ad__cta',
-              text: ad.ctaLabel || 'Explore Offer ↗',
-              onClick: onClickTrack
-            })
-          ])
+          ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null
+        ]),
+        el('div', { className: 'fs-ad__cta-wrap' }, [
+          el('a', {
+            href: dest,
+            target: '_blank',
+            rel: 'noopener noreferrer sponsored',
+            className: 'fs-ad__cta',
+            text: ad.ctaLabel || 'Explore ↗',
+            onClick: onClickTrack
+          })
         ])
       ])
     ]);
@@ -368,20 +368,20 @@
           el('div', { className: 'fs-ad__brand-row' }, [
             buildAdLogo(ad),
             el('strong', { className: 'fs-ad__brand', text: ad.brandName }),
-            el('span', { className: 'fs-ad__tier', text: ad.tier || 'Brand Partner' })
+            el('span', { className: 'fs-ad__tier', text: ad.tier || 'Partner' })
           ]),
           el('h3', { className: 'fs-ad__headline', text: ad.headline }),
-          ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null,
-          el('div', { className: 'fs-ad__cta-row' }, [
-            el('a', {
-              href: dest,
-              target: '_blank',
-              rel: 'noopener noreferrer sponsored',
-              className: 'fs-ad__cta',
-              text: ad.ctaLabel || 'Visit Partner ↗',
-              onClick: () => sendAdTelemetry(ad.id, 'click', 'carousel', 0)
-            })
-          ])
+          ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null
+        ]),
+        el('div', { className: 'fs-ad__cta-wrap' }, [
+          el('a', {
+            href: dest,
+            target: '_blank',
+            rel: 'noopener noreferrer sponsored',
+            className: 'fs-ad__cta',
+            text: ad.ctaLabel || 'Visit ↗',
+            onClick: () => sendAdTelemetry(ad.id, 'click', 'carousel', 0)
+          })
         ])
       ]);
       stage.appendChild(slideNode);
@@ -474,6 +474,20 @@
     if (!mainEl) return;
     const sections = Array.from(mainEl.querySelectorAll(':scope > section'));
     if (!sections.length) return;
+
+    // /about.html: Place ONLY 1 ultra-minimal Brand Partner bar cleanly at the VERY BOTTOM of the page!
+    const isAboutPage = /\/about\.html$/i.test(global.location.pathname || '');
+    if (isAboutPage) {
+      const lastSec = sections[sections.length - 1];
+      const aboutAssigned = pickDistinctCampaignsForSlots(cfg.campaigns, ['leaderboard']);
+      if (lastSec && aboutAssigned.length) {
+        const band = el('div', { className: 'fs-brand-ad-band fs-brand-ad-band--about-bottom' }, [
+          el('div', { className: 'container' }, [renderLeaderboardAd(aboutAssigned[0].ad)])
+        ]);
+        lastSec.insertAdjacentElement('afterend', band);
+      }
+      return;
+    }
 
     // Select up to 3 natural non-spammy anchor positions across the page (never before hero!)
     const maxSlots = Math.min(cfg.maxVisibleSlots, 3, Math.max(1, sections.length));

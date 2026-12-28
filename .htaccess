@@ -35,14 +35,18 @@ RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .pht .phps .cgi .p
   RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|OPTIONS)$ [NC]
   RewriteRule .* - [F,L]
 
-  # Block webshell, double-extension, RCE, backdoor & hacking probes in URL path or query string
-  RewriteCond %{REQUEST_URI} (\.(?:php\d?|phtml|phar|pht|phps|jsp|jspx|asp|aspx|cgi|pl|py|rb|sh|bash|ps1|bat|cmd|vbs|hta|exe|dll|scr|jar|war)(?:$|[/.])|/(?:c99|r57|b374k|wso|alfa|webshell|backdoor|wp-config|xmlrpc)) [NC,OR]
+  # Block automated hacker scanners, exploit scripts, directory bruteforcers & reverse-engineering scrapers!
+  RewriteCond %{HTTP_USER_AGENT} (sqlmap|nikto|nmap|masscan|nuclei|ffuf|gobuster|dirbuster|dirb|wfuzz|feroxbuster|wpscan|acunetix|nessus|openvas|burpsuite|zaproxy|metasploit|hydra|commix|xsstrike|arachni|skipfish|havij|w3af|subfinder|amass|whatweb|zgrab|httrack|scrapy|python-requests|python-urllib|libwww|go-http-client) [NC]
+  RewriteRule .* - [F,L]
+
+  # Block webshell, double-extension, RCE, sensitive credential/DB/SSL/SSH/license probes in URL path or query string
+  RewriteCond %{REQUEST_URI} (\.(?:php\d?|phtml|phar|pht|phps|jsp|jspx|asp|aspx|cgi|pl|py|rb|sh|bash|ps1|bat|cmd|vbs|hta|exe|dll|scr|jar|war|env|key|pem|crt|csr|p12|pfx|pub|ppk|lic|license|ovpn|sql|sqlite|db|bak|log|ini|conf|yml|yaml)(?:$|[/.])|/(?:c99|r57|b374k|wso|alfa|webshell|backdoor|wp-config|wp-admin|wp-login|xmlrpc|phpmyadmin|phpinfo|backend|\.vault|\.git|\.ssh|id_rsa|id_ed25519|credentials|passwords?|secrets?|serial|license|database|backups?|actuator|server-status|package\.json|composer\.json)) [NC,OR]
   RewriteCond %{QUERY_STRING} (<\?php|<%|%3c%3fphp|%3c%3f=|%3c%25|base64_decode|shell_exec|passthru|proc_open|popen\(|eval\(|assert\(|system\(|cmd\.exe|/bin/(?:ba)?sh|\.\./|%2e%2e|%00|union.*select) [NC]
   RewriteRule .* - [F,L]
 </IfModule>
 
-# 3. Deny ALL webshell, RCE, script, text-payload & sensitive file extensions (ZERO execution or serving!)
-<FilesMatch "\.(php|php3|php4|php5|php7|php8|phtml|phar|pht|phps|jsp|jspx|asp|aspx|asa|asax|cfm|cgi|pl|py|rb|sh|bash|zsh|ps1|psm1|bat|cmd|vbs|vbe|hta|exe|dll|scr|com|jar|war|lnk|reg|txt|env|ini|log|sql|sqlite|db|bak|old|orig|tmp|swp|pem|key|crt|p12|pfx|yml|yaml|md|json)$">
+# 3. Deny ALL webshell, RCE, script, credential, key, SSL/SSH, DB, text-payload & unauthorized JSON extensions!
+<FilesMatch "\.(php|php3|php4|php5|php7|php8|phtml|phar|pht|phps|jsp|jspx|asp|aspx|asa|asax|cfm|cgi|pl|py|rb|sh|bash|zsh|ps1|psm1|bat|cmd|vbs|vbe|hta|exe|dll|scr|com|jar|war|lnk|reg|txt|env|ini|log|sql|sqlite|sqlite3|db|bak|old|orig|tmp|swp|pem|key|crt|csr|pub|ppk|p12|pfx|ovpn|lic|license|ser|serial|yml|yaml|toml|md|json)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -67,6 +71,11 @@ RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .pht .phps .cgi .p
   Header always set X-Permitted-Cross-Domain-Policies "none"
   Header always unset X-Powered-By
   Header always unset Server
+  Header always unset X-AspNet-Version
+  Header always unset X-AspNetMvc-Version
+  Header always unset X-Generator
+  Header always unset X-Runtime
+  Header always unset Via
 
   # Strict Content Security Policy (Live OSINT 3D Earth + Google AdSense Monetization Ready)
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com; worker-src 'self' blob:; child-src 'self' blob: https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://fundingchoicesmessages.google.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net; media-src 'self' blob:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://api.llama.fi https://feodotracker.abuse.ch https://overpass-api.de https://ipwho.is https://en.wikipedia.org https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests"
