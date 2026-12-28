@@ -4,11 +4,22 @@
 # Ready for futuristicsoftwares.dev & any Apache / cPanel / Shared Web Hosting.
 # ==============================================================================
 
-# 1. Disable directory listing & server signature exposure
-Options -Indexes -MultiViews
+# 1. Disable directory listing, CGI & ALL server-side script/webshell execution!
+Options -Indexes -MultiViews -ExecCGI
 ServerSignature Off
 
-# 2. Enforce HTTPS on production web hosting (skip on localhost)
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .pht .phps .cgi .pl .py .rb .sh
+
+# 2. Enforce HTTPS on production web hosting + Active Anti-Webshell / Anti-RCE / Zero-Upload Firewall
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTPS} !=on
@@ -17,23 +28,28 @@ ServerSignature Off
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # Block access to hidden dotfiles except .well-known/security.txt
-  RewriteRule ^\.well-known/ - [L]
+  RewriteRule ^\.well-known/security\.txt$ - [L]
   RewriteRule (^|/)\. - [F,L]
 
-  # Block dangerous HTTP methods (only allow GET, HEAD, OPTIONS)
+  # ZERO PUBLIC UPLOADS: Strictly allow ONLY read-only GET, HEAD, OPTIONS (blocks POST, PUT, DELETE, PATCH, WebDAV!)
   RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|OPTIONS)$ [NC]
+  RewriteRule .* - [F,L]
+
+  # Block webshell, double-extension, RCE, backdoor & hacking probes in URL path or query string
+  RewriteCond %{REQUEST_URI} (\.(?:php\d?|phtml|phar|pht|phps|jsp|jspx|asp|aspx|cgi|pl|py|rb|sh|bash|ps1|bat|cmd|vbs|hta|exe|dll|scr|jar|war)(?:$|[/.])|/(?:c99|r57|b374k|wso|alfa|webshell|backdoor|wp-config|xmlrpc)) [NC,OR]
+  RewriteCond %{QUERY_STRING} (<\?php|<%|%3c%3fphp|%3c%3f=|%3c%25|base64_decode|shell_exec|passthru|proc_open|popen\(|eval\(|assert\(|system\(|cmd\.exe|/bin/(?:ba)?sh|\.\./|%2e%2e|%00|union.*select) [NC]
   RewriteRule .* - [F,L]
 </IfModule>
 
-# 3. Deny access to sensitive file extensions
-<FilesMatch "\.(env|ini|log|sql|sqlite|db|bak|old|orig|tmp|swp|pem|key|crt|p12|pfx|ps1|sh|yml|yaml|md|json)$">
+# 3. Deny ALL webshell, RCE, script, text-payload & sensitive file extensions (ZERO execution or serving!)
+<FilesMatch "\.(php|php3|php4|php5|php7|php8|phtml|phar|pht|phps|jsp|jspx|asp|aspx|asa|asax|cfm|cgi|pl|py|rb|sh|bash|zsh|ps1|psm1|bat|cmd|vbs|vbe|hta|exe|dll|scr|com|jar|war|lnk|reg|txt|env|ini|log|sql|sqlite|db|bak|old|orig|tmp|swp|pem|key|crt|p12|pfx|yml|yaml|md|json)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
 </FilesMatch>
 
-# Explicitly allow public SEO, monetization & verified static CMS/OSINT data payloads
-<FilesMatch "^(robots\.txt|sitemap\.xml|ads\.txt|manifest\.webmanifest|cms-encrypted\.json|live-cyber-snapshot\.json|world-countries-50m\.geojson)$">
+# Explicitly allow ONLY verified public SEO, security, monetization & static CMS/OSINT files
+<FilesMatch "^(robots\.txt|security\.txt|sitemap\.xml|ads\.txt|manifest\.webmanifest|cms-encrypted\.json|live-cyber-snapshot\.json|world-countries-50m\.geojson)$">
   <IfModule mod_authz_core.c>
     Require all granted
   </IfModule>

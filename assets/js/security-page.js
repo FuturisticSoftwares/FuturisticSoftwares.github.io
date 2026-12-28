@@ -31,8 +31,9 @@
     { re: /<%@|<%[^a-z0-9]?/i, label: 'ASP / JSP Server Script Tag (<%)' },
     { re: /<script[\s>]|<!doctype\s+html|<html[\s>]|<svg[\s>]/i, label: 'Active HTML / JavaScript / SVG Payload' },
     { re: /^#!\/(?:usr\/)?bin\/(?:ba|z|da|k)?sh|^#!\/usr\/bin\/env\s+/i, label: 'Executable Shell / Script Shebang (#!)' },
-    { re: /\b(?:eval|base64_decode|shell_exec|passthru|proc_open|popen|pcntl_exec)\s*\(/i, label: 'Obfuscated Webshell / Command-Exec Function' },
-    { re: /\b(?:invoke-expression|iex\s*\(|powershell\s+-|cmd\.exe|\/bin\/(?:ba)?sh|nc\s+-e|bash\s+-i)\b/i, label: 'Reverse Shell / Command Injection Payload' }
+    { re: /\b(?:eval|assert|base64_decode|shell_exec|passthru|proc_open|popen|pcntl_exec|curl_exec)\s*\(/i, label: 'Obfuscated Webshell / Command-Exec Function' },
+    { re: /\b(?:c99shell|r57shell|b374k|filesman|alfa-team|wso\s+shell|webshell)\b/i, label: 'Known Remote Webshell Signature (c99/r57/b374k/WSO/Alfa)' },
+    { re: /\b(?:invoke-expression|iex\s*\(|powershell\s+-|cmd\.exe|\/bin\/(?:ba)?sh|nc\s+-e|bash\s+-i|python\s+-c|perl\s+-e)\b/i, label: 'Reverse Shell / Remote Command Execution Payload' }
   ];
 
   const MAX_SAFE_LOCAL_BYTES = 512 * 1024 * 1024; // 512 MB safe local browser RAM guard
@@ -272,23 +273,29 @@
       ]);
 
       try {
-        // 3. Magic-Byte + Active Webshell / Backdoor Header Inspection BEFORE full hash
-        const headBuf = await file.slice(0, 8192).arrayBuffer();
+        // 3. Deep Magic-Byte + Polyglot Webshell / RCE Header & Tail Inspection BEFORE full hash
+        const headBuf = await file.slice(0, 32768).arrayBuffer();
         const headU8 = new Uint8Array(headBuf);
+        let tailU8 = null;
+        if (file.size > 32768) {
+          tailU8 = new Uint8Array(await file.slice(Math.max(0, file.size - 32768)).arrayBuffer());
+        }
         let isoSliceU8 = null;
         if (nameCheck.ext === 'iso' && file.size > 32776) {
           isoSliceU8 = new Uint8Array(await file.slice(32768, 32776).arrayBuffer());
         }
 
         const payloadHit = scanHeaderForWebshellPayload(headU8);
-        if (payloadHit.blocked) {
+        const tailHit = (!payloadHit.blocked && tailU8) ? scanHeaderForWebshellPayload(tailU8) : { blocked: false };
+        const detectedHit = payloadHit.blocked ? payloadHit : (tailHit.blocked ? tailHit : null);
+        if (detectedHit) {
           fileInput.value = '';
-          renderResultBox(output, 'danger', '🛡️ THREAT BLOCKED — DISGUISED WEBSHELL / SCRIPT DETECTED', [
+          renderResultBox(output, 'danger', '🛡️ THREAT BLOCKED — WEBSHELL / RCE PAYLOAD DETECTED', [
             `FILE      : ${safeDisplayName}`,
-            `SIGNATURE : ${payloadHit.reason}`,
-            'PROTECTION: Disguised script/webshell payload renamed as a release archive was rejected immediately in RAM. Zero execution, zero upload.'
+            `SIGNATURE : ${detectedHit.reason}`,
+            'PROTECTION: Disguised or polyglot webshell/RCE payload was rejected immediately inside local browser RAM. Zero server upload, zero execution.'
           ]);
-          if (global.FS_HUD) global.FS_HUD.showToast('Disguised webshell/script payload blocked!');
+          if (global.FS_HUD) global.FS_HUD.showToast('Webshell / RCE payload blocked!');
           return;
         }
 

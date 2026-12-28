@@ -83,12 +83,38 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// 1. WordPress Anti-Fingerprinting & Server Info Protection
+// 1. WordPress Anti-Fingerprinting, Anti-Webshell Upload Shield & Server Info Protection
+if (!defined('DISALLOW_FILE_EDIT')) {
+    define('DISALLOW_FILE_EDIT', true);
+}
 remove_action('wp_head', 'wp_generator');
 remove_action('wp_head', 'wlwmanifest_link');
 remove_action('wp_head', 'rsd_link');
 add_filter('the_generator', '__return_empty_string');
 add_filter('xmlrpc_enabled', '__return_false');
+
+// Block ALL webshell, RCE script, command & .txt payload uploads in WordPress (even for compromised forms!)
+add_filter('upload_mimes', function ($mimes) {
+    foreach (array('php', 'phtml', 'phar', 'jsp', 'asp', 'aspx', 'sh', 'bash', 'ps1', 'bat', 'cmd', 'exe', 'dll', 'vbs', 'hta', 'js', 'html', 'htm', 'svg', 'txt', 'py', 'pl', 'rb', 'cgi') as $bad) {
+        unset($mimes[$bad]);
+    }
+    return $mimes;
+});
+add_filter('wp_handle_upload_prefilter', function ($file) {
+    $name = isset($file['name']) ? strtolower((string) $file['name']) : '';
+    if (preg_match('/\.(php\d?|phtml|phar|pht|jsp|jspx|asp|aspx|sh|bash|ps1|bat|cmd|vbs|hta|exe|dll|scr|jar|war|txt|py|pl|rb|cgi|htaccess)(\.|$)/i', $name)) {
+        $file['error'] = 'FS-SHIELD Blocked: Webshells, scripts, executables, double-extensions, and .txt payloads are forbidden.';
+        return $file;
+    }
+    if (!empty($file['tmp_name']) && is_readable($file['tmp_name'])) {
+        $chunk = file_get_contents($file['tmp_name'], false, null, 0, 65536);
+        if ($chunk !== false && preg_match('/<\?php|\<\?=|<%@|<%[\s=]|<script[\s>]|shell_exec\s*\(|base64_decode\s*\(|passthru\s*\(|proc_open\s*\(|eval\s*\(|c99shell|r57shell|b374k|invoke-expression|\/bin\/(?:ba)?sh|cmd\.exe/i', $chunk)) {
+            $file['error'] = 'FS-SHIELD Blocked: Embedded webshell or remote code execution signature detected in uploaded file.';
+            return $file;
+        }
+    }
+    return $file;
+});
 
 // Hide public REST user enumeration from unauthenticated visitors
 add_filter('rest_endpoints', function ($endpoints) {
