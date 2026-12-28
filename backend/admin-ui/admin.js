@@ -1,5 +1,5 @@
 /* ============================================================================
- * FuturisticSoftwares — Secured Admin CMS Vault Controller v4.0
+ * FuturisticSoftwares — FS-VAULT STUDIO v7.0 Admin CMS Controller
  * Strict CSP: Zero inline scripts, zero innerHTML sinks, CSRF header on all writes.
  * ============================================================================ */
 
@@ -12,13 +12,56 @@
     totpEnabled: false,
     csrfToken: '',
     cms: null,
+    activeNav: 'dashboard',
     pageTab: 'all',
     filter: 'all',
     catFilter: 'all',
     search: '',
+    viewMode: 'grid',
     editingId: '',
-    pendingFiles: []
+    pendingFiles: [],
+    dirtySection: '',
+    auditSearch: '',
+    cmdIndex: 0,
+    lastFocused: null
   };
+
+  const NAV_META = {
+    dashboard: { title: 'Studio Home', sub: 'Overview of your live website pages, recent edits, and quick actions', liveUrl: '/', newAction: 'niche', newLabel: '+ New Project' },
+    all: { title: 'All Projects & Crafts', sub: 'Create, edit, reorder, upload images/videos, or publish crafts across your site', liveUrl: '/gallery.html', newAction: 'niche', newLabel: '+ New Project' },
+    home: { title: 'Home Featured', sub: 'Projects highlighted on the FuturisticSoftwares main command deck', liveUrl: '/', newAction: 'niche', newLabel: '+ New Featured Project' },
+    gallery: { title: 'Gallery Crafts', sub: 'Web apps, themes, softwares, mobile apps, and streaming HUD graphics', liveUrl: '/gallery.html', newAction: 'niche', newLabel: '+ New Gallery Craft' },
+    store: { title: 'Store & Products', sub: 'Manage official storefront channels and digital releases on /store.html', liveUrl: '/store.html', newAction: 'product', newLabel: '+ New Store Product' },
+    sitecontent: { title: 'Page Headlines & Text', sub: 'Edit page titles, eyebrows, descriptions, global branding, and footer text', liveUrl: '/', newAction: 'save-site', newLabel: 'Save Text Live' },
+    cyberdeck: { title: 'CyberDeckOS Showcase', sub: 'Update ISO download links, SHA-256 checksum, 4K wallpapers, versions & guides', liveUrl: '/cyberdeckos.html', newAction: 'save-cyberdeck', newLabel: 'Save CyberDeckOS' },
+    biodata: { title: 'Bio Data & Biometrics', sub: 'Edit owner profile, HUD skill gauges, visibility switches, and .PNG biometrics', liveUrl: '/about.html', newAction: 'save-bio', newLabel: 'Save Bio Data' },
+    socials: { title: 'Social Icons & Logos', sub: 'Show, hide, reorder, or upload custom logos synced across About & all Footers', liveUrl: '/about.html', newAction: 'add-social', newLabel: '+ Add Social Icon' },
+    appearance: { title: 'Themes, 3D FX & Sound', sub: 'Switch between 8 Light & Dark optical themes, 3D Earth FX, and sound profiles', liveUrl: '/', newAction: 'save-settings', newLabel: 'Apply Theme Live' },
+    security: { title: 'Security Vault & 2FA', sub: 'RFC 6238 Authenticator 2FA, hosting sync, crypto status, and live audit logs', liveUrl: '/security.html', newAction: 'sync', newLabel: 'Rebuild Hosting' }
+  };
+
+  const SITE_PAGES = [
+    { key: 'index', label: 'Home', file: 'index.html' },
+    { key: 'gallery', label: 'Gallery', file: 'gallery.html' },
+    { key: 'store', label: 'Store', file: 'store.html' },
+    { key: 'about', label: 'About', file: 'about.html' },
+    { key: 'cyberdeckos', label: 'CyberDeckOS', file: 'cyberdeckos.html' },
+    { key: 'contact', label: 'Contact', file: 'contact.html' },
+    { key: 'security', label: 'Security', file: 'security.html' },
+    { key: 'privacy', label: 'Privacy', file: 'privacy-policy.html' },
+    { key: 'terms', label: 'Terms', file: 'terms.html' }
+  ];
+
+  const THEME_CATALOG = [
+    { id: 'normal-light', group: 'Light', name: 'Normal Light', desc: 'Crisp pure white + cobalt HUD', cls: 'ts-normal-light' },
+    { id: 'light', group: 'Light', name: 'Future-Lab Light', desc: 'Titanium-ice aerospace HUD', cls: 'ts-light' },
+    { id: 'solar-light', group: 'Light', name: 'Solar Daylight', desc: 'Warm architectural daylight HUD', cls: 'ts-solar-light' },
+    { id: 'mint-light', group: 'Light', name: 'Bio-Lab Mint', desc: 'Clinical cyber-mint light HUD', cls: 'ts-mint-light' },
+    { id: 'ice', group: 'Dark', name: 'Cryo Ice Dark', desc: 'Holographic cyan flagship default', cls: 'ts-ice' },
+    { id: 'amber', group: 'Dark', name: 'Solar Amber Dark', desc: 'Orbital command tactical gold', cls: 'ts-amber' },
+    { id: 'emerald', group: 'Dark', name: 'Phantom Emerald', desc: 'White-hat recon emerald optics', cls: 'ts-emerald' },
+    { id: 'crimson', group: 'Dark', name: 'Crimson SOC Ops', desc: 'Red-alert SOC defense deck', cls: 'ts-crimson' }
+  ];
 
   function $(id) {
     return document.getElementById(id);
@@ -53,7 +96,29 @@
     box.textContent = String(msg);
     box.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => box.classList.remove('is-visible'), 3400);
+    toastTimer = setTimeout(() => box.classList.remove('is-visible'), 3600);
+  }
+
+  function setDirty(sectionKey) {
+    state.dirtySection = sectionKey || '';
+    const bar = $('studio-dirty-bar');
+    if (!bar) return;
+    if (!state.dirtySection) {
+      bar.setAttribute('hidden', '');
+      return;
+    }
+    const labels = {
+      biodata: 'Unsaved Bio Data / Visibility changes — click Save to publish live.',
+      sitecontent: 'Unsaved Page Headlines / Brand / Social changes — click Save to publish live.',
+      cyberdeck: 'Unsaved CyberDeckOS page changes — click Save to publish live.',
+      appearance: 'Unsaved Theme / 3D FX / Sound changes — click Save to apply live.'
+    };
+    if ($('studio-dirty-text')) $('studio-dirty-text').textContent = labels[state.dirtySection] || 'You have unsaved changes.';
+    bar.removeAttribute('hidden');
+  }
+
+  function clearDirty() {
+    setDirty('');
   }
 
   async function api(url, options, _retried) {
@@ -76,7 +141,6 @@
     });
     const data = await resp.json().catch(() => ({}));
 
-    // Auto-refresh CSRF once if a fresh session token was rotated in another tab
     if (resp.status === 403 && !_retried && url !== '/api/admin/auth/login' && /csrf/i.test(data.error || '')) {
       const st = await fetch('/api/admin/auth/status', { credentials: 'same-origin' }).then((r) => r.json()).catch(() => ({}));
       if (st.authenticated && st.csrfToken) {
@@ -85,19 +149,105 @@
       }
     }
 
-    // If session genuinely expired (401 on protected endpoint), cleanly restore login prompt
     if (resp.status === 401 && url !== '/api/admin/auth/login' && url !== '/api/admin/auth/bootstrap') {
       state.authenticated = false;
       state.csrfToken = '';
+      clearDirty();
       if ($('vault-workspace')) $('vault-workspace').setAttribute('hidden', '');
       if ($('vault-logout-btn')) $('vault-logout-btn').setAttribute('hidden', '');
       if ($('vault-auth-screen')) $('vault-auth-screen').removeAttribute('hidden');
-      if ($('auth-feedback')) $('auth-feedback').textContent = 'Admin session expired or server restarted. Please unlock Admin Vault again to continue uploading.';
+      if ($('auth-feedback')) $('auth-feedback').textContent = 'Admin session expired or server restarted. Please unlock Studio Vault again.';
       throw new Error('Session expired — please unlock Admin Vault again.');
     }
 
     if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
     return data;
+  }
+
+  /* ---------- Sidebar & Studio Section Router ---------- */
+  function setMobileSidebar(open) {
+    const sb = $('studio-sidebar');
+    const bd = $('studio-sidebar-backdrop');
+    const btn = $('studio-mobile-menu-btn');
+    if (!sb) return;
+    sb.classList.toggle('is-open', open);
+    if (bd) {
+      if (open) bd.removeAttribute('hidden');
+      else bd.setAttribute('hidden', '');
+    }
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function navigateStudio(target) {
+    const key = NAV_META[target] ? target : 'dashboard';
+    state.activeNav = key;
+    setMobileSidebar(false);
+
+    document.querySelectorAll('[data-studio-nav]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.studioNav === key);
+    });
+
+    const meta = NAV_META[key];
+    if ($('studio-breadcrumb-title')) $('studio-breadcrumb-title').textContent = meta.title;
+    if ($('studio-breadcrumb-sub')) $('studio-breadcrumb-sub').textContent = meta.sub;
+    if ($('studio-live-link')) $('studio-live-link').setAttribute('href', meta.liveUrl);
+    if ($('studio-quick-new-btn')) $('studio-quick-new-btn').textContent = meta.newLabel;
+
+    const topTab = key === 'appearance' ? 'appearance' : key === 'security' ? 'security' : 'niches';
+    ['niches', 'appearance', 'security'].forEach((id) => {
+      const panel = $(`tab-${id}`);
+      if (!panel) return;
+      if (id === topTab) panel.removeAttribute('hidden');
+      else panel.setAttribute('hidden', '');
+    });
+
+    if (topTab === 'niches') {
+      const dashEl = $('studio-dashboard-view');
+      const isDash = key === 'dashboard';
+      if (dashEl) {
+        if (isDash) dashEl.removeAttribute('hidden');
+        else dashEl.setAttribute('hidden', '');
+      }
+
+      const subViewMap = {
+        dashboard: '',
+        all: 'niches',
+        home: 'niches',
+        gallery: 'niches',
+        store: 'store',
+        biodata: 'biodata',
+        sitecontent: 'sitecontent',
+        socials: 'sitecontent',
+        cyberdeck: 'cyberdeck'
+      };
+      const showView = subViewMap[key] || '';
+      if (['all', 'home', 'gallery'].includes(key)) state.pageTab = key;
+
+      ['niches', 'store', 'biodata', 'sitecontent', 'cyberdeck'].forEach((v) => {
+        const view = $(`page-${v}-view`);
+        if (!view) return;
+        if (v === showView) view.removeAttribute('hidden');
+        else view.setAttribute('hidden', '');
+      });
+
+      if (showView === 'niches' && state.cms) renderNiches();
+      if (showView === 'store' && state.cms) renderStoreManager();
+      if (key === 'socials' && $('footer-socials-panel')) {
+        setTimeout(() => $('footer-socials-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+      }
+    }
+  }
+
+  function handleQuickPrimaryAction() {
+    const meta = NAV_META[state.activeNav] || NAV_META.dashboard;
+    if (meta.newAction === 'niche') openEditor(null);
+    else if (meta.newAction === 'product') openStoreEditor('product', null);
+    else if (meta.newAction === 'save-site') saveSiteContent(null);
+    else if (meta.newAction === 'save-cyberdeck') saveCyberdeckPage(null);
+    else if (meta.newAction === 'save-bio') saveBioData(null);
+    else if (meta.newAction === 'add-social') addSocialRow('footer-socials-editor');
+    else if (meta.newAction === 'save-settings') saveSettings();
+    else if (meta.newAction === 'sync') triggerHostingSync();
   }
 
   function testAdminSfx(profile, volume) {
@@ -154,6 +304,7 @@
       $('vault-auth-screen').setAttribute('hidden', '');
       $('vault-workspace').removeAttribute('hidden');
       $('vault-logout-btn').removeAttribute('hidden');
+      navigateStudio(state.activeNav || 'dashboard');
       await loadCmsData();
       return;
     }
@@ -164,21 +315,21 @@
 
     if (!state.initialized) {
       $('auth-bar-label').textContent = 'FIRST-TIME VAULT SETUP // LOCALHOST ONLY';
-      $('auth-heading').textContent = 'Initialize Admin Security Vault';
+      $('auth-heading').textContent = 'Initialize FS-VAULT Studio';
       $('auth-desc').textContent =
         'Enter your sole authorized Developer/Admin email and choose a strong Master Passphrase (10+ characters). Setup locks permanently once completed.';
       $('auth-confirm-wrap').removeAttribute('hidden');
       $('auth-totp-wrap').setAttribute('hidden', '');
-      $('auth-submit-btn').textContent = 'Initialize & Lock Vault';
+      $('auth-submit-btn').textContent = 'Initialize & Lock Studio Vault';
     } else {
       $('auth-bar-label').textContent = 'ZERO-TRUST GATEWAY // IDENTITY LOCKED';
-      $('auth-heading').textContent = 'Authenticate Admin Vault';
+      $('auth-heading').textContent = 'FS-VAULT Studio';
       $('auth-desc').textContent =
-        'Access restricted strictly to the authorized Developer/Admin identity. Failed logins trigger automatic lockout.';
+        'Sign in with your authorized FuturisticSoftwares Developer identity to manage pages, projects, store products, CyberDeckOS releases, themes, and media.';
       $('auth-confirm-wrap').setAttribute('hidden', '');
       if (state.totpEnabled) $('auth-totp-wrap').removeAttribute('hidden');
       else $('auth-totp-wrap').setAttribute('hidden', '');
-      $('auth-submit-btn').textContent = 'Unlock Admin Vault';
+      $('auth-submit-btn').textContent = 'Unlock Studio Vault';
     }
   }
 
@@ -212,7 +363,7 @@
           json: { email, passphrase, totpCode }
         });
         state.csrfToken = res.csrfToken;
-        toast('Vault unlocked — login inputs hidden.');
+        toast('Welcome back to FS-VAULT Studio!');
       }
 
       $('vault-auth-form').reset();
@@ -226,6 +377,8 @@
   async function loadCmsData() {
     const data = await api('/api/admin/cms');
     state.cms = data;
+    updateSidebarBadges();
+    renderDashboard();
     renderStats();
     renderNiches();
     renderStoreManager();
@@ -235,11 +388,163 @@
     hydrateSettings();
     renderSecurityDetails();
     renderAuditLog();
+    clearDirty();
     await loadTotpPanel();
+  }
+
+  function updateSidebarBadges() {
+    if (!state.cms) return;
+    const niches = state.cms.niches || [];
+    const homeCnt = niches.filter((n) => n.featured || n.pageSection === 'home').length;
+    const galCnt = niches.filter((n) => !n.pageSection || n.pageSection === 'gallery' || n.pageSection === 'home').length;
+    const storeCat = state.cms.storeCatalog || { storefronts: [], products: [] };
+    const storeCnt = (storeCat.products || []).length + (storeCat.storefronts || []).length;
+    const socialsCnt = ((state.cms.siteContent && state.cms.siteContent.socialLinks) || []).length;
+
+    if ($('nav-count-all')) $('nav-count-all').textContent = String(niches.length);
+    if ($('nav-count-home')) $('nav-count-home').textContent = String(homeCnt);
+    if ($('nav-count-gallery')) $('nav-count-gallery').textContent = String(galCnt);
+    if ($('nav-count-store')) $('nav-count-store').textContent = String(storeCnt);
+    if ($('nav-count-socials')) $('nav-count-socials').textContent = String(socialsCnt);
+  }
+
+  /* ---------- Studio Dashboard Overview ---------- */
+  function renderDashboard() {
+    const kpiMount = $('dash-kpi-grid');
+    const pageMount = $('dash-pagemap-grid');
+    const recentMount = $('dash-recent-list');
+    const draftsMount = $('dash-drafts-list');
+    if (!kpiMount || !pageMount || !state.cms) return;
+
+    const niches = state.cms.niches || [];
+    const published = niches.filter((n) => n.publishState === 'published' && n.visibility === 'visible').length;
+    const drafts = niches.filter((n) => n.publishState === 'draft');
+    const hidden = niches.filter((n) => n.visibility === 'hidden');
+    const mediaCount = niches.reduce((sum, n) => sum + ((n.media && n.media.length) || 0), 0);
+    const storeCat = state.cms.storeCatalog || { storefronts: [], products: [] };
+    const activeThemeObj = THEME_CATALOG.find((t) => t.id === (state.cms.settings && state.cms.settings.theme)) || THEME_CATALOG[4];
+
+    kpiMount.textContent = '';
+    [
+      ['Live Projects', published],
+      ['Total Niches', niches.length],
+      ['Store Products', (storeCat.products || []).length],
+      ['Uploaded Media', mediaCount],
+      ['Drafts / Hidden', drafts.length + hidden.length],
+      ['Active Theme', activeThemeObj.name]
+    ].forEach(([lbl, val]) => {
+      kpiMount.appendChild(
+        el('div', { className: 'stat-box' }, [
+          el('div', { className: 'stat-box__val', text: String(val) }),
+          el('div', { className: 'stat-box__lbl', text: lbl })
+        ])
+      );
+    });
+
+    const cdVer = (state.cms.cyberdeckPage && state.cms.cyberdeckPage.latestRelease && state.cms.cyberdeckPage.latestRelease.version) || 'v2.0';
+    const wpCnt = ((state.cms.cyberdeckPage && state.cms.cyberdeckPage.wallpapers) || []).length;
+    const socialsCnt = ((state.cms.siteContent && state.cms.siteContent.socialLinks) || []).length;
+
+    const cards = [
+      {
+        icon: '⌂', nav: 'home', live: '/', badge: `${niches.filter((n) => n.featured).length} Featured`,
+        title: 'Home Page (index.html)',
+        desc: 'Manage featured projects, landing headlines, and home gateway call-to-action.'
+      },
+      {
+        icon: '◫', nav: 'gallery', live: '/gallery.html', badge: `${niches.length} Crafts`,
+        title: 'Gallery & Crafts (gallery.html)',
+        desc: 'Add projects, drag-and-drop screenshots or videos, reorder cards, or hide items.'
+      },
+      {
+        icon: '◆', nav: 'store', live: '/store.html', badge: `${(storeCat.products || []).length} Products`,
+        title: 'Official Store (store.html)',
+        desc: 'Manage software releases, UI kits, storefront links, pricing tags, and artwork.'
+      },
+      {
+        icon: '⬡', nav: 'cyberdeck', live: '/cyberdeckos.html', badge: `${cdVer} • ${wpCnt} Wallpapers`,
+        title: 'CyberDeckOS Page (cyberdeckos.html)',
+        desc: 'Update ISO download URL, SHA-256 hash, 4K wallpapers, timeline & install steps.'
+      },
+      {
+        icon: '✎', nav: 'sitecontent', live: '/', badge: '9 Pages',
+        title: 'Page Headlines & Text',
+        desc: 'Customize H1 headlines, descriptions, navbar brand name, and footer copyright.'
+      },
+      {
+        icon: '◉', nav: 'biodata', live: '/about.html', badge: `${socialsCnt} Social Links`,
+        title: 'Bio Data, Biometrics & Socials',
+        desc: 'Edit developer profile, skill bars, biometric .PNG slots, and social icons.'
+      },
+      {
+        icon: '◐', nav: 'appearance', live: '/', badge: activeThemeObj.name,
+        title: 'Themes, 3D Earth FX & Audio',
+        desc: '1-click switch between 8 Light & Dark optical themes, FX mode, and HUD audio.'
+      }
+    ];
+
+    pageMount.textContent = '';
+    cards.forEach((c) => {
+      pageMount.appendChild(
+        el('article', { className: 'pagemap-card' }, [
+          el('div', { className: 'pagemap-card__top' }, [
+            el('div', { className: 'pagemap-card__icon', text: c.icon, 'aria-hidden': 'true' }),
+            el('span', { className: 'vbadge', text: c.badge })
+          ]),
+          el('h4', { className: 'pagemap-card__title', text: c.title }),
+          el('p', { className: 'pagemap-card__desc', text: c.desc }),
+          el('div', { className: 'pagemap-card__foot' }, [
+            el('button', { type: 'button', className: 'vbtn vbtn--primary vbtn--sm', text: 'Manage →', onClick: () => navigateStudio(c.nav) }),
+            el('a', { className: 'vbtn vbtn--ghost vbtn--sm', href: c.live, target: '_blank', rel: 'noopener noreferrer', text: 'View Live ↗' })
+          ])
+        ])
+      );
+    });
+
+    if (recentMount) {
+      recentMount.textContent = '';
+      const recent = niches.slice(0, 5);
+      if (!recent.length) {
+        recentMount.appendChild(el('p', { className: 'vmuted', text: 'No projects yet. Click "+ Add Project / Craft" above to create your first one.' }));
+      } else {
+        recent.forEach((n) => {
+          recentMount.appendChild(
+            el('div', { className: 'quick-row' }, [
+              el('div', { className: 'quick-row__main' }, [
+                el('div', { className: 'quick-row__title', text: n.title }),
+                el('div', { className: 'quick-row__meta', text: `${n.code || 'CRAFT'} • ${n.categoryLabel || n.category} • ${(n.media || []).length} media` })
+              ]),
+              el('button', { type: 'button', className: 'vbtn vbtn--ghost vbtn--sm', text: 'Edit', onClick: () => openEditor(n) })
+            ])
+          );
+        });
+      }
+    }
+
+    if (draftsMount) {
+      draftsMount.textContent = '';
+      const attention = niches.filter((n) => n.publishState === 'draft' || n.visibility === 'hidden').slice(0, 5);
+      if (!attention.length) {
+        draftsMount.appendChild(el('p', { className: 'vmuted', text: 'All projects are currently published and visible live!' }));
+      } else {
+        attention.forEach((n) => {
+          draftsMount.appendChild(
+            el('div', { className: 'quick-row' }, [
+              el('div', { className: 'quick-row__main' }, [
+                el('div', { className: 'quick-row__title', text: n.title }),
+                el('div', { className: 'quick-row__meta', text: `${n.publishState === 'draft' ? 'DRAFT' : 'PUBLISHED'} • ${n.visibility === 'hidden' ? 'HIDDEN' : 'VISIBLE'}` })
+              ]),
+              el('button', { type: 'button', className: 'vbtn vbtn--primary vbtn--sm', text: 'Open', onClick: () => openEditor(n) })
+            ])
+          );
+        });
+      }
+    }
   }
 
   function renderStats() {
     const row = $('cms-stats-row');
+    if (!row) return;
     row.textContent = '';
     const niches = state.cms.niches || [];
     const published = niches.filter((n) => n.publishState === 'published' && n.visibility === 'visible').length;
@@ -265,7 +570,9 @@
 
   function renderNiches() {
     const list = $('cms-niches-list');
+    if (!list) return;
     list.textContent = '';
+    list.classList.toggle('is-list-view', state.viewMode === 'list');
     const q = state.search.toLowerCase();
 
     const filtered = (state.cms.niches || []).filter((n) => {
@@ -287,8 +594,8 @@
     if (!filtered.length) {
       list.appendChild(
         el('div', { className: 'vpanel' }, [
-          el('h3', { text: 'No Content Niches Match This Page / Filter' }),
-          el('p', { className: 'vmuted', text: 'Click "+ New Content Niche" or switch page tabs above.' })
+          el('h3', { text: 'No projects match this filter' }),
+          el('p', { className: 'vmuted', text: 'Try clearing the search/status filter or click "+ New Project" to add one.' })
         ])
       );
       return;
@@ -297,54 +604,68 @@
     filtered.forEach((n) => {
       const isHidden = n.visibility === 'hidden';
       const isDraft = n.publishState === 'draft';
+      const media = n.media || [];
+      const firstMedia = media[0];
 
-      const mediaStrip = el('div', { className: 'niche-card__media' });
-      (n.media || []).forEach((m) => {
-        if (m.kind === 'video') {
-          mediaStrip.appendChild(el('video', { src: `/${m.url}`, className: 'niche-card__thumb', muted: true }));
+      const coverChildren = [];
+      if (firstMedia) {
+        if (firstMedia.kind === 'video') {
+          coverChildren.push(el('video', { src: `/${firstMedia.url}`, muted: true }));
         } else {
-          mediaStrip.appendChild(el('img', { src: `/${m.url}`, alt: m.originalName || n.title, className: 'niche-card__thumb' }));
+          coverChildren.push(el('img', { src: `/${firstMedia.url}`, alt: firstMedia.originalName || n.title, loading: 'lazy' }));
         }
-      });
+        if (media.length > 1) {
+          coverChildren.push(el('span', { className: 'niche-card__cover-count', text: `+${media.length - 1} media` }));
+        }
+      } else {
+        coverChildren.push(
+          el('div', { className: 'niche-card__cover-placeholder' }, [
+            el('span', { text: n.code || 'HUD BLUEPRINT' }),
+            el('span', { text: `${n.categoryLabel || n.category || 'CRAFT'} • No cover uploaded` })
+          ])
+        );
+      }
 
       list.appendChild(
         el('article', { className: `niche-card${isHidden ? ' niche-card--hidden' : ''}` }, [
-          el('div', { className: 'niche-card__top' }, [
-            el('span', { className: 'vbadge', text: `${n.code} // ${n.categoryLabel || n.category}` }),
-            el('div', { className: 'niche-card__badges' }, [
-              el('span', { className: `vbadge ${isDraft ? 'vbadge--warn' : 'vbadge--ok'}`, text: isDraft ? 'DRAFT' : 'PUBLISHED' }),
-              el('span', { className: `vbadge ${isHidden ? 'vbadge--danger' : 'vbadge--ok'}`, text: isHidden ? 'HIDDEN' : 'VISIBLE' }),
-              n.featured ? el('span', { className: 'vbadge', text: 'HOME FEATURED' }) : null
+          el('div', { className: 'niche-card__cover' }, coverChildren),
+          el('div', { className: 'niche-card__body' }, [
+            el('div', { className: 'niche-card__top' }, [
+              el('span', { className: 'vbadge', text: `${n.code || 'CRAFT'} // ${n.categoryLabel || n.category}` }),
+              el('div', { className: 'niche-card__badges' }, [
+                el('span', { className: `vbadge ${isDraft ? 'vbadge--warn' : 'vbadge--ok'}`, text: isDraft ? 'DRAFT' : 'LIVE' }),
+                isHidden ? el('span', { className: 'vbadge vbadge--danger', text: 'HIDDEN' }) : null,
+                n.featured ? el('span', { className: 'vbadge', text: '★ HOME' }) : null
+              ])
+            ]),
+            el('h3', { text: n.title }),
+            el('p', { className: 'niche-card__summary', text: n.summary || n.subtitle || 'No description added yet.' }),
+            el('div', { className: 'niche-card__actions' }, [
+              el('button', { type: 'button', className: 'vbtn vbtn--primary vbtn--sm', text: 'Edit & Media', onClick: () => openEditor(n) }),
+              el('button', {
+                type: 'button',
+                className: 'vbtn vbtn--ghost vbtn--sm',
+                text: isDraft ? 'Publish' : 'Set Draft',
+                onClick: () => quickUpdate(n.id, { publishState: isDraft ? 'published' : 'draft' }, isDraft ? 'Published live!' : 'Moved to private draft.')
+              }),
+              el('button', {
+                type: 'button',
+                className: 'vbtn vbtn--ghost vbtn--sm',
+                text: isHidden ? 'Show' : 'Hide',
+                onClick: () => quickUpdate(n.id, { visibility: isHidden ? 'visible' : 'hidden' }, isHidden ? 'Visible on live site.' : 'Hidden from live site.')
+              }),
+              el('button', { type: 'button', className: 'vbtn vbtn--ghost vbtn--sm', text: 'Copy', title: 'Duplicate as draft', onClick: () => duplicateNiche(n) }),
+              el('button', { type: 'button', className: 'vbtn vbtn--ghost vbtn--sm', text: '↑', title: 'Move up', 'aria-label': `Move ${n.title} up`, onClick: () => reorderNiche(n.id, 'up') }),
+              el('button', { type: 'button', className: 'vbtn vbtn--ghost vbtn--sm', text: '↓', title: 'Move down', 'aria-label': `Move ${n.title} down`, onClick: () => reorderNiche(n.id, 'down') }),
+              el('button', { type: 'button', className: 'vbtn vbtn--danger vbtn--sm', text: 'Delete', onClick: () => deleteNiche(n) })
             ])
-          ]),
-          el('h3', { text: n.title }),
-          el('p', { className: 'vmuted', text: n.summary || n.subtitle || 'No summary yet.' }),
-          (n.media && n.media.length) ? mediaStrip : null,
-          el('div', { className: 'vactions' }, [
-            el('button', { type: 'button', className: 'vbtn vbtn--primary vbtn--sm', text: 'Edit / Upload Media', onClick: () => openEditor(n) }),
-            el('button', { type: 'button', className: 'vbtn vbtn--ghost vbtn--sm', text: '↑', title: 'Move up', onClick: () => reorderNiche(n.id, 'up') }),
-            el('button', { type: 'button', className: 'vbtn vbtn--ghost vbtn--sm', text: '↓', title: 'Move down', onClick: () => reorderNiche(n.id, 'down') }),
-            el('button', { type: 'button', className: 'vbtn vbtn--ghost vbtn--sm', text: 'Duplicate', onClick: () => duplicateNiche(n) }),
-            el('button', {
-              type: 'button',
-              className: 'vbtn vbtn--sm',
-              text: isHidden ? 'Unhide' : 'Hide',
-              onClick: () => quickUpdate(n.id, { visibility: isHidden ? 'visible' : 'hidden' }, isHidden ? 'Content niche unhidden.' : 'Content niche hidden.')
-            }),
-            el('button', {
-              type: 'button',
-              className: 'vbtn vbtn--ghost vbtn--sm',
-              text: isDraft ? 'Publish Live' : 'Save Draft',
-              onClick: () => quickUpdate(n.id, { publishState: isDraft ? 'published' : 'draft' }, isDraft ? 'Published live!' : 'Moved to private draft.')
-            }),
-            el('button', { type: 'button', className: 'vbtn vbtn--danger vbtn--sm', text: 'Delete', onClick: () => deleteNiche(n) })
           ])
         ])
       );
     });
   }
 
-  /* ---------- Bio Data & Custom .PNG Biometrics Editor (With Hide/Unhide Controls) ---------- */
+  /* ---------- Bio Data & Custom .PNG Biometrics Editor ---------- */
   const BIO_SLOTS = [
     { key: 'avatar', visKey: 'showAvatar', defaultPng: 'assets/img/bio-avatar.png', label: 'Profile Avatar (.PNG/.JPG/.WebP)', anim: 'Minimal Scanline Portrait' },
     { key: 'fullBody', visKey: 'showFullBody', defaultPng: 'assets/img/bio-fullbody.png', label: 'Full Body Wireframe (.PNG)', anim: '3D Rotating .PNG Loop' },
@@ -401,19 +722,19 @@
       const fileInput = el('input', {
         type: 'file',
         accept: slot.key === 'avatar' ? 'image/png,image/jpeg,image/webp,image/gif' : 'image/png',
-        className: 'vinput'
+        className: 'vinput vinput--sm'
       });
 
       const previewBox = el('div', { className: 'bio-slot-preview' }, [
         previewSrc
           ? el('img', { src: previewSrc, alt: slot.label })
-          : el('span', { text: `DEFAULT MINIMAL ACTIVE\n(${slot.anim})` })
+          : el('span', { text: `DEFAULT ACTIVE (${slot.anim})` })
       ]);
 
       const uploadBtn = el('button', {
         type: 'button',
         className: 'vbtn vbtn--primary vbtn--sm',
-        text: 'Upload .PNG',
+        text: 'Upload',
         onClick: async () => {
           const f = fileInput.files && fileInput.files[0];
           if (!f) {
@@ -428,7 +749,7 @@
               headers: { 'Content-Type': 'application/octet-stream' },
               body: buf
             });
-            toast(`${slot.label} uploaded & animated live on Bio Data!`);
+            toast(`${slot.label} uploaded & live!`);
             await loadCmsData();
           } catch (err) {
             toast(`Upload blocked: ${err.message}`);
@@ -439,14 +760,14 @@
       const toggleVisBtn = el('button', {
         type: 'button',
         className: `vbtn vbtn--sm ${isVisible ? 'vbtn--ghost' : 'vbtn--primary'}`,
-        text: isVisible ? 'Hide on Site' : 'Unhide on Site',
+        text: isVisible ? 'Hide' : 'Show',
         onClick: async () => {
           try {
             await api('/api/admin/biodata', {
               method: 'PUT',
               json: { visibility: { [slot.visKey]: !isVisible } }
             });
-            toast(`${slot.label} is now ${!isVisible ? 'VISIBLE' : 'HIDDEN'} on the public site.`);
+            toast(`${slot.label} is now ${!isVisible ? 'VISIBLE' : 'HIDDEN'} on the live site.`);
             await loadCmsData();
           } catch (err) {
             toast(`Visibility error: ${err.message}`);
@@ -458,10 +779,10 @@
         ? el('button', {
             type: 'button',
             className: 'vbtn vbtn--danger vbtn--sm',
-            text: 'Reset Default .PNG',
+            text: 'Reset',
             onClick: async () => {
               await api(`/api/admin/biodata/upload/${slot.key}`, { method: 'DELETE' });
-              toast(`${slot.label} reset to default transparent .PNG.`);
+              toast(`${slot.label} reset to default .PNG.`);
               await loadCmsData();
             }
           })
@@ -481,7 +802,7 @@
     });
   }
 
-  /* ---------- Reusable Social Media Icon / Logo Manager (BIO DATA + Footer, up to 20) ---------- */
+  /* ---------- Reusable Social Media Icon / Logo Manager ---------- */
   const SOCIAL_ICON_OPTIONS = [
     ['github', 'GitHub'], ['facebook', 'Facebook'], ['x', 'X / Twitter'], ['youtube', 'YouTube'],
     ['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['linkedin', 'LinkedIn'], ['discord', 'Discord'],
@@ -529,8 +850,9 @@
     previewEl.appendChild(svg);
   }
 
-  function buildSocialRow(item) {
+  function buildSocialRow(item, mountId) {
     let customIconPath = (item && item.customIcon) || '';
+    const dirtyTarget = mountId === 'bio-socials-editor' ? 'biodata' : 'sitecontent';
     const preview = el('div', { className: 'social-icon-preview', title: 'Live icon / custom logo preview' });
 
     const select = el('select', { className: 'vinput vinput--sm', 'data-social': 'id', 'aria-label': 'Social platform icon' });
@@ -564,6 +886,7 @@
         uploadLogoBtn.textContent = 'Upload Logo';
         clearLogoBtn.setAttribute('hidden', '');
         renderSocialPreviewNode(preview, select.value, '');
+        setDirty(dirtyTarget);
       }
     });
     if (!customIconPath) clearLogoBtn.setAttribute('hidden', '');
@@ -584,6 +907,7 @@
         uploadLogoBtn.textContent = 'Change Logo';
         clearLogoBtn.removeAttribute('hidden');
         renderSocialPreviewNode(preview, select.value, customIconPath);
+        setDirty(dirtyTarget);
         toast('Custom logo uploaded! Click Save to publish live.');
       } catch (err) {
         toast(`Logo upload blocked: ${err.message}`);
@@ -602,11 +926,12 @@
     const visToggleBtn = el('button', {
       type: 'button',
       className: `vbtn vbtn--sm ${visInput.checked ? 'vbtn--primary' : 'vbtn--ghost'}`,
-      text: visInput.checked ? '👁 SHOWING' : '🚫 HIDDEN',
+      text: visInput.checked ? 'Showing' : 'Hidden',
       title: 'Show or Hide this social icon across About Profile & All Page Footers',
       onClick: () => {
         visInput.checked = !visInput.checked;
         syncRowVisUi();
+        setDirty(dirtyTarget);
       }
     });
 
@@ -616,7 +941,10 @@
       title: 'Move Up',
       text: '↑',
       onClick: () => {
-        if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling);
+        if (row.previousElementSibling) {
+          row.parentNode.insertBefore(row, row.previousElementSibling);
+          setDirty(dirtyTarget);
+        }
       }
     });
     const downBtn = el('button', {
@@ -625,7 +953,10 @@
       title: 'Move Down',
       text: '↓',
       onClick: () => {
-        if (row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row);
+        if (row.nextElementSibling) {
+          row.parentNode.insertBefore(row.nextElementSibling, row);
+          setDirty(dirtyTarget);
+        }
       }
     });
 
@@ -643,12 +974,15 @@
       type: 'button',
       className: 'vbtn vbtn--danger vbtn--sm',
       text: 'Remove',
-      onClick: () => row.remove()
+      onClick: () => {
+        row.remove();
+        setDirty(dirtyTarget);
+      }
     }));
 
     function syncRowVisUi() {
       const on = visInput.checked;
-      visToggleBtn.textContent = on ? '👁 SHOWING' : '🚫 HIDDEN';
+      visToggleBtn.textContent = on ? 'Showing' : 'Hidden';
       visToggleBtn.className = `vbtn vbtn--sm ${on ? 'vbtn--primary' : 'vbtn--ghost'}`;
       row.classList.toggle('is-hidden-row', !on);
     }
@@ -664,7 +998,10 @@
       if (select.value === 'email' && (!urlInput.value.trim() || urlInput.value.trim() === 'https://')) {
         urlInput.value = 'mailto:';
       }
+      setDirty(dirtyTarget);
     });
+    labelInput.addEventListener('input', () => setDirty(dirtyTarget));
+    urlInput.addEventListener('input', () => setDirty(dirtyTarget));
     return row;
   }
 
@@ -672,7 +1009,7 @@
     const mount = $(mountId);
     if (!mount) return;
     mount.textContent = '';
-    (links || []).slice(0, MAX_SOCIALS).forEach((item) => mount.appendChild(buildSocialRow(item)));
+    (links || []).slice(0, MAX_SOCIALS).forEach((item) => mount.appendChild(buildSocialRow(item, mountId)));
   }
 
   function addSocialRow(mountId) {
@@ -682,8 +1019,9 @@
       toast(`Maximum of ${MAX_SOCIALS} social media links reached.`);
       return;
     }
-    const newRow = buildSocialRow({ id: 'website', label: '', url: 'https://', visible: true, customIcon: '' });
+    const newRow = buildSocialRow({ id: 'website', label: '', url: 'https://', visible: true, customIcon: '' }, mountId);
     mount.appendChild(newRow);
+    setDirty(mountId === 'bio-socials-editor' ? 'biodata' : 'sitecontent');
     const lbl = newRow.querySelector('[data-social="label"]');
     if (lbl) lbl.focus();
   }
@@ -707,6 +1045,32 @@
   let siteDraft = null;
   let siteDraftPage = 'index';
 
+  function renderSitePagePills() {
+    const mount = $('sc-page-pills');
+    if (!mount) return;
+    mount.textContent = '';
+    SITE_PAGES.forEach((p) => {
+      const active = p.key === siteDraftPage;
+      mount.appendChild(
+        el('button', {
+          type: 'button',
+          role: 'tab',
+          'aria-selected': active ? 'true' : 'false',
+          className: `vchip${active ? ' is-active' : ''}`,
+          text: `${p.label}`,
+          title: `Edit ${p.file}`,
+          onClick: () => {
+            storeFormIntoPage(siteDraftPage);
+            siteDraftPage = p.key;
+            if ($('sc-page-select')) $('sc-page-select').value = p.key;
+            loadPageIntoForm(siteDraftPage);
+            renderSitePagePills();
+          }
+        })
+      );
+    });
+  }
+
   function hydrateSiteContent() {
     siteDraft = JSON.parse(JSON.stringify(state.cms.siteContent || { brand: {}, footer: {}, socialLinks: [], pages: {} }));
     siteDraft.pages = siteDraft.pages || {};
@@ -721,6 +1085,7 @@
     $('sc-footer-build').value = f.buildTag || '';
     renderSocialEditor('footer-socials-editor', siteDraft.socialLinks || []);
     siteDraftPage = $('sc-page-select').value || 'index';
+    renderSitePagePills();
     loadPageIntoForm(siteDraftPage);
   }
 
@@ -733,11 +1098,8 @@
     $('sc-page-accent').value = p.headlineAccent || '';
     $('sc-page-cta-headline').value = p.ctaHeadline || '';
     $('sc-page-cta-text').value = p.ctaText || '';
-    if (isHome) {
-      $('sc-page-cta-wrap').removeAttribute('hidden');
-    } else {
-      $('sc-page-cta-wrap').setAttribute('hidden', '');
-    }
+    if (isHome) $('sc-page-cta-wrap').removeAttribute('hidden');
+    else $('sc-page-cta-wrap').setAttribute('hidden', '');
   }
 
   function storeFormIntoPage(key) {
@@ -794,24 +1156,20 @@
     const preview = el('img', {
       src: imgSrc.startsWith('http') || imgSrc.startsWith('/') ? imgSrc : `/${imgSrc}`,
       alt: item.title || 'Wallpaper preview',
-      width: 56,
-      height: 32
+      className: 'wp-preview-thumb'
     });
-    preview.style.objectFit = 'cover';
-    preview.style.borderRadius = '3px';
-    preview.style.border = '1px solid rgba(56,236,255,0.4)';
 
-    const badgeIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.badge || 'THEME', placeholder: 'Badge (e.g. THEME 07)' });
-    const tagIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.tag || 'CYBERDECK', placeholder: 'Tag (e.g. CRYO CYAN)' });
+    const badgeIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.badge || 'THEME', placeholder: 'Badge (THEME 07)' });
+    const tagIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.tag || 'CYBERDECK', placeholder: 'Tag (CRYO CYAN)' });
     const titleIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.title || '', placeholder: 'Wallpaper Title' });
     const imgIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: imgSrc, placeholder: 'assets/uploads/... or https://...' });
+    [badgeIn, tagIn, titleIn, imgIn].forEach((inp) => inp.addEventListener('input', () => setDirty('cyberdeck')));
     imgIn.addEventListener('change', () => {
       const v = imgIn.value.trim();
       if (v) preview.src = v.startsWith('http') || v.startsWith('/') ? v : `/${v}`;
     });
 
-    const fileIn = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif' });
-    fileIn.style.display = 'none';
+    const fileIn = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', className: 'social-logo-file-hidden' });
     const upBtn = el('button', {
       type: 'button',
       className: 'vbtn vbtn--ghost vbtn--sm',
@@ -831,7 +1189,8 @@
         });
         imgIn.value = res.url;
         preview.src = `/${res.url}`;
-        toast('Wallpaper uploaded! Click Save & Publish to update /cyberdeckos.html.');
+        setDirty('cyberdeck');
+        toast('Wallpaper uploaded! Click Save to publish to /cyberdeckos.html.');
       } catch (err) {
         toast(`Wallpaper upload blocked: ${err.message}`);
       } finally {
@@ -843,7 +1202,10 @@
       type: 'button',
       className: 'vbtn vbtn--danger vbtn--sm',
       text: 'Remove',
-      onClick: () => row.remove()
+      onClick: () => {
+        row.remove();
+        setDirty('cyberdeck');
+      }
     });
 
     row._getVal = () => ({
@@ -858,16 +1220,19 @@
   }
 
   function createCyberdeckVerRow(item = {}) {
-    const row = el('div', { className: 'social-row' });
-    const verIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.version || '', placeholder: 'v2.x.x' });
-    verIn.style.maxWidth = '92px';
+    const row = el('div', { className: 'social-row social-row--version' });
+    const verIn = el('input', { type: 'text', className: 'vinput vinput--sm vinput--mono', value: item.version || '', placeholder: 'v2.x.x' });
     const titleIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.title || '', placeholder: 'Milestone Title' });
     const sumIn = el('input', { type: 'text', className: 'vinput vinput--sm', value: item.summary || '', placeholder: 'Summary of changes in this version...' });
+    [verIn, titleIn, sumIn].forEach((inp) => inp.addEventListener('input', () => setDirty('cyberdeck')));
     const delBtn = el('button', {
       type: 'button',
       className: 'vbtn vbtn--danger vbtn--sm',
       text: 'Remove',
-      onClick: () => row.remove()
+      onClick: () => {
+        row.remove();
+        setDirty('cyberdeck');
+      }
     });
     row._getVal = () => ({
       version: verIn.value.trim(),
@@ -969,7 +1334,7 @@
           }
         }
       });
-      toast('CyberDeckOS page destination links, descriptions, wallpapers & versions published live!');
+      toast('CyberDeckOS page links, descriptions, wallpapers & versions published live!');
       await loadCmsData();
     } catch (err) {
       toast(`CyberDeckOS save error: ${err.message}`);
@@ -1010,18 +1375,18 @@
           }
         }
       });
-      toast('Bio Data dossier, visibility toggles & skill gauges synced live!');
+      toast('Bio Data dossier, visibility switches & skill gauges synced live!');
       await loadCmsData();
     } catch (err) {
       toast(`Bio Data error: ${err.message}`);
     }
   }
 
-  /* ---------- Content Niche CRUD, Reorder, Duplicate & Multi-File Media Uploads ---------- */
+  /* ---------- Content Niche CRUD, Reorder, Duplicate & Media Uploads ---------- */
   async function reorderNiche(id, direction) {
     try {
       await api(`/api/admin/niches/${encodeURIComponent(id)}/reorder`, { method: 'POST', json: { direction } });
-      toast(`Moved content niche ${direction}.`);
+      toast(`Moved project ${direction}.`);
       await loadCmsData();
     } catch (err) {
       toast(`Reorder error: ${err.message}`);
@@ -1075,15 +1440,16 @@
   }
 
   function openEditor(niche) {
+    state.lastFocused = document.activeElement;
     const isEdit = Boolean(niche);
     state.editingId = isEdit ? niche.id : '';
     state.pendingFiles = [];
     $('ed-media-file').value = '';
-    $('editor-title').textContent = isEdit ? `MODIFY NICHE // ${niche.code}` : 'CREATE NEW CONTENT NICHE';
+    $('editor-title').textContent = isEdit ? `EDIT PROJECT // ${niche.code || niche.title}` : 'CREATE NEW PROJECT / CONTENT NICHE';
 
     $('ed-id').value = state.editingId;
     $('ed-title').value = isEdit ? (niche.title || '') : '';
-    $('ed-code').value = isEdit ? (niche.code || '') : `CRAFT-${String((state.cms.niches || []).length + 1).padStart(2, '0')}`;
+    $('ed-code').value = isEdit ? (niche.code || '') : `CRAFT-${String(((state.cms && state.cms.niches) || []).length + 1).padStart(2, '0')}`;
     $('ed-subtitle').value = isEdit ? (niche.subtitle || '') : '';
     $('ed-category').value = isEdit ? (niche.category || 'webapp') : (state.catFilter !== 'all' ? state.catFilter : 'webapp');
     $('ed-category-label').value = isEdit ? (niche.categoryLabel || '') : '';
@@ -1110,12 +1476,14 @@
     renderPendingMediaNote();
     renderEditorMedia(isEdit ? niche : { id: '', media: [] });
     $('niche-editor-modal').removeAttribute('hidden');
+    $('ed-title').focus();
   }
 
   function closeEditor() {
     $('niche-editor-modal').setAttribute('hidden', '');
     state.editingId = '';
     state.pendingFiles = [];
+    if (state.lastFocused && typeof state.lastFocused.focus === 'function') state.lastFocused.focus();
   }
 
   function renderEditorMedia(niche) {
@@ -1127,7 +1495,7 @@
         className: 'vmuted',
         text: state.editingId
           ? 'No images or videos uploaded yet. Drop or select files above to attach media.'
-          : 'Select or drop images/videos above — they will upload automatically as soon as you Publish or Save Draft.'
+          : 'Select or drop images/videos above — they will upload automatically when you Publish or Save Draft.'
       }));
       return;
     }
@@ -1239,11 +1607,11 @@
         const newId = res.niche && res.niche.id;
         if (newId && queuedFiles.length) {
           const cnt = await uploadFilesToNiche(newId, queuedFiles);
-          toast(`Created niche & uploaded ${cnt} verified media file(s)!`);
+          toast(`Created project & uploaded ${cnt} verified media file(s)!`);
           await loadCmsData();
           closeEditor();
         } else {
-          toast('New content niche created! You can also attach more media below.');
+          toast('New project created! You can also attach media below.');
           await loadCmsData();
           openEditor(res.niche);
         }
@@ -1281,7 +1649,7 @@
     }
   }
 
-  /* ---------- Storefronts & Store Products Full CMS Manager (/store.html) ---------- */
+  /* ---------- Storefronts & Store Products Full CMS Manager ---------- */
   function renderStoreManager() {
     const sfMount = $('store-storefronts-list');
     const prodMount = $('store-products-list');
@@ -1293,31 +1661,33 @@
       const isHidden = sf.visibility === 'hidden';
       sfMount.appendChild(
         el('article', { className: `niche-card${isHidden ? ' niche-card--hidden' : ''}` }, [
-          el('div', { className: 'niche-card__top' }, [
-            el('span', { className: 'vbadge', text: sf.badge || 'CHANNEL' }),
-            el('span', { className: `vbadge ${isHidden ? 'vbadge--danger' : 'vbadge--ok'}`, text: isHidden ? 'HIDDEN' : 'VISIBLE' })
-          ]),
-          el('h3', { text: sf.name }),
-          el('p', { className: 'vmuted', text: `${sf.subtitle || ''} • ${sf.url || ''}` }),
-          el('div', { className: 'vactions' }, [
-            el('button', { type: 'button', className: 'vbtn vbtn--primary vbtn--sm', text: 'Edit Storefront', onClick: () => openStoreEditor('storefront', sf) }),
-            el('button', {
-              type: 'button', className: 'vbtn vbtn--sm', text: isHidden ? 'Unhide' : 'Hide',
-              onClick: async () => {
-                await api(`/api/admin/store/storefronts/${encodeURIComponent(sf.id)}`, { method: 'PUT', json: { visibility: isHidden ? 'visible' : 'hidden' } });
-                toast(isHidden ? 'Storefront visible live.' : 'Storefront hidden.');
-                await loadCmsData();
-              }
-            }),
-            el('button', {
-              type: 'button', className: 'vbtn vbtn--danger vbtn--sm', text: 'Delete',
-              onClick: async () => {
-                if (!global.confirm(`Delete storefront "${sf.name}"?`)) return;
-                await api(`/api/admin/store/storefronts/${encodeURIComponent(sf.id)}`, { method: 'DELETE' });
-                toast('Storefront deleted.');
-                await loadCmsData();
-              }
-            })
+          el('div', { className: 'niche-card__body' }, [
+            el('div', { className: 'niche-card__top' }, [
+              el('span', { className: 'vbadge', text: sf.badge || 'CHANNEL' }),
+              el('span', { className: `vbadge ${isHidden ? 'vbadge--danger' : 'vbadge--ok'}`, text: isHidden ? 'HIDDEN' : 'VISIBLE' })
+            ]),
+            el('h3', { text: sf.name }),
+            el('p', { className: 'niche-card__summary', text: `${sf.subtitle || ''} • ${sf.url || ''}` }),
+            el('div', { className: 'niche-card__actions' }, [
+              el('button', { type: 'button', className: 'vbtn vbtn--primary vbtn--sm', text: 'Edit Storefront', onClick: () => openStoreEditor('storefront', sf) }),
+              el('button', {
+                type: 'button', className: 'vbtn vbtn--ghost vbtn--sm', text: isHidden ? 'Show' : 'Hide',
+                onClick: async () => {
+                  await api(`/api/admin/store/storefronts/${encodeURIComponent(sf.id)}`, { method: 'PUT', json: { visibility: isHidden ? 'visible' : 'hidden' } });
+                  toast(isHidden ? 'Storefront visible live.' : 'Storefront hidden.');
+                  await loadCmsData();
+                }
+              }),
+              el('button', {
+                type: 'button', className: 'vbtn vbtn--danger vbtn--sm', text: 'Delete',
+                onClick: async () => {
+                  if (!global.confirm(`Delete storefront "${sf.name}"?`)) return;
+                  await api(`/api/admin/store/storefronts/${encodeURIComponent(sf.id)}`, { method: 'DELETE' });
+                  toast('Storefront deleted.');
+                  await loadCmsData();
+                }
+              })
+            ])
           ])
         ])
       );
@@ -1328,32 +1698,36 @@
       const isHidden = p.visibility === 'hidden';
       prodMount.appendChild(
         el('article', { className: `niche-card${isHidden ? ' niche-card--hidden' : ''}` }, [
-          el('div', { className: 'niche-card__top' }, [
-            el('span', { className: 'vbadge', text: `${p.sku || 'SKU'} // ${p.priceLabel || ''}` }),
-            el('span', { className: `vbadge ${isHidden ? 'vbadge--danger' : 'vbadge--ok'}`, text: isHidden ? 'HIDDEN' : 'VISIBLE' })
-          ]),
-          el('h3', { text: p.name }),
-          el('p', { className: 'vmuted', text: p.summary || p.tier || '' }),
-          p.image ? el('div', { className: 'niche-card__media' }, [el('img', { src: `/${p.image}`, alt: p.name, className: 'niche-card__thumb' })]) : null,
-          el('div', { className: 'vactions' }, [
-            el('button', { type: 'button', className: 'vbtn vbtn--primary vbtn--sm', text: 'Edit / Image', onClick: () => openStoreEditor('product', p) }),
-            el('button', {
-              type: 'button', className: 'vbtn vbtn--sm', text: isHidden ? 'Unhide' : 'Hide',
-              onClick: async () => {
-                await api(`/api/admin/store/products/${encodeURIComponent(p.id)}`, { method: 'PUT', json: { visibility: isHidden ? 'visible' : 'hidden' } });
-                toast(isHidden ? 'Product visible live.' : 'Product hidden.');
-                await loadCmsData();
-              }
-            }),
-            el('button', {
-              type: 'button', className: 'vbtn vbtn--danger vbtn--sm', text: 'Delete',
-              onClick: async () => {
-                if (!global.confirm(`Delete store product "${p.name}"?`)) return;
-                await api(`/api/admin/store/products/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
-                toast('Store product deleted.');
-                await loadCmsData();
-              }
-            })
+          p.image
+            ? el('div', { className: 'niche-card__cover' }, [el('img', { src: `/${p.image}`, alt: p.name, loading: 'lazy' })])
+            : null,
+          el('div', { className: 'niche-card__body' }, [
+            el('div', { className: 'niche-card__top' }, [
+              el('span', { className: 'vbadge', text: `${p.sku || 'SKU'} // ${p.priceLabel || ''}` }),
+              el('span', { className: `vbadge ${isHidden ? 'vbadge--danger' : 'vbadge--ok'}`, text: isHidden ? 'HIDDEN' : 'VISIBLE' })
+            ]),
+            el('h3', { text: p.name }),
+            el('p', { className: 'niche-card__summary', text: p.summary || p.tier || '' }),
+            el('div', { className: 'niche-card__actions' }, [
+              el('button', { type: 'button', className: 'vbtn vbtn--primary vbtn--sm', text: 'Edit / Image', onClick: () => openStoreEditor('product', p) }),
+              el('button', {
+                type: 'button', className: 'vbtn vbtn--ghost vbtn--sm', text: isHidden ? 'Show' : 'Hide',
+                onClick: async () => {
+                  await api(`/api/admin/store/products/${encodeURIComponent(p.id)}`, { method: 'PUT', json: { visibility: isHidden ? 'visible' : 'hidden' } });
+                  toast(isHidden ? 'Product visible live.' : 'Product hidden.');
+                  await loadCmsData();
+                }
+              }),
+              el('button', {
+                type: 'button', className: 'vbtn vbtn--danger vbtn--sm', text: 'Delete',
+                onClick: async () => {
+                  if (!global.confirm(`Delete store product "${p.name}"?`)) return;
+                  await api(`/api/admin/store/products/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+                  toast('Store product deleted.');
+                  await loadCmsData();
+                }
+              })
+            ])
           ])
         ])
       );
@@ -1361,6 +1735,7 @@
   }
 
   function openStoreEditor(kind, item) {
+    state.lastFocused = document.activeElement;
     const isProd = kind === 'product';
     const isEdit = Boolean(item);
     $('st-kind').value = kind;
@@ -1402,6 +1777,7 @@
     }
 
     $('store-editor-modal').removeAttribute('hidden');
+    $('st-name').focus();
   }
 
   function renderStoreProdImage(prod) {
@@ -1417,6 +1793,7 @@
 
   function closeStoreEditor() {
     $('store-editor-modal').setAttribute('hidden', '');
+    if (state.lastFocused && typeof state.lastFocused.focus === 'function') state.lastFocused.focus();
   }
 
   async function saveStoreEditor(evt) {
@@ -1469,16 +1846,66 @@
     }
   }
 
-  /* ---------- Settings, Deep Security Details & 2FA ---------- */
+  /* ---------- Visual Theme Swatches & Settings ---------- */
+  function renderThemeGallery(selectedId) {
+    const grid = $('theme-visual-grid');
+    const preview = $('theme-live-preview');
+    if (!grid) return;
+    grid.textContent = '';
+
+    THEME_CATALOG.forEach((t) => {
+      const isSel = t.id === selectedId;
+      grid.appendChild(
+        el('button', {
+          type: 'button',
+          role: 'radio',
+          'aria-checked': isSel ? 'true' : 'false',
+          className: `theme-swatch ${t.cls}${isSel ? ' is-selected' : ''}`,
+          onClick: () => {
+            $('set-theme').value = t.id;
+            renderThemeGallery(t.id);
+            setDirty('appearance');
+          }
+        }, [
+          el('div', { className: 'theme-swatch__canvas' }, [
+            el('div', { className: 'theme-swatch__bar' }, [
+              el('div', { className: 'theme-swatch__dots' }, [
+                el('span', { className: 'theme-swatch__dot' }),
+                el('span', { className: 'theme-swatch__dot' })
+              ]),
+              el('span', { className: 'theme-swatch__pill', text: isSel ? '✓ ACTIVE' : t.group.toUpperCase() })
+            ]),
+            el('div', { className: 'theme-swatch__title', text: t.name })
+          ]),
+          el('div', { className: 'theme-swatch__meta', text: t.desc })
+        ])
+      );
+    });
+
+    if (preview) {
+      const cur = THEME_CATALOG.find((t) => t.id === selectedId) || THEME_CATALOG[4];
+      preview.textContent = '';
+      preview.append(
+        el('div', {}, [
+          el('strong', { text: `Selected Theme: ${cur.name} (${cur.group} Mode)` }),
+          el('p', { className: 'vmuted', text: `${cur.desc} — Automatically styles all website pages and the 3D Earth background.` })
+        ]),
+        el('button', { type: 'button', className: 'vbtn vbtn--primary vbtn--sm', text: 'Apply Theme Live Now', onClick: saveSettings })
+      );
+    }
+  }
+
   function hydrateSettings() {
     const s = state.cms.settings || {};
-    $('set-theme').value = s.theme || 'ice';
+    const themeId = s.theme || 'ice';
+    $('set-theme').value = themeId;
     $('set-fx').value = s.fxMode || 'holo';
     $('set-sfx').value = s.sfxProfile || 'loud';
     if ($('set-ip-display')) $('set-ip-display').value = s.publicIpDisplay || 'full';
     const vol = typeof s.sfxVolume === 'number' ? s.sfxVolume : 0.78;
     $('set-sfx-vol').value = String(vol);
     $('set-sfx-vol-label').textContent = `${Math.round(vol * 100)}%`;
+    renderThemeGallery(themeId);
   }
 
   async function saveSettings() {
@@ -1500,6 +1927,7 @@
     }
   }
 
+  /* ---------- Security Details, 2FA, Hosting Sync & Filterable Audit Log ---------- */
   function renderSecurityDetails() {
     const grid = $('sec-detail-grid');
     if (!grid) return;
@@ -1543,10 +1971,15 @@
 
   function renderAuditLog() {
     const mount = $('audit-log-table');
+    if (!mount) return;
     mount.textContent = '';
-    const logs = (state.cms.security && state.cms.security.auditLog) || [];
+    const q = state.auditSearch.toLowerCase();
+    const logs = ((state.cms && state.cms.security && state.cms.security.auditLog) || []).filter((entry) => {
+      if (!q) return true;
+      return `${entry.ts} ${entry.event} ${entry.ip} ${entry.detail}`.toLowerCase().includes(q);
+    });
     if (!logs.length) {
-      mount.appendChild(el('p', { className: 'vmuted', text: 'No security events logged yet.' }));
+      mount.appendChild(el('p', { className: 'vmuted', text: q ? 'No audit events match your filter.' : 'No security events logged yet.' }));
       return;
     }
     logs.forEach((entry) => {
@@ -1561,9 +1994,240 @@
     });
   }
 
+  async function triggerHostingSync() {
+    const logBox = $('sync-hosting-log');
+    try {
+      toast('Rebuilding standalone WEB-DOMAIN-HOSTING-PACKAGE/...');
+      const res = await api('/api/admin/sync-hosting', { method: 'POST' });
+      if (logBox) {
+        logBox.textContent = res.log || 'Hosting package rebuilt cleanly.';
+        logBox.removeAttribute('hidden');
+      }
+      toast('Hosting package synced!');
+      await loadCmsData();
+    } catch (err) {
+      toast(`Sync error: ${err.message}`);
+    }
+  }
+
+  /* ---------- Global Command Palette (Ctrl+K) ---------- */
+  function buildCommandItems(query) {
+    const q = (query || '').trim().toLowerCase();
+    const items = [];
+
+    items.push(
+      { group: 'Action', title: '+ Create New Project / Content Niche', sub: 'Open streamlined project editor', run: () => openEditor(null) },
+      { group: 'Action', title: '+ Add New Store Product', sub: 'Add a software release or kit to /store.html', run: () => openStoreEditor('product', null) },
+      { group: 'Action', title: 'Sync & Rebuild Hosting Package', sub: 'Refresh WEB-DOMAIN-HOSTING-PACKAGE now', run: () => triggerHostingSync() }
+    );
+
+    Object.keys(NAV_META).forEach((k) => {
+      items.push({
+        group: 'Section',
+        title: NAV_META[k].title,
+        sub: NAV_META[k].sub,
+        run: () => navigateStudio(k)
+      });
+    });
+
+    if (state.cms) {
+      (state.cms.niches || []).forEach((n) => {
+        items.push({
+          group: 'Project',
+          title: n.title,
+          sub: `${n.code || 'CRAFT'} • ${n.categoryLabel || n.category} (${n.publishState})`,
+          run: () => { navigateStudio('all'); openEditor(n); }
+        });
+      });
+      ((state.cms.storeCatalog && state.cms.storeCatalog.products) || []).forEach((p) => {
+        items.push({
+          group: 'Store',
+          title: p.name,
+          sub: `${p.sku || 'SKU'} • ${p.priceLabel || ''}`,
+          run: () => { navigateStudio('store'); openStoreEditor('product', p); }
+        });
+      });
+    }
+
+    if (!q) return items.slice(0, 14);
+    return items.filter((it) => `${it.group} ${it.title} ${it.sub}`.toLowerCase().includes(q)).slice(0, 18);
+  }
+
+  let currentCmdItems = [];
+  function renderCommandResults(query) {
+    const mount = $('cmd-palette-results');
+    if (!mount) return;
+    currentCmdItems = buildCommandItems(query);
+    state.cmdIndex = Math.min(state.cmdIndex, Math.max(0, currentCmdItems.length - 1));
+    mount.textContent = '';
+
+    if (!currentCmdItems.length) {
+      mount.appendChild(el('p', { className: 'vmuted', text: 'No matching sections, projects, or actions.' }));
+      return;
+    }
+
+    currentCmdItems.forEach((it, idx) => {
+      mount.appendChild(
+        el('button', {
+          type: 'button',
+          role: 'option',
+          'aria-selected': idx === state.cmdIndex ? 'true' : 'false',
+          className: `cmd-item${idx === state.cmdIndex ? ' is-focused' : ''}`,
+          onClick: () => {
+            closeCommandPalette();
+            it.run();
+          }
+        }, [
+          el('div', {}, [
+            el('div', { className: 'cmd-item__title', text: it.title }),
+            el('div', { className: 'cmd-item__sub', text: it.sub })
+          ]),
+          el('span', { className: 'vbadge', text: it.group })
+        ])
+      );
+    });
+  }
+
+  function openCommandPalette() {
+    if (!state.authenticated) return;
+    state.lastFocused = document.activeElement;
+    state.cmdIndex = 0;
+    const modal = $('cmd-palette-modal');
+    const inp = $('cmd-palette-input');
+    if (!modal || !inp) return;
+    inp.value = '';
+    renderCommandResults('');
+    modal.removeAttribute('hidden');
+    inp.focus();
+  }
+
+  function closeCommandPalette() {
+    const modal = $('cmd-palette-modal');
+    if (modal) modal.setAttribute('hidden', '');
+    if (state.lastFocused && typeof state.lastFocused.focus === 'function') state.lastFocused.focus();
+  }
+
   /* ---------- Event Wiring ---------- */
   function bindEvents() {
+    // Password Show/Hide Eye Toggles (Modern Web Guidance forms best practice)
+    document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = $(btn.dataset.togglePw);
+        if (!inp) return;
+        const showing = inp.type === 'text';
+        inp.type = showing ? 'password' : 'text';
+        btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+        btn.setAttribute('aria-label', showing ? 'Show passphrase' : 'Hide passphrase');
+        btn.textContent = showing ? 'Show' : 'Hide';
+      });
+    });
+
     $('vault-auth-form').addEventListener('submit', handleAuthSubmit);
+
+    // Sidebar Navigation & Mobile Drawer
+    document.querySelectorAll('[data-studio-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => navigateStudio(btn.dataset.studioNav));
+    });
+    if ($('studio-mobile-menu-btn')) {
+      $('studio-mobile-menu-btn').addEventListener('click', () => {
+        const isOpen = $('studio-sidebar').classList.contains('is-open');
+        setMobileSidebar(!isOpen);
+      });
+    }
+    if ($('studio-sidebar-backdrop')) {
+      $('studio-sidebar-backdrop').addEventListener('click', () => setMobileSidebar(false));
+    }
+
+    // Dashboard Quick Actions
+    document.querySelectorAll('[data-dash-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => navigateStudio(btn.dataset.dashNav));
+    });
+    document.querySelectorAll('[data-dash-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.dashAction;
+        if (act === 'new-niche') openEditor(null);
+        else if (act === 'new-product') openStoreEditor('product', null);
+      });
+    });
+    document.querySelectorAll('[data-dash-filter-drafts]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filter = 'draft';
+        document.querySelectorAll('[data-cms-filter]').forEach((b) => b.classList.toggle('is-active', b.dataset.cmsFilter === 'draft'));
+        navigateStudio('all');
+      });
+    });
+
+    // Topbar Quick Controls
+    if ($('studio-cmd-trigger')) $('studio-cmd-trigger').addEventListener('click', openCommandPalette);
+    if ($('studio-quick-new-btn')) $('studio-quick-new-btn').addEventListener('click', handleQuickPrimaryAction);
+    if ($('studio-quick-sync-btn')) $('studio-quick-sync-btn').addEventListener('click', triggerHostingSync);
+
+    // Command Palette Input & Keyboard Navigation
+    if ($('cmd-palette-close')) $('cmd-palette-close').addEventListener('click', closeCommandPalette);
+    if ($('cmd-palette-modal')) {
+      $('cmd-palette-modal').addEventListener('click', (e) => {
+        if (e.target === $('cmd-palette-modal')) closeCommandPalette();
+      });
+    }
+    if ($('cmd-palette-input')) {
+      $('cmd-palette-input').addEventListener('input', (e) => {
+        state.cmdIndex = 0;
+        renderCommandResults(e.target.value);
+      });
+      $('cmd-palette-input').addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (currentCmdItems.length) {
+            state.cmdIndex = (state.cmdIndex + 1) % currentCmdItems.length;
+            renderCommandResults($('cmd-palette-input').value);
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (currentCmdItems.length) {
+            state.cmdIndex = (state.cmdIndex - 1 + currentCmdItems.length) % currentCmdItems.length;
+            renderCommandResults($('cmd-palette-input').value);
+          }
+        } else if (e.key === 'Enter' && currentCmdItems[state.cmdIndex]) {
+          e.preventDefault();
+          const chosen = currentCmdItems[state.cmdIndex];
+          closeCommandPalette();
+          chosen.run();
+        }
+      });
+    }
+
+    // Track Unsaved Form Changes cleanly
+    document.querySelectorAll('[data-track-dirty]').forEach((form) => {
+      const key = form.dataset.trackDirty;
+      form.addEventListener('input', () => setDirty(key));
+      form.addEventListener('change', () => setDirty(key));
+    });
+    ['set-fx', 'set-sfx', 'set-sfx-vol', 'set-ip-display'].forEach((id) => {
+      if ($(id)) $(id).addEventListener('change', () => setDirty('appearance'));
+    });
+
+    if ($('studio-dirty-save-btn')) {
+      $('studio-dirty-save-btn').addEventListener('click', () => {
+        if (state.dirtySection === 'biodata') saveBioData(null);
+        else if (state.dirtySection === 'sitecontent') saveSiteContent(null);
+        else if (state.dirtySection === 'cyberdeck') saveCyberdeckPage(null);
+        else if (state.dirtySection === 'appearance') saveSettings();
+      });
+    }
+    if ($('studio-dirty-discard-btn')) {
+      $('studio-dirty-discard-btn').addEventListener('click', () => {
+        if (state.cms) {
+          hydrateBioData();
+          hydrateSiteContent();
+          hydrateCyberdeckPage();
+          hydrateSettings();
+          clearDirty();
+          toast('Reverted unsaved edits.');
+        }
+      });
+    }
+
+    // Bio Data, Site Content, CyberDeckOS Forms
     $('biodata-form').addEventListener('submit', saveBioData);
     $('bio-social-add-btn').addEventListener('click', () => addSocialRow('bio-socials-editor'));
     $('bio-social-save-btn').addEventListener('click', () => saveBioData(null));
@@ -1572,20 +2236,20 @@
       $('footer-social-copy-to-bio-btn').addEventListener('click', () => {
         const items = collectSocialEditor('footer-socials-editor');
         renderSocialEditor('bio-socials-editor', items);
-        toast(`Copied ${items.length} social icon(s) into BIO DATA editor. Click Save Bio Data to publish there too!`);
+        setDirty('biodata');
+        toast(`Copied ${items.length} social icon(s) into Bio Data editor. Click Save Bio Data to publish there too!`);
       });
     }
     if ($('bio-social-copy-to-footer-btn')) {
       $('bio-social-copy-to-footer-btn').addEventListener('click', () => {
         const items = collectSocialEditor('bio-socials-editor');
         renderSocialEditor('footer-socials-editor', items);
-        toast(`Copied ${items.length} social icon(s) into Website Footer editor. Open Footer/Socials & click Save to publish!`);
+        setDirty('sitecontent');
+        toast(`Copied ${items.length} social icon(s) into Footer editor. Open Socials & click Save to publish!`);
       });
     }
     $('sitecontent-form').addEventListener('submit', saveSiteContent);
-    if ($('cyberdeck-form')) {
-      $('cyberdeck-form').addEventListener('submit', saveCyberdeckPage);
-    }
+    if ($('cyberdeck-form')) $('cyberdeck-form').addEventListener('submit', saveCyberdeckPage);
     if ($('cd-wp-add-btn')) {
       $('cd-wp-add-btn').addEventListener('click', () => {
         $('cd-wallpapers-editor').appendChild(createCyberdeckWpRow({
@@ -1594,6 +2258,7 @@
           title: 'New CyberDeckOS Wallpaper',
           image: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cryo-earth.jpg'
         }));
+        setDirty('cyberdeck');
       });
     }
     if ($('cd-ver-add-btn')) {
@@ -1603,62 +2268,28 @@
           title: 'New Milestone Release',
           summary: 'Describe improvements in this version.'
         }));
+        setDirty('cyberdeck');
       });
     }
     $('sc-page-select').addEventListener('change', (e) => {
       storeFormIntoPage(siteDraftPage);
       siteDraftPage = e.target.value;
       loadPageIntoForm(siteDraftPage);
+      renderSitePagePills();
     });
 
     $('vault-logout-btn').addEventListener('click', async () => {
       await api('/api/admin/auth/logout', { method: 'POST' }).catch(() => {});
       state.authenticated = false;
       state.csrfToken = '';
+      clearDirty();
       toast('Vault locked cleanly.');
       await checkAuthStatus();
     });
 
     $('dismiss-recovery-btn').addEventListener('click', () => $('recovery-banner').setAttribute('hidden', ''));
 
-    // Main Workspace Tabs
-    document.querySelectorAll('[data-vtab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.vtab;
-        document.querySelectorAll('[data-vtab]').forEach((b) => b.classList.toggle('is-active', b === btn));
-        ['niches', 'appearance', 'security'].forEach((id) => {
-          const panel = $(`tab-${id}`);
-          if (id === target) panel.removeAttribute('hidden');
-          else panel.setAttribute('hidden', '');
-        });
-      });
-    });
-
-    // Per-Page Sub-Tabs inside Tab 01
-    document.querySelectorAll('[data-page-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.pageTab = btn.dataset.pageTab;
-        document.querySelectorAll('[data-page-tab]').forEach((b) => b.classList.toggle('is-active', b === btn));
-        const viewFor =
-          state.pageTab === 'biodata' ? 'biodata'
-          : state.pageTab === 'cyberdeck' ? 'cyberdeck'
-          : (state.pageTab === 'sitecontent' || state.pageTab === 'socials') ? 'sitecontent'
-          : state.pageTab === 'store' ? 'store'
-          : 'niches';
-        ['niches', 'store', 'biodata', 'sitecontent', 'cyberdeck'].forEach((v) => {
-          const view = $(`page-${v}-view`);
-          if (!view) return;
-          if (v === viewFor) view.removeAttribute('hidden');
-          else view.setAttribute('hidden', '');
-        });
-        if (viewFor === 'niches') renderNiches();
-        if (viewFor === 'store') renderStoreManager();
-        if (state.pageTab === 'socials' && $('footer-socials-panel')) {
-          $('footer-socials-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
-
+    // Niches Filters & View Toggle
     document.querySelectorAll('[data-cms-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.filter = btn.dataset.cmsFilter;
@@ -1666,6 +2297,25 @@
         renderNiches();
       });
     });
+
+    if ($('view-mode-grid') && $('view-mode-list')) {
+      $('view-mode-grid').addEventListener('click', () => {
+        state.viewMode = 'grid';
+        $('view-mode-grid').classList.add('is-active');
+        $('view-mode-grid').setAttribute('aria-pressed', 'true');
+        $('view-mode-list').classList.remove('is-active');
+        $('view-mode-list').setAttribute('aria-pressed', 'false');
+        renderNiches();
+      });
+      $('view-mode-list').addEventListener('click', () => {
+        state.viewMode = 'list';
+        $('view-mode-list').classList.add('is-active');
+        $('view-mode-list').setAttribute('aria-pressed', 'true');
+        $('view-mode-grid').classList.remove('is-active');
+        $('view-mode-grid').setAttribute('aria-pressed', 'false');
+        renderNiches();
+      });
+    }
 
     $('cms-cat-filter').addEventListener('change', (e) => {
       state.catFilter = e.target.value;
@@ -1679,6 +2329,9 @@
 
     $('cms-new-btn').addEventListener('click', () => openEditor(null));
     $('editor-close-btn').addEventListener('click', closeEditor);
+    $('niche-editor-modal').addEventListener('click', (e) => {
+      if (e.target === $('niche-editor-modal')) closeEditor();
+    });
     $('ed-save-draft-btn').addEventListener('click', () => saveEditor('draft'));
     $('niche-editor-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1702,6 +2355,9 @@
     $('store-new-sf-btn').addEventListener('click', () => openStoreEditor('storefront', null));
     $('store-new-prod-btn').addEventListener('click', () => openStoreEditor('product', null));
     $('store-ed-close-btn').addEventListener('click', closeStoreEditor);
+    $('store-editor-modal').addEventListener('click', (e) => {
+      if (e.target === $('store-editor-modal')) closeStoreEditor();
+    });
     $('store-editor-form').addEventListener('submit', saveStoreEditor);
     $('st-img-upload-btn').addEventListener('click', async () => {
       const id = $('st-id').value;
@@ -1734,6 +2390,7 @@
 
     $('set-sfx-vol').addEventListener('input', (e) => {
       $('set-sfx-vol-label').textContent = `${Math.round(Number(e.target.value) * 100)}%`;
+      setDirty('appearance');
     });
     $('test-sfx-btn').addEventListener('click', () => testAdminSfx($('set-sfx').value, Number($('set-sfx-vol').value)));
     $('save-settings-btn').addEventListener('click', saveSettings);
@@ -1760,26 +2417,38 @@
       }
     });
 
-    $('sync-hosting-btn').addEventListener('click', async () => {
-      const logBox = $('sync-hosting-log');
-      try {
-        toast('Rebuilding standalone WEB-DOMAIN-HOSTING-PACKAGE/...');
-        const res = await api('/api/admin/sync-hosting', { method: 'POST' });
-        logBox.textContent = res.log || 'Hosting package rebuilt cleanly.';
-        logBox.removeAttribute('hidden');
-        toast('Hosting package synced!');
-        await loadCmsData();
-      } catch (err) {
-        toast(`Sync error: ${err.message}`);
-      }
-    });
-
+    $('sync-hosting-btn').addEventListener('click', triggerHostingSync);
     $('refresh-audit-btn').addEventListener('click', loadCmsData);
+    if ($('audit-search-input')) {
+      $('audit-search-input').addEventListener('input', (e) => {
+        state.auditSearch = e.target.value.trim();
+        renderAuditLog();
+      });
+    }
 
+    // Global Keyboard Shortcuts (Ctrl+K Command Palette, Ctrl+S Save, Esc Close)
     global.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if ($('cmd-palette-modal') && !$('cmd-palette-modal').hasAttribute('hidden')) closeCommandPalette();
+        else openCommandPalette();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && state.authenticated) {
+        e.preventDefault();
+        if (!$('niche-editor-modal').hasAttribute('hidden')) saveEditor('published');
+        else if (!$('store-editor-modal').hasAttribute('hidden')) $('store-editor-form').requestSubmit();
+        else if (state.dirtySection === 'biodata' || state.activeNav === 'biodata') saveBioData(null);
+        else if (state.dirtySection === 'sitecontent' || state.activeNav === 'sitecontent' || state.activeNav === 'socials') saveSiteContent(null);
+        else if (state.dirtySection === 'cyberdeck' || state.activeNav === 'cyberdeck') saveCyberdeckPage(null);
+        else if (state.dirtySection === 'appearance' || state.activeNav === 'appearance') saveSettings();
+        return;
+      }
       if (e.key === 'Escape') {
-        if (!$('niche-editor-modal').hasAttribute('hidden')) closeEditor();
-        if (!$('store-editor-modal').hasAttribute('hidden')) closeStoreEditor();
+        if ($('cmd-palette-modal') && !$('cmd-palette-modal').hasAttribute('hidden')) closeCommandPalette();
+        else if (!$('niche-editor-modal').hasAttribute('hidden')) closeEditor();
+        else if (!$('store-editor-modal').hasAttribute('hidden')) closeStoreEditor();
+        else setMobileSidebar(false);
       }
     });
   }
@@ -1787,7 +2456,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     bindEvents();
     checkAuthStatus().catch((err) => {
-      $('auth-feedback').textContent = `Server connection error: ${err.message}`;
+      if ($('auth-feedback')) $('auth-feedback').textContent = `Server connection error: ${err.message}`;
     });
   });
 })(window);
