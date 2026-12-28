@@ -5,6 +5,18 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.15.5] — 2026-12-29 00:26:00 +08:00
+
+**Headline:** Deep Browser-Side Attacker Identity & RIR WHOIS/BGP/Upstream/SANS/Shodan Enrichment + Cache-Busting (`?v=13155`) Eliminating Stale Browser Loads & `"Undisclosed"` Attacker Cards
+
+### Fixed & Upgraded
+- **Full Browser-Native Attacker Identity & Custodian Attribution (`assets/js/world-ops.js`):**
+  - Added live CORS queries to **`stat.ripe.net/data/whois/data.json`** (real RIR Authority `RIPE`/`ARIN`/`APNIC`/`LACNIC`/`AFRINIC`, registered `org-name`, `netname`, corporate address, maintainer `mnt-by` handle, and `abuse-mailbox`/`phone`), **`stat.ripe.net/data/asn-neighbours/data.json`** (real BGP Upstream Transit ASNs), **`isc.sans.edu/api/ip/<ip>?json`** (real live SANS DShield attack/packet counts & threat feeds), **`internetdb.shodan.io`** (real open ports, CPEs, tags, CVEs & inferred Host OS posture), and **`onionoo.torproject.org`** (Tor Exit Relay check).
+  - Eliminated `"Unreachable / Timeout (3.4s limit)"` and `"Undisclosed"` placeholders across `02 // ATTACKER SOURCE ATTRIBUTION` and `06 // CYBER HACKING GROUP / INFRASTRUCTURE PROFILE` on static GitHub Pages.
+- **Instant Cache-Busting (`?v=13155`):** Added `?v=13155` query versioning to `assets/js/world-ops.js?v=13155` across all public HTML pages and `assets/data/live-cyber-snapshot.json?v=13155` so browsers immediately load the updated Attacker IP & WHOIS forensic engine without stale cached JS.
+
+---
+
 ## [13.15.4] — 2026-12-28 23:48:00 +08:00
 
 **Headline:** Guaranteed Real Attacker IP Attribution Across All Live Incidents, Browser-Native `CHECK TARGET` (Zero Local-Server Error on GitHub Pages) & Synchronized CyberDeckOS v2.4.3 (Official Logo Replacing Wayland `"W"` + Blazing VirtualBox Hyper-Turbo)
