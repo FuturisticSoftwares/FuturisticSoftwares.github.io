@@ -3154,6 +3154,62 @@
   user-select: none;
 }
 
+/* ---------- Dedicated Separated Google AdSense Designated Zones (Zero-CLS & Policy-Safe) ---------- */
+.fs-adsense-zone {
+  padding: 0.55rem 0;
+  contain: layout style;
+}
+
+.fs-adsense-zone[hidden] {
+  display: none !important;
+}
+
+.fs-adsense-zone__label {
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-dim, #8ca5c2);
+  text-align: center;
+  margin-bottom: 0.28rem;
+  opacity: 0.78;
+}
+
+.fs-adsense-ins {
+  display: block;
+  width: 100%;
+  min-height: 90px;
+  text-align: center;
+}
+
+.fs-adsense-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.24rem;
+  min-height: 82px;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  border: 1.5px dashed rgba(56, 236, 255, 0.45);
+  background: rgba(6, 16, 34, 0.36);
+  backdrop-filter: blur(8px);
+  text-align: center;
+}
+
+.fs-adsense-preview__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--accent-primary, #38ecff);
+}
+
+.fs-adsense-preview__sub {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  color: var(--ink-dim, #9fb8d4);
+}
+
 .fs-brand-ad-band--about-bottom {
   padding: 0.5rem 0 0.85rem;
 }

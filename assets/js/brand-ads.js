@@ -198,7 +198,15 @@
         if (!pool.some((x) => x.id === h.id)) pool.push(h);
       });
     }
-    return { enabled, maxVisibleSlots, slideRotateSec, slotRotateSec, showOpenPartnerSlots, campaigns: pool };
+    return {
+      enabled,
+      maxVisibleSlots,
+      slideRotateSec,
+      slotRotateSec,
+      showOpenPartnerSlots,
+      googleAdsense: pub.googleAdsense || null,
+      campaigns: pool
+    };
   }
 
   function pickDistinctCampaignsForSlots(pool, slotFormats) {
@@ -764,9 +772,111 @@
     }
   }
 
+  function cleanupGoogleAdsenseZones() {
+    document.querySelectorAll('.fs-adsense-zone').forEach((n) => n.remove());
+  }
+
+  function ensureGoogleAdsenseScript(pubId) {
+    if (document.getElementById('fs-google-adsense-script')) return;
+    const s = document.createElement('script');
+    s.id = 'fs-google-adsense-script';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(pubId)}`;
+    document.head.appendChild(s);
+  }
+
+  function mountGoogleAdsenseZones(gaCfg, mainEl, sections, pathLower) {
+    cleanupGoogleAdsenseZones();
+    if (!gaCfg || typeof gaCfg !== 'object' || !mainEl || !sections.length) return;
+    if (gaCfg.excludeLegalPages !== false && /\/(404|privacy-policy|terms|contact)\.html$/i.test(pathLower)) {
+      return;
+    }
+
+    const pubId = String(gaCfg.publisherId || '').trim();
+    const isRealPub = /^ca-pub-\d{16}$/.test(pubId) && pubId !== 'ca-pub-0000000000000000';
+    const isLiveActive = Boolean(gaCfg.enabled) && isRealPub;
+    const isLocalHost = /^(127\.0\.0\.1|localhost)$/i.test(global.location.hostname || '');
+    const showPreview = !isLiveActive && isLocalHost && Boolean(gaCfg.previewZonesOnLocalhost);
+
+    const zones = gaCfg.zones || {};
+    const isAbout = /\/about\.html$/i.test(pathLower);
+    const isMediaShowcase = /\/(gallery|store|cyberdeckos)\.html$/i.test(pathLower);
+
+    // Map designated non-overlapping anchor sections for each Google AdSense zone
+    const plan = [];
+    if (zones.displayTopMid && zones.displayTopMid.enabled !== false && !isAbout && sections.length >= 2) {
+      plan.push({ key: 'display', secIdx: 0, cfg: zones.displayTopMid, tag: 'GOOGLE ADSENSE // DISPLAY BANNER ZONE' });
+    }
+    if (zones.inStreamMedia && zones.inStreamMedia.enabled !== false && isMediaShowcase && sections.length >= 2) {
+      plan.push({ key: 'instream', secIdx: Math.min(sections.length - 1, 1), cfg: zones.inStreamMedia, tag: 'GOOGLE ADSENSE // IN-STREAM MEDIA COMPANION ZONE' });
+    }
+    if (zones.midRollFeed && zones.midRollFeed.enabled !== false && !isAbout && sections.length >= 3) {
+      plan.push({ key: 'midroll', secIdx: Math.floor(sections.length / 2), cfg: zones.midRollFeed, tag: 'GOOGLE ADSENSE // MID-ROLL IN-ARTICLE ZONE' });
+    }
+    if (zones.multiplexGrid && zones.multiplexGrid.enabled !== false) {
+      plan.push({ key: 'multiplex', secIdx: sections.length - 1, cfg: zones.multiplexGrid, tag: 'GOOGLE ADSENSE // MULTIPLEX NATIVE SQUARE GRID' });
+    }
+
+    if (isLiveActive) {
+      ensureGoogleAdsenseScript(pubId);
+    }
+
+    plan.forEach((slot) => {
+      const targetSec = sections[slot.secIdx];
+      if (!targetSec) return;
+      const hasSlotId = /^\d{6,15}$/.test(String(slot.cfg.slotId || ''));
+      const renderRealIns = isLiveActive && hasSlotId;
+      const shouldShowBox = renderRealIns || showPreview;
+
+      const innerNodes = [];
+      if (renderRealIns) {
+        const insAttrs = {
+          className: 'adsbygoogle fs-adsense-ins',
+          'data-ad-client': pubId,
+          'data-ad-slot': String(slot.cfg.slotId),
+          'data-ad-format': slot.cfg.format || 'auto',
+          'data-full-width-responsive': 'true'
+        };
+        if (slot.cfg.layout === 'in-article') insAttrs['data-ad-layout'] = 'in-article';
+        innerNodes.push(
+          el('div', { className: 'fs-adsense-zone__label', text: 'ADVERTISEMENT' }),
+          el('ins', insAttrs)
+        );
+      } else if (showPreview) {
+        innerNodes.push(
+          el('div', { className: 'fs-adsense-preview-box' }, [
+            el('span', { className: 'fs-adsense-preview__kicker', text: slot.tag }),
+            el('span', {
+              className: 'fs-adsense-preview__sub',
+              text: `DESIGNATED ZONE RESERVED (${(slot.cfg.format || 'auto').toUpperCase()}) • Hidden publicly until approved ca-pub ID & Slot ID are activated in FS-VAULT Studio`
+            })
+          ])
+        );
+      }
+
+      const zoneWrap = el('section', {
+        className: `fs-adsense-zone fs-adsense-zone--${slot.key}${showPreview ? ' is-local-preview' : ''}`,
+        'data-fs-adsense-zone': slot.key,
+        'aria-label': slot.tag,
+        hidden: !shouldShowBox
+      }, [
+        el('div', { className: 'container' }, innerNodes)
+      ]);
+
+      targetSec.insertAdjacentElement('afterend', zoneWrap);
+      if (renderRealIns) {
+        try {
+          (global.adsbygoogle = global.adsbygoogle || []).push({});
+        } catch (_e) { /* adsbygoogle initializes asynchronously */ }
+      }
+    });
+  }
+
   function cleanupMountedSlots() {
     flushActiveDwells();
     cleanupRightAdRail();
+    cleanupGoogleAdsenseZones();
     document.querySelectorAll('.fs-brand-ad-band').forEach((band) => {
       band.querySelectorAll('*').forEach((n) => {
         if (n._fsAdObserver) {
@@ -796,6 +906,9 @@
     if (/\/(404|privacy-policy|terms|contact)\.html$/i.test(pathLower)) {
       return;
     }
+
+    // Mount dedicated, separated Google AdSense designated placement zones (Display, In-Stream, Mid-Roll, Multiplex)
+    mountGoogleAdsenseZones(cfg.googleAdsense, mainEl, sections, pathLower);
 
     // /about.html: Place ONLY 1 ultra-minimal Brand Partner bar cleanly at the VERY BOTTOM of the page!
     const isAboutPage = /\/about\.html$/i.test(pathLower);

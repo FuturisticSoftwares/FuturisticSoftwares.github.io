@@ -5,6 +5,19 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.13.0] — 2026-12-28 18:42:00 +08:00
+
+**Headline:** Separated Google AdSense Monetization Section & Designated Website Placement Zones (Display, Mid-Roll, In-Stream & Multiplex)
+
+### Added & Upgraded
+- **Dedicated Google AdSense Designated Placement Zones (`assets/js/brand-ads.js`, `assets/css/components.css`, `assets/data/cms-published.js`):**
+  - Built a cleanly separated **Google AdSense Zone Engine** reserving semantic `data-fs-adsense-zone` containers across main content pages for **Display Banner (Top-Mid)**, **Mid-Roll In-Article Feed**, **In-Stream Media Companion** (Store / Gallery / CyberDeckOS showcase reels), and **Multiplex Native Square Grid** — with optional Auto Ads & Anchor overlay control.
+  - Zones stay strictly hidden (`0px` clutter, zero empty boxes) on public visitors until your approved `ca-pub-XXXXXXXXXXXXXXXX` Publisher ID & Slot IDs are activated, never mount on `404.html`/`privacy-policy.html`/`terms.html`/`contact.html`, and support an optional Localhost-Only visual zone blueprint preview.
+- **Separated Google AdSense Settings Section in FS-VAULT Studio (Local-Only CMS):**
+  - Added a dedicated **`GOOGLE ADSENSE — DESIGNATED AD PLACEMENTS, IN-STREAM & MID-ROLL SETTINGS`** section inside **Brand Ads & Sponsors (AdHere)** with automatic two-way synchronization into `ads.txt`, `robots.txt`, `sitemap.xml`, and `assets/data/site-config.js`.
+
+---
+
 ## [13.12.0] — 2026-12-28 18:34:00 +08:00
 
 **Headline:** Google AdSense Approval-Ready Non-Spam Ad Density & Verified Skills Heading on `/about.html`
