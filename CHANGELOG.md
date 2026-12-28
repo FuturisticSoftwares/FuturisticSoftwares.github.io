@@ -5,6 +5,24 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.9.0] — 2026-12-28 17:48:00 +08:00
+
+**Headline:** Automatic Referral Link Detection & Bulk Importer, Google AdSense-Style Transparent HUD Square Ads, Minimal Right-Panel Ad Column & 10 Live Hostinger Partner Deals
+
+### Added & Upgraded
+- **Google AdSense-Style Transparent HUD Square Display Ads (`assets/js/brand-ads.js`, `assets/css/components.css`):**
+  - Added a dedicated **`square`** AdSense-style `256×256` (`1:1` aspect ratio) translucent glass HUD display format rendering responsive multi-tile square shelves alongside Leaderboard, Spotlight Card, and Dynamic Sponsor Carousel units — eliminating uniform rectangle-only layouts.
+- **Minimal Right-Panel Collapsible/Expandable Google AdSense-Style Advertisement Column (`#fs-ad-right-rail`):**
+  - Added a theme-blended, collapsible `238px` frosted HUD Advertisement Column matching active website theme tokens (`Crimson SOC Ops`, `Cryo Cyan`, `Emerald Matrix`, `Light HUD`, etc.), positioned cleanly beside the right-edge tactical HUD rail (`right: 44px`, zero overlap, zero CTA clipping).
+  - Displays 2 unclipped full-featured AdSense-style partner cards per page with `‹` / `›` pagination, `Hide ›` / `◀ PARTNER ADS (10)` collapse-and-expand toggle, inline **`Expand All Offers ▾`** catalog view, and 35s auto-rotation (pauses on hover).
+- **Visual Brand Ads Card Manager, Live Preview & Automatic Referral Link Fetcher (Local-Only FS-VAULT Studio CMS):**
+  - Replaced the plain campaign table with a **Visual Campaign Card Grid** displaying every ad's live banner & brand logo, instant search/filter (`Visible`, `Hidden`, `Referral Links`, `AdHere Slots`), and 1-click inline **`🖼 Change Banner`**, **`◉ Change Logo`**, and **`✨ Auto-Fetch`** refresh actions directly on each card.
+  - Added a live visual preview strip in the campaign editor plus automatic referral & affiliate link detection (`POST /api/admin/brand-ads/inspect-link` + Bulk Auto-Import) with strict SSRF defense, OpenGraph/Twitter/JSON-LD image & logo extraction, Hostinger cart product decoding, and local CSP-safe magic-byte-verified image caching.
+- **10 Official Hostinger Referral Partner Campaigns Live (`assets/img/partners/`, `assets/data/cms-published.js`):**
+  - Published all 10 verified Hostinger referral & cart bundle offers (Main +20% Referral, Cloud Professional/Economy/Enterprise 24 Mo, Business/Premium Web Hosting 24 Mo + Email, First Website Reach 500 12 Mo & Larger Businesses Cloud Pro + Reach 1000 12 Mo) with official local Hostinger logo (`assets/img/partners/hostinger-logo.png`) and custom HUD partner SVG banners for 100% strict-CSP `'self'` zero-404 loading.
+
+---
+
 ## [13.8.0] — 2026-12-28 17:30:00 +08:00
 
 **Headline:** Transparent HUD Brand Ads (`AdHere`), Live Hide/Unhide & Auto-Expire Countdown Timers, Complete Pure-White CMS Light Theme & Full Versioned Changelogs

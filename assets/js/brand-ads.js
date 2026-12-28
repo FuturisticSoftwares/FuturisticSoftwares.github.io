@@ -292,6 +292,12 @@
     return el('span', { className: 'fs-ad__timer-pill', 'data-fs-ad-expires': ad.expiresAt, text: txt });
   }
 
+  function buildReferralPill(ad) {
+    const txt = String(ad?.referralBadge || (ad?.referralCode ? `CODE: ${ad.referralCode}` : '')).trim();
+    if (!txt) return null;
+    return el('span', { className: 'fs-ad__ref-pill', text: txt });
+  }
+
   function renderLeaderboardAd(ad) {
     const accent = ['cyan', 'emerald', 'amber', 'magenta'].includes(ad.accent) ? ad.accent : 'cyan';
     const dest = safeDestUrl(ad.destinationUrl);
@@ -302,8 +308,9 @@
       'aria-label': `Sponsored Brand Partner: ${ad.brandName}`
     }, [
       el('div', { className: 'fs-ad__head' }, [
-        el('span', { className: 'fs-ad__tag', text: ad.isHouseSlot ? 'ADHERE // BRAND PARTNER' : `SPONSOR // ${ad.tier || 'PARTNER'}` }),
+        el('span', { className: 'fs-ad__tag', text: ad.isHouseSlot ? 'ADHERE // BRAND PARTNER' : `PARTNER // ${ad.tier || 'SPONSOR'}` }),
         el('div', { className: 'fs-ad__head-right' }, [
+          buildReferralPill(ad),
           buildCountdownBadge(ad),
           el('span', { className: 'fs-ad__rot-pill', text: 'AD' })
         ])
@@ -344,8 +351,9 @@
       'aria-label': `Sponsored Brand Partner: ${ad.brandName}`
     }, [
       el('div', { className: 'fs-ad__head' }, [
-        el('span', { className: 'fs-ad__tag', text: ad.isHouseSlot ? 'ADHERE // SPONSOR SLOT' : `SPONSOR // ${ad.tier || 'PARTNER'}` }),
+        el('span', { className: 'fs-ad__tag', text: ad.isHouseSlot ? 'ADHERE // SPONSOR SLOT' : `PARTNER // ${ad.tier || 'SPONSOR'}` }),
         el('div', { className: 'fs-ad__head-right' }, [
+          buildReferralPill(ad),
           buildCountdownBadge(ad),
           el('span', { className: 'fs-ad__rot-pill', text: 'AD' })
         ])
@@ -376,6 +384,55 @@
     return card;
   }
 
+  function renderSquareGridAd(squareAds) {
+    const items = (Array.isArray(squareAds) ? squareAds : []).filter(Boolean).slice(0, 3);
+    if (!items.length) return null;
+    const grid = el('div', {
+      className: `fs-ad-square-shelf fs-ad-square-shelf--count-${items.length}`,
+      role: 'region',
+      'aria-label': 'Sponsored Square Partner Displays'
+    }, items.map((ad) => {
+      const accent = ['cyan', 'emerald', 'amber', 'magenta'].includes(ad.accent) ? ad.accent : 'cyan';
+      const dest = safeDestUrl(ad.destinationUrl);
+      const onClickTrack = () => sendAdTelemetry(ad.id, 'click', 'square', 0);
+      const tile = el('aside', {
+        className: `fs-ad-slot fs-ad-slot--square fs-ad-accent--${accent}`,
+        'aria-label': `Sponsored Square Partner: ${ad.brandName}`
+      }, [
+        el('div', { className: 'fs-ad__head' }, [
+          el('span', { className: 'fs-ad__tag', text: ad.tier || 'PARTNER' }),
+          el('div', { className: 'fs-ad__head-right' }, [
+            buildCountdownBadge(ad),
+            el('span', { className: 'fs-ad__rot-pill', text: 'AD' })
+          ])
+        ]),
+        buildAdMediaThumb(ad, 'fs-ad-square__media'),
+        el('div', { className: 'fs-ad-square__body' }, [
+          el('div', { className: 'fs-ad__brand-row' }, [
+            buildAdLogo(ad),
+            el('strong', { className: 'fs-ad__brand', text: ad.brandName }),
+            buildReferralPill(ad)
+          ]),
+          el('h3', { className: 'fs-ad-square__headline', text: ad.headline }),
+          ad.description ? el('p', { className: 'fs-ad-square__desc', text: ad.description }) : null
+        ]),
+        el('div', { className: 'fs-ad-square__foot' }, [
+          el('a', {
+            href: dest,
+            target: '_blank',
+            rel: 'noopener noreferrer sponsored',
+            className: 'fs-ad__cta fs-ad-square__cta',
+            text: ad.ctaLabel || 'Claim Offer ↗',
+            onClick: onClickTrack
+          })
+        ])
+      ]);
+      observeAdElement(tile, ad.id, 'square');
+      return tile;
+    }));
+    return grid;
+  }
+
   function renderCarouselAd(slides, slideRotateSec) {
     const safeSlides = Array.isArray(slides) && slides.length ? slides : [FALLBACK_BRAND_ADS.campaigns[1]];
     let idx = 0;
@@ -399,6 +456,7 @@
             buildAdLogo(ad),
             el('strong', { className: 'fs-ad__brand', text: ad.brandName }),
             el('span', { className: 'fs-ad__tier', text: ad.tier || 'Partner' }),
+            buildReferralPill(ad),
             buildCountdownBadge(ad)
           ]),
           el('h3', { className: 'fs-ad__headline', text: ad.headline }),
@@ -483,8 +541,214 @@
     return wrap;
   }
 
+  let rightRailTimer = null;
+
+  function cleanupRightAdRail() {
+    if (rightRailTimer) {
+      clearInterval(rightRailTimer);
+      rightRailTimer = null;
+    }
+    const existing = document.getElementById('fs-ad-right-rail');
+    if (existing) {
+      existing.querySelectorAll('*').forEach((n) => {
+        if (n._fsAdObserver) {
+          try { n._fsAdObserver.disconnect(); } catch (_e) { /* ignore */ }
+        }
+      });
+      existing.remove();
+    }
+    const existingPill = document.getElementById('fs-ad-rail-restore');
+    if (existingPill) existingPill.remove();
+    document.body.classList.remove('fs-has-ad-rail', 'fs-ad-rail-collapsed');
+  }
+
+  function buildRightRailCard(ad, idxInRail) {
+    const accent = ['cyan', 'emerald', 'amber', 'magenta'].includes(ad.accent) ? ad.accent : 'cyan';
+    const dest = safeDestUrl(ad.destinationUrl);
+    const thumb = safeUrl(ad.bannerUrl) || safeUrl(ad.logoUrl);
+    const logo = safeUrl(ad.logoUrl);
+    const isSquareRail = ad.placementSize === 'square' || (idxInRail % 2 === 0);
+    const card = el('article', {
+      className: `fs-ad-rail__card${isSquareRail ? ' fs-ad-rail__card--square' : ' fs-ad-rail__card--compact'} fs-ad-accent--${accent}`
+    }, [
+      el('div', { className: 'fs-ad-rail__card-top' }, [
+        el('span', { className: 'fs-ad-rail__adsense-badge', text: `AD • ${ad.tier || 'PARTNER'}` }),
+        buildReferralPill(ad)
+      ]),
+      thumb
+        ? el('a', {
+            href: dest,
+            target: '_blank',
+            rel: 'noopener noreferrer sponsored',
+            className: 'fs-ad-rail__media',
+            onClick: () => sendAdTelemetry(ad.id, 'click', 'right-rail', 0)
+          }, [
+            el('img', { src: thumb, alt: `${ad.brandName} — ${ad.headline}`, loading: 'lazy', decoding: 'async' })
+          ])
+        : null,
+      el('div', { className: 'fs-ad-rail__body' }, [
+        el('div', { className: 'fs-ad-rail__brand-row' }, [
+          logo ? el('img', { src: logo, alt: `${ad.brandName} logo`, className: 'fs-ad-rail__logo', width: '16', height: '16', loading: 'lazy' }) : null,
+          el('span', { className: 'fs-ad-rail__brand', text: ad.brandName }),
+          buildCountdownBadge(ad)
+        ]),
+        el('h4', { className: 'fs-ad-rail__title', text: ad.headline }),
+        ad.description ? el('p', { className: 'fs-ad-rail__desc', text: ad.description }) : null,
+        el('div', { className: 'fs-ad-rail__foot' }, [
+          el('a', {
+            href: dest,
+            target: '_blank',
+            rel: 'noopener noreferrer sponsored',
+            className: 'fs-ad-rail__cta',
+            text: ad.ctaLabel || 'Claim Offer ↗',
+            onClick: () => sendAdTelemetry(ad.id, 'click', 'right-rail', 0)
+          })
+        ])
+      ])
+    ]);
+    observeAdElement(card, ad.id, 'right-rail');
+    return card;
+  }
+
+  function mountRightPanelAdColumn(cfg) {
+    cleanupRightAdRail();
+    if (!cfg || !cfg.enabled || !cfg.campaigns.length) return;
+    const realAds = cfg.campaigns.filter((c) => !c.isHouseSlot);
+    const railPool = realAds.length ? realAds : cfg.campaigns.slice();
+    if (!railPool.length) return;
+
+    const perPage = 2;
+    let pageIdx = 0;
+    let showAll = false;
+    let paused = false;
+    let collapsed = global.innerWidth < 1280;
+    try {
+      const saved = global.sessionStorage.getItem('fs_ad_rail_collapsed_v1');
+      if (saved === '1') collapsed = true;
+      else if (saved === '0') collapsed = false;
+    } catch (_e) { /* ignore */ }
+
+    const totalPages = Math.max(1, Math.ceil(railPool.length / perPage));
+    const listWrap = el('div', { className: 'fs-ad-rail__list' });
+    const pageLabel = el('span', { className: 'fs-ad-rail__count' });
+    const allToggleBtn = el('button', {
+      type: 'button',
+      className: 'fs-ad-rail__all-btn',
+      text: `Expand All ${railPool.length} Offers ▾`
+    });
+
+    const renderPage = () => {
+      listWrap.textContent = '';
+      const slice = showAll
+        ? railPool
+        : railPool.slice(pageIdx * perPage, pageIdx * perPage + perPage);
+      slice.forEach((ad, i) => listWrap.appendChild(buildRightRailCard(ad, i)));
+      pageLabel.textContent = showAll
+        ? `ALL ${railPool.length} LIVE`
+        : `${pageIdx + 1}/${totalPages} • ${railPool.length} DEALS`;
+      allToggleBtn.textContent = showAll
+        ? 'Compact View (2) ▴'
+        : `Expand All ${railPool.length} Offers ▾`;
+      rail.classList.toggle('is-expanded-all', showAll);
+    };
+
+    allToggleBtn.addEventListener('click', () => {
+      showAll = !showAll;
+      renderPage();
+    });
+
+    const restoreBtn = el('button', {
+      id: 'fs-ad-rail-restore',
+      type: 'button',
+      className: 'fs-ad-rail-restore',
+      'aria-label': `Expand Partner Advertisements Column (${railPool.length} deals)`,
+      text: `◀ PARTNER ADS (${railPool.length})`,
+      onClick: () => {
+        collapsed = false;
+        try { global.sessionStorage.setItem('fs_ad_rail_collapsed_v1', '0'); } catch (_e) { /* ignore */ }
+        applyCollapsedState();
+      }
+    });
+
+    const rail = el('aside', {
+      id: 'fs-ad-right-rail',
+      className: 'fs-ad-right-rail',
+      'aria-label': 'Partner Advertisements & Referral Offers Column'
+    }, [
+      el('div', { className: 'fs-ad-rail__head' }, [
+        el('div', { className: 'fs-ad-rail__head-left' }, [
+          el('span', { className: 'fs-ad-rail__kicker', text: 'SPONSORED • ADHERE' }),
+          pageLabel
+        ]),
+        el('div', { className: 'fs-ad-rail__controls' }, [
+          totalPages > 1
+            ? el('button', {
+                type: 'button',
+                className: 'fs-ad-rail__btn',
+                title: 'Previous offers',
+                'aria-label': 'Previous partner offers',
+                text: '‹',
+                onClick: () => { showAll = false; pageIdx = (pageIdx - 1 + totalPages) % totalPages; renderPage(); }
+              })
+            : null,
+          totalPages > 1
+            ? el('button', {
+                type: 'button',
+                className: 'fs-ad-rail__btn',
+                title: 'Next offers',
+                'aria-label': 'Next partner offers',
+                text: '›',
+                onClick: () => { showAll = false; pageIdx = (pageIdx + 1) % totalPages; renderPage(); }
+              })
+            : null,
+          el('button', {
+            type: 'button',
+            className: 'fs-ad-rail__btn fs-ad-rail__btn--collapse',
+            title: 'Collapse partner ads panel',
+            'aria-label': 'Collapse partner ads panel',
+            text: 'Hide ›',
+            onClick: () => {
+              collapsed = true;
+              try { global.sessionStorage.setItem('fs_ad_rail_collapsed_v1', '1'); } catch (_e) { /* ignore */ }
+              applyCollapsedState();
+            }
+          })
+        ])
+      ]),
+      listWrap,
+      railPool.length > perPage
+        ? el('div', { className: 'fs-ad-rail__footer' }, [allToggleBtn])
+        : null
+    ]);
+
+    const applyCollapsedState = () => {
+      rail.hidden = collapsed;
+      restoreBtn.hidden = !collapsed;
+      document.body.classList.toggle('fs-has-ad-rail', !collapsed);
+      document.body.classList.toggle('fs-ad-rail-collapsed', collapsed);
+    };
+
+    rail.addEventListener('mouseenter', () => { paused = true; });
+    rail.addEventListener('mouseleave', () => { paused = false; });
+
+    document.body.appendChild(rail);
+    document.body.appendChild(restoreBtn);
+    renderPage();
+    applyCollapsedState();
+
+    if (totalPages > 1) {
+      rightRailTimer = setInterval(() => {
+        if (!paused && !collapsed && !showAll && document.visibilityState === 'visible') {
+          pageIdx = (pageIdx + 1) % totalPages;
+          renderPage();
+        }
+      }, 35000);
+    }
+  }
+
   function cleanupMountedSlots() {
     flushActiveDwells();
+    cleanupRightAdRail();
     document.querySelectorAll('.fs-brand-ad-band').forEach((band) => {
       band.querySelectorAll('*').forEach((n) => {
         if (n._fsAdObserver) {
@@ -506,6 +770,9 @@
     const sections = Array.from(mainEl.querySelectorAll(':scope > section'));
     if (!sections.length) return;
 
+    // Mount the sleek minimal Right-Panel Advertisement Column alongside the page
+    mountRightPanelAdColumn(cfg);
+
     // /about.html: Place ONLY 1 ultra-minimal Brand Partner bar cleanly at the VERY BOTTOM of the page!
     const isAboutPage = /\/about\.html$/i.test(global.location.pathname || '');
     if (isAboutPage) {
@@ -520,19 +787,27 @@
       return;
     }
 
-    // Select up to 3 natural non-spammy anchor positions across the page (never before hero!)
+    // Select up to 3 natural non-spammy anchor positions mixing Square (AdSense-style), Carousel & Leaderboard/Card!
     const maxSlots = Math.min(cfg.maxVisibleSlots, 3, Math.max(1, sections.length));
-    const availableFormats = shuffleArray(['leaderboard', 'carousel', 'card']).slice(0, maxSlots);
+    const rectFormat = Math.random() > 0.45 ? 'leaderboard' : 'card';
+    const availableFormats = shuffleArray(['square', 'carousel', rectFormat]).slice(0, maxSlots);
     const assigned = pickDistinctCampaignsForSlots(cfg.campaigns, availableFormats);
     if (!assigned.length) return;
 
-    // Build non-overlapping carousel slides (uses remaining campaigns not shown in other static slots so ZERO duplicates appear simultaneously!)
-    const nonCarouselIds = new Set(assigned.filter((a) => a.format !== 'carousel').map((a) => a.ad.id));
+    // Build non-overlapping Square shelf (up to 3 distinct 260x260 AdSense-style HUD squares!) + Carousel slides (ZERO duplicates!)
+    const usedElsewhere = new Set(assigned.map((a) => a.ad.id));
+    const squarePrimary = assigned.find((a) => a.format === 'square');
+    let squareAds = [];
+    if (squarePrimary) {
+      const extraSquares = shuffleArray(cfg.campaigns.filter((c) => !usedElsewhere.has(c.id))).slice(0, 2);
+      extraSquares.forEach((c) => usedElsewhere.add(c.id));
+      squareAds = [squarePrimary.ad, ...extraSquares];
+    }
     const carouselPrimary = assigned.find((a) => a.format === 'carousel');
     let carouselSlides = [];
     if (carouselPrimary) {
-      const extraDistinct = shuffleArray(cfg.campaigns.filter((c) => c.id !== carouselPrimary.ad.id && !nonCarouselIds.has(c.id)));
-      carouselSlides = [carouselPrimary.ad, ...extraDistinct].slice(0, 6);
+      const extraDistinct = shuffleArray(cfg.campaigns.filter((c) => c.id !== carouselPrimary.ad.id && !usedElsewhere.has(c.id)));
+      carouselSlides = [carouselPrimary.ad, ...extraDistinct].slice(0, 10);
     }
 
     // Spread slots evenly after distinct page sections (never back-to-back!)
@@ -558,9 +833,11 @@
       if (!targetSec) return;
       const band = el('div', { className: 'fs-brand-ad-band' }, [
         el('div', { className: 'container' }, [
-          slotObj.format === 'carousel'
-            ? renderCarouselAd(carouselSlides, cfg.slideRotateSec)
-            : (slotObj.format === 'leaderboard' ? renderLeaderboardAd(slotObj.ad) : renderCompactCardAd(slotObj.ad))
+          slotObj.format === 'square'
+            ? renderSquareGridAd(squareAds)
+            : (slotObj.format === 'carousel'
+                ? renderCarouselAd(carouselSlides, cfg.slideRotateSec)
+                : (slotObj.format === 'leaderboard' ? renderLeaderboardAd(slotObj.ad) : renderCompactCardAd(slotObj.ad)))
         ])
       ]);
       targetSec.insertAdjacentElement('afterend', band);
