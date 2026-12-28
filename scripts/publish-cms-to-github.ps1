@@ -59,7 +59,7 @@ if ($IncludeWebsiteFiles) {
 
 # Hard Zero-Admin-Exposure & Zero-Private-Docs Safety Gate
 $staged = & git diff --cached --name-only
-$forbiddenStaged = $staged | Where-Object { $_ -match '^(backend/|docs/|backups/|WEB-DOMAIN-HOSTING-PACKAGE/)' -or $_ -match '(GUIDE|HOW-TO|MANUAL|USAGE)\.md$' -or $_ -match '\.(env|key|pem|db|sqlite|sql)$' }
+$forbiddenStaged = $staged | Where-Object { $_ -match '^(backend/|docs/|backups/|WEB-DOMAIN-HOSTING-PACKAGE/|WEBSITES-READY/)' -or $_ -match '(GUIDE|HOW-TO|MANUAL|USAGE)\.md$' -or $_ -match '\.(env|key|pem|db|sqlite|sql)$' }
 if ($forbiddenStaged) {
   Write-Host "[BLOCKED] Forbidden admin/backend/doc files detected in staging:" -ForegroundColor Red
   $forbiddenStaged | ForEach-Object { Write-Host "  X $_" -ForegroundColor Red }

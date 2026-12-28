@@ -66,6 +66,73 @@ if (Test-Path $NginxSrc) {
   $CopiedCount++
 }
 
+# Generate Zero-Admin WordPress Sync Plugin Bridge (for publishing into WordPress.org / self-hosted WordPress!)
+$WpBridgeDir = Join-Path $OutDir 'wordpress-bridge'
+New-Item -ItemType Directory -Path $WpBridgeDir -Force | Out-Null
+@'
+<?php
+/**
+ * Plugin Name: FuturisticSoftwares Official Showcase & Navigator Bridge
+ * Description: Safely embeds FuturisticSoftwares Showcase, Store, CyberDeckOS & Free Public GPS/Rail Navigator into WordPress pages via shortcodes — zero admin vault exposure, hardened headers & WordPress security guards.
+ * Version: 1.0.0
+ * Author: FuturisticSoftwares (Cabin Castle / Team White Hat)
+ * License: MIT
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// 1. WordPress Anti-Fingerprinting & Server Info Protection
+remove_action('wp_head', 'wp_generator');
+remove_action('wp_head', 'wlwmanifest_link');
+remove_action('wp_head', 'rsd_link');
+add_filter('the_generator', '__return_empty_string');
+add_filter('xmlrpc_enabled', '__return_false');
+
+// Hide public REST user enumeration from unauthenticated visitors
+add_filter('rest_endpoints', function ($endpoints) {
+    if (!is_user_logged_in()) {
+        unset($endpoints['/wp/v2/users']);
+        unset($endpoints['/wp/v2/users/(?P<id>[\d]+)']);
+    }
+    return $endpoints;
+});
+
+// 2. Clean Shortcodes to Sync & Embed FuturisticSoftwares Pages on Any WordPress Site
+function fs_bridge_render_frame($page_file, $height = '860px', $title = 'FuturisticSoftwares') {
+    $base = defined('FS_BRIDGE_BASE_URL') ? FS_BRIDGE_BASE_URL : 'https://futuristicsoftwares.github.io/';
+    $src  = esc_url(rtrim($base, '/') . '/' . ltrim($page_file, '/'));
+    $h    = esc_attr($height);
+    $t    = esc_attr($title);
+    return '<div class="fs-wp-embed" style="width:100%;max-width:100%;overflow:hidden;border-radius:12px;border:1px solid rgba(56,236,255,0.28);background:#03070e;">'
+        . '<iframe src="' . $src . '" title="' . $t . '" loading="lazy" allow="geolocation; fullscreen" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:' . $h . ';border:0;display:block;"></iframe>'
+        . '</div>';
+}
+
+add_shortcode('futuristicsoftwares_showcase', function ($atts) {
+    $a = shortcode_atts(array('height' => '900px'), $atts);
+    return fs_bridge_render_frame('index.html', $a['height'], 'FuturisticSoftwares Showcase');
+});
+add_shortcode('futuristicsoftwares_gallery', function ($atts) {
+    $a = shortcode_atts(array('height' => '900px'), $atts);
+    return fs_bridge_render_frame('gallery.html', $a['height'], 'FuturisticSoftwares Crafts & Gallery');
+});
+add_shortcode('futuristicsoftwares_store', function ($atts) {
+    $a = shortcode_atts(array('height' => '880px'), $atts);
+    return fs_bridge_render_frame('store.html', $a['height'], 'FuturisticSoftwares Official Store');
+});
+add_shortcode('futuristicsoftwares_cyberdeckos', function ($atts) {
+    $a = shortcode_atts(array('height' => '920px'), $atts);
+    return fs_bridge_render_frame('cyberdeckos.html', $a['height'], 'CyberDeckOS Professional');
+});
+add_shortcode('futuristicsoftwares_navigator', function ($atts) {
+    $a = shortcode_atts(array('height' => '860px'), $atts);
+    return fs_bridge_render_frame('index.html?shareloc=0', $a['height'], 'Public GPS Voice Navigator & Rail Map');
+});
+'@ | Set-Content -Path (Join-Path $WpBridgeDir 'futuristicsoftwares-bridge.php') -Encoding UTF8
+$CopiedCount++
+
 # Hard Zero-Admin-Exposure Verification Guard
 foreach ($forbidden in @('backend', 'backups', 'docs', 'scripts')) {
   if (Test-Path (Join-Path $OutDir $forbidden)) {
@@ -114,3 +181,143 @@ HOW TO DEPLOY WHEN YOU BUY futuristicsoftwares.dev:
 "@ | Set-Content -Path (Join-Path $OutDir 'DEPLOY-HERE-README.txt') -Encoding UTF8
 
 Write-Host "[OK] Standalone hosting package built at: $OutDir ($CopiedCount production files, 0 admin/backend files)" -ForegroundColor Green
+
+# ==============================================================================
+# Build Clean Separated Ready-Made Publishing Folder: .\WEBSITES-READY\
+# Organized by hosting target (Universal Web Host, WordPress, Nginx VPS, DNS Shield)
+# + Automated Zero-Error Local Asset & JSON Integrity Verification!
+# ==============================================================================
+$ReadyDir = Join-Path $Root 'WEBSITES-READY'
+if (Test-Path $ReadyDir) {
+  Remove-Item -Path $ReadyDir -Recurse -Force
+}
+$ReadyPublic = Join-Path $ReadyDir '01-PUBLIC-WEBSITE-UPLOAD'
+$ReadyWp     = Join-Path $ReadyDir '02-WORDPRESS-PLUGIN-BRIDGE'
+$ReadyNginx  = Join-Path $ReadyDir '03-NGINX-VPS-CONFIG'
+$ReadyDns    = Join-Path $ReadyDir '04-DNS-SERVER-PROTECTION'
+foreach ($d in @($ReadyPublic, $ReadyWp, $ReadyNginx, $ReadyDns)) {
+  New-Item -ItemType Directory -Path $d -Force | Out-Null
+}
+
+# 1. Populate 01-PUBLIC-WEBSITE-UPLOAD (Pure Production Website — Ready to drag-and-drop to ANY domain host!)
+foreach ($name in $PublicRootFiles) {
+  $src = Join-Path $Root $name
+  if (Test-Path $src) {
+    Copy-Item -Path $src -Destination (Join-Path $ReadyPublic $name) -Force
+  }
+}
+foreach ($dirName in @('assets', '.well-known')) {
+  $srcDir = Join-Path $Root $dirName
+  if (Test-Path $srcDir) {
+    Copy-Item -Path $srcDir -Destination (Join-Path $ReadyPublic $dirName) -Recurse -Force
+  }
+}
+
+# 2. Populate 02-WORDPRESS-PLUGIN-BRIDGE (WordPress Plugin + Anti-Leak Hardening .htaccess)
+Copy-Item -Path (Join-Path $WpBridgeDir 'futuristicsoftwares-bridge.php') -Destination (Join-Path $ReadyWp 'futuristicsoftwares-bridge.php') -Force
+@'
+# WordPress Security & Anti-Fingerprint Hardening (.htaccess add-on)
+ServerSignature Off
+Options -Indexes
+<Files xmlrpc.php>
+  Require all denied
+</Files>
+<FilesMatch "^(wp-config\.php|readme\.html|license\.txt|\.htaccess)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{QUERY_STRING} (^|&)author=\d+ [NC]
+  RewriteRule ^ - [F,L]
+  RewriteRule ^wp-json/wp/v2/users - [F,L]
+</IfModule>
+<IfModule mod_headers.c>
+  Header always unset X-Powered-By
+  Header always unset Server
+  Header always unset X-Pingback
+</IfModule>
+'@ | Set-Content -Path (Join-Path $ReadyWp 'wordpress-hardening.htaccess') -Encoding UTF8
+
+# 3. Populate 03-NGINX-VPS-CONFIG
+if (Test-Path $NginxSrc) {
+  Copy-Item -Path $NginxSrc -Destination (Join-Path $ReadyNginx 'nginx-security.conf') -Force
+}
+
+# 4. Populate 04-DNS-SERVER-PROTECTION (futuristicsoftwares.dev Origin & DNS Hardening Blueprint)
+@'
+================================================================================
+  FUTURISTICSOFTWARES.DEV — DNS, WHOIS & ORIGIN SERVER PROTECTION BLUEPRINT
+================================================================================
+1. Enable Cloudflare Orange-Cloud Proxy (Proxied) on A / CNAME records so your
+   real origin server IP & ISP are NEVER exposed to scanners or attackers.
+2. Enable DNSSEC + Free WHOIS / RDAP Privacy Redaction at your registrar.
+3. Add SSL Certificate Authority Lock (CAA) records:
+     CAA  @       0 issue "letsencrypt.org"
+     CAA  @       0 issue "pki.goog"
+4. Add Strict Anti-Spoofing Email Records (SPF + DMARC Reject):
+     TXT  @       "v=spf1 -all"
+     TXT  _dmarc  "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s; pct=100;"
+5. Set Cloudflare SSL/TLS = Full (Strict) + Always Use HTTPS + HSTS Preload.
+6. NEVER upload backend/, /fs-command-vault, or .vault/ to any public server.
+'@ | Set-Content -Path (Join-Path $ReadyDns 'futuristicsoftwares-dev-dns-shield.txt') -Encoding UTF8
+
+# 5. Automated Zero-Error Self-Audit on WEBSITES-READY\01-PUBLIC-WEBSITE-UPLOAD\
+$MissingRefs = @()
+$HtmlPages = Get-ChildItem -Path $ReadyPublic -Filter '*.html' -File
+foreach ($hp in $HtmlPages) {
+  $raw = Get-Content -Path $hp.FullName -Raw
+  $matches = [regex]::Matches($raw, '(?:src|href)="(assets/[^"#?]+)"')
+  foreach ($m in $matches) {
+    $rel = $m.Groups[1].Value -replace '/', '\'
+    if (-not (Test-Path (Join-Path $ReadyPublic $rel))) {
+      $MissingRefs += "$($hp.Name) -> $($m.Groups[1].Value)"
+    }
+  }
+}
+if ($MissingRefs.Count -gt 0) {
+  throw "WEBSITES-READY INTEGRITY FAIL: Missing referenced assets: $($MissingRefs -join '; ')"
+}
+foreach ($jf in @('vercel.json', 'assets\data\cms-encrypted.json')) {
+  $jp = Join-Path $ReadyPublic $jf
+  if (Test-Path $jp) {
+    $null = Get-Content -Path $jp -Raw | ConvertFrom-Json
+  }
+}
+foreach ($forb in @('backend', 'backups', 'docs', 'scripts', '.vault')) {
+  if (Test-Path (Join-Path $ReadyPublic $forb)) {
+    throw "SECURITY ABORT: Forbidden item '$forb' found in WEBSITES-READY!"
+  }
+}
+$ReadyFileCount = (Get-ChildItem -Path $ReadyPublic -Recurse -File).Count
+
+@"
+================================================================================
+  WEBSITES-READY // VERIFIED ZERO-ERROR PRODUCTION DEPLOYMENT FOLDER
+  Brand: FuturisticSoftwares | Target Domain: futuristicsoftwares.dev
+  Verified At: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss K')
+  Verified Public Files: $ReadyFileCount | Broken Asset Links: 0 | Admin/Backend Files: 0
+================================================================================
+
+FOLDER GUIDE:
+1. 01-PUBLIC-WEBSITE-UPLOAD\
+   - Drag & drop ALL files inside this folder into:
+     * cPanel / Apache Shared Hosting -> public_html/
+     * Cloudflare Pages / Netlify / Vercel -> Project Upload / Deploy
+     * Nginx VPS -> /var/www/futuristicsoftwares/
+   - Includes all 10 HTML pages (including Public Free GPS Navigator & PH/Global Rail),
+     .htaccess, _headers, vercel.json, robots.txt, ads.txt, sitemap.xml & .well-known/.
+
+2. 02-WORDPRESS-PLUGIN-BRIDGE\
+   - Upload futuristicsoftwares-bridge.php to wp-content/plugins/futuristicsoftwares-bridge/
+   - Activate in WordPress -> use shortcodes:
+     [futuristicsoftwares_showcase], [futuristicsoftwares_gallery],
+     [futuristicsoftwares_store], [futuristicsoftwares_cyberdeckos], [futuristicsoftwares_navigator]
+
+3. 03-NGINX-VPS-CONFIG\
+   - Production HTTPS + HSTS + CSP + Anti-Fingerprint Nginx server block.
+
+4. 04-DNS-SERVER-PROTECTION\
+   - Cloudflare Proxy, DNSSEC, WHOIS Privacy, CAA & SPF/DMARC Reject records.
+"@ | Set-Content -Path (Join-Path $ReadyDir 'START-HERE-PUBLISH-CHECKLIST.txt') -Encoding UTF8
+
+Write-Host "[OK] WEBSITES-READY built & verified at: $ReadyDir ($ReadyFileCount public files, 0 broken links, 0 admin/backend leaks)" -ForegroundColor Green

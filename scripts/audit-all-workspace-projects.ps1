@@ -27,7 +27,7 @@ $SecretPatterns = @(
   @{ Name='Raw AES/Serial Leak';  Regex='(?i)(AES_SECRET_KEY|MASTER_PASSPHRASE|LICENSE_SERIAL_KEY)\s*=\s*["'']?[A-Za-z0-9+/=_-]{16,}' }
 )
 
-$IgnoreDirRegex = '\\(\.git|node_modules|__pycache__|wsl|backups|OldVersion|backend\\\.vault|backend\\data|live-build\\work|live-build\\out|dist|assets\\vendor|WEB-DOMAIN-HOSTING-PACKAGE)\\'
+$IgnoreDirRegex = '\\(\.git|node_modules|__pycache__|wsl|backups|OldVersion|backend\\\.vault|backend\\data|live-build\\work|live-build\\out|dist|assets\\vendor|WEB-DOMAIN-HOSTING-PACKAGE|WEBSITES-READY)\\'
 $TextExts = @('.html','.css','.js','.mjs','.py','.sh','.ps1','.json','.yml','.yaml','.md','.txt','.conf','.cfg','.conkyrc','.desktop','.qml','.colors')
 
 $Files = Get-ChildItem -Path $Root -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object {

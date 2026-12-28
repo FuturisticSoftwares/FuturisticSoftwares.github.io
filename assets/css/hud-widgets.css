@@ -2467,6 +2467,142 @@
   color: #ffffff;
 }
 
+.world-cam-pair {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.16rem;
+}
+
+.world-cam-btn--nav {
+  color: #38ecff;
+  border-color: rgba(56, 236, 255, 0.62);
+  background: rgba(6, 28, 48, 0.92);
+}
+
+.world-cam-btn--nav.is-active {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: #2ef2a4;
+  color: #ffffff;
+}
+
+/* Public Free Navigator Mode (Zero GOD'S EYE / Zero Cyber Warfare Clutter!) */
+.world-pubnav-only-ctrl {
+  display: none !important;
+}
+
+.world-float-win.is-public-nav-mode .world-pubnav-only-ctrl {
+  display: inline-flex !important;
+}
+
+.world-float-win.is-public-nav-mode .world-admin-only-ctrl,
+.world-float-win.is-public-nav-mode .world-counters-bar,
+.world-float-win.is-public-nav-mode .world-reticle-overlay,
+.world-float-win.is-public-nav-mode .world-map-hud-frame,
+.world-float-win.is-public-nav-mode .world-intel-pane,
+.world-stage.is-nav-focus .world-counters-bar,
+.world-stage.is-nav-focus .world-reticle-overlay,
+.world-stage.is-nav-focus .world-map-hud-frame {
+  display: none !important;
+}
+
+/* Public Edge Tab: NAV & SHARE placed cleanly next to CMD DECK [Ctrl+K] */
+.hud-edge-tab--nav {
+  border-color: rgba(46, 242, 164, 0.62) !important;
+  color: #7dfce0 !important;
+  background: linear-gradient(180deg, rgba(6, 36, 44, 0.94), rgba(4, 20, 34, 0.96)) !important;
+}
+
+.hud-edge-tab--nav:hover,
+.hud-edge-tab--nav.is-active {
+  border-color: #2ef2a4 !important;
+  background: rgba(16, 185, 129, 0.26) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(46, 242, 164, 0.34);
+}
+
+/* PH Metro Manila LRT/MRT/PNR & Global UrbanRail Navigator Cards */
+.nav-rail-advisor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.5rem 0.58rem;
+  border-radius: 6px;
+  border: 1px solid rgba(46, 242, 164, 0.45);
+  background: rgba(6, 28, 36, 0.86);
+  font-size: 0.63rem;
+  color: #d8f8ff;
+}
+
+.nav-rail-advisor strong {
+  color: #2ef2a4;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+
+.nav-rail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.24rem;
+}
+
+.nav-rail-stn-row {
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nav-rail-stn-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  flex: 1;
+  cursor: pointer;
+}
+
+.nav-rail-stn-info small {
+  font-size: 0.54rem;
+  color: #7dfce0;
+}
+
+.nav-rail-stn-btns {
+  display: flex;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+/* Zero horizontal overflow / zero right-edge button clipping in Navigator Drawer (Desktop & Mobile) */
+.world-nav-drawer__body {
+  overflow-x: hidden !important;
+}
+
+.world-nav-drawer .nav-input-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  gap: 0.28rem !important;
+  align-items: center !important;
+}
+
+.world-nav-drawer .nav-input-row .osint-input {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.world-nav-drawer .world-float-win__controls {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.28rem !important;
+}
+
+.world-nav-drawer .world-mini-btn {
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.world-nav-drawer .nav-share-url {
+  word-break: break-all !important;
+  overflow-wrap: anywhere !important;
+}
+
 .ransom-groups-cloud {
   display: flex;
   flex-wrap: wrap;
@@ -3269,6 +3405,10 @@
     gap: 0.2rem !important;
     flex-wrap: nowrap !important;
   }
+  .world-nav-drawer .world-float-win__controls {
+    flex-wrap: wrap !important;
+    gap: 0.24rem !important;
+  }
   .world-mini-btn {
     padding: 0.2rem 0.36rem !important;
     font-size: 0.5rem !important;
@@ -3295,31 +3435,43 @@
   .world-counters-bar,
   .world-live-clock { display: none !important; }
   .world-camera-rail {
-    right: 0.28rem !important;
-    top: 0.36rem !important;
-    gap: 0.16rem !important;
-    padding: 0.16rem !important;
-    background: rgba(3, 10, 20, 0.62) !important;
+    right: 0.24rem !important;
+    top: 0.32rem !important;
+    gap: 0.14rem !important;
+    padding: 0.14rem !important;
+    background: rgba(3, 10, 20, 0.58) !important;
+    border-radius: 6px !important;
   }
   .world-cam-btn {
-    min-width: 34px !important;
+    min-width: 30px !important;
     width: auto !important;
-    height: 22px !important;
+    height: 21px !important;
     padding: 0 0.22rem !important;
-    font-size: 0.5rem !important;
+    font-size: 0.48rem !important;
   }
-  .world-map-nav-dock,
-  .world-stage.is-warfare-trio .world-map-nav-dock {
-    left: 0.4rem !important;
-    top: auto !important;
-    bottom: 2.05rem !important;
-    z-index: 38 !important;
+  .world-cam-pair {
+    gap: 0.12rem !important;
   }
-  .world-map-nav-btn {
-    padding: 0.3rem 0.52rem !important;
-    font-size: 0.54rem !important;
+  .world-nav-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.16rem !important;
   }
-  /* Compact Bottom-Sheet Overlay Drawers on Mobile so Map stays visible! */
+  .world-nav-tab {
+    font-size: 0.52rem !important;
+    padding: 0.26rem 0.2rem !important;
+  }
+  .nav-mode-row {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 0.16rem !important;
+  }
+  .nav-mode-row .world-mini-btn {
+    padding: 0.2rem 0.14rem !important;
+    font-size: 0.46rem !important;
+    text-align: center !important;
+  }
+  /* Compact Bottom-Sheet Overlay Drawers on Mobile, WebViews & Small Screens */
   .world-warfare-drawer,
   .world-gov-drawer,
   .world-search-drawer,
@@ -3353,6 +3505,47 @@
   .bio-min-kv-grid,
   .hud-gauges-grid { grid-template-columns: 1fr; }
   .hud-edge-tab { padding: 0.42rem 0.3rem; font-size: 0.56rem; }
+}
+
+@media (max-width: 480px) {
+  .hud-edge-dock--right {
+    top: auto !important;
+    bottom: 0.42rem !important;
+    right: 0.35rem !important;
+    transform: none !important;
+    flex-direction: row !important;
+    gap: 0.2rem !important;
+  }
+  .hud-edge-dock--left {
+    top: auto !important;
+    bottom: 0.42rem !important;
+    left: 0.35rem !important;
+    transform: none !important;
+  }
+  .hud-edge-tab {
+    writing-mode: horizontal-tb !important;
+    padding: 0.28rem 0.44rem !important;
+    font-size: 0.52rem !important;
+    border-radius: 6px !important;
+  }
+  .hud-edge-kbd {
+    display: none !important;
+  }
+}
+
+/* SmartTV / WebOS / 4K Large-Display Minimal Touch & Remote Friendly HUD */
+@media (min-width: 1920px) {
+  .world-cam-btn,
+  .world-mini-btn {
+    min-height: 26px;
+    font-size: 0.62rem;
+  }
+  .hud-edge-tab:focus-visible,
+  .world-cam-btn:focus-visible,
+  .world-mini-btn:focus-visible {
+    outline: 2px solid #38ecff;
+    outline-offset: 2px;
+  }
 }
 
 @media (max-width: 340px) {

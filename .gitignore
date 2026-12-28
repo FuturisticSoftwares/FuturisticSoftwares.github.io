@@ -75,6 +75,7 @@ docs/
 # backup exposure and prevents Google AdSense duplicate-content penalties).
 backups/
 WEB-DOMAIN-HOSTING-PACKAGE/
+WEBSITES-READY/
 
 # --- Separated Ecosystem Sub-Projects (Maintained in Their Own Dedicated GitHub Repos!) ---
 # Excluded from FuturisticSoftwares.github.io so main website pushes contain website files ONLY.
