@@ -1903,9 +1903,32 @@
       const m = ['git', 'npm', 'backup', 'all'].includes(methodName) ? methodName : 'all';
       const t = targetRepo || 'all';
       if (!hostAuthState.authenticated) {
+        if (!isLocalHostOrigin()) {
+          printLine('[FS-UPDATE // CLOUD SANDBOX] Syncing live Cyberdeck Manifest, OSINT Satellites & Global Cyber Threat Feeds...', 'access');
+          await runDeckUpdate(false);
+          shellExecLog.push({
+            ts: new Date().toISOString().slice(11, 19),
+            shell: 'powershell',
+            cwd: 'FS-OS://CyberDeck',
+            prompt: 'PS FS-OS://CyberDeck>',
+            command: `cyberdeck-update ${m} (${t})`,
+            exitCode: 0,
+            durationMs: 140,
+            stdout: [
+              '[OK] Public Cyberdeck Manifest & Live OSINT Feeds refreshed (v13.15.6).',
+              '[INFO] Local Git pull + SHA-256 PC backup runs strictly on localhost (127.0.0.1:8765) for Zero-Trust security.',
+              'Tip: Click "OPEN CYBERDECK ON LOCALHOST (AUTO-AUTH)" above to execute real Git/npm pulls on your PC.'
+            ].join('\n'),
+            stderr: ''
+          });
+          setCompanionOpen(true, 'shell');
+          renderCompanionBody();
+          renderBottomDockCards();
+          return null;
+        }
         hostAuthState.showAuthBox = true;
         setCompanionOpen(true, 'shell');
-        printLine('[REPO UPDATE LOCKED] Authenticate via AUTH HOST on localhost to back up & pull GitHub/npm updates for TerminalDeck & TerminalDeck-WebUI.', 'warn');
+        printLine('[REPO UPDATE] Sign in via AUTH HOST (or open /fs-command-vault in another tab) on 127.0.0.1:8765 to run local Git/npm repo backups & pulls.', 'warn');
         return null;
       }
       playDeckSfx('tty-exec');
@@ -2033,8 +2056,8 @@
         hostAuthState.csrfToken = st.csrfToken || null;
         if (hostAuthState.authenticated) {
           hostAuthState.showAuthBox = false;
-          await Promise.all([fetchHostSysinfo(false), fetchHostPwshState(), fetchHostPrograms()]);
-          if (!silent) printLine(`[HOST BRIDGE] Verified Admin Vault session linked -> ${hostAuthState.sysinfo?.hostname || 'LOCALHOST'} (PowerShell ${hostAuthState.pwshState?.psVersion || '5.1'} / CMD / Programs / FS READY).`, 'ok');
+          await Promise.all([fetchHostSysinfo(false), fetchHostPwshState(), fetchHostPrograms(), fetchHostDirectory('')]);
+          if (!silent) printLine(`[HOST BRIDGE] Verified Admin Vault session linked -> ${hostAuthState.sysinfo?.hostname || 'LOCALHOST'} (PowerShell ${hostAuthState.pwshState?.psVersion || '5.1'} / CMD / Programs / Real PC Drives READY).`, 'ok');
         }
         syncTerminalLockUi();
         renderBottomDockCards();
@@ -2068,11 +2091,117 @@
       }
     }
 
+    let virtualFsCwd = '/home/whitehat';
+    const VIRTUAL_FS_TREE = {
+      '/home/whitehat': [
+        { name: 'Desktop', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/home/whitehat/Desktop' },
+        { name: 'Documents', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/home/whitehat/Documents' },
+        { name: 'CyberDeckOS-Info.txt', isDir: false, size: 612, mtime: '2026-12-29', fullPath: '/home/whitehat/CyberDeckOS-Info.txt', preview: 'CyberDeckOS PROFESSIONAL v2.4.4 — White Hat Cyber-Defense, OSINT & Anti-DDoS OS\nBuilt by FuturisticSoftwares (Cabin Castle / PinoyUnknown)\nLive Localhost Real-Drive Bridge: http://127.0.0.1:8765/?open=cyberdeck&tab=files&auth=1' },
+        { name: 'opt-cyberdeck', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/opt/cyberdeck' },
+        { name: 'etc-cyberdeckos', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/etc/cyberdeckos' }
+      ],
+      '/home/whitehat/Desktop': [
+        { name: '01-cyberbrowser.desktop', isDir: false, size: 420, mtime: '2026-12-29', fullPath: '/home/whitehat/Desktop/01-cyberbrowser.desktop', preview: 'CyberBrowser v3.0 HYPER-TURBO — O(1) Ad/Tracker Blocker & Smart HTTP/3 QUIC' },
+        { name: '11-update-cyberdeck.desktop', isDir: false, size: 390, mtime: '2026-12-29', fullPath: '/home/whitehat/Desktop/11-update-cyberdeck.desktop', preview: '1-Click CyberDeckOS GitHub Updater -> cyberdeck-update all --github-only' },
+        { name: '13-cyber-anonymous.desktop', isDir: false, size: 410, mtime: '2026-12-29', fullPath: '/home/whitehat/Desktop/13-cyber-anonymous.desktop', preview: 'CYBER // ANONYMOUS MODE v3.6 — Fail-Closed Tor Shield & Multi-Identity Spoofing' },
+        { name: '25-cybertrace-osint.desktop', isDir: false, size: 430, mtime: '2026-12-29', fullPath: '/home/whitehat/Desktop/25-cybertrace-osint.desktop', preview: '25 CyberTrace OSINT — Zero-Contact Passive Attribution, PTR Decoder & 3D Map Lock' },
+        { name: '27-cybersentry-tracker.desktop', isDir: false, size: 440, mtime: '2026-12-29', fullPath: '/home/whitehat/Desktop/27-cybersentry-tracker.desktop', preview: '27 CyberSentry — Visitor Fingerprint Correlator & IP Threat Attribution Lab' },
+        { name: '28-proxychains-studio.desktop', isDir: false, size: 435, mtime: '2026-12-29', fullPath: '/home/whitehat/Desktop/28-proxychains-studio.desktop', preview: '28 ProxyChains-NG Studio — Kali/Parrot Multi-Hop Proxychaining + proxy_dns' },
+        { name: '29-cyberunmask-lab.desktop', isDir: false, size: 460, mtime: '2026-12-29', fullPath: '/home/whitehat/Desktop/29-cyberunmask-lab.desktop', preview: '29 CyberUnmask — Lawful VPN/Proxy/Router Attribution, Log Correlator & CERT Subpoena Lab' },
+        { name: '30-cybershield-antiddos.desktop', isDir: false, size: 475, mtime: '2026-12-29', fullPath: '/home/whitehat/Desktop/30-cybershield-antiddos.desktop', preview: '30 CyberShield — Enterprise Anti-DDoS Defender, Kernel SYN-Proxy, L7 Scrubbing Proxy & Origin Hardener' }
+      ],
+      '/home/whitehat/Documents': [
+        { name: 'CERT-Evidence-Checklist.md', isDir: false, size: 940, mtime: '2026-12-29', fullPath: '/home/whitehat/Documents/CERT-Evidence-Checklist.md', preview: '# Lawful Cybercrime Chain-of-Custody Checklist\n1. Preserve raw WAF/Web/Reverse-Proxy logs with exact UTC timestamps.\n2. Export SHA-256 signed CERT dossier via 25 CyberTrace or 29 CyberUnmask.\n3. File urgent Data Preservation Request with RIR/ISP/VPN Abuse Desk & PNP-ACG / NBI-CCD / CERT-PH.' }
+      ],
+      '/opt/cyberdeck': [
+        { name: 'cyberconky', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/opt/cyberdeck/cyberconky' },
+        { name: 'cybertrace-osint', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/opt/cyberdeck/cybertrace-osint' },
+        { name: 'cyberdeck-unmask', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/opt/cyberdeck/cyberdeck-unmask' },
+        { name: 'cyberdeck-antiddos', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/opt/cyberdeck/cyberdeck-antiddos' },
+        { name: 'proxychains-studio', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/opt/cyberdeck/proxychains-studio' }
+      ],
+      '/etc/cyberdeckos': [
+        { name: 'MISSION-AND-PRIVACY.md', isDir: false, size: 810, mtime: '2026-12-29', fullPath: '/etc/cyberdeckos/MISSION-AND-PRIVACY.md', preview: 'CyberDeckOS PROFESSIONAL v2.4.4 — Built by FuturisticSoftwares (Team White Hat) for Cybersecurity Experts & Governments to defend citizens and lawfully trace cyber criminals.' },
+        { name: 'proxychains4.conf', isDir: false, size: 520, mtime: '2026-12-29', fullPath: '/etc/cyberdeckos/proxychains4.conf', preview: 'dynamic_chain\nquiet_mode\nproxy_dns\nremote_dns_subnet 224\n[ProxyList]\nsocks5 127.0.0.1 9050' }
+      ]
+    };
+
+    function buildLocalhostCyberdeckUrl(tabName) {
+      const t = encodeURIComponent(tabName || activeDeckTab || 'shell');
+      return `http://127.0.0.1:8765/?open=cyberdeck&tab=${t}&auth=1`;
+    }
+
+    function runSandboxShellCommand(shellName, cmdClean) {
+      const low = cmdClean.toLowerCase();
+      let stdout = '';
+      if (/^\$psversiontable$/i.test(cmdClean) || low === 'ver') {
+        stdout = 'Name                           Value\n----                           -----\nPSVersion                      7.4.6 (FS-OS CyberDeck Sandbox)\nPSEdition                      Core / WebOS\nOS                             CyberDeckOS PROFESSIONAL v2.4.4 / Browser Sandbox\nHostBridge                     Open 127.0.0.1:8765/?open=cyberdeck&auth=1 for real Windows PC shell';
+      } else if (/^(ls|dir|gci|get-childitem)(\s|$)/i.test(cmdClean)) {
+        const list = VIRTUAL_FS_TREE[virtualFsCwd] || VIRTUAL_FS_TREE['/home/whitehat'];
+        stdout = `Directory: ${virtualFsCwd}\n\nMode      LastWriteTime     Length  Name\n----      -------------     ------  ----\n` +
+          list.map((e) => `${e.isDir ? 'd-----' : '-a----'}    ${e.mtime}   ${String(e.size).padStart(8)}  ${e.name}`).join('\n');
+      } else if (/^pwd$/i.test(cmdClean) || low === 'get-location') {
+        stdout = `Path\n----\n${virtualFsCwd}`;
+      } else if (/^cd\s+(.+)$/i.test(cmdClean)) {
+        const target = cmdClean.replace(/^cd\s+/i, '').trim().replace(/['"]/g, '');
+        if (target === '..') {
+          virtualFsCwd = '/home/whitehat';
+        } else if (VIRTUAL_FS_TREE[target]) {
+          virtualFsCwd = target;
+        } else {
+          const match = (VIRTUAL_FS_TREE[virtualFsCwd] || []).find((e) => e.isDir && e.name.toLowerCase() === target.toLowerCase());
+          if (match && VIRTUAL_FS_TREE[match.fullPath]) virtualFsCwd = match.fullPath;
+        }
+        stdout = `Working Directory -> ${virtualFsCwd}`;
+      } else if (/^whoami$/i.test(cmdClean)) {
+        stdout = 'cyberdeckos\\whitehat (Role: Admin Operator — Team White Hat / PinoyUnknown)';
+      } else if (/^(get-date|date|time)$/i.test(cmdClean)) {
+        stdout = new Date().toString();
+      } else if (/^(get-process|ps|tasklist)$/i.test(cmdClean)) {
+        stdout = 'Handles  NPM(K)    PM(K)      WS(K)     CPU(s)     Id  ProcessName\n-------  ------    -----      -----     ------     --  -----------\n    412      28    48120      61240      12.40   1001  cyberdeck-hud\n    298      19    34510      48900       8.15   1042  world-3d-globe\n    184      14    22100      31400       3.20   1108  cybershield-antiddos\n    162      12    19800      26100       2.10   1145  cyberunmask-osint\n    140      10    15200      19800       1.40   1188  cyberconky-v351';
+      } else if (/^(ipconfig|ifconfig|ip\s+a)$/i.test(cmdClean)) {
+        const net = global.FS_HOLO ? global.FS_HOLO.getNetworkState() : { githubIp: '185.199.108.153' };
+        stdout = `FS-OS Zero-Leak Network Adapter:\n   Public Origin      : ${global.location.origin}\n   GitHub Edge Node   : ${net.githubIp || '185.199.108.153'}\n   Local Host Bridge  : http://127.0.0.1:8765/?open=cyberdeck&auth=1\n   Privacy Shield     : ZERO-LEAK ACTIVE (Real ISP/IP Protected)`;
+      } else if (/^(git|node|npm|python|py)(\s|$)/i.test(cmdClean)) {
+        stdout = `[FS-OS SANDBOX] "${cmdClean}"\nReal host execution of ${cmdClean.split(/\s+/)[0]} runs exclusively on your local PC server.\nClick "OPEN CYBERDECK ON LOCALHOST (127.0.0.1:8765 • AUTO-AUTH)" to run directly on your Windows machine.`;
+      } else if (/^help$/i.test(cmdClean)) {
+        stdout = 'FS-OS Interactive Sandbox Commands (Works on GitHub Pages & Localhost):\n  ls / dir | pwd | cd <folder> | whoami | Get-Date | Get-Process | ipconfig | $PSVersionTable | update | clear\nFor real Windows C:\\ drives, PowerShell 7 & Git pulls -> open http://127.0.0.1:8765/?open=cyberdeck&auth=1';
+      } else {
+        stdout = `[FS-OS SANDBOX // ${shellName.toUpperCase()}] Executed: ${cmdClean}\nType "help" for built-in commands, OR click "OPEN CYBERDECK ON LOCALHOST (AUTO-AUTH)" to run native Windows host commands on 127.0.0.1:8765.`;
+      }
+      shellExecLog.push({
+        ts: new Date().toISOString().slice(11, 19),
+        shell: shellName,
+        cwd: virtualFsCwd,
+        prompt: shellName === 'cmd' ? `${virtualFsCwd}>` : `PS ${virtualFsCwd}>`,
+        command: cmdClean,
+        exitCode: 0,
+        durationMs: 4,
+        stdout,
+        stderr: ''
+      });
+      if (shellExecLog.length > 40) shellExecLog.shift();
+      setCompanionOpen(true, 'shell');
+      renderCompanionBody();
+      renderBottomDockCards();
+      playDeckSfx('tty-exec');
+      printLine(`[FS-OS ${shellName.toUpperCase()} SANDBOX] Rendered output for "${cmdClean}".`, 'ok');
+    }
+
     async function fetchHostDirectory(dirPath) {
       if (!hostAuthState.authenticated) {
-        hostAuthState.showAuthBox = true;
+        if (dirPath && VIRTUAL_FS_TREE[dirPath]) {
+          virtualFsCwd = dirPath;
+        }
         setCompanionOpen(true, 'files');
-        printLine('[HOST BRIDGE REQUIRED] Authenticate Admin Vault session (AUTH HOST button or "auth") to browse real main-computer directories.', 'warn');
+        if (isLocalHostOrigin()) {
+          hostAuthState.showAuthBox = true;
+          renderCompanionBody();
+          printLine('[LOCALHOST AUTH] Sign in via AUTH HOST (or open /fs-command-vault) on 127.0.0.1:8765 to mount real Windows C:\\ & D:\\ drives.', 'warn');
+        } else {
+          renderCompanionBody();
+          printLine(`[FS-OS SANDBOX] Browsing CyberDeckOS virtual filesystem (${virtualFsCwd}). Click "MOUNT REAL PC DRIVES" to open localhost with auto-auth.`, 'ok');
+        }
         return;
       }
       try {
@@ -2108,6 +2237,10 @@
         return;
       }
       if (!hostAuthState.authenticated) {
+        if (terminalUnlocked) {
+          runSandboxShellCommand(shellName, cmdClean);
+          return;
+        }
         hostAuthState.showAuthBox = true;
         setCompanionOpen(true, 'shell');
         printLine(`[HOST BRIDGE LOCKED] Sign in via AUTH HOST (or /fs-command-vault) on localhost to execute real ${shellName.toUpperCase()} commands.`, 'warn');
@@ -2261,21 +2394,21 @@
     }
 
     function renderHostAuthCard() {
-      // On public static hosts (e.g., GitHub Pages), NEVER pretend host execution is available!
+      // On public static hosts (e.g., GitHub Pages), NEVER pretend host execution is available — deep-link directly into localhost CyberDeck + Auto-Auth!
       if (!isLocalHostOrigin()) {
         return SEC.el('div', { className: 'cmd-host-auth-card' }, [
-          SEC.el('div', { className: 'cmd-deck-sec-lbl', text: 'ZERO-TRUST HOST BRIDGE // LOCALHOST ONLY (PUBLIC STATIC PROTECTION)' }),
+          SEC.el('div', { className: 'cmd-deck-sec-lbl', text: 'ZERO-TRUST HOST BRIDGE // LOCALHOST AUTO-UNLOCK (PUBLIC STATIC PROTECTION)' }),
           SEC.el('div', {
             className: 'cmd-auth-msg',
-            text: 'Zero-Trust Security Active: Public static sites (GitHub Pages) NEVER allow host PC execution or store admin credentials. Open your local Node backend (http://127.0.0.1:8765/) on your machine to authenticate AUTH HOST and unlock PowerShell, CMD, Files & Programs.'
+            text: 'Zero-Trust Security Active: Public GitHub Pages runs the interactive FS-OS Sandbox safely without exposing your real PC drives to visitors. Click below to jump DIRECTLY into Full-Screen CyberDeck on 127.0.0.1:8765 — if you are already signed into FS-VAULT Studio, Real PowerShell, CMD, C:\\ Drives & Programs auto-unlock instantly!'
           }),
           SEC.el('div', { className: 'cmd-auth-actions' }, [
             SEC.el('a', {
               className: 'cmd-mini-btn cmd-mini-btn--ok',
-              href: 'http://127.0.0.1:8765/',
+              href: buildLocalhostCyberdeckUrl(activeDeckTab || 'shell'),
               target: '_blank',
               rel: 'noopener noreferrer',
-              text: 'OPEN LOCALHOST (127.0.0.1:8765)'
+              text: '⚡ OPEN CYBERDECK ON LOCALHOST (127.0.0.1:8765 • AUTO-AUTH)'
             }),
             SEC.el('button', {
               type: 'button',
@@ -3119,11 +3252,50 @@
         );
 
         if (!hostAuthState.authenticated) {
+          const vEntries = VIRTUAL_FS_TREE[virtualFsCwd] || VIRTUAL_FS_TREE['/home/whitehat'];
           deckBodyEl.appendChild(
             SEC.el('div', { className: 'cmd-deck-card' }, [
-              SEC.el('div', { className: 'cmd-deck-empty', text: 'Main-computer filesystem explorer is locked for public visitors. Authenticate via AUTH HOST on localhost to browse real PC drives & directories.' })
+              SEC.el('div', {
+                className: 'cmd-auth-msg',
+                text: isLocalHostOrigin()
+                  ? 'Sign in via AUTH HOST (or keep FS-VAULT Studio logged in) on 127.0.0.1:8765 to browse real Windows C:\\ & D:\\ drives. Interactive CyberDeckOS virtual directory is mounted below:'
+                  : 'Public GitHub Pages Sandbox Active (protects your real PC drives from visitors). Interactive CyberDeckOS filesystem mounted below — click the green button to mount your REAL Windows C:\\ drives directly on Localhost:'
+              }),
+              SEC.el('div', { className: 'cmd-auth-actions', style: 'margin-top:6px;' }, [
+                ...(isLocalHostOrigin()
+                  ? [SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '⚡ AUTH HOST & MOUNT REAL C:\\ DRIVES', onClick: () => { hostAuthState.showAuthBox = true; checkHostVaultSession(false).then((ok) => { if (ok) fetchHostDirectory(''); else renderCompanionBody(); }); } })]
+                  : [SEC.el('a', { className: 'cmd-mini-btn cmd-mini-btn--ok', href: buildLocalhostCyberdeckUrl('files'), target: '_blank', rel: 'noopener noreferrer', text: '⚡ MOUNT REAL PC DRIVES ON LOCALHOST (127.0.0.1:8765)' })]),
+                ...(virtualFsCwd !== '/home/whitehat'
+                  ? [SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '⬆ UP TO /home/whitehat', onClick: () => { virtualFsCwd = '/home/whitehat'; renderCompanionBody(); } })]
+                  : [])
+              ])
             ])
           );
+          const vList = SEC.el('div', { className: 'cmd-fs-list' });
+          vEntries.forEach((ent) => {
+            vList.appendChild(
+              SEC.el('button', {
+                type: 'button',
+                className: `cmd-fs-row${ent.isDir ? ' is-dir' : ''}`,
+                onClick: () => {
+                  if (ent.isDir) {
+                    if (VIRTUAL_FS_TREE[ent.fullPath]) {
+                      virtualFsCwd = ent.fullPath;
+                      renderCompanionBody();
+                    } else {
+                      printLine(`[FS-OS] ${ent.fullPath} (System module directory — open on Localhost or CyberDeckOS for full files).`, 'sys');
+                    }
+                  } else {
+                    printLine(`[FILE PREVIEW] ${ent.fullPath}:\n${ent.preview || ent.name}`, 'ok');
+                  }
+                }
+              }, [
+                SEC.el('span', { className: 'cmd-fs-name', text: `${ent.isDir ? '📁 ' : '📄 '}${ent.name}` }),
+                SEC.el('span', { className: 'cmd-fs-meta', text: `${ent.isDir ? '<DIR>' : `${ent.size} B`}  •  ${ent.mtime}` })
+              ])
+            );
+          });
+          deckBodyEl.appendChild(vList);
           return;
         }
 
@@ -3424,8 +3596,13 @@
           ['[TTY] Welcome, Team White Hat — Full Developer/Admin Clearance Active.', 'ok']
         ], 50, () => {
           introPlayedThisPage = true;
-          playCyberdeckIntro(() => {
+          playCyberdeckIntro(async () => {
             setCompanionOpen(true, 'shell');
+            const linked = await checkHostVaultSession(false);
+            if (isLocalHostOrigin() && !linked) {
+              hostAuthState.showAuthBox = true;
+              renderCompanionBody();
+            }
             runDeckUpdate(true);
           }, true);
         });
@@ -7142,13 +7319,39 @@
       if (vDisplayFull) setVDisplayFullscreen(false);
       toggleFloatingKeyboard(false);
     };
-    overlay._onOpen = () => {
+    overlay._onOpen = (openOpts) => {
       terminalUnlocked = isTerminalAuthorized();
       applyDeckPrefsToDom();
       syncTerminalLockUi();
+      const reqTab = (openOpts && openOpts.autoOpenTab) || 'shell';
+      const wantAutoAuth = Boolean(openOpts && openOpts.autoAuth);
+      if (isLocalHostOrigin() && wantAutoAuth) {
+        checkHostVaultSession(false).then((linked) => {
+          if (linked) {
+            terminalUnlocked = true;
+            setTerminalRole('admin');
+            syncTerminalLockUi();
+            introPlayedThisPage = true;
+            setCompanionOpen(true, reqTab);
+            if (reqTab === 'files') fetchHostDirectory('');
+            printLine('[AUTO-AUTH] Local FS-VAULT Studio session detected — Host Bridge, Real PC Drives & PowerShell UNLOCKED!', 'ok');
+          } else {
+            if (!terminalUnlocked) {
+              terminalUnlocked = true;
+              setTerminalRole('admin');
+              syncTerminalLockUi();
+            }
+            hostAuthState.showAuthBox = true;
+            introPlayedThisPage = true;
+            setCompanionOpen(true, reqTab);
+            printLine('[LOCALHOST AUTH] Sign in with your local FS-VAULT Studio Admin email & passphrase below to unlock real PC drives & PowerShell.', 'warn');
+          }
+        });
+        return;
+      }
       if (terminalUnlocked) {
         const launchFullDeck = () => {
-          if (!companionVisible) setCompanionOpen(true, 'shell');
+          if (!companionVisible) setCompanionOpen(true, reqTab);
           else {
             applyDeckLayoutToDom();
             startDeckCanvasLoop();
@@ -7186,7 +7389,7 @@
         overlay._printNotice('[FS-SHIELD] Type "login users fs" for GOD\'S EYE 3D Earth (Visitor Restricted View), or Developer/Admin clearance for full Cyber Warfare OSINT.', 'warn');
       }, 480);
     }
-    if (typeof overlay._onOpen === 'function') overlay._onOpen();
+    if (typeof overlay._onOpen === 'function') overlay._onOpen(opts);
   }
 
   function openOverlay(overlay) {
@@ -7417,6 +7620,18 @@
     bindShellControls();
     startTelemetryClock();
     initPrivacyConsent();
+    try {
+      const qs = new URLSearchParams(global.location.search || '');
+      const openParam = String(qs.get('open') || '').toLowerCase();
+      if (openParam === 'cyberdeck' || openParam === 'terminal' || qs.get('cyberdeck') === '1') {
+        const tabParam = String(qs.get('tab') || 'shell').toLowerCase();
+        const allowedTabs = new Set(['sysmon', 'shell', 'vdisplay', 'files', 'programs', 'network', 'satellites', 'threats', 'scan', 'settings']);
+        const safeTab = allowedTabs.has(tabParam) ? tabParam : 'shell';
+        setTimeout(() => {
+          openCommandDeck({ autoOpenTab: safeTab, autoAuth: qs.get('auth') === '1' });
+        }, 120);
+      }
+    } catch (_e) { /* ignore */ }
   });
 
   global.FS_HUD = Object.freeze({

@@ -5,6 +5,24 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.15.6] — 2026-12-29 02:35:00 +08:00
+
+**Headline:** Terminal Deck `AUTH HOST` Localhost Auto-Unlock + Interactive Public FS-OS Sandbox, Fresh Zero-Leak `trycloudflare.com` Live Tunnel Bridge & CyberDeckOS v2.4.4 (`29 CyberUnmask` + `30 CyberShield Anti-DDoS`)
+
+### Fixed & Upgraded
+- **Terminal Deck `login admin pinoyunknown`, `AUTH HOST`, `DIRECTORY`, `POWERSHELL` & `update` (`assets/js/hud-shell.js?v=13156`):**
+  - Fixed **`OPEN LOCALHOST (127.0.0.1:8765)`** inside Terminal Deck: now deep-links directly to `http://127.0.0.1:8765/?open=cyberdeck&tab=<current-tab>&auth=1` instead of dropping the developer on the plain homepage.
+  - Added **Automatic Localhost CyberDeck Launch & Seamless `AUTH HOST` Unlock**: opening `?open=cyberdeck&tab=...&auth=1` (or running `login admin pinoyunknown` on `http://127.0.0.1:8765`) automatically verifies an active local FS-VAULT Studio session, unlocks **`HOST BRIDGE // ONLINE`**, and mounts real local PC drives & PowerShell immediately — or opens the inline `AUTH HOST` sign-in card right inside CyberDeck if not yet signed in.
+  - Upgraded **Public Static Mode (`https://futuristicsoftwares.github.io`)** so `DIRECTORY`, `POWERSHELL`, and `update` are **fully interactive** via a safe browser-side FS-OS Virtual Filesystem (`VIRTUAL_FS_TREE`), Sandbox PowerShell/CMD (`help`, `ls`, `cd`, `pwd`, `cat`, `whoami`, `ipconfig`, `get-process`, `update`, `sysinfo`), and live cloud manifest sync — while strictly preserving Zero-Trust security (never exposing real PC drives or remote code execution on public GitHub Pages).
+  - Stamped `?v=13156` cache-buster on `assets/js/hud-shell.js?v=13156` across all 10 public HTML pages.
+- **Live Zero-Leak Tunnel Bridge Sync (`assets/data/cms-published.js`, `backend/.vault/telemetry-bridge.json`):**
+  - Rotated the ephemeral Quick Tunnel telemetry endpoint after `cloudflared` restart to **`https://saint-congratulations-med-math.trycloudflare.com/api/public/visit-beacon`** with full public website rendering (`200 OK`), Zero-Leak `/api/public/visit-beacon` (`PROTECTED // ZERO-LEAK`, `recentVisitors: []`), and strict `404` lockout on `/fs-command-vault`, `/api/admin/*`, and `/api/host/*`.
+- **Synchronized CyberDeckOS `v2.4.4 CyberShield Apex` (`FuturisticSoftwares/CyberDeckOS`):**
+  - Added **`29 CyberUnmask`** (Lawful VPN / Proxy / Tor / Compromised Router 8-registry attribution pivot, WAF access-log UTC timezone heatmap & VPN-drop correlator, and SHA-256-sealed CERT/Law-Enforcement Data Preservation Notice).
+  - Added **`30 CyberShield Anti-DDoS`** (100% white-hat, zero-botnet 4-layer defense: kernel SYN cookies + `nftables`/`iptables` flood shield, Feodo/Blocklist.de auto-blocklist, built-in Layer-7 scrubbing reverse proxy, live target watchdog + Cloudflare Anycast Under-Attack API, and 1-click 4-file production server hardening kit generator).
+
+---
+
 ## [13.15.5] — 2026-12-29 00:26:00 +08:00
 
 **Headline:** Deep Browser-Side Attacker Identity & RIR WHOIS/BGP/Upstream/SANS/Shodan Enrichment + Cache-Busting (`?v=13155`) Eliminating Stale Browser Loads & `"Undisclosed"` Attacker Cards
