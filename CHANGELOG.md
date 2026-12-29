@@ -5,6 +5,29 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.2] — 2026-12-29 12:30:00 +08:00
+
+**Headline:** CyberDeck & V-DISPLAY `v12.0.0 NEON APEX` Comfort & Toolset Upgrade + Standalone `VirtualDisplay v3.1.0` + Brand-New Packed Hybrid BIOS/UEFI `CyberDeckOS.iso` (`v3.1.0 NEON APEX CINEMA`)
+
+### Added & Upgraded
+- **Website CyberDeck & V-DISPLAY `v12.0.0 NEON APEX` (`assets/js/hud-shell.js`, `assets/css/components.css`, `backend/server.mjs`):**
+  - Redesigned V-DISPLAY & CyberDeck UI for superior visual comfort and ergonomics: rounded blurred glass windows (`border-radius: 9px`), generous padding & readable typography, smooth **AndroidOS-style window open transitions** (`Hyper-Snap 0.12s`, `AndroidOS Smooth 0.24s`, `Cinematic Sci-Fi 0.38s`, `Instant`), **6 Live NEON/CyberNEON/Hacker Themes** (`NEON APEX`, `CYBERNEON`, `HACKER`, `SYNTHWAVE`, `ORBITAL`, `STEALTH`) selectable straight from the top bezel, **searchable Start Menu**, and a **3.2-second fast holographic boot** (down from 13.5s) with instant `ENTER DESKTOP ⟫`.
+  - Added **8 interactive CyberDeckOS v3.1.0 application windows** right inside website V-DISPLAY (21 total apps):
+    - **`CyberAudit Studio`**: Passive Security Headers, TLS, DNS (A/MX/TXT/SPF) & GeoIP/ASN audit + authorized Nmap / Nikto / WhatWeb / SSLScan / Gobuster / OWASP ZAP / Burp CLI suite builder.
+    - **`CyberShield Anti-DDoS`**: 4-Layer defensive uptime/latency watchdog + deployable Linux `sysctl` / Nginx L7 rate-limiter hardening kit (zero botnets).
+    - **`CyberTrace & Unmask`**: Live IP/Domain GeoIP, ASN, ISP, Reverse PTR & Proxy/CDN attribution with 1-click handoff to `WORLD 3D`.
+    - **`ProxyChains-NG Studio`**: Interactive multi-hop Tor/SOCKS5/SSH chain builder with automatic hop deduplication, loopback self-loop guard & `.conf` export.
+    - **`VPN & WireGuard Hub`**: Live WireGuard `.conf` syntax validator (prevents stray-key parsing errors), `wg0.conf` export & visible Exit IP check.
+    - **`Anonymous Shield`**: 5 multi-identity operator persona slots (`ID-01 CH` .. `ID-05 US`) & live browser/session privacy posture telemetry.
+    - **`Control Center`**: Unified live theme switcher, AndroidOS transition speed, UI comfort scale (`85%–120%`), Night Comfort filter & Conky HUD toggle.
+    - **`Operator Field Manual`**: Built-in tabbed handbook + 1-click link to `/cyberdeckos-guide.html`.
+- **Upgraded Standalone `FuturisticSoftwares/VirtualDisplay` (`v3.1.0 NEON APEX`):**
+  - Expanded from 13 to **20 integrated virtual desktop apps** (adding `CyberAudit Studio`, `CyberShield Anti-DDoS`, `CyberTrace OSINT`, `ProxyChains-NG`, `VPN / WireGuard`, `Control Center`, and `Field Manual`), 6 live NEON themes, AndroidOS window transitions, and searchable Start Menu — baked directly into `CyberDeckOS.iso` (`/opt/cyberdeck/virtual-display`).
+- **Packed Reproducible Hybrid BIOS+UEFI `CyberDeckOS.iso` (`v3.1.0 NEON APEX CINEMA`):**
+  - Built and verified the complete `CyberDeckOS.iso` live image with **Hollywood Sci-Fi Multi-Terminal Pop-Out Plymouth** rebuilt inside `live/initrd.img` (verified via `lsinitramfs`), Hollywood Multi-Terminal KDE SplashScreen, all 32 applications, 21 watermarked wallpapers, permanent anti-boot-freeze systemd guards, upgraded `VirtualDisplay v3.1.0`, and preserved Hybrid BIOS+UEFI El Torito boot table for instant VirtualBox & bare-metal booting.
+
+---
+
 ## [13.16.1] — 2026-12-29 12:12:00 +08:00
 
 **Headline:** CyberDeckOS `v3.1.0 NEON APEX CINEMA` — Hollywood Sci-Fi Multi-Terminal Pop-Out Boot Animations (Plymouth + KDE SplashScreen) & Permanent Anti-Boot-Freeze Guard

@@ -1599,13 +1599,21 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  min-height: 410px;
+  min-height: 430px;
   background: #020914;
-  border: 1px solid rgba(var(--deck-accent-rgb), 0.55);
-  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.58);
+  border-radius: 8px;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.72), 0 10px 34px rgba(0, 0, 0, 0.52);
   overflow: hidden;
   font-family: var(--deck-font-family);
+  --vwin-dur: 0.22s;
+  --vwin-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.cmd-vdisplay-shell[data-vtrans="hyper"] { --vwin-dur: 0.12s; }
+.cmd-vdisplay-shell[data-vtrans="android"] { --vwin-dur: 0.24s; }
+.cmd-vdisplay-shell[data-vtrans="cinematic"] { --vwin-dur: 0.38s; }
+.cmd-vdisplay-shell[data-vtrans="instant"] { --vwin-dur: 0.01s; }
 
 .cmd-vdisplay-shell.is-hidden {
   display: none;
@@ -1616,6 +1624,7 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
+  border-radius: 0;
   z-index: 9540;
   border-width: 2px;
   box-shadow: 0 0 0 2px rgba(var(--deck-accent-rgb), 0.45);
@@ -1626,14 +1635,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.28rem 0.62rem;
-  background: linear-gradient(90deg, rgba(6, 18, 34, 0.98), rgba(4, 12, 24, 0.98));
-  border-bottom: 1px solid rgba(var(--deck-accent-rgb), 0.4);
-  font-size: 0.58rem;
+  gap: 0.55rem;
+  padding: 0.38rem 0.72rem;
+  background: linear-gradient(90deg, rgba(6, 18, 36, 0.98), rgba(5, 13, 28, 0.98));
+  border-bottom: 1px solid rgba(var(--deck-accent-rgb), 0.42);
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--deck-accent);
+  overflow-x: auto;
 }
 
 .cmd-vscreen-desktop {
@@ -1642,20 +1652,50 @@
   min-height: 0;
   overflow: hidden;
   background:
-    radial-gradient(circle at 68% 42%, rgba(var(--deck-accent-rgb), 0.16) 0%, transparent 52%),
-    radial-gradient(circle at 24% 78%, rgba(46, 242, 164, 0.12) 0%, transparent 48%),
-    linear-gradient(rgba(var(--deck-accent-rgb), 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(var(--deck-accent-rgb), 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 68% 42%, rgba(var(--deck-accent-rgb), 0.18) 0%, transparent 54%),
+    radial-gradient(circle at 24% 78%, rgba(46, 242, 164, 0.14) 0%, transparent 50%),
+    linear-gradient(rgba(var(--deck-accent-rgb), 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--deck-accent-rgb), 0.05) 1px, transparent 1px),
     #020812;
+  background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px, 100% 100%;
+}
+
+.cmd-vscreen-desktop[data-vwall="neon-apex"] {
+  background:
+    radial-gradient(circle at 72% 34%, rgba(0, 240, 255, 0.22) 0%, transparent 50%),
+    radial-gradient(circle at 22% 76%, rgba(188, 19, 254, 0.2) 0%, transparent 52%),
+    linear-gradient(rgba(0, 240, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(188, 19, 254, 0.05) 1px, transparent 1px),
+    #030613;
   background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px, 100% 100%;
 }
 
+.cmd-vscreen-desktop[data-vwall="cyber-neon"] {
+  background:
+    radial-gradient(circle at 25% 28%, rgba(0, 245, 212, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 78% 72%, rgba(255, 42, 133, 0.2) 0%, transparent 52%),
+    linear-gradient(rgba(0, 245, 212, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 42, 133, 0.045) 1px, transparent 1px),
+    #050516;
+  background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px, 100% 100%;
+}
+
+.cmd-vscreen-desktop[data-vwall="hacker"],
 .cmd-vscreen-desktop[data-vwall="matrix"] {
   background:
     radial-gradient(circle at 50% 45%, rgba(46, 242, 164, 0.2) 0%, transparent 58%),
-    repeating-linear-gradient(90deg, rgba(46, 242, 164, 0.05) 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(0deg, rgba(46, 242, 164, 0.04) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, rgba(46, 242, 164, 0.05) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(0deg, rgba(46, 242, 164, 0.04) 0 1px, transparent 1px 24px),
     #010e09;
+}
+
+.cmd-vscreen-desktop[data-vwall="synthwave"] {
+  background:
+    radial-gradient(circle at 50% 78%, rgba(255, 94, 156, 0.26) 0%, rgba(138, 43, 226, 0.2) 38%, transparent 70%),
+    linear-gradient(rgba(255, 94, 156, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 236, 255, 0.05) 1px, transparent 1px),
+    #0a041a;
+  background-size: 100% 100%, 36px 36px, 36px 36px, 100% 100%;
 }
 
 .cmd-vscreen-desktop[data-vwall="orbital"] {
@@ -1985,14 +2025,14 @@
 
 .cmd-vdesktop-icons {
   position: absolute;
-  top: 0.65rem;
-  left: 0.65rem;
-  bottom: 0.65rem;
+  top: 0.72rem;
+  left: 0.72rem;
+  bottom: 0.72rem;
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(auto-fill, 74px);
-  grid-auto-columns: 78px;
-  gap: 0.38rem;
+  grid-template-rows: repeat(auto-fill, 76px);
+  grid-auto-columns: 84px;
+  gap: 0.42rem;
   align-content: start;
   z-index: 2;
 }
@@ -2002,26 +2042,28 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.24rem;
-  padding: 0.3rem 0.2rem;
-  background: transparent;
-  border: none;
+  gap: 0.28rem;
+  padding: 0.36rem 0.26rem;
+  background: rgba(3, 12, 24, 0.26);
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: #f0fbff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.96), 0 0 8px rgba(0, 0, 0, 0.85);
   font-family: var(--deck-font-family);
-  font-size: 0.56rem;
+  font-size: 0.58rem;
   font-weight: 700;
   text-align: center;
   cursor: pointer;
-  transition: background 0.14s ease, transform 0.12s ease, filter 0.14s ease;
+  transition: background var(--vwin-dur, 0.18s) var(--vwin-ease, ease), border-color var(--vwin-dur, 0.18s) ease, transform var(--vwin-dur, 0.18s) var(--vwin-ease, ease), filter 0.16s ease;
 }
 
 .cmd-vicon:hover,
 .cmd-vicon:focus-visible {
-  background: rgba(var(--deck-accent-rgb), 0.16);
+  background: rgba(var(--deck-accent-rgb), 0.18);
+  border-color: rgba(var(--deck-accent-rgb), 0.48);
   color: #ffffff;
   filter: drop-shadow(0 0 10px rgba(var(--deck-accent-rgb), 0.72));
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.03);
   outline: none;
 }
 
@@ -2261,21 +2303,28 @@
   -webkit-box-orient: vertical;
 }
 
+@keyframes cmdVWinOpen {
+  0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
 /* Virtual OS Draggable & Resizable Application / HUD Drawer Windows */
 .cmd-vwin {
   position: absolute;
   display: flex;
   flex-direction: column;
-  min-width: 280px;
-  min-height: 190px;
+  min-width: 300px;
+  min-height: 210px;
   max-width: calc(100% - 8px);
   max-height: calc(100% - 8px);
-  background: rgba(4, 11, 22, 0.96);
+  background: rgba(5, 13, 26, 0.96);
   border: 1px solid rgba(var(--deck-accent-rgb), 0.68);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85), 0 0 22px rgba(var(--deck-accent-rgb), 0.2);
+  border-radius: 9px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.86), 0 0 24px rgba(var(--deck-accent-rgb), 0.22);
   resize: both;
   overflow: hidden;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(14px);
+  animation: cmdVWinOpen var(--vwin-dur, 0.22s) var(--vwin-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 .cmd-vwin.is-minimized {
@@ -2287,6 +2336,7 @@
   top: 4px !important;
   width: calc(100% - 8px) !important;
   height: calc(100% - 8px) !important;
+  border-radius: 6px;
   resize: none;
 }
 
@@ -2295,11 +2345,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem;
-  padding: 0.3rem 0.55rem;
-  background: linear-gradient(90deg, rgba(var(--deck-accent-rgb), 0.2), rgba(4, 14, 28, 0.94));
-  border-bottom: 1px solid rgba(var(--deck-accent-rgb), 0.36);
-  font-size: 0.6rem;
+  gap: 0.5rem;
+  padding: 0.42rem 0.68rem;
+  background: linear-gradient(90deg, rgba(var(--deck-accent-rgb), 0.22), rgba(5, 16, 32, 0.96));
+  border-bottom: 1px solid rgba(var(--deck-accent-rgb), 0.38);
+  font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #ffffff;
@@ -2310,32 +2360,34 @@
 .cmd-vwin__ctrls {
   display: inline-flex;
   align-items: center;
-  gap: 0.22rem;
+  gap: 0.26rem;
 }
 
 .cmd-vwin__btn {
-  width: 22px;
-  height: 18px;
+  width: 24px;
+  height: 20px;
   padding: 0;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(var(--deck-accent-rgb), 0.4);
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.42);
+  border-radius: 4px;
   color: #e8f8ff;
   font-family: var(--deck-font-family);
-  font-size: 0.58rem;
+  font-size: 0.62rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
 .cmd-vwin__btn:hover {
-  background: rgba(var(--deck-accent-rgb), 0.3);
+  background: rgba(var(--deck-accent-rgb), 0.32);
   color: #ffffff;
 }
 
 .cmd-vwin__btn--close:hover {
-  background: rgba(255, 59, 92, 0.72);
+  background: rgba(255, 59, 92, 0.78);
   border-color: #ff6b86;
 }
 
@@ -2343,12 +2395,84 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: 0.55rem;
+  padding: 0.72rem 0.78rem;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  font-size: var(--deck-font-size);
+  gap: 0.56rem;
+  font-size: calc(var(--deck-font-size) + 0.04rem);
+  line-height: 1.48;
   color: var(--deck-fg);
+}
+
+.cmd-vapp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(var(--deck-accent-rgb), 0.25);
+}
+
+.cmd-vapp-pre {
+  margin: 0;
+  padding: 0.62rem 0.72rem;
+  background: rgba(2, 7, 16, 0.94);
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.3);
+  border-radius: 6px;
+  color: #a9f5d0;
+  font-family: var(--deck-font-family);
+  font-size: 0.64rem;
+  line-height: 1.46;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 130px;
+}
+
+.cmd-vapp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.45rem;
+}
+
+.cmd-vapp-tile {
+  padding: 0.55rem 0.65rem;
+  background: rgba(7, 18, 34, 0.82);
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.3);
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.cmd-vapp-tile__k {
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  color: #88bed4;
+  text-transform: uppercase;
+}
+
+.cmd-vapp-tile__v {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #eefaff;
+}
+
+.cmd-vstart-search {
+  width: 100%;
+  padding: 0.42rem 0.6rem;
+  background: rgba(2, 8, 18, 0.95);
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.46);
+  border-radius: 6px;
+  color: #eefaff;
+  font-family: var(--deck-font-family);
+  font-size: 0.64rem;
+  outline: none;
+}
+
+.cmd-vstart-search:focus {
+  border-color: #6aff9c;
+  box-shadow: 0 0 0 2px rgba(106, 255, 156, 0.2);
 }
 
 /* Virtual OS Bottom Taskbar & Start Menu */
@@ -2358,10 +2482,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem;
-  height: 36px;
-  padding: 0 0.45rem;
-  background: rgba(2, 8, 18, 0.98);
+  gap: 0.5rem;
+  height: 40px;
+  padding: 0 0.55rem;
+  background: rgba(2, 9, 20, 0.98);
   border-top: 1px solid rgba(var(--deck-accent-rgb), 0.48);
   z-index: 40;
 }
@@ -2430,19 +2554,21 @@
 
 .cmd-vstart-menu {
   position: absolute;
-  left: 0.45rem;
-  bottom: 40px;
-  width: min(360px, calc(100% - 1rem));
-  max-height: min(410px, calc(100% - 56px));
+  left: 0.5rem;
+  bottom: 44px;
+  width: min(440px, calc(100% - 1rem));
+  max-height: min(480px, calc(100% - 62px));
   overflow-y: auto;
   z-index: 60;
-  background: rgba(3, 10, 22, 0.98);
+  background: rgba(4, 12, 24, 0.98);
   border: 1px solid var(--deck-accent);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.9), 0 0 24px rgba(var(--deck-accent-rgb), 0.24);
-  padding: 0.55rem;
+  border-radius: 10px;
+  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.92), 0 0 26px rgba(var(--deck-accent-rgb), 0.26);
+  padding: 0.72rem;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.52rem;
+  backdrop-filter: blur(14px);
 }
 
 .cmd-vstart-menu.is-hidden {
