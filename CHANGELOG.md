@@ -5,6 +5,21 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.4] — 2026-12-29 13:15:00 +08:00
+
+**Headline:** **`33 CyberForensics DFIR & CERT Case Builder`** (Ethical Defensive Scam/Phishing Forensics & Law-Enforcement Evidence Dossier Suite) + V-DISPLAY `CyberBrowser v3.2` Live Frame Fix
+
+### Added & Fixed
+- **Added `33 CyberForensics DFIR & CERT Case Builder` across CyberDeckOS (`apps/cyberdeck-dfir/cyberdeck_dfir.py`), Website V-DISPLAY (`vdfir`), and Standalone `VirtualDisplay v3.3.0` (`22 apps`):**
+  - **01 Email Header Forensics (100% Local Passive):** Parses SMTP `Received:` hops, originating public relay IPs, `SPF`/`DKIM`/`DMARC` authentication verdicts, and `From:` vs `Return-Path:` / `Reply-To:` spoofing mismatches with SHA-256 evidence digest.
+  - **02 Scam Domain & RDAP Abuse Desk Triage:** Queries passive DNS (`A`/`MX`/`NS`/`TXT`/`SPF`), detects Punycode/homoglyph lookalikes (`xn--`), resolves hosting ASN/ISP/GeoIP, and retrieves official IANA RDAP Registrar & IP Custodian **Abuse Desk Contacts** for lawful takedown requests.
+  - **03 Public Crypto Fraud Wallet Triage:** Validates BTC, ETH/EVM, TRON, and Solana address formats, queries public read-only blockchain explorers, and guides exchange freeze documentation.
+  - **04 Law-Enforcement & CERT Chain-of-Custody Dossier Builder:** Generates cryptographically sealed **SHA-256** UTC Incident Referral Dossiers (`.txt`) formatted for **PNP Anti-Cybercrime Group (PNP-ACG)**, **NBI Cybercrime Division (NBI-CCD)**, **DICT-CERT PH**, **FBI IC3**, **Europol**, and ISP/Registrar Abuse Desks.
+- **Fixed `CyberBrowser v3.2` Embedded Viewport Rendering (`assets/js/security-core.js`, `backend/server.mjs`):**
+  - Updated `security-core.js` DOM Sentinel to explicitly allow only authorized `#hud-cmd-vdisplay .cmd-vbr-stage iframe.cmd-vbr-frame` viewports (while continuing to quarantine 100% of unauthorized injected scripts/iframes) and allowed same-origin framing inside V-DISPLAY while keeping external cross-origin clickjacking protection & Admin CMS `X-Frame-Options: DENY` strictly enforced.
+
+---
+
 ## [13.16.3] — 2026-12-29 12:55:00 +08:00
 
 **Headline:** Ultra-Precision `[NAV & SHARE]` GNSS Fusion, Pixel-Exact Crosshair Pinning (`Pick-Up` / `Drop-Off` / Live Share) + Multi-Tab **`CyberBrowser v3.2`** Built Into Website V-DISPLAY & `VirtualDisplay v3.2.0`
