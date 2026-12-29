@@ -5,6 +5,20 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.6] — 2026-12-29 14:05:00 +08:00
+
+**Headline:** Classic Razor-Sharp **Sci-Fi HUD Border Layout** Restored Across V-DISPLAY & `VirtualDisplay v3.4.1` (Keeping All Latest v12.0 Features) + Live VirtualBox UEFI Boot Proof for Packed **`CyberDeckOS.iso` (`v3.1.0 NEON APEX CINEMA`)**
+
+### Added, Restored & Verified
+- **Restored Classic Sharp Sci-Fi HUD Border Layout (`assets/css/components.css`, `VirtualDisplay/src/virtual-display.css`):**
+  - Replaced rounded card corners across `.cmd-vdisplay-shell`, `.cmd-vwin`, `.cmd-vwin__btn`, `.cmd-vstart-menu`, `.cmd-vapp-pre`, `.cmd-vapp-tile`, `.cmd-vstart-search`, `.cmd-vbr-tab`, `.cmd-vbr-url`, `.cmd-vbr-tile`, and `.cmd-vicon` with crisp **`0px` tactical HUD borders**, glowing **Precision Corner Reticle L-Brackets** (`::before` / `::after`), inner double-bezel hairline frames, and borderless floating icons while retaining **100% of all latest features** (`CyberBrowser v3.2`, `33 DFIR Case Lab`, `34 My Leak Check`, 6 live themes, 4 AndroidOS transition speeds, searchable Start Menu, and Zero-Overlap Mobile View V-DISPLAY).
+- **Verified Packed Hybrid BIOS + UEFI `CyberDeckOS.iso` (`v3.1.0 NEON APEX CINEMA`) End-to-End in VirtualBox (`CyberDeckOS-v2.0`, UEFI):**
+  - **File Size:** `3.284 GB` (`3,363 MB`, zstd-compressed `3.1 GB` SquashFS + `114 MB` Plymouth v3.1.0 `initrd.img`)
+  - **Verified SHA-256:** `0acd1466d6eaa07ff7a64832f65c12c5fa144b1d48a09d71caa4ae754a74a973` (`CyberDeckOS/CyberDeckOS.iso.sha256`)
+  - **Live Boot Stages Confirmed Visually:** UEFI -> GRUB (`CYBERDECK OS PROFESSIONAL`) -> **Hollywood Multi-Terminal Pop-Out Plymouth v3.1** (4 glowing HUD terminals) -> Auto-Login SDDM -> **Hollywood Multi-Terminal KDE Plasma 6 SplashScreen `v3.1.0 NEON APEX`** -> **Full KDE Plasma 6 Live Desktop** with `CyberConky v3.5.2`, Watermarked 4K Earth Wallpaper (`FUTURISTICSOFTWARES.DEV • WHITE HAT DEVELOPERS • CABIN CASTLE`), Official F-Shield Icons (zero Wayland generic logos), and all 32+ native apps (+ Zero-Click Boot Auto-Sync pulling `33 CyberForensics DFIR` & `34 My Leak Check`).
+
+---
+
 ## [13.16.5] — 2026-12-29 13:45:00 +08:00
 
 **Headline:** **`34 My Leak Check` (1-Click Live Identity, IP/IPv6, ISP, Geo, WebRTC, DNS & Machine Leak Inspector)** + Zero-Overlap **Mobile View / WebView V-DISPLAY** Overhaul
