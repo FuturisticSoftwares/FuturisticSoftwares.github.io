@@ -5,6 +5,22 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.8] — 2026-12-29 14:35:00 +08:00
+
+**Headline:** **Mobile-Persistent V-DISPLAY & `CyberBrowser v3.3` Session State** (Survives Closing/Hiding Mobile Browsers & App Switching; Clean Reset on Reboot) + **0-Error CSP** for All Live Global CCTV & Reader Images + **100% Serverless Mobile CyberBrowser Fallback**
+
+### Added & Fixed
+- **Persistent Mobile & Desktop V-DISPLAY Workspace Engine (`assets/js/hud-shell.js`, `VirtualDisplay v3.6.0`):**
+  - Automatically persists active V-DISPLAY state, open windows & geometry (`fs_vdisplay_state_v1`), all **`CyberBrowser v3.3`** tabs/URLs/search queries/history/Reader mode (`fs_vbrowser_session_v33`), and active **`Cyber Anonymous Mode`** identity (`fs_vdisplay_anon_state_v37`) across `localStorage` with instant flush on mobile `visibilitychange`, `pagehide`, and `beforeunload`.
+  - Hiding, minimizing, switching apps, locking the phone screen, or closing & reopening your mobile browser tab automatically restores your exact V-DISPLAY desktop, open apps, active Anonymous persona, and CyberBrowser tabs immediately without re-running boot animation.
+  - Clicking **`REBOOT / RESET`** (in Start Menu or desktop context menu) or **`logout`** cleanly resets all saved tabs, windows, and identities to start a brand-new session.
+- **100% Serverless Mobile `CyberBrowser v3.3` Fallback (Works on Any Phone Even If Localhost PC Is Offline):**
+  - Added keyless CORS-enabled **Hacker News Algolia Live Web Index** (`hn.algolia.com`) alongside Wikipedia & DuckDuckGo in Live Search, plus keyless CORS-enabled **GitHub Public REST API** (`api.github.com`) & **Wikimedia REST** Live Reader fallbacks so mobile devices browse & read live content anywhere in the world!
+- **Zero-Error Strict CSP Alignment Across All 10 Public HTML Pages:**
+  - Updated `img-src` (`https:`) and `connect-src` (`https://hn.algolia.com https://api.github.com`) across all public HTML pages so all 6 Global Live Public CCTV feeds, 90+ Singapore LTA feeds, and CyberBrowser Live Reader hero images render with **0 CSP violations**.
+
+---
+
 ## [13.16.7] — 2026-12-29 14:25:00 +08:00
 
 **Headline:** **`CyberBrowser v3.3`** (Built-In Live Web Search + SSRF-Hardened Live Reader Engine for Desktop & Mobile/WebView), **Cyber CCTV Matrix** with Strict Visitor (`6 Cams`) vs Admin (`90+ Global Cams`) RBAC, and Live Working **`Cyber Anonymous Mode`** Identity Switcher (Enabled for Both `login users fs` & Admin)
