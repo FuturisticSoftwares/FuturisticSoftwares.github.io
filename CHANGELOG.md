@@ -5,6 +5,32 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.10] — 2026-12-29 20:05:00 +08:00
+
+**Headline:** **Packed & Live-UEFI-Boot-Verified `CyberDeckOS.iso` (`v3.2.1 NEON APEX ULTRA`)** — **10 BIGGER Cinematic Staggered Pop-Out Multi-Terminal Boot HUDs (`HUD-01`–`HUD-10`)**, **Softened & Animated Subtle Boot Grid**, **Ultra-Minimalistic Bottom-Right Corner Watermarks on All 21 4K Wallpapers**, **Master Safe KDE Plasma + Ultra CyberSec/Forensics Optimizers (`cyberdeckos-optimize.sh` / `cyberdeckos-ultra-optimize.sh`)**, **Feral GameMode + `i386` Steam Stack**, & **Automated Debian `live-build` Pipeline**
+
+### Added, Upgraded & Verified
+- **Replaced Bootable Hybrid BIOS + UEFI `CyberDeckOS.iso` (`v3.2.1 NEON APEX ULTRA`, `3,787,948,032` bytes / `3.53 GiB`):**
+  - **Volume ID:** `CYBERDECKOS_V3_2_1` (El Torito BIOS `/isolinux/isolinux.bin` + UEFI `/boot/grub/efi.img` verified).
+  - **Verified SHA-256:** `583f26afeed96691f5edb7b320cde2c8d0f0ed73cb8e83afd32a9ba9db9b5dac` (`CyberDeckOS/CyberDeckOS.iso.sha256`).
+  - **Debian 13 (`trixie`) Upgraded & All 51 Built-In Python Modules Verified (`0 errors`):** Pre-applied `apt-get update && apt-get upgrade -y` + permanent daily `cyberdeck-apt-upgrade.timer` + verified `/etc/cyberdeck-versions.json` across all 34 built-in OS tools.
+- **10 BIGGER Cinematic Multi-Terminal Boot HUDs + Softened Animated Grid (`CyberDeckOS` `a2f615c`, `CyberDeckOS-SplashScreen` `399128c`):**
+  - Upgraded BOTH **Plymouth Kernel Boot Splash** (40 pre-rendered frames rebuilt into `live/initrd.img`, verified via `lsinitramfs`) AND **KDE Plasma 6 SplashScreen** (`Splash.qml`) from 4 small corners to **10 full-size staggered pop-out sci-fi terminals** (`HUD-01` Web Crawler & Spider, `HUD-02` Data Server & Port Scanner, `HUD-03` Live Packet Sniffer & BGP Trace, `HUD-04` OSINT Attribution, `HUD-05` OWASP & Vulnerability Scanner, `HUD-06` Anon Shield & WireGuard, `HUD-07` Japan & Global CCTV Matrix, `HUD-08` Kernel/KWin EGL/Steam/Ollama AI, `HUD-09` Top-Center Global Scan Telemetry, `HUD-10` Bottom-Center Live Kernel Boot Stream) opening one-by-one over a softened, smoothly scrolling & breathing subtle hairline grid (`anim-grid.png`).
+  - Regenerated BIOS/UEFI GRUB boot splashes (`v3.2.1`) with whisper-soft subtle grid opacity.
+- **Ultra-Minimalistic Watermarks on All 21 4K Wallpapers (`CyberDeckOS` `b9caf50`):**
+  - Removed the large boxed bottom-center lower-third watermark across all 21 wallpapers (restoring the 16 original clean wallpapers from git history and cleanly blending the 5 generated themes) and applied a subtle, borderless ~32%-opacity micro-signature tucked discreetly in the bottom-right corner above the taskbar (`FuturisticSoftwares.dev · White Hat Developers · Cabin Castle`).
+- **Master Safe KDE Plasma + Ultra CyberSec/Forensics Optimizers & Steam/GameMode Support (`CyberDeckOS` `a904605`, `73a5088`):**
+  - Embedded `cyberdeckos-optimize.sh` (`/usr/local/bin/` & `~/cyberdeckos-optimize.sh`) and `cyberdeckos-ultra-optimize.sh` preserving **100% of KDE Plasma visuals, animations & transitions intact** while tuning KWin (`GLPlatformInterface=egl`, `Backend=OpenGL`, `GLPreferBufferSwap=a`, `LatencyControl=false`, `AnimationSpeed=3`), `BFQ`/`none` I/O schedulers, `vm.swappiness=10`, `vm.vfs_cache_pressure=50`, `zstd` ZRAM, `TCP BBR+FQ`, `AppArmor` (`apparmor-utils`), `htop`/`iotop`/`sysstat`, Baloo OFF, and disabling unneeded services (`bluetooth`, `cups`, `avahi-daemon`).
+  - Enabled Debian `contrib non-free non-free-firmware` + `i386` multiarch, pre-installed **Feral GameMode `1.8.2-2`**, added 1-click `cyberdeck-install-steam`, upgraded **22 FS-ControlCenter (`v3.2.0`)**, and added the complete one-command **Automated Debian `live-build` ISO System** under `CyberDeckOS/live-build/` (`Makefile`, `9000-cyberdeckos-optimize.hook.chroot`, `cyberdeckos.list.chroot`, `README.md`) with silent kernel boot flags (`loglevel=0 rd.systemd.show_status=false`).
+- **Full Stock KDE Intro Replacement, Low-CPU 12.5 FPS 10-HUD Plymouth & Exact Windows PowerShell `WHITEHATDEV` Terminal Art Banner (`CyberDeckOS` `9546ed4`, `e0e481d`, `91be860`; `CyberDeckOS-SplashScreen` `65ba579`):**
+  - Replaced stock KDE Breeze/BreezeDark/BreezeTwilight `Splash.qml` fallbacks + set `/etc/xdg/ksplashrc`, `/etc/skel/.config/ksplashrc`, `/home/whitehat/.config/ksplashrc` to `org.futuristicsoftwares.cyberdeckos.splash` + hid `org.kde.plasma-welcome.desktop` so **only** the CyberDeckOS 10-HUD intro animation appears.
+  - Optimized 10-HUD Plymouth to 12.5 FPS with a lean `768×1216` scrolling center grid (`anim-grid.png`) and compact `zstd` `initrd.img` for blazing VirtualBox & bare-metal USB boot handoff.
+  - Matched the exact Windows PowerShell `WHITEHATDEV` Unicode block-art banner, `instagram.com/pinoyunknown`, `[ USER / SYSTEM / SHELL / STATUS ] Online`, and `┌──F*ckTh3Syst3m(...)` prompt in `desktop/terminal/cyberdeck-banner.sh` across `bash - Konsole Terminal`, `09 TerminalDeck`, and `24 Root Admin Terminal` (fixed the exported guard so every new terminal tab displays the banner).
+- **Complete Operator, Website & Bootable USB Flashdrive Guides (`COMPLETE-OPERATOR-AND-USB-GUIDE.md`, `CyberDeckOS/docs/USB-BOOT-AND-COMPLETE-GUIDE.md`, `handbook.md`):**
+  - Documented step-by-step Hybrid BIOS+UEFI USB flashdrive creation (**Rufus DD-mode**, **balenaEtcher**, **Ventoy**, Linux `dd`), SHA-256 verification, BIOS/UEFI boot keys, VirtualBox optimal settings, all 34 CyberDeckOS applications, and all Main Website + `FS-VAULT STUDIO v7.5` features.
+
+---
+
 ## [13.16.9] — 2026-12-29 18:00:00 +08:00
 
 **Headline:** **Live App Version Badges Everywhere (`v12.1` / `v3.7.0` / `v3.1.8`)**, **Japan + 100+ Global Public & Traffic Monitoring `Cyber CCTV v3.2`** (Zero-Flicker Smooth 8s Streaming), **Mobile-Ready `CyberConky v3.5.2` HUD**, **Auto-Restore Persistent Mobile V-DISPLAY on Page Boot**, & **0-Error Strict CSP**
