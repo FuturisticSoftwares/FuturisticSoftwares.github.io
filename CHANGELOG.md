@@ -5,6 +5,17 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.1] — 2026-12-29 12:12:00 +08:00
+
+**Headline:** CyberDeckOS `v3.1.0 NEON APEX CINEMA` — Hollywood Sci-Fi Multi-Terminal Pop-Out Boot Animations (Plymouth + KDE SplashScreen) & Permanent Anti-Boot-Freeze Guard
+
+### Added & Fixed
+- **Synchronized `FuturisticSoftwares/CyberDeckOS v3.1.0` & `FuturisticSoftwares/CyberDeckOS-SplashScreen v3.1.0`:**
+  - Upgraded Plymouth kernel boot splash & KDE Plasma login splash with animated cyber-grid backgrounds, dual neon laser scanbeams, triple counter-rotating neon rings, Official CyberDeckOS Logo, and **4 popping-out Sci-Fi Terminal HUDs** streaming real-time Web Crawling, Server/Backend Defense, OSINT/Zero-Trace, and Kernel/Ollama AI animations — built with pre-rendered PNG sprites (zero runtime RAM leak / zero VirtualBox freeze).
+  - Installed permanent boot anti-freeze guards (`cyberdeck-boot-guard.service` auto-unlocking stale immutable `/etc/resolv.conf`, `12s` `plymouth-quit-wait` cap, disabled `NetworkManager-wait-online`, and `8s` timeouts on GPU/Firewall boot units).
+
+---
+
 ## [13.16.0] — 2026-12-29 11:55:00 +08:00
 
 **Headline:** CyberDeckOS PROFESSIONAL `v3.0.0 NEON APEX` Launch — `32 CyberAudit Studio` (Unified Concurrent Web/Spider/Nmap/Nikto/OWASP ZAP/Burp/Defense Workbench), AndroidOS-Style Application Transitions, 21 NEON/CyberNEON/Hacker Themes, Modular HUD Assets, Watermarked Wallpapers, Universal Video/GIF/Gaming Stack & v3.0.0 BIOS/Plymouth/KDE Splash
