@@ -6218,7 +6218,7 @@
       className: 'cmd-vstart-search',
       placeholder: 'Search CyberDeckOS v3.1 apps, OSINT, Anti-DDoS, WireGuard, Manual...'
     });
-    const vStartListWrap = SEC.el('div', { style: 'display:flex;flex-direction:column;gap:0.45rem;' });
+    const vStartListWrap = SEC.el('div', { className: 'cmd-vstart-list' });
     function renderVStartMenuItems(qStr) {
       const q = String(qStr || '').trim().toLowerCase();
       vStartListWrap.textContent = '';
@@ -6673,7 +6673,7 @@
           SEC.el('option', { value: 'random_chain', text: 'random_chain (Randomized Hop Order)' })
         ]);
         const hostIn = SEC.el('input', { type: 'text', className: 'cmd-search-input', placeholder: 'Proxy Host/IP (e.g. 127.0.0.1 or external relay)...' });
-        const portIn = SEC.el('input', { type: 'text', className: 'cmd-search-input', style: 'max-width:92px;', placeholder: 'Port (1080)' });
+        const portIn = SEC.el('input', { type: 'text', className: 'cmd-search-input cmd-vport-in', placeholder: 'Port (1080)' });
         const confPre = SEC.el('pre', { className: 'cmd-vapp-pre' });
         const renderConf = () => {
           const seen = new Set();
@@ -6731,14 +6731,12 @@
 
       if (appId === 'vvpn') {
         const wgArea = SEC.el('textarea', {
-          className: 'cmd-vpad-area',
-          style: 'min-height:140px;',
+          className: 'cmd-vpad-area cmd-vwg-area',
           placeholder: 'Paste any WireGuard .conf file here to validate syntax before importing into CyberDeckOS /etc/wireguard/...'
         });
         wgArea.value = '[Interface]\nPrivateKey = <YOUR_GENERATED_PRIVATE_KEY>\nAddress = 10.66.66.2/32\nDNS = 1.1.1.1, 9.9.9.9\n\n[Peer]\nPublicKey = <SERVER_PUBLIC_KEY>\nEndpoint = vpn.example.com:51820\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25';
         const wgOut = SEC.el('pre', {
-          className: 'cmd-vapp-pre',
-          style: 'min-height:110px;',
+          className: 'cmd-vapp-pre cmd-vwg-out',
           text: '23 CYBERDECK VPN, WIREGUARD & CLOUDWARP HUB v1.2\n• CyberDeckOS v3.1 fixes /etc/wireguard permissions (0750 root:sudo) + ~/WireGuard-Configs/\n• Validates [Interface]/[Peer] blocks so stray raw key lines never break wg-quick!\n• Includes CloudWARP 1.1.1.1 + automatic wgcf WireGuard fallback.'
         });
         const validateWg = () => {
@@ -7719,9 +7717,8 @@
 
     vBezelThemeSelect = SEC.el('select', {
       id: 'cmd-vscreen-theme-select',
-      className: 'cmd-setting-select',
+      className: 'cmd-setting-select cmd-vtheme-sel',
       title: 'Switch CyberDeckOS V-Display Live Theme',
-      style: 'height:24px;padding:0 6px;font-size:0.56rem;',
       onChange: (e) => {
         vDispCfg.theme = e.target.value;
         vDesktopEl.classList.remove('has-custom-bg');

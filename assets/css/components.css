@@ -2475,6 +2475,30 @@
   box-shadow: 0 0 0 2px rgba(106, 255, 156, 0.2);
 }
 
+.cmd-vstart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cmd-vport-in {
+  max-width: 96px;
+}
+
+.cmd-vwg-area {
+  min-height: 140px;
+}
+
+.cmd-vwg-out {
+  min-height: 110px;
+}
+
+.cmd-vtheme-sel {
+  height: 24px;
+  padding: 0 6px;
+  font-size: 0.56rem;
+}
+
 /* Virtual OS Bottom Taskbar & Start Menu */
 .cmd-vtaskbar {
   position: relative;
