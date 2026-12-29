@@ -5,6 +5,26 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.9] — 2026-12-29 18:00:00 +08:00
+
+**Headline:** **Live App Version Badges Everywhere (`v12.1` / `v3.7.0` / `v3.1.8`)**, **Japan + 100+ Global Public & Traffic Monitoring `Cyber CCTV v3.2`** (Zero-Flicker Smooth 8s Streaming), **Mobile-Ready `CyberConky v3.5.2` HUD**, **Auto-Restore Persistent Mobile V-DISPLAY on Page Boot**, & **0-Error Strict CSP**
+
+### Added & Fixed
+- **Live Version Indicators Across All Websites, V-DISPLAY, `VirtualDisplay v3.7.0`, and `CyberDeckOS v3.1.8`:**
+  - Every single V-DISPLAY & VirtualDisplay desktop icon, Start Menu item, window titlebar, top bezel (`CYBERDECK OS v12.1 // V-DISPLAY • ALL APPS UP-TO-DATE`), Control Center, and `cyberdeckos.html` now displays explicit component versions (`CyberBrowser v3.3`, `Cyber CCTV v3.2`, `Anon Shield v3.8`, `My Leak Check v3.4`, `DFIR Case Lab v3.3`, `CyberConky v3.5.2`, `CyberAudit v3.2`, `Anti-DDoS v3.2`, `WORLD 3D v9.8`).
+- **Expanded `Cyber CCTV v3.2` with Japan + Global Public & Traffic Monitoring Cameras + Zero-Flicker Smooth 8s Streaming:**
+  - Added **Japan** live public feeds (`Tokyo / Kanto`, `Mt. Fuji / Honshu`, `Osaka / Kansai`, `Nationwide Air-Mass`, `Himawari-9 Asia-Pacific`) alongside **Philippines DOST-PAGASA**, **Hong Kong Transport Dept (6 live traffic cams)**, **Sydney NSW Live Traffic (3 cams)**, **Seattle WSDOT Traffic (3 cams)**, and **85–90 Singapore LTA Live Traffic Monitoring Cameras** with offscreen double-buffered frame swapping (`8s`) so frames update smoothly without white flashes!
+  - Preserved strict zero-leak RBAC: Visitor (`login users fs`) sees strictly **6 live cameras** (including Japan, PH, HK, AU, US) + non-leaking Administrator Clearance banner; Admin unlocks all **100+ cameras** with regional filters (`ALL GLOBAL`, `JAPAN`, `PH / HK`, `AU / US`, `SG TRAFFIC`) and `2×2`/`3×3`/`4×4` grid switcher.
+- **Mobile & Mobile WebView `CyberConky v3.5.2` HUD:**
+  - Replaced desktop-only Conky hiding with an always-available compact **Live Mobile CyberConky Telemetry Strip** (`#cmd-vconky-mobile-bar` / `#vd-conky-mobile-bar`) + top-bezel **`CONKY`** toggle that smoothly opens the full interactive **CyberConky v3.5.2 HUD Card** (live clock, CPU/RAM bars, Active Anonymous Mode Identity, Network/ISP, Satellites & IOCs) with a `× CLOSE` button across all mobile devices and WebViews.
+- **Fixed Page-Boot Mobile Persistence Auto-Restore + 0-Error `img-src https:` CSP:**
+  - Wired `DOMContentLoaded` auto-restore check in `assets/js/hud-shell.js` so reopening/refreshing the website after hiding or closing a mobile browser immediately restores V-DISPLAY, all open apps, CyberBrowser v3.3 tabs, and Active Anonymous Identity!
+  - Fixed `img-src 'self' data: blob: https: ...` across all 10 public HTML pages for **0 CSP errors**.
+- **Built-In `CyberDeckOS.iso` App Verification (`scripts/cyberdeck-update.sh`):**
+  - Verified all 22 native Python apps (`py_compile`: 0 errors) and added `verify_builtin_apps()` auto-healing CRLF/executable permissions and writing `/etc/cyberdeck-versions.json` on every boot/update.
+
+---
+
 ## [13.16.8] — 2026-12-29 14:35:00 +08:00
 
 **Headline:** **Mobile-Persistent V-DISPLAY & `CyberBrowser v3.3` Session State** (Survives Closing/Hiding Mobile Browsers & App Switching; Clean Reset on Reboot) + **0-Error CSP** for All Live Global CCTV & Reader Images + **100% Serverless Mobile CyberBrowser Fallback**
