@@ -5,6 +5,19 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.5] — 2026-12-29 13:45:00 +08:00
+
+**Headline:** **`34 My Leak Check` (1-Click Live Identity, IP/IPv6, ISP, Geo, WebRTC, DNS & Machine Leak Inspector)** + Zero-Overlap **Mobile View / WebView V-DISPLAY** Overhaul
+
+### Added & Fixed
+- **Added 1-Click `34 CyberLeak & Identity Inspector` across CyberDeckOS (`apps/cyberdeck-leakcheck/cyberdeck_leakcheck.py`), Website V-DISPLAY (`vleak` + top bezel `LEAK CHECK` button), and Standalone `VirtualDisplay v3.4.0` (`23 apps`):**
+  - Automatically probes and exposes your live **Public IPv4 & IPv6**, **ISP & ASN**, **Geo Location & Coordinates**, **Tor Exit Verification**, **DNS Resolver / EDNS Leak Posture**, **Live WebRTC STUN ICE Candidate Leak Detection**, **Canvas & WebGL Fingerprint Surface**, **Timezone Mismatch**, **Optional Device GPS Check**, **Local Machine NICs / Gateway / WireGuard / CloudWARP / Anonymous Mode Status**, and a `0–100` Privacy Shield Score — like `ipleak.net` + `dnsleaktest.com` + `browserleaks.net` + `whatismyipaddress.com` built right in!
+- **Fixed Mobile View / Mobile WebView Overlap between Terminal Deck & V-DISPLAY (`assets/js/hud-shell.js`, `assets/css/components.css`):**
+  - On mobile/tablet viewports (`≤ 920px`), opening **V-DISPLAY** now automatically enters Clean Full-Viewport Mode (`100vw × 100dvh`, `z-index: 9750`) and cleanly hides the Terminal Deck stage behind it (`is-vdisp-mobile-hidden`) so zero panels, rails, or docks ever block V-DISPLAY!
+  - Responsive scrollable single-row bezel toolbar, full-height touch-scrollable icon grid, auto-maximized mobile app windows (`100% × 100%`), larger touch window controls (`30px × 26px`), and auto-hidden Conky overlay on mobile.
+
+---
+
 ## [13.16.4] — 2026-12-29 13:15:00 +08:00
 
 **Headline:** **`33 CyberForensics DFIR & CERT Case Builder`** (Ethical Defensive Scam/Phishing Forensics & Law-Enforcement Evidence Dossier Suite) + V-DISPLAY `CyberBrowser v3.2` Live Frame Fix
