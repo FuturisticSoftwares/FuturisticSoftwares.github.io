@@ -5,6 +5,22 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.7] — 2026-12-29 14:25:00 +08:00
+
+**Headline:** **`CyberBrowser v3.3`** (Built-In Live Web Search + SSRF-Hardened Live Reader Engine for Desktop & Mobile/WebView), **Cyber CCTV Matrix** with Strict Visitor (`6 Cams`) vs Admin (`90+ Global Cams`) RBAC, and Live Working **`Cyber Anonymous Mode`** Identity Switcher (Enabled for Both `login users fs` & Admin)
+
+### Added & Fixed
+- **Upgraded `CyberBrowser v3.3` Across Website V-DISPLAY & `VirtualDisplay v3.5.0` (Desktop + Mobile + Mobile WebView):**
+  - Removed the dead `"NOTE: Sites blocking embeds open in 1 click via ↗ TAB"` limitation!
+  - Added built-in **Live Web Search Engine (`cyber://search?q=...`)** combining live DuckDuckGo + Wikipedia search right inside CyberBrowser, plus an **SSRF-Hardened Safe Web Reader Endpoint (`/api/public/web-reader`)** that automatically renders sites blocking `X-Frame-Options` (`github.com`, `google.com`, news, docs, etc.) with full clean headline, hero image, article paragraphs, and clickable internal links — plus a 1-click `[📖 READER / ⚡ FRAME]` switcher and touch-friendly Mobile WebView layout!
+- **Added `Cyber CCTV` (`vcctv`) inside V-DISPLAY & `VirtualDisplay v3.5.0` with Zero-Leak Role-Based Access Control (RBAC):**
+  - **`login users fs` (Visitor Clearance):** Now unlocks V-DISPLAY Visitor Mode with **strictly 6 Live Public Cameras** (`Philippines DOST-PAGASA`, `Hong Kong Nathan Rd`, `Hong Kong Tsing Ma Bridge`, `Sydney Harbour Bridge`, `Seattle I-5`, `Himawari-9 Asia-Pacific`) + a clean Administrator Clearance notice (zero leakage or hints of admin login commands/credentials!).
+  - **Admin Clearance:** Full unrestricted **90+ Global & Singapore LTA Live Traffic Matrix** with region filter (`ALL`, `GLOBAL`, `SG-LTA`), `2×2`/`3×3`/`4×4` tactical wall grid switcher, 15s auto-refresh, and click-to-enlarge Live Focus View!
+- **Upgraded `13 CYBER // ANONYMOUS MODE` (`vanon`) into a Live Synchronized Identity Engine (100% Working for Both `login users fs` & Admin):**
+  - 1-click **ENGAGE ANONYMOUS MODE**, **ROTATE NEW IDENTITY**, **BURN & SCRUB**, and **5 Global Identity Profiles** (`ID-01 CH`, `ID-02 NL`, `ID-03 IS`, `ID-04 JP`, `ID-05 DE`) generating fresh ephemeral Hostname, Masked Virtual Exit IP, Spoofed MAC, Session Fingerprint `FP-...`, Timezone & UA Persona — updating **Conky HUD**, **Taskbar Tray Badge**, **CyberBrowser v3.3 Shield/Persona**, and **`34 My Leak Check`** live in real time!
+
+---
+
 ## [13.16.6] — 2026-12-29 14:05:00 +08:00
 
 **Headline:** Classic Razor-Sharp **Sci-Fi HUD Border Layout** Restored Across V-DISPLAY & `VirtualDisplay v3.4.1` (Keeping All Latest v12.0 Features) + Live VirtualBox UEFI Boot Proof for Packed **`CyberDeckOS.iso` (`v3.1.0 NEON APEX CINEMA`)**
