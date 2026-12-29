@@ -5,6 +5,22 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.3] — 2026-12-29 12:55:00 +08:00
+
+**Headline:** Ultra-Precision `[NAV & SHARE]` GNSS Fusion, Pixel-Exact Crosshair Pinning (`Pick-Up` / `Drop-Off` / Live Share) + Multi-Tab **`CyberBrowser v3.2`** Built Into Website V-DISPLAY & `VirtualDisplay v3.2.0`
+
+### Added & Fixed
+- **Ultra-Precision `[NAV & SHARE]` GPS, Pick-Up/Drop-Off Pinning & Live Location Sharing (`assets/js/world-ops.js`, `assets/css/hud-widgets.css`, `backend/server.mjs`):**
+  - **Zero-Parallax Pixel-Exact Crosshair Unprojection (`map.unproject`):** Computes the exact 6-decimal WGS-84 latitude/longitude right under the center dot of `.nav-crosshair-reticle` (and exact container offset on direct map tap), eliminating 3D-pitch/drawer coordinate drift so Pick-Up, Drop-Off & Current pins lock dead-on to the targeted street/building.
+  - **GNSS Anti-Jump & Inverse-Variance Weighted Fusion (`enableDeviceGps`):** Automatically filters out coarse cell-tower/Wi-Fi fallback jumps (e.g. `±200m`) whenever a crisp GNSS satellite lock exists, smooths stationary/walking jitter across the latest 4 accurate fixes, protects user-locked crosshair pins from GPS drift, displays live GNSS quality badges (`🛰 HIGH-PRECISION GNSS` / `⚠ COARSE`), and renders true-scale meter accuracy halo rings on the 3D map.
+  - **Smart Aim Mode + Road-Snap + Live Street Preview:** Auto-hides mobile drawers while aiming the red crosshair, streams live debounced street/landmark previews under the reticle before tapping confirm, adds a `🛣 ROAD SNAP: ON` / `🎯 EXACT SPOT` toggle (snapping Pick-Up & Drop-Off within `55m` onto the nearest drivable road via OSRM Nearest), and adds direct address search inputs right inside the Pick-Up & Drop-Off cards.
+  - **Upgraded Cross-Device Live Location Relay (`/api/public/live-share`):** Now persists & streams full `pickupLat/Lon/Name`, `dropoffLat/Lon/Name`, `pinnedLabel`, and `pinLocked` over CORS-enabled public relay (`publicBeaconUrl` fallback from GitHub Pages!), plus shows receiver-to-sender live distance & compass bearing with 1-click `🧭 FIND PERSON`, `🟢 GO PICK-UP`, and `🔴 GO DROP-OFF` voice routing!
+- **Built-In Multi-Tab `CyberBrowser v3.2` Inside Website V-DISPLAY & Standalone `VirtualDisplay v3.2.0` (`assets/js/hud-shell.js`, `assets/css/components.css`, `FuturisticSoftwares/VirtualDisplay`):**
+  - Added full interactive **`CyberBrowser v3.2`** directly inside V-DISPLAY (Desktop Icon, top bezel `BROWSER` button, and Start Menu) featuring Multi-Tab browsing (`+ TAB` / close tab), Back/Forward/Reload/Home controls, Smart URL & Search Omnibox, persistent custom Bookmarks (`localStorage`), Speed-Dial Home hub, Zero-Referer Privacy Shield toggle (`🛡 SHIELD: ON`), 1-click `↗ TAB` pop-out, and 1-click `⌖ AUDIT` handoff into CyberAudit Studio.
+  - Enabled strict HTTPS-only `frame-src 'self' https:;` in public page CSP while maintaining zero `unsafe-inline` / zero `unsafe-eval`.
+
+---
+
 ## [13.16.2] — 2026-12-29 12:30:00 +08:00
 
 **Headline:** CyberDeck & V-DISPLAY `v12.0.0 NEON APEX` Comfort & Toolset Upgrade + Standalone `VirtualDisplay v3.1.0` + Brand-New Packed Hybrid BIOS/UEFI `CyberDeckOS.iso` (`v3.1.0 NEON APEX CINEMA`)
