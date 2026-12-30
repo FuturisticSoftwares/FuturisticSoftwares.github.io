@@ -5,6 +5,18 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.18] — 2026-12-30 23:00:00 +08:00
+
+**Headline:** **Unified 4-in-1 Single Horizontal Row Alignment for All 4 Pinned Seeed Studio Partner Ads (Zero Scattered Duplicate Ad Bands)**
+
+### Upgraded & Verified
+- **Unified 4-Column Single-Row Layout ([brand-ads.js](assets/js/brand-ads.js), [components.css](assets/css/components.css), all 6 main pages bumped to `?v=13181`):**
+  - Consolidated all 4 pinned Seeed Studio hardware partner ads (**Raspberry Pi 5 8GB Starter Kit**, **XIAO 1.47" IPS Touch Display ESP32-S3 Plus**, **Wio Tracker L2 Pro for Meshtastic**, and **Raspberry Pi 5 8GB Complete Unboxing Bundle**) into **ONE dedicated 4-column horizontal row** (`.fs-ad-square-shelf--row-4`, `repeat(4, minmax(0, 1fr))` on desktop, responsive `2×2` on tablet `<=1080px` and `1`-column stack on mobile `<=600px`).
+  - Eliminated split/scattered secondary `.fs-brand-ad-band` injections whenever the unified 4-in-1 row is active, ensuring the 4 ads appear together in one clean, equal-height alignment with bottom-aligned CTA buttons.
+- **Browser QA Verified (`index.html` @ `1440×900`):** Verified `0` scattered `.fs-brand-ad-band` blocks, all 4 cards aligned at identical `y = 326.80px` & `height = 357.97px`, all 4 CTAs aligned at `y = 646.52px`, `0` console errors, `0` CSP violations, `0` HTTP `>= 400` requests, and `0px` horizontal overflow.
+
+---
+
 ## [13.16.17] — 2026-12-30 22:53:00 +08:00
 
 **Headline:** **Added Pinned Seeed Studio Raspberry Pi 5 8GB Starter Kit (SKU 114993414) & XIAO 1.47" IPS Touch Display (ESP32-S3 Plus) Official Referral Ads + Distinct Multi-Card Inline Shelf**

@@ -435,13 +435,15 @@
     return card;
   }
 
-  function renderSquareGridAd(squareAds) {
-    const items = (Array.isArray(squareAds) ? squareAds : []).filter(Boolean).slice(0, 2);
+  function renderSquareGridAd(squareAds, maxItems) {
+    const cap = Math.max(1, Math.min(4, Number(maxItems || 4)));
+    const items = (Array.isArray(squareAds) ? squareAds : []).filter(Boolean).slice(0, cap);
     if (!items.length) return null;
+    const isRow4 = items.length >= 4;
     const grid = el('div', {
-      className: `fs-ad-square-shelf fs-ad-square-shelf--count-${items.length}`,
+      className: `fs-ad-square-shelf fs-ad-square-shelf--count-${items.length}${isRow4 ? ' fs-ad-square-shelf--row-4' : ''}`,
       role: 'region',
-      'aria-label': 'Sponsored Square Partner Displays'
+      'aria-label': 'Official Hardware & Brand Partner Advertisements'
     }, items.map((ad) => {
       const accent = ['cyan', 'emerald', 'amber', 'magenta'].includes(ad.accent) ? ad.accent : 'cyan';
       const dest = safeDestUrl(ad.destinationUrl);
@@ -962,6 +964,33 @@
 
     const isPinnedAd = (c) => Boolean(c && !c.isHouseSlot && (c.alwaysShow === true || Number(c.weight || 0) >= 9));
     const pinnedAll = cfg.campaigns.filter((c) => isPinnedAd(c));
+    const gaEnabledLive = Boolean(cfg.googleAdsense && cfg.googleAdsense.enabled && /^ca-pub-\d{16}$/.test(String(cfg.googleAdsense.publisherId || '')) && cfg.googleAdsense.publisherId !== 'ca-pub-0000000000000000');
+
+    // Unified 4-in-1 Single Horizontal Row: render ALL 4 pinned partner ads together in ONE dedicated area (no scattered duplicate bands!)
+    if (pinnedAll.length >= 2 && !gaEnabledLive) {
+      const unifiedRowAds = pinnedAll.slice(0, 4);
+      const inlineSlots = Array.from(document.querySelectorAll('.fs-monetization-slot'));
+      if (inlineSlots.length) {
+        inlineSlots.forEach((slotEl, idx) => {
+          slotEl.textContent = '';
+          if (idx === 0) {
+            slotEl.classList.add('is-active', 'fs-monetization-slot--partner');
+            slotEl.appendChild(renderSquareGridAd(unifiedRowAds, 4));
+          } else {
+            slotEl.classList.remove('is-active', 'fs-monetization-slot--partner');
+          }
+        });
+        return;
+      }
+      const targetSec = sections[sections.length - 1];
+      if (targetSec) {
+        const band = el('div', { className: 'fs-brand-ad-band fs-brand-ad-band--unified-row' }, [
+          el('div', { className: 'container' }, [renderSquareGridAd(unifiedRowAds, 4)])
+        ]);
+        targetSec.insertAdjacentElement('afterend', band);
+      }
+      return;
+    }
 
     // /about.html: Place ONLY 1 ultra-minimal Brand Partner bar cleanly at the VERY BOTTOM of the page!
     const isAboutPage = /\/about\.html$/i.test(pathLower);
@@ -1000,30 +1029,6 @@
       const pinnedOthers = pinnedAll.filter((c) => c.id !== carouselPrimary.ad.id && !usedElsewhere.has(c.id));
       const nonPinnedOthers = shuffleArray(cfg.campaigns.filter((c) => c.id !== carouselPrimary.ad.id && !usedElsewhere.has(c.id) && !isPinnedAd(c)));
       carouselSlides = [carouselPrimary.ad, ...pinnedOthers, ...nonPinnedOthers].slice(0, 10);
-    }
-
-    // Populate inline .fs-monetization-slot containers with DISTINCT pinned Official Referral Partners (when AdSense is off)
-    const gaEnabledLive = Boolean(cfg.googleAdsense && cfg.googleAdsense.enabled && /^ca-pub-\d{16}$/.test(String(cfg.googleAdsense.publisherId || '')) && cfg.googleAdsense.publisherId !== 'ca-pub-0000000000000000');
-    const inlineSlots = Array.from(document.querySelectorAll('.fs-monetization-slot'));
-    if (inlineSlots.length && !gaEnabledLive) {
-      const preferredInline = [
-        ...pinnedAll.filter((c) => !usedElsewhere.has(c.id)),
-        ...pinnedAll.filter((c) => usedElsewhere.has(c.id))
-      ];
-      const fallbackPool = preferredInline.length ? preferredInline : cfg.campaigns.filter((c) => !c.isHouseSlot);
-      if (fallbackPool.length) {
-        inlineSlots.forEach((slotEl, slotIdx) => {
-          slotEl.textContent = '';
-          slotEl.classList.add('is-active', 'fs-monetization-slot--partner');
-          if (fallbackPool.length >= 2) {
-            const first = fallbackPool[(slotIdx * 2) % fallbackPool.length];
-            const second = fallbackPool[(slotIdx * 2 + 1) % fallbackPool.length];
-            slotEl.appendChild(renderSquareGridAd([first, second]));
-          } else {
-            slotEl.appendChild(renderLeaderboardAd(fallbackPool[0]));
-          }
-        });
-      }
     }
 
     // Anchor strictly below primary content (never right after the hero on multi-section pages!)
