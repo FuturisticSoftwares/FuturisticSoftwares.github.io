@@ -5,6 +5,25 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.14] — 2026-12-30 21:24:00 +08:00
+
+**Headline:** **Universal Live Zero-Cache CMS Hide/Unhide & Content Sync Across All Pages (`assets/data/cms-public.json` + `fs:cms-updated` + `BroadcastChannel`)** & **`36 Live Cyber Attacks & Incidents v3.6.0` (`CyberDeckOS` `936b548`)**
+
+### Added, Fixed & Verified
+- **Universal Live Zero-Cache CMS Hide/Unhide & Content Sync (`backend/cms-store.mjs`, `backend/server.mjs`, `backend/admin-ui/admin.js`, `assets/js/hud-shell.js`, `gallery-app.js`, `store-app.js`, `biodata-app.js`, `cyberdeck-page.js`, `brand-ads.js`, `network-telemetry.js`, all HTML bumped to `?v=13175`):**
+  - Root-caused why clicking **Hide / Show** in **FS-VAULT STUDIO v7.5** (Gallery Crafts, Home Featured, Storefronts/Products, Bio Data, Socials, Brand Ads, CyberDeckOS Ecosystem) didn't immediately reflect on `https://futuristicsoftwares.github.io/gallery.html` and other pages: GitHub Pages & browser HTTP caches hold unversioned static `cms-published.js` for up to 10 minutes, and page renderers only hydrated once on `DOMContentLoaded`.
+  - Added atomic `assets/data/cms-public.json` (100% sanitized public payload — zero drafts, zero hidden items, zero secrets), allowlisted with `Cache-Control: no-store, no-cache, must-revalidate, max-age=0` across `backend/server.mjs`, `.htaccess`, `scripts/nginx-security.conf`, `_headers`, `vercel.json`, and `scripts/publish-cms-to-github.ps1`.
+  - Upgraded `hud-shell.js` to fetch `assets/data/cms-public.json?cb=<timestamp>` with `{ cache: 'no-store' }` on boot, `window.focus`, `visibilitychange`, and `BroadcastChannel('fs_cms_live_sync')` (broadcast automatically after every admin mutation in `admin.js`), dispatching `fs:cms-updated` so **Gallery (`gallery.html`), Home (`index.html`), Store (`store.html`), About Bio Data (`about.html`), CyberDeckOS (`cyberdeckos.html`), Brand Ads, and Footer Socials** all live re-render in place immediately.
+  - Browser-QA verified across `gallery.html` (`DISPLAYING 2 OF 2 PUBLISHED CRAFTS` with all 8 hidden crafts removed), `index.html` (`02+ CRAFTS`, 2 featured pile cards), `store.html`, and `about.html` (`0` console errors, `0` CSP errors, `0` failed requests).
+- **Upgraded `36 Live Cyber Attacks & Incidents v3.6.0` (`CyberDeckOS/apps/live-cyber-attacks/cyberdeck_live_attacks.py`, pushed to `CyberDeckOS` `936b548`):**
+  - **Built-In Crisp Vector Country Flag Icons (`QPainter`, 60+ Nations):** Drawn full-color flags for ALL 11 Southeast Asian nations (`PH`, `SG`, `MY`, `ID`, `TH`, `VN`, `BN`, `KH`, `LA`, `MM`, `TL`) + 50+ global nations + deterministic fallback badge everywhere (Countries sidebar, Tab 1 table, Tab 2 live Gov Attacks & Portal Monitor, and GOD'S EYE drawer header).
+  - **Comfortable Separated SOC Layout & Sorting:** Dedicated slim status strip, spacious search + interactive **Sort By** selector (`Severity`, `Category`, `Country SEA Priority`, `Latest UTC`, `Attacker/IP`), color-coded **Category Separation Chip Ribbon**, collapsible clean HTML-decoded Live Cyber Warfare News drawer (`◂ NEWS (44)`), bottom instant untruncated detail preview strip, and all 10 columns + minimal `60px` `SCAN` button visible at once.
+  - **Expanded Real-Time Threat Feeds (`203` live incidents, `39` gov matches, `44` clean decoded news items):** Added live `RansomLook` retry, parallel OpenPhish attacker IPv4 + GeoIP + Proxy/Cloudflare resolution, Abuse.ch `SSLBL` C2, `EmergingThreats` Compromised Nodes, `CINS Army`, and `Blocklist.de` Bots/StrongIPs.
+  - **Upgraded Tab 2 — `SE ASIA & GLOBAL GOV ATTACKS & MONITOR`:** Dual-pane view with minimal compact `SCAN` buttons — Top table lists ALL real-time Government Cyber Attacks across ALL attack types (Ransomware, Defacement, DDoS/Outage, Gov Phishing, Exploits/CVEs, APT/Advisories) with Region & Attack Type filters; Bottom table passively probes **34 official portals across ALL 11 ASEAN nations + Global Govs** for HTTP status, latency, WAF/Server, Security Headers posture (`HSTS`/`CSP`/`XFO`/`NOSNIFF`), TLS warnings, and defacement anomalies.
+  - **4-Tab GOD'S EYE Deep Forensic & Attribution Drawer (`SCAN`):** Dedicated tabs for (1) **Attacker & Anti-Evasion Unmask** (dual GeoIP `ipwho.is` + `ip-api` VPN/Proxy/Datacenter/Mobile-Residential classifier, Reverse PTR, Tor Onionoo, Behind-Cloudflare Passive Origin IP Hunter via `SPF ip4:` + 12 unproxied subdomains + `crt.sh` SANs, RIR IP & Domain RDAP Abuse Desks, Motive & MITRE ATT&CK), (2) **Target & Vulnerability Surface Audit** (Websites, Databases 3306/5432/1433/27017/6379, Servers 22/3389/445, Shodan CVEs, TLS cert, Missing Security Headers), (3) **Full Combined Dossier**, and (4) **1-Click SHA-256 Police / CERT Preservation Report**.
+
+---
+
 ## [13.16.13] — 2026-12-30 20:55:00 +08:00
 
 **Headline:** **Live Zero-Cache CMS Theme Sync (`assets/data/cms-theme.json` + `BroadcastChannel` + Multi-Host `no-store` Rules)** & **Complete Light-Theme High-Contrast Polish (`normal-light`, `light`, `solar-light`, `mint-light`)**

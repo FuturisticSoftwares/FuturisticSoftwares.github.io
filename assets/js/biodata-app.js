@@ -547,7 +547,10 @@
     };
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function refreshAllBio() {
     document.querySelectorAll('[data-biodata-mount]').forEach(renderBioSection);
-  });
+  }
+
+  document.addEventListener('DOMContentLoaded', refreshAllBio);
+  global.addEventListener('fs:cms-updated', refreshAllBio);
 })(window);

@@ -6,9 +6,7 @@
 (function initCyberdeckPage(global) {
   'use strict';
   const SEC = global.FS_SECURITY;
-  const CMS = global.FS_CMS_PUBLISHED || {};
-  const CD = CMS.cyberdeckPage;
-  if (!SEC || !CD || typeof CD !== 'object') return;
+  if (!SEC) return;
 
   function safeHref(url, fallback) {
     const s = String(url || '').trim();
@@ -36,6 +34,9 @@
   }
 
   function hydrate() {
+    const CMS = global.FS_CMS_PUBLISHED || {};
+    const CD = CMS.cyberdeckPage;
+    if (!CD || typeof CD !== 'object') return;
     if (CD.topbarTag) setText('cd-topbar-tag', CD.topbarTag);
 
     if (CD.hero) {
@@ -218,4 +219,5 @@
   } else {
     hydrate();
   }
+  global.addEventListener('fs:cms-updated', hydrate);
 })(window);

@@ -14,6 +14,9 @@
 /assets/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
+/assets/data/cms-public.json
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+
 /assets/data/cms-theme.json
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
 

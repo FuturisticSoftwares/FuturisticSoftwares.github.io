@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/assets/data/(cms-theme\\.json|cms-published\\.js|cms-encrypted\\.json)",
+      "source": "/assets/data/(cms-public\\.json|cms-theme\\.json|cms-published\\.js|cms-encrypted\\.json)",
       "headers": [
         { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, max-age=0" }
       ]

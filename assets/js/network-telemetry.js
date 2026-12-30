@@ -650,6 +650,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     renderFooterSocialIcons();
     loadLiveTelemetry();
+    global.addEventListener('fs:cms-updated', renderFooterSocialIcons);
     global.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (state.statsDrawer && state.statsDrawer.classList.contains('is-open')) toggleStatsDrawer(false);

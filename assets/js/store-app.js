@@ -8,45 +8,49 @@
 
   const SEC = global.FS_SECURITY;
 
-  function bootStore() {
+  function getLiveStoreData() {
     const cmsStore = global.FS_CMS_PUBLISHED && global.FS_CMS_PUBLISHED.storeCatalog;
     const baseStore = global.FS_STORE || { storefronts: [], products: [] };
-    const storefronts = cmsStore && Array.isArray(cmsStore.storefronts) ? cmsStore.storefronts : (baseStore.storefronts || []);
-    const products = cmsStore && Array.isArray(cmsStore.products) ? cmsStore.products : (baseStore.products || []);
-    const storeData = { storefronts, products };
+    const storefronts = (cmsStore && Array.isArray(cmsStore.storefronts) ? cmsStore.storefronts : (baseStore.storefronts || []))
+      .filter((sf) => sf && sf.visibility !== 'hidden');
+    const products = (cmsStore && Array.isArray(cmsStore.products) ? cmsStore.products : (baseStore.products || []))
+      .filter((p) => p && p.visibility !== 'hidden');
+    return { storefronts, products };
+  }
 
+  function bootStore() {
     const channelsMount = document.getElementById('storefronts-grid');
-    if (channelsMount) {
-      channelsMount.textContent = '';
-      storeData.storefronts.forEach((sf) => {
-        const card = SEC.el('article', { id: sf.id, className: 'hud-panel storefront-card storefront-card--mini' }, [
-          SEC.el('div', { className: 'storefront-card__top' }, [
-            SEC.el('div', { className: 'storefront-card__header' }, [
-              SEC.el('span', { className: 'hud-tag hud-tag--accent', text: sf.badge }),
-              SEC.el('span', { className: 'hud-tag hud-tag--emerald', text: sf.status })
-            ]),
-            SEC.el('h3', { text: sf.name, className: 'storefront-card__title' }),
-            SEC.el('p', { className: 'storefront-card__desc', text: sf.subtitle || sf.description })
-          ]),
-          SEC.el('div', { className: 'storefront-card__foot' }, [
-            SEC.el('a', {
-              href: sf.url,
-              className: 'hud-btn hud-btn--primary hud-btn--sm',
-              text: `${sf.ctaLabel} ↗`
-            })
-          ])
-        ]);
-        channelsMount.appendChild(card);
-      });
-    }
-
     const productsMount = document.getElementById('store-products-grid');
-    if (!productsMount) return;
-
     const filterBtns = Array.from(document.querySelectorAll('[data-store-filter]'));
     let activeCat = 'all';
 
-    function renderProducts() {
+    function renderAll() {
+      const storeData = getLiveStoreData();
+      if (channelsMount) {
+        channelsMount.textContent = '';
+        storeData.storefronts.forEach((sf) => {
+          const card = SEC.el('article', { id: sf.id, className: 'hud-panel storefront-card storefront-card--mini' }, [
+            SEC.el('div', { className: 'storefront-card__top' }, [
+              SEC.el('div', { className: 'storefront-card__header' }, [
+                SEC.el('span', { className: 'hud-tag hud-tag--accent', text: sf.badge }),
+                SEC.el('span', { className: 'hud-tag hud-tag--emerald', text: sf.status })
+              ]),
+              SEC.el('h3', { text: sf.name, className: 'storefront-card__title' }),
+              SEC.el('p', { className: 'storefront-card__desc', text: sf.subtitle || sf.description })
+            ]),
+            SEC.el('div', { className: 'storefront-card__foot' }, [
+              SEC.el('a', {
+                href: sf.url,
+                className: 'hud-btn hud-btn--primary hud-btn--sm',
+                text: `${sf.ctaLabel} ↗`
+              })
+            ])
+          ]);
+          channelsMount.appendChild(card);
+        });
+      }
+
+      if (!productsMount) return;
       const items = storeData.products.filter((p) => activeCat === 'all' || p.category === activeCat);
       productsMount.textContent = '';
 
@@ -92,11 +96,12 @@
         activeCat = btn.dataset.storeFilter || 'all';
         filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
         if (global.FS_HUD) global.FS_HUD.playHudBeep(720, 0.05);
-        renderProducts();
+        renderAll();
       });
     });
 
-    renderProducts();
+    renderAll();
+    global.addEventListener('fs:cms-updated', renderAll);
   }
 
   document.addEventListener('DOMContentLoaded', bootStore);

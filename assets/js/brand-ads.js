@@ -1016,5 +1016,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', startBrandAdsLifecycle);
+  global.addEventListener('fs:cms-updated', () => {
+    try { mountRandomizedBrandAds(); } catch (_e) {}
+  });
   global.FS_BRAND_ADS = { refresh: mountRandomizedBrandAds };
 })(window);

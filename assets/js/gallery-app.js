@@ -398,31 +398,11 @@
   }
 
   function bootGallery() {
-    const projects = getPublishedNiches();
-
-    // Update Hero published count dynamically if present
-    const countStat = document.getElementById('hero-crafts-stat');
-    if (countStat) {
-      countStat.textContent = `${String(projects.length).padStart(2, '0')}+ CRAFTS`;
-    }
-
-    const featuredMount = document.getElementById('featured-crafts-grid');
-    if (featuredMount) {
-      featuredMount.textContent = '';
-      const featuredList = projects.filter((p) => p.featured);
-      const pileItems = (featuredList.length ? featuredList : projects).slice(0, 6);
-      pileItems.forEach((proj, idx) => {
-        featuredMount.appendChild(createMinimalPileCard(proj, idx));
-      });
-      if (global.FS_KINETIC) global.FS_KINETIC.observe(featuredMount);
-    }
-
-    const galleryMount = document.getElementById('gallery-projects-grid');
-    if (!galleryMount) return;
-
+    let projects = getPublishedNiches();
     const filterBtns = Array.from(document.querySelectorAll('[data-gallery-filter]'));
     const searchInput = document.getElementById('gallery-search-input');
     const countLabel = document.getElementById('gallery-count-readout');
+    const galleryMount = document.getElementById('gallery-projects-grid');
 
     const urlParams = new URLSearchParams(global.location.search || '');
     const initialFilter = (urlParams.get('category') || '').trim().toLowerCase();
@@ -433,7 +413,34 @@
     }
     let queryText = '';
 
+    function renderHomeAndStats() {
+      const countStat = document.getElementById('hero-crafts-stat');
+      if (countStat) {
+        countStat.textContent = `${String(projects.length).padStart(2, '0')}+ CRAFTS`;
+      }
+      const featuredMount = document.getElementById('featured-crafts-grid');
+      if (featuredMount) {
+        featuredMount.textContent = '';
+        const featuredList = projects.filter((p) => p.featured);
+        const pileItems = (featuredList.length ? featuredList : projects).slice(0, 6);
+        if (pileItems.length === 0) {
+          featuredMount.appendChild(
+            SEC.el('div', { className: 'hud-panel' }, [
+              SEC.el('h3', { text: 'SHOWCASE CRAFTS // STANDBY' }),
+              SEC.el('p', { text: 'No public crafts are currently visible. Unhide or publish items in FS-VAULT STUDIO to display them here.' })
+            ])
+          );
+        } else {
+          pileItems.forEach((proj, idx) => {
+            featuredMount.appendChild(createMinimalPileCard(proj, idx));
+          });
+        }
+        if (global.FS_KINETIC) global.FS_KINETIC.observe(featuredMount);
+      }
+    }
+
     function renderList() {
+      if (!galleryMount) return;
       const q = queryText.toLowerCase();
       const filtered = projects.filter((p) => {
         const matchCat = activeCategory === 'all'
@@ -469,6 +476,12 @@
       if (global.FS_KINETIC) global.FS_KINETIC.observe(galleryMount);
     }
 
+    function refreshAll() {
+      projects = getPublishedNiches();
+      renderHomeAndStats();
+      renderList();
+    }
+
     filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         activeCategory = btn.dataset.galleryFilter || 'all';
@@ -484,7 +497,8 @@
       });
     }
 
-    renderList();
+    refreshAll();
+    global.addEventListener('fs:cms-updated', refreshAll);
 
     if (focusId) {
       const targetProj = projects.find((p) => p.id === focusId);

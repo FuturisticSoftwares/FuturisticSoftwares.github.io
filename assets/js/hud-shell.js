@@ -256,29 +256,59 @@
     return changed;
   }
 
+  let lastCmsSyncSig = '';
+  function applyFreshCmsPayload(fresh) {
+    if (!fresh || typeof fresh !== 'object') return false;
+    const prev = global.FS_CMS_PUBLISHED || {};
+    const nextSig = `${fresh.updatedAt || ''}|${(fresh.niches || []).length}|${fresh.settings?.theme || ''}|${(fresh.storeCatalog?.products || []).length}|${(fresh.brandAds?.campaigns || []).length}`;
+    const prevSig = `${prev.updatedAt || ''}|${(prev.niches || []).length}|${prev.settings?.theme || ''}|${(prev.storeCatalog?.products || []).length}|${(prev.brandAds?.campaigns || []).length}`;
+    const changed = !lastCmsSyncSig ? (nextSig !== prevSig) : (nextSig !== lastCmsSyncSig);
+    lastCmsSyncSig = nextSig;
+    global.FS_CMS_PUBLISHED = fresh;
+    if (fresh.settings) applyLiveThemeSettings(fresh.settings);
+    if (changed) {
+      try { applyAdminSiteContent(); } catch (_e) {}
+      try {
+        global.dispatchEvent(new CustomEvent('fs:cms-updated', { detail: fresh }));
+      } catch (_e) {}
+    }
+    return changed;
+  }
+
   function syncLivePublishedTheme(force) {
     const now = Date.now();
-    if (!force && (now - lastThemeSyncAt) < 1800) return;
+    if (!force && (now - lastThemeSyncAt) < 1500) return;
     lastThemeSyncAt = now;
-    fetch(`assets/data/cms-theme.json?cb=${now}`, { cache: 'no-store' })
+    fetch(`assets/data/cms-public.json?cb=${now}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d && d.theme) {
-          applyLiveThemeSettings(d);
+      .then((fresh) => {
+        if (fresh && typeof fresh === 'object' && Array.isArray(fresh.niches)) {
+          applyFreshCmsPayload(fresh);
           return;
         }
-        throw new Error('fallback');
+        throw new Error('fallback-theme');
       })
       .catch(() => {
-        fetch(`assets/data/cms-published.js?cb=${now}`, { cache: 'no-store' })
-          .then((r) => (r.ok ? r.text() : ''))
-          .then((txt) => {
-            if (!txt) return;
-            const mTheme = txt.match(/"theme"\s*:\s*"([a-z-]+)"/);
-            const mFx = txt.match(/"fxMode"\s*:\s*"([a-z-]+)"/);
-            if (mTheme) applyLiveThemeSettings({ theme: mTheme[1], fxMode: mFx ? mFx[1] : undefined });
+        fetch(`assets/data/cms-theme.json?cb=${now}`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d && d.theme) {
+              applyLiveThemeSettings(d);
+              return;
+            }
+            throw new Error('fallback-js');
           })
-          .catch(() => {});
+          .catch(() => {
+            fetch(`assets/data/cms-published.js?cb=${now}`, { cache: 'no-store' })
+              .then((r) => (r.ok ? r.text() : ''))
+              .then((txt) => {
+                if (!txt) return;
+                const mTheme = txt.match(/"theme"\s*:\s*"([a-z-]+)"/);
+                const mFx = txt.match(/"fxMode"\s*:\s*"([a-z-]+)"/);
+                if (mTheme) applyLiveThemeSettings({ theme: mTheme[1], fxMode: mFx ? mFx[1] : undefined });
+              })
+              .catch(() => {});
+          });
       });
   }
 
@@ -293,8 +323,11 @@
         const bc = new global.BroadcastChannel('fs_cms_live_sync');
         bc.addEventListener('message', (ev) => {
           const msg = ev && ev.data;
-          if (msg && msg.type === 'theme-updated') {
+          if (!msg) return;
+          if (msg.type === 'theme-updated') {
             if (msg.theme) applyLiveThemeSettings(msg);
+            syncLivePublishedTheme(true);
+          } else if (msg.type === 'cms-updated') {
             syncLivePublishedTheme(true);
           }
         });
@@ -10033,7 +10066,8 @@
   }
 
   function applyAdminSiteContent() {
-    const sc = CMS.siteContent;
+    const liveCms = global.FS_CMS_PUBLISHED || CMS || {};
+    const sc = liveCms.siteContent;
     if (!sc || typeof sc !== 'object') return;
     const brand = sc.brand || {};
     const footer = sc.footer || {};
