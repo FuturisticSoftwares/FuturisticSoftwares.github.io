@@ -294,7 +294,7 @@
       const u = new URL(dest);
       const host = u.hostname.replace(/^www\./i, '');
       const refCode = String(ad?.referralCode || '').trim();
-      return refCode ? `${host} • Referral ID: ${refCode}` : `${host}${u.pathname.slice(0, 28)}`;
+      return refCode ? `${host} • Ref: ${refCode}` : `${host}${u.pathname.slice(0, 24)}`;
     } catch (_e) {
       return String(ad?.referralCode || '').trim();
     }
@@ -311,7 +311,7 @@
       rel: 'noopener sponsored',
       className: 'fs-ad__ref-link',
       title: dest,
-      text: `Official Referral Link: ${label} ↗`,
+      text: `${label} ↗`,
       onClick: () => sendAdTelemetry(ad.id, 'click', slotType || 'ref-link', 0)
     });
   }
@@ -592,6 +592,114 @@
         }
       }, Math.max(20, slideRotateSec) * 1000);
       wrap._fsCarouselTimer = timer;
+    }
+    return wrap;
+  }
+
+  function renderMinimalPartnerRibbon(ads, slideRotateSec) {
+    const list = (Array.isArray(ads) ? ads : []).filter(Boolean);
+    if (!list.length) return null;
+    let idx = 0;
+    let paused = false;
+
+    const inner = el('div', { className: 'fs-ad-ribbon__inner' });
+    const countEl = el('span', { className: 'fs-ad-ribbon__count', text: `1/${list.length}` });
+
+    const paint = () => {
+      const ad = list[idx];
+      const dest = safeDestUrl(ad.destinationUrl);
+      const logoSrc = safeUrl(ad.logoUrl) || safeUrl(ad.bannerUrl);
+      const trackClick = () => sendAdTelemetry(ad.id, 'click', 'partner-ribbon', 0);
+      inner.textContent = '';
+
+      const leftNodes = [
+        el('span', { className: 'fs-ad-ribbon__kicker', text: 'HOSTING PARTNER' })
+      ];
+      if (logoSrc) {
+        leftNodes.push(
+          el('a', {
+            href: dest,
+            target: '_blank',
+            rel: 'noopener sponsored',
+            className: 'fs-ad-ribbon__logo-link',
+            'aria-label': `Visit ${ad.brandName}`,
+            onClick: trackClick
+          }, [
+            el('img', { src: logoSrc, alt: `${ad.brandName} logo`, className: 'fs-ad-ribbon__logo', width: '24', height: '24', loading: 'lazy' })
+          ])
+        );
+      }
+
+      inner.appendChild(el('div', { className: 'fs-ad-ribbon__left' }, leftNodes));
+      inner.appendChild(
+        el('div', { className: 'fs-ad-ribbon__copy' }, [
+          el('a', {
+            href: dest,
+            target: '_blank',
+            rel: 'noopener sponsored',
+            className: 'fs-ad-ribbon__headline',
+            text: `${ad.brandName} — ${ad.headline}`,
+            onClick: trackClick
+          }),
+          el('div', { className: 'fs-ad-ribbon__meta' }, [
+            buildReferralPill(ad),
+            buildReferralLinkRow(ad, dest, 'partner-ribbon')
+          ])
+        ])
+      );
+
+      const rightNodes = [
+        el('a', {
+          href: dest,
+          target: '_blank',
+          rel: 'noopener sponsored',
+          className: 'fs-ad-ribbon__cta',
+          text: ad.ctaLabel || 'Claim Offer ↗',
+          onClick: trackClick
+        })
+      ];
+      if (list.length > 1) {
+        rightNodes.push(
+          el('div', { className: 'fs-ad-ribbon__pager' }, [
+            countEl,
+            el('button', {
+              type: 'button',
+              className: 'fs-ad-ribbon__nav',
+              'aria-label': 'Previous hosting referral offer',
+              text: '‹',
+              onClick: () => { idx = (idx - 1 + list.length) % list.length; paint(); }
+            }),
+            el('button', {
+              type: 'button',
+              className: 'fs-ad-ribbon__nav',
+              'aria-label': 'Next hosting referral offer',
+              text: '›',
+              onClick: () => { idx = (idx + 1) % list.length; paint(); }
+            })
+          ])
+        );
+      }
+      inner.appendChild(el('div', { className: 'fs-ad-ribbon__right' }, rightNodes));
+      countEl.textContent = `${idx + 1}/${list.length}`;
+      observeAdElement(inner, ad.id, 'partner-ribbon');
+    };
+
+    const wrap = el('aside', {
+      className: 'fs-ad-ribbon',
+      'aria-label': 'Official Hosting Referral Partner'
+    }, [inner]);
+
+    wrap.addEventListener('mouseenter', () => { paused = true; });
+    wrap.addEventListener('mouseleave', () => { paused = false; });
+
+    paint();
+    if (list.length > 1) {
+      wrap._fsCarouselTimer = setInterval(() => {
+        if (!paused && document.visibilityState === 'visible') {
+          idx = (idx + 1) % list.length;
+          paint();
+        }
+      }, Math.max(30, Number(slideRotateSec || 60)) * 1000);
     }
     return wrap;
   }
@@ -966,28 +1074,62 @@
     const pinnedAll = cfg.campaigns.filter((c) => isPinnedAd(c));
     const gaEnabledLive = Boolean(cfg.googleAdsense && cfg.googleAdsense.enabled && /^ca-pub-\d{16}$/.test(String(cfg.googleAdsense.publisherId || '')) && cfg.googleAdsense.publisherId !== 'ca-pub-0000000000000000');
 
-    // Unified 4-in-1 Single Horizontal Row: render ALL 4 pinned partner ads together in ONE dedicated area (no scattered duplicate bands!)
+    // Unified Minimal Partner Layout:
+    // 1) ONE sleek 4-in-1 single horizontal row for pinned Hardware Partners (Seeed Studio)
+    // 2) ONE ultra-minimal single-line Hostinger Referral Ribbon in a separate quiet section (zero clutter/spam!)
     if (pinnedAll.length >= 2 && !gaEnabledLive) {
       const unifiedRowAds = pinnedAll.slice(0, 4);
+      const hostingerAds = cfg.campaigns.filter((c) => !c.isHouseSlot && /hostinger/i.test(`${c.brandName || ''} ${c.destinationUrl || ''}`));
       const inlineSlots = Array.from(document.querySelectorAll('.fs-monetization-slot'));
+      let seeedSectionIndex = sections.length - 1;
+
       if (inlineSlots.length) {
         inlineSlots.forEach((slotEl, idx) => {
           slotEl.textContent = '';
           if (idx === 0) {
             slotEl.classList.add('is-active', 'fs-monetization-slot--partner');
             slotEl.appendChild(renderSquareGridAd(unifiedRowAds, 4));
+            const parentSec = slotEl.closest('main > section');
+            const foundIdx = parentSec ? sections.indexOf(parentSec) : -1;
+            if (foundIdx >= 0) seeedSectionIndex = foundIdx;
           } else {
             slotEl.classList.remove('is-active', 'fs-monetization-slot--partner');
           }
         });
-        return;
+      } else {
+        const targetSec = sections[sections.length - 1];
+        if (targetSec) {
+          const band = el('div', { className: 'fs-brand-ad-band fs-brand-ad-band--unified-row' }, [
+            el('div', { className: 'container' }, [renderSquareGridAd(unifiedRowAds, 4)])
+          ]);
+          targetSec.insertAdjacentElement('afterend', band);
+        }
       }
-      const targetSec = sections[sections.length - 1];
-      if (targetSec) {
-        const band = el('div', { className: 'fs-brand-ad-band fs-brand-ad-band--unified-row' }, [
-          el('div', { className: 'container' }, [renderSquareGridAd(unifiedRowAds, 4)])
-        ]);
-        targetSec.insertAdjacentElement('afterend', band);
+
+      // Mount ONE slim, minimal Hostinger Referral Ribbon in a SEPARATE quiet section away from the 4-card Seeed row
+      if (hostingerAds.length && sections.length >= 2) {
+        let hostIdx = 1;
+        if (seeedSectionIndex <= 1) {
+          hostIdx = sections.length - 1;
+        } else if (sections.length >= 4) {
+          hostIdx = Math.min(seeedSectionIndex - 1, Math.max(1, Math.floor(sections.length / 2) - 1));
+        } else {
+          hostIdx = 0;
+        }
+        // Keep Hostinger ribbon strictly separated from the Seeed Studio row section
+        if (hostIdx === seeedSectionIndex) {
+          hostIdx = seeedSectionIndex > 0 ? seeedSectionIndex - 1 : Math.min(1, sections.length - 1);
+        }
+        const hostAnchor = sections[hostIdx];
+        if (hostAnchor) {
+          const ribbon = renderMinimalPartnerRibbon(hostingerAds, cfg.slideRotateSec);
+          if (ribbon) {
+            const hBand = el('div', { className: 'fs-brand-ad-band fs-brand-ad-band--hostinger-minimal' }, [
+              el('div', { className: 'container' }, [ribbon])
+            ]);
+            hostAnchor.insertAdjacentElement('afterend', hBand);
+          }
+        }
       }
       return;
     }
