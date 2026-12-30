@@ -522,7 +522,10 @@
   backdrop-filter: blur(10px);
   display: grid;
   place-items: center;
-  padding: 1.25rem;
+  padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)) max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--dur-med) ease, visibility var(--dur-med) ease;
@@ -536,6 +539,7 @@
 .hud-window {
   width: min(980px, 100%);
   max-height: min(92vh, 880px);
+  max-height: min(calc(var(--fs-vh, 100dvh) - 1.25rem), 880px);
   display: flex;
   flex-direction: column;
   background: var(--bg-panel-solid);
@@ -874,7 +878,16 @@
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 560px) {
+  .hud-overlay--cmd-drawer {
+    padding: 0.35rem;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .cmd-deck-stage {
+    height: calc(var(--fs-vh, 100dvh) - 0.7rem);
+    max-height: calc(var(--fs-vh, 100dvh) - 0.7rem);
+  }
   .hud-overlay--cmd-drawer.is-fullscreen-deck .cmd-deck-stage {
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
@@ -882,9 +895,26 @@
       "topbar"
       "center"
       "main";
+    height: 100%;
+    max-height: 100%;
   }
+  .hud-overlay--cmd-drawer.is-fullscreen-deck .cmd-left-rail,
   .hud-overlay--cmd-drawer.is-fullscreen-deck .cmd-bottom-dock {
     display: none;
+  }
+}
+
+/* Landscape Short-Screen Side-by-Side Deck Layout so Terminal + Center Stage Both Remain Readable & Scrollable */
+@media (max-height: 560px) and (orientation: landscape) and (min-width: 600px) {
+  .hud-overlay--cmd-drawer.is-fullscreen-deck .cmd-deck-stage {
+    grid-template-columns: minmax(0, 1.1fr) minmax(240px, 0.9fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "topbar topbar"
+      "center main";
+  }
+  .hud-overlay--cmd-drawer .hud-window--cmd-drawer {
+    flex: 0 1 min(520px, 100%);
   }
 }
 
@@ -926,8 +956,12 @@
 }
 
 .hud-window__body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 1.35rem;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 /* ---------- 7. Site HUD Footer ---------- */
@@ -993,9 +1027,14 @@
     top: calc(var(--topbar-h) + var(--nav-h));
     left: 0;
     right: 0;
+    max-height: calc(100vh - var(--topbar-h) - var(--nav-h));
+    max-height: calc(var(--fs-vh, 100dvh) - var(--topbar-h) - var(--nav-h));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     flex-direction: column;
     align-items: stretch;
-    padding: 1rem var(--gutter) 1.4rem;
+    padding: 0.85rem var(--gutter) max(1.25rem, env(safe-area-inset-bottom, 0px));
     background: var(--bg-drawer);
     border-bottom: 1px solid var(--border-active);
     box-shadow: var(--shadow-window);
@@ -1017,6 +1056,22 @@
 
   .hud-footer__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Landscape Mobile & Short-Screen Navigation Drawer: Compact Scrollable 3-Column Grid */
+@media (max-height: 560px) and (orientation: landscape) and (max-width: 1220px) {
+  .hud-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.32rem;
+    padding: 0.55rem max(var(--gutter), env(safe-area-inset-right, 0px)) max(0.75rem, env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px));
+  }
+  .hud-nav__link {
+    padding: 0.38rem 0.5rem;
+    font-size: 0.66rem;
+    min-height: 36px;
+    justify-content: flex-start;
   }
 }
 

@@ -11,13 +11,16 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--topbar-h) + var(--nav-h) + 0.75rem);
   color-scheme: dark;
   background-color: var(--bg-void);
+  -webkit-overflow-scrolling: touch;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   font-family: var(--font-sans);
   color: var(--ink-primary);
   background-color: var(--bg-void);
@@ -29,9 +32,18 @@ body {
   background-repeat: no-repeat;
   background-size: cover;
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+  touch-action: pan-y pinch-zoom;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Mobile Browsers & Mobile WebViews: Disable fixed-attachment repaint jank so Portrait & Landscape scroll at 60 FPS */
+@media (pointer: coarse), (max-width: 1024px), (max-height: 560px) {
+  body {
+    background-attachment: scroll;
+  }
 }
 
 /* Precision Optical Blueprint Grid Substrate */

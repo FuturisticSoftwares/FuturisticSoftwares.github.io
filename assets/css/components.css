@@ -1653,7 +1653,11 @@
   position: fixed;
   inset: 0;
   width: 100vw;
+  width: 100dvw;
   height: 100vh;
+  height: 100dvh;
+  height: var(--fs-vh, 100dvh);
+  min-height: 0;
   border-radius: 0;
   z-index: 9540;
   border-width: 2px;
@@ -2715,12 +2719,14 @@
 
 .cmd-vbr-home {
   flex: 1 1 auto;
-  overflow: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 1.1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 0.85rem;
   background:
     radial-gradient(circle at 50% 25%, rgba(var(--deck-accent-rgb), 0.16), transparent 55%),
@@ -3868,17 +3874,26 @@
   pointer-events: none !important;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 960px), (max-height: 560px) {
   .cmd-deck-stage.is-vdisp-mobile-hidden {
     display: none !important;
+  }
+  .cmd-vdisplay-shell {
+    min-height: 0 !important;
   }
   .cmd-vdisplay-shell.is-fullscreen {
     position: fixed !important;
     inset: 0 !important;
     width: 100vw !important;
+    width: 100dvw !important;
+    height: 100vh !important;
     height: 100dvh !important;
-    height: 100vh;
-    padding: 0 !important;
+    height: var(--fs-vh, 100dvh) !important;
+    min-height: 0 !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    padding-left: env(safe-area-inset-left, 0px) !important;
+    padding-right: env(safe-area-inset-right, 0px) !important;
     border: none !important;
     border-radius: 0 !important;
     z-index: 9750 !important;
@@ -3887,8 +3902,8 @@
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
-    padding: 0.34rem 0.48rem !important;
-    gap: 0.36rem !important;
+    padding: 0.3rem 0.46rem !important;
+    gap: 0.32rem !important;
     scrollbar-width: none;
   }
   .cmd-vscreen-bezel::-webkit-scrollbar {
@@ -3903,15 +3918,19 @@
   }
   .cmd-vdesktop-icons {
     position: absolute !important;
-    inset: 0.45rem !important;
+    inset: 0.4rem !important;
+    top: 2.15rem !important;
     grid-auto-flow: row !important;
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)) !important;
     grid-template-rows: auto !important;
     grid-auto-columns: auto !important;
     align-content: start !important;
     max-height: none !important;
     overflow-y: auto !important;
-    padding-bottom: 1.5rem;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    padding-bottom: 1.8rem !important;
   }
   .cmd-vconky-mobile-bar {
     position: absolute;
@@ -3923,13 +3942,13 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.35rem;
-    padding: 0.28rem 0.5rem;
+    padding: 0.24rem 0.48rem;
     background: rgba(3, 10, 22, 0.92);
     border: 1px solid rgba(var(--deck-accent-rgb), 0.55);
     border-left: 2px solid #6aff9c;
     color: #dff6ff;
     font-family: var(--deck-font-family);
-    font-size: 0.54rem;
+    font-size: 0.53rem;
     font-weight: 700;
     cursor: pointer;
     text-align: left;
@@ -3938,21 +3957,20 @@
     color: #6aff9c;
     flex-shrink: 0;
   }
-  .cmd-vdesktop-icons {
-    top: 2.25rem !important;
-  }
   .cmd-vconky {
     display: none;
   }
   .cmd-vconky.is-mobile-open {
     display: block !important;
     position: absolute !important;
-    top: 2.3rem !important;
+    top: 2.1rem !important;
     left: 6px !important;
     right: 6px !important;
     width: auto !important;
-    max-height: calc(100% - 3rem) !important;
+    max-height: calc(100% - 2.6rem) !important;
     overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
     pointer-events: auto !important;
     z-index: 960 !important;
     background: rgba(3, 10, 22, 0.97) !important;
@@ -3970,28 +3988,38 @@
     max-width: 100% !important;
     max-height: 100% !important;
     min-width: 0 !important;
+    min-height: 0 !important;
     border-radius: 0 !important;
     resize: none !important;
   }
   .cmd-vwin__head {
-    padding: 0.48rem 0.62rem !important;
-    font-size: 0.62rem !important;
+    padding: 0.4rem 0.56rem !important;
+    font-size: 0.6rem !important;
   }
   .cmd-vwin__btn {
-    width: 30px !important;
-    height: 26px !important;
-    font-size: 0.72rem !important;
+    width: 28px !important;
+    height: 24px !important;
+    font-size: 0.7rem !important;
+  }
+  .cmd-vwin__body {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
   }
   .cmd-vstart-menu {
     left: 6px !important;
     right: 6px !important;
     width: calc(100% - 12px) !important;
-    max-height: 74dvh !important;
-    bottom: 44px !important;
+    max-height: calc(var(--fs-vh, 100dvh) - 82px) !important;
+    bottom: 42px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
   }
   .cmd-vtaskbar {
-    height: 42px !important;
-    padding: 0 0.4rem !important;
+    height: 38px !important;
+    padding: 0 0.36rem !important;
   }
   .cmd-vtaskbar__tray > span:first-child,
   .cmd-vtaskbar__tray > span:nth-last-child(2) {
@@ -3999,6 +4027,78 @@
   }
   .cmd-vscreen-watermark {
     display: none;
+  }
+}
+
+/* Mobile Landscape & Short-Height V-DISPLAY Ultra-Compact Chrome + Guaranteed Vertical Scrolling */
+@media (max-height: 560px) {
+  .cmd-vscreen-bezel {
+    padding: 0.18rem 0.38rem !important;
+    min-height: 28px !important;
+    font-size: 0.54rem !important;
+  }
+  .cmd-vconky-mobile-bar {
+    padding: 0.14rem 0.4rem !important;
+    font-size: 0.49rem !important;
+  }
+  .cmd-vdesktop-icons {
+    top: 1.75rem !important;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)) !important;
+    gap: 0.28rem !important;
+    padding-bottom: 1.4rem !important;
+  }
+  .cmd-vwin__head {
+    padding: 0.24rem 0.48rem !important;
+    font-size: 0.56rem !important;
+  }
+  .cmd-vwin__btn {
+    width: 26px !important;
+    height: 22px !important;
+  }
+  .cmd-vwin__body {
+    padding: 0.46rem 0.56rem !important;
+    gap: 0.38rem !important;
+  }
+  .cmd-vwin__body--browser {
+    padding: 0 !important;
+    gap: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .cmd-vbr-tabs {
+    padding: 0.16rem 0.36rem !important;
+  }
+  .cmd-vbr-nav {
+    padding: 0.18rem 0.36rem !important;
+  }
+  .cmd-vbr-bmarks {
+    padding: 0.14rem 0.36rem !important;
+  }
+  .cmd-vbr-stage {
+    min-height: 190px !important;
+  }
+  .cmd-vbr-home {
+    justify-content: flex-start !important;
+    padding: 0.65rem 0.75rem !important;
+    gap: 0.5rem !important;
+  }
+  .cmd-vbr-status {
+    padding: 0.14rem 0.4rem !important;
+    font-size: 0.5rem !important;
+  }
+  .cmd-vstart-menu {
+    bottom: 34px !important;
+    max-height: calc(var(--fs-vh, 100dvh) - 66px) !important;
+  }
+  .cmd-vtaskbar {
+    height: 32px !important;
+    padding: 0 0.32rem !important;
+  }
+  .cmd-vtray-pop {
+    bottom: 34px !important;
+    max-height: calc(var(--fs-vh, 100dvh) - 68px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 }
 

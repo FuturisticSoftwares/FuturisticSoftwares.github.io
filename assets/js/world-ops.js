@@ -1062,7 +1062,7 @@
         }
         // Auto-hide drawer on compact/mobile viewports while aiming so the ENTIRE 3D map & crosshair are 100% unobstructed!
         const navDr = document.getElementById('world-nav-drawer');
-        if (navDr && !navDr.hasAttribute('hidden') && (global.innerWidth || 1280) <= 920) {
+        if (navDr && !navDr.hasAttribute('hidden') && ((global.innerWidth || 1280) <= 920 || (global.innerHeight || 900) <= 560)) {
           navDr.setAttribute('hidden', '');
           shareState.reopenDrawerAfterPin = true;
         }
@@ -2515,7 +2515,7 @@
   }
 
   function isMobileViewport() {
-    return (global.innerWidth || 1280) <= 820;
+    return (global.innerWidth || 1280) <= 820 || (global.innerHeight || 900) <= 560;
   }
 
   function isCyberBrowserContext() {
@@ -16495,7 +16495,7 @@
     });
 
     let _worldResizeTimer = null;
-    global.addEventListener('resize', () => {
+    const handleWorldViewportResize = () => {
       if (!worldWin || !worldWin.classList.contains('is-open')) return;
       if (_worldResizeTimer) clearTimeout(_worldResizeTimer);
       _worldResizeTimer = setTimeout(() => {
@@ -16505,7 +16505,12 @@
         }
         drawSynchronizedOverlayFrame(performance.now(), true);
       }, 100);
-    });
+    };
+    global.addEventListener('resize', handleWorldViewportResize, { passive: true });
+    global.addEventListener('orientationchange', handleWorldViewportResize, { passive: true });
+    if (global.visualViewport && typeof global.visualViewport.addEventListener === 'function') {
+      global.visualViewport.addEventListener('resize', handleWorldViewportResize, { passive: true });
+    }
 
     global.addEventListener('fs:terminal-auth-changed', (ev) => {
       syncWorldEdgeLockUi();

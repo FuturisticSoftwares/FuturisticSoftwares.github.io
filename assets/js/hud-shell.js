@@ -22,6 +22,40 @@
     lastHoverSoundAt: 0
   };
 
+  /* ---------- 0. Universal Portrait + Landscape + Mobile WebView Viewport Engine ---------- */
+  function getLiveViewportSize() {
+    const vv = global.visualViewport;
+    const vw = Math.max(240, Math.round((vv && vv.width) ? vv.width : (global.innerWidth || document.documentElement.clientWidth || 1280)));
+    const vh = Math.max(240, Math.round((vv && vv.height) ? vv.height : (global.innerHeight || document.documentElement.clientHeight || 800)));
+    return { vw, vh };
+  }
+
+  function isCompactViewport() {
+    const { vw, vh } = getLiveViewportSize();
+    return vw <= 960 || vh <= 560;
+  }
+
+  function syncUniversalViewport() {
+    const { vw, vh } = getLiveViewportSize();
+    const root = document.documentElement;
+    if (!root) return;
+    root.style.setProperty('--fs-vh', `${vh}px`);
+    root.style.setProperty('--fs-vw', `${vw}px`);
+    root.dataset.fsOrientation = vw > vh ? 'landscape' : 'portrait';
+    root.classList.toggle('fs-short-viewport', vh <= 560);
+    root.classList.toggle('fs-compact-viewport', vw <= 960 || vh <= 560);
+  }
+  syncUniversalViewport();
+  global.addEventListener('resize', syncUniversalViewport, { passive: true });
+  global.addEventListener('orientationchange', () => {
+    syncUniversalViewport();
+    setTimeout(syncUniversalViewport, 140);
+    setTimeout(syncUniversalViewport, 380);
+  }, { passive: true });
+  if (global.visualViewport && typeof global.visualViewport.addEventListener === 'function') {
+    global.visualViewport.addEventListener('resize', syncUniversalViewport, { passive: true });
+  }
+
   /* ---------- 1. Loud, Rich Cybernetic HUD Audio Synthesizer ---------- */
   function ensureAudioContext() {
     if (uiState.sfxProfile === 'muted') return null;
@@ -6330,8 +6364,8 @@
     ]);
 
     const V_APP_DEFS = [
-      { id: 'vbrowser', ver: 'v3.3', tone: 'emerald', label: 'CyberBrowser', cat: 'app', w: 940, h: 560 },
-      { id: 'vcctv', ver: 'v3.2', tone: 'emerald', label: 'Cyber CCTV', cat: 'sec', w: 880, h: 550 },
+      { id: 'vbrowser', ver: 'v3.5', tone: 'emerald', label: 'CyberBrowser', cat: 'app', w: 940, h: 560 },
+      { id: 'vcctv', ver: 'v3.5', tone: 'emerald', label: 'Cyber CCTV', cat: 'sec', w: 920, h: 570 },
       { id: 'vanon', ver: 'v3.8', tone: 'amber', label: 'Anon Shield', cat: 'sec', w: 620, h: 450 },
       { id: 'vleak', ver: 'v3.4', tone: 'amber', label: 'My Leak Check', cat: 'sec', w: 680, h: 470 },
       { id: 'vworld', ver: 'v9.8', tone: 'emerald', label: 'WORLD 3D', cat: 'hud', w: 980, h: 580 },
@@ -6817,44 +6851,47 @@
         const adminClearance = isVAdmin();
         const VISITOR_MAX_CAMS = 6;
         const GLOBAL_PUBLIC_CAMS = [
-          { id: 'JP-TOKYO', name: 'Japan · Tokyo / Kanto Live Feed (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_b03_0000.jpg' },
-          { id: 'PH-PAGASA', name: 'Philippines · DOST-PAGASA Live Satellite', reg: 'ASIA-PH-HK', url: 'https://src.meteopilipinas.gov.ph/repo/mtsat-colored/24hour/latest-him-colored.gif' },
-          { id: 'HK-NATHAN', name: 'Hong Kong · Kowloon Nathan Rd Traffic', reg: 'ASIA-PH-HK', url: 'https://tdcctv.data.one.gov.hk/K107F.JPG' },
-          { id: 'AU-SYDNEY', name: 'Australia · Sydney Harbour Bridge Traffic', reg: 'AU-US', url: 'https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/sydney_harbour_bridge.jpeg' },
-          { id: 'US-SEATTLE', name: 'USA Seattle · I-5 Express Traffic Cam', reg: 'AU-US', url: 'https://images.wsdot.wa.gov/nw/005vc16645.jpg' },
+          { id: 'SAT-HIM-FD', name: 'Satellite · Himawari-9 Full-Disk Earth (JMA)', reg: 'SATELLITE', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/fd_/fd__trm_0000.jpg' },
+          { id: 'JP-TOKYO', name: 'Japan · Tokyo / Kanto Live Satellite (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_b03_0000.jpg' },
+          { id: 'HK-NATHAN', name: 'Hong Kong · Kowloon Nathan Rd Traffic CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://tdcctv.data.one.gov.hk/K107F.JPG' },
+          { id: 'AU-SYDNEY', name: 'Australia · Sydney Harbour Bridge Traffic CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/sydney_harbour_bridge.jpeg' },
+          { id: 'US-SEATTLE', name: 'USA Seattle · I-5 Express Traffic CCTV', reg: 'TRAFFIC-US-CA', url: 'https://images.wsdot.wa.gov/nw/005vc16645.jpg' },
+          { id: 'PH-PAGASA', name: 'Philippines · DOST-PAGASA Live Satellite', reg: 'SATELLITE', url: 'https://src.meteopilipinas.gov.ph/repo/mtsat-colored/24hour/latest-him-colored.gif' },
+          { id: 'SAT-CIRA-FD', name: 'Satellite · CIRA/RAMMB Hi-Res True-Color Earth', reg: 'SATELLITE', url: 'https://rammb.cira.colostate.edu/ramsdis/online/images/latest_hi_res/himawari-8/full_disk_ahi_true_color.jpg' },
+          { id: 'SAT-SEASIA', name: 'Satellite · Himawari-9 SE-Asia & Philippines', reg: 'SATELLITE', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/se2/se2_trm_0000.jpg' },
           { id: 'JP-FUJI', name: 'Japan · Mt. Fuji / Honshu True-Color (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_trm_0000.jpg' },
-          { id: 'JP-OSAKA', name: 'Japan · Osaka / Kansai IR Live (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_b13_0000.jpg' },
-          { id: 'JP-NATION', name: 'Japan · Nationwide Air-Mass Live (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_arm_0000.jpg' },
-          { id: 'JP-GLOBAL', name: 'Japan · Himawari-9 Full Asia-Pacific', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/fd_/fd__trm_0000.jpg' },
-          { id: 'HK-TSINGMA', name: 'Hong Kong · Tsing Ma Bridge Traffic', reg: 'ASIA-PH-HK', url: 'https://tdcctv.data.one.gov.hk/TC551F.JPG' },
-          { id: 'HK-CENTRAL', name: 'Hong Kong · Central Harbourfront Traffic', reg: 'ASIA-PH-HK', url: 'https://tdcctv.data.one.gov.hk/H107F.JPG' },
-          { id: 'HK-TST', name: 'Hong Kong · Tsim Sha Tsui Traffic', reg: 'ASIA-PH-HK', url: 'https://tdcctv.data.one.gov.hk/K109F.JPG' },
-          { id: 'HK-TUNNEL', name: 'Hong Kong · Cross-Harbour Tunnel Traffic', reg: 'ASIA-PH-HK', url: 'https://tdcctv.data.one.gov.hk/H209F.JPG' },
-          { id: 'HK-LION', name: 'Hong Kong · Lion Rock Tunnel Traffic', reg: 'ASIA-PH-HK', url: 'https://tdcctv.data.one.gov.hk/ST102F.JPG' },
-          { id: 'AU-ANZAC', name: 'Australia · Sydney Anzac Bridge Traffic', reg: 'AU-US', url: 'https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/anzac_bridge.jpeg' },
-          { id: 'AU-M4', name: 'Australia · Sydney M4 Motorway Traffic', reg: 'AU-US', url: 'https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/m4_parramatta.jpeg' },
-          { id: 'US-SR520', name: 'USA Seattle · SR-520 Bridge Traffic', reg: 'AU-US', url: 'https://images.wsdot.wa.gov/nw/520vc00317.jpg' },
-          { id: 'US-I90', name: 'USA Seattle · I-90 Bridge Traffic', reg: 'AU-US', url: 'https://images.wsdot.wa.gov/nw/090vc00414.jpg' }
+          { id: 'JP-OSAKA', name: 'Japan · Osaka / Kansai Thermal IR (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_b13_0000.jpg' },
+          { id: 'JP-NATION', name: 'Japan · Nationwide Air-Mass Satellite (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_arm_0000.jpg' },
+          { id: 'HK-TSINGMA', name: 'Hong Kong · Tsing Ma Bridge Traffic CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://tdcctv.data.one.gov.hk/TC551F.JPG' },
+          { id: 'HK-CENTRAL', name: 'Hong Kong · Central Harbourfront Traffic CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://tdcctv.data.one.gov.hk/H107F.JPG' },
+          { id: 'HK-TST', name: 'Hong Kong · Tsim Sha Tsui Traffic CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://tdcctv.data.one.gov.hk/K109F.JPG' },
+          { id: 'HK-TUNNEL', name: 'Hong Kong · Cross-Harbour Tunnel Traffic CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://tdcctv.data.one.gov.hk/H209F.JPG' },
+          { id: 'HK-ABERDEEN', name: 'Hong Kong · Aberdeen Tunnel Traffic CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://tdcctv.data.one.gov.hk/H429F.JPG' },
+          { id: 'EU-FI-01', name: 'Europe Finland · Helsinki Ring-I Highway CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://weathercam.digitraffic.fi/C0150201.jpg' },
+          { id: 'EU-FI-02', name: 'Europe Finland · Espoo Motorway E18 Traffic CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://weathercam.digitraffic.fi/C0150401.jpg' },
+          { id: 'EU-FI-03', name: 'Europe Finland · Tampere Highway Traffic CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://weathercam.digitraffic.fi/C0450701.jpg' }
         ];
 
         let regionFilter = 'ALL';
+        let searchQuery = '';
         let gridCols = adminClearance ? 3 : 2;
         let smoothStreamOn = true;
         let autoRefreshTimer = 0;
+        let customCams = [];
         let allLiveCams = GLOBAL_PUBLIC_CAMS.slice();
         const activeImgRefs = [];
 
         const statusEl = SEC.el('div', {
           className: 'cmd-deck-sec-lbl',
           text: adminClearance
-            ? 'CYBER CCTV v3.2 // ADMIN FULL CLEARANCE (SYNCING 100+ JAPAN, PH, HK, AU, US & SG TRAFFIC CAMERAS...)'
-            : 'CYBER CCTV v3.2 // VISITOR CLEARANCE (6 / 100+ LIVE PUBLIC CAMERAS UNLOCKED — JP • PH • HK • AU • US)'
+            ? 'CYBER CCTV v3.5 // ADMIN FULL CLEARANCE (SYNCING 220+ GLOBAL TRAFFIC & DEEP-SPACE EARTH SATELLITE CAMERAS...)'
+            : 'CYBER CCTV v3.5 // VISITOR CLEARANCE (6 / 220+ LIVE PUBLIC TRAFFIC & SATELLITE CAMERAS UNLOCKED)'
         });
         const gridEl = SEC.el('div', { className: `cmd-vcctv-grid cmd-vcctv-grid--c${gridCols}` });
         const focusEl = SEC.el('div', { className: 'cmd-vcctv-focus is-hidden' });
         const restrictBanner = SEC.el('div', { className: 'cmd-vcctv-lock' }, [
-          SEC.el('div', { className: 'cmd-vcctv-lock__title', text: '🔒 VISITOR CLEARANCE LIMIT (6 OF 100+ LIVE PUBLIC & TRAFFIC CAMERAS ACTIVE)' }),
-          SEC.el('div', { className: 'cmd-vcctv-lock__desc', text: 'You are viewing the 6-camera Public Visitor stream (Japan, Philippines, Hong Kong, Australia & USA) under Standard User Clearance. Authenticate with Administrator Clearance in the Command Deck to unlock the complete 100+ Global Traffic & Public CCTV Matrix, Japan/Asia/SG region filters, grid switcher, and unrestricted CyberDeckOS tools.' })
+          SEC.el('div', { className: 'cmd-vcctv-lock__title', text: '🔒 VISITOR CLEARANCE LIMIT (6 OF 220+ LIVE PUBLIC TRAFFIC & SATELLITE CAMERAS ACTIVE)' }),
+          SEC.el('div', { className: 'cmd-vcctv-lock__desc', text: 'You are viewing the 6-camera Public Visitor stream (Himawari-9 Earth Satellite, Japan, Hong Kong, Sydney, Seattle & DOST-PAGASA) under Standard User Clearance. Authenticate with Administrator Clearance in the Command Deck to unlock the complete 220+ Global DOT Traffic (Singapore LTA, USA Austin TX, Canada Calgary, Europe Motorways, HK) & Live Space Satellites (NASA DSCOVR EPIC, ISS Orbital Live, Himawari-9) Matrix plus Custom Public Camera Loader.' })
         ]);
 
         const swapSmoothFrame = (imgNode, baseUrl) => {
@@ -6863,6 +6900,24 @@
           pre.referrerPolicy = 'no-referrer';
           pre.onload = () => { if (imgNode.isConnected) imgNode.src = nextSrc; };
           pre.src = nextSrc;
+        };
+
+        const openIssOrbitalFocus = () => {
+          focusEl.textContent = '';
+          focusEl.classList.remove('is-hidden');
+          focusEl.appendChild(SEC.el('div', { className: 'cmd-vcctv-focus__bar' }, [
+            SEC.el('span', { text: '🛰 LIVE ORBITAL VIDEO // NASA ISS HD EARTH VIEWING CAMERA (LOW EARTH ORBIT ~420 KM)' }),
+            SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '× CLOSE', onClick: () => { focusEl.textContent = ''; focusEl.classList.add('is-hidden'); } })
+          ]));
+          focusEl.appendChild(SEC.el('iframe', {
+            src: 'https://www.youtube-nocookie.com/embed/xRPjKQtRXR8?autoplay=1&mute=1&rel=0',
+            title: 'NASA ISS Live HD Earth Viewing Camera',
+            className: 'cmd-vcctv-focus__img',
+            style: 'min-height:260px;border:0;width:100%;',
+            allow: 'autoplay; fullscreen; picture-in-picture',
+            allowfullscreen: 'true',
+            referrerpolicy: 'strict-origin-when-cross-origin'
+          }));
         };
 
         const openFocusCam = (cam) => {
@@ -6889,11 +6944,15 @@
           activeImgRefs.length = 0;
           gridEl.className = `cmd-vcctv-grid cmd-vcctv-grid--c${gridCols}`;
           const ts = Date.now();
-          let list = allLiveCams.slice();
+          let list = [...customCams, ...allLiveCams];
           if (adminClearance && regionFilter !== 'ALL') {
             list = list.filter((c) => c.reg === regionFilter);
           }
-          const visibleList = adminClearance ? list : list.slice(0, VISITOR_MAX_CAMS);
+          if (adminClearance && searchQuery) {
+            const q = searchQuery.toLowerCase();
+            list = list.filter((c) => `${c.name} ${c.id} ${c.reg}`.toLowerCase().includes(q));
+          }
+          const visibleList = adminClearance ? list.slice(0, 60) : list.slice(0, VISITOR_MAX_CAMS);
           visibleList.forEach((cam, idx) => {
             const img = SEC.el('img', {
               src: `${cam.url}${cam.url.includes('?') ? '&' : '?'}t=${ts}`,
@@ -6911,6 +6970,7 @@
               }
             });
             activeImgRefs.push({ img, url: cam.url });
+            const tagTxt = cam.reg === 'SATELLITE' ? `🛰 SAT • ${cam.id}` : `● LIVE • CAM-${String(idx + 1).padStart(2, '0')}`;
             const card = SEC.el('button', {
               type: 'button',
               className: 'cmd-vcctv-card',
@@ -6919,31 +6979,76 @@
             }, [
               img,
               SEC.el('div', { className: 'cmd-vcctv-meta' }, [
-                SEC.el('span', { className: 'cmd-vcctv-dot', text: `● LIVE • CAM-${String(idx + 1).padStart(2, '0')}` }),
+                SEC.el('span', { className: 'cmd-vcctv-dot', text: tagTxt }),
                 SEC.el('span', { className: 'cmd-vcctv-name', text: cam.name })
               ])
             ]);
             gridEl.appendChild(card);
           });
+          const totalPool = customCams.length + allLiveCams.length;
           statusEl.textContent = adminClearance
-            ? `CYBER CCTV v3.2 // ADMIN UNRESTRICTED • ${visibleList.length} OF ${allLiveCams.length} LIVE PUBLIC & TRAFFIC CAMS (JP • PH • HK • AU • US • SG)`
-            : `CYBER CCTV v3.2 // VISITOR ACCESS • ${visibleList.length} / ${allLiveCams.length} CAMERAS UNLOCKED (SMOOTH 8S LIVE STREAM)`;
+            ? `CYBER CCTV v3.5 // ADMIN UNRESTRICTED • SHOWING ${visibleList.length} OF ${totalPool} LIVE PUBLIC TRAFFIC & SATELLITE FEEDS`
+            : `CYBER CCTV v3.5 // VISITOR ACCESS • ${visibleList.length} / ${totalPool} PUBLIC TRAFFIC & SATELLITE CAMERAS UNLOCKED`;
         };
 
         const loadAllCameras = async () => {
           const fresh = GLOBAL_PUBLIC_CAMS.slice();
-          try {
-            const sg = await fetch('https://api.data.gov.sg/v1/transport/traffic-images').then((r) => r.json());
-            const sgCams = (sg?.items?.[0]?.cameras || []).filter((c) => c.image && c.image.startsWith('https://images.data.gov.sg/'));
-            sgCams.forEach((c) => {
-              fresh.push({
-                id: `SG-${c.camera_id}`,
-                name: `Singapore LTA Traffic · Cam #${c.camera_id}`,
-                reg: 'SG-LTA',
-                url: c.image
-              });
+          const [sgRes, epicRes, txRes, caRes] = await Promise.all([
+            fetch('https://api.data.gov.sg/v1/transport/traffic-images').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+            fetch('https://epic.gsfc.nasa.gov/api/natural').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+            adminClearance ? fetch("https://data.austintexas.gov/resource/b4k4-adkb.json?$limit=45&$where=camera_status='TURNED_ON'").then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null),
+            adminClearance ? fetch('https://data.calgary.ca/resource/k7p9-kppz.json?$limit=40').then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null)
+          ]);
+          if (Array.isArray(epicRes) && epicRes.length) {
+            epicRes.slice(0, 4).forEach((ep, i) => {
+              const dt = String(ep.date || '').split(' ')[0].replace(/-/g, '/');
+              if (dt && ep.image) {
+                const camObj = {
+                  id: `NASA-EPIC-${i + 1}`,
+                  name: `Satellite · NASA DSCOVR L1 Deep-Space Earth (${ep.date || 'Live'})`,
+                  reg: 'SATELLITE',
+                  url: `https://epic.gsfc.nasa.gov/archive/natural/${dt}/jpg/${ep.image}.jpg`
+                };
+                if (i === 0) fresh.splice(1, 0, camObj);
+                else fresh.splice(6 + i, 0, camObj);
+              }
             });
-          } catch (_e) { /* keep global cams */ }
+          }
+          const sgCams = (sgRes?.items?.[0]?.cameras || []).filter((c) => c.image && c.image.startsWith('https://images.data.gov.sg/'));
+          sgCams.forEach((c) => {
+            fresh.push({
+              id: `SG-${c.camera_id}`,
+              name: `Singapore LTA Traffic · Expressway Cam #${c.camera_id}`,
+              reg: 'SG-LTA',
+              url: c.image
+            });
+          });
+          if (Array.isArray(txRes)) {
+            txRes.forEach((c, idx) => {
+              const u = String(c.screenshot_address || '');
+              if (/^https:\/\//i.test(u)) {
+                fresh.push({
+                  id: `US-TX-${c.camera_id || idx}`,
+                  name: `USA Austin TX Traffic · ${String(c.location_name || c.landmark || 'Highway Cam').slice(0, 42)}`,
+                  reg: 'TRAFFIC-US-CA',
+                  url: u
+                });
+              }
+            });
+          }
+          if (Array.isArray(caRes)) {
+            caRes.forEach((c, idx) => {
+              const u = String(c.camera_url?.url || '');
+              if (/^https:\/\//i.test(u)) {
+                fresh.push({
+                  id: `CA-CGY-${idx + 1}`,
+                  name: `Canada Calgary Traffic · ${String(c.camera_location || `Cam #${idx + 1}`).slice(0, 42)}`,
+                  reg: 'TRAFFIC-US-CA',
+                  url: u
+                });
+              }
+            });
+          }
           allLiveCams = fresh;
           renderCams();
         };
@@ -6970,15 +7075,17 @@
         });
         const ctrlBtns = [
           SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '↻ REFRESH NOW', onClick: () => loadAllCameras() }),
+          SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '🛰 ISS LIVE VIDEO', onClick: () => openIssOrbitalFocus() }),
           streamBtn
         ];
         if (adminClearance) {
           [
-            { id: 'ALL', lbl: 'ALL GLOBAL' },
-            { id: 'JAPAN', lbl: 'JAPAN' },
-            { id: 'ASIA-PH-HK', lbl: 'PH / HK' },
-            { id: 'AU-US', lbl: 'AU / US' },
-            { id: 'SG-LTA', lbl: 'SG TRAFFIC' }
+            { id: 'ALL', lbl: 'ALL (220+)' },
+            { id: 'SATELLITE', lbl: '🛰 SATELLITES' },
+            { id: 'SG-LTA', lbl: 'SG TRAFFIC' },
+            { id: 'TRAFFIC-US-CA', lbl: 'US / CA TRAFFIC' },
+            { id: 'TRAFFIC-HK-EU', lbl: 'HK / EU / AU' },
+            { id: 'JAPAN', lbl: 'JAPAN' }
           ].forEach((reg) => {
             ctrlBtns.push(SEC.el('button', {
               type: 'button',
@@ -7001,6 +7108,33 @@
 
         bodyEl.appendChild(statusEl);
         bodyEl.appendChild(SEC.el('div', { className: 'cmd-action-row' }, ctrlBtns));
+        if (adminClearance) {
+          const searchInp = SEC.el('input', {
+            type: 'text',
+            className: 'cmd-vbr-url',
+            placeholder: 'Filter 220+ public traffic & satellite cameras (e.g. NASA, Himawari, Austin, Calgary, Singapore, Helsinki, Hong Kong)...',
+            onInput: (e) => { searchQuery = e.target.value.trim(); renderCams(); }
+          });
+          const customUrlInp = SEC.el('input', {
+            type: 'text',
+            className: 'cmd-vbr-url',
+            placeholder: 'Add authorized public traffic/satellite HTTPS image URL...'
+          });
+          const customForm = SEC.el('form', {
+            className: 'cmd-action-row',
+            onSubmit: (e) => {
+              e.preventDefault();
+              const u = customUrlInp.value.trim();
+              if (!/^https:\/\//i.test(u)) { showToast('Enter a valid public https:// camera snapshot URL'); return; }
+              const added = { id: `CUSTOM-${customCams.length + 1}`, name: `Public Feed · ${new URL(u).hostname}`, reg: 'ALL', url: u };
+              customCams.unshift(added);
+              customUrlInp.value = '';
+              renderCams();
+              openFocusCam(added);
+            }
+          }, [searchInp, customUrlInp, SEC.el('button', { type: 'submit', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '+ ADD PUBLIC CAM' })]);
+          bodyEl.appendChild(customForm);
+        }
         bodyEl.appendChild(focusEl);
         bodyEl.appendChild(gridEl);
         if (!adminClearance) bodyEl.appendChild(restrictBanner);
@@ -7011,28 +7145,114 @@
 
       if (appId === 'vbrowser') {
         bodyEl.classList.add('cmd-vwin__body--browser');
-        const BM_KEY = 'fs_vbrowser_bookmarks_v33';
+        const BM_KEY = 'fs_vbrowser_bookmarks_v35';
         const DEFAULT_BM = [
           { title: 'Home Hub', url: 'cyber://home' },
           { title: 'FuturisticSoftwares', url: 'index.html' },
           { title: 'CyberDeckOS', url: 'cyberdeckos.html' },
-          { title: 'Operator Guide', url: 'cyberdeckos-guide.html' },
-          { title: 'Security Lab', url: 'security.html' },
           { title: 'Wikipedia', url: 'https://en.m.wikipedia.org/' },
           { title: 'GitHub FS', url: 'https://github.com/FuturisticSoftwares' },
+          { title: 'Hacker News', url: 'https://news.ycombinator.com/' },
+          { title: 'BBC News', url: 'https://www.bbc.com/news' },
           { title: 'OpenStreetMap', url: 'https://www.openstreetmap.org/export/embed.html?bbox=120.85,14.35,121.20,14.78&layer=mapnik' },
           { title: 'PinoyUnknown', url: 'https://pinoyunknown.github.io/' }
         ];
-        const FRAME_BLOCKED_HOSTS = /(^|\.)(google\.|github\.com|youtube\.com|youtu\.be|facebook\.com|instagram\.com|x\.com|twitter\.com|reddit\.com|bbc\.|cnn\.com|duckduckgo\.com|cloudflare\.com|amazon\.|linkedin\.com|microsoft\.com|openai\.com|stackoverflow\.com|news\.ycombinator\.com|tiktok\.com|netflix\.com)/i;
+        const EMBED_FRIENDLY_HOSTS = /(^|\.)(en\.m\.wikipedia\.org|wikipedia\.org|openstreetmap\.org|github\.io|example\.com|example\.org|archive\.org|youtube-nocookie\.com|spoofingbrowser\.vercel\.app)$/i;
         const resolveReaderBase = () => {
-          if (isLocalHostOrigin() || /\.trycloudflare\.com$/i.test(global.location.hostname || '')) return '';
+          if (isLocalHostOrigin() || /\.trycloudflare\.com$/i.test(global.location.hostname || '')) return { available: true, base: '' };
           const pubCfg = global.FS_CMS_PUBLISHED || {};
           const beacon = String(pubCfg.publicBeaconUrl || '').trim();
           if (beacon && /^https:\/\/[^/]+/i.test(beacon)) {
-            try { return new URL(beacon).origin; } catch (_e) { return ''; }
+            try { return { available: true, base: new URL(beacon).origin }; } catch (_e) { return { available: false, base: '' }; }
           }
+          return { available: false, base: '' };
+        };
+        const extractYouTubeId = (rawUrl) => {
+          try {
+            const u = new URL(rawUrl);
+            const h = u.hostname.replace(/^www\./, '').toLowerCase();
+            if (h === 'youtu.be') {
+              const id = u.pathname.replace(/^\/+/, '').split('/')[0];
+              return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : '';
+            }
+            if (h === 'youtube.com' || h === 'm.youtube.com') {
+              const v = u.searchParams.get('v');
+              if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+              const m = u.pathname.match(/^\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
+              if (m) return m[1];
+            }
+          } catch (_e) { /* ignore */ }
           return '';
         };
+        const parseJinaMarkdown = (mdText, targetUrl) => {
+          const raw = String(mdText || '').trim();
+          if (!raw || raw.length < 40) return null;
+          let title = '';
+          let finalUrl = targetUrl;
+          let bodyStr = raw;
+          const tMatch = raw.match(/^Title:\s*(.+)$/m);
+          if (tMatch) title = tMatch[1].trim();
+          const uMatch = raw.match(/^URL Source:\s*(https?:\/\/\S+)$/m);
+          if (uMatch) finalUrl = uMatch[1].trim();
+          const mcIdx = raw.indexOf('Markdown Content:');
+          if (mcIdx >= 0) bodyStr = raw.slice(mcIdx + 17).trim();
+
+          const headings = [];
+          const paragraphs = [];
+          const links = [];
+          const seenLinks = new Set();
+          let heroImg = '';
+
+          const imgRe = /!\[[^\]]*\]\((https:\/\/[^)\s]+)\)/g;
+          let im;
+          while ((im = imgRe.exec(bodyStr)) !== null && !heroImg) {
+            if (!/\.(svg|ico)(\?|$)/i.test(im[1])) heroImg = im[1];
+          }
+          const lnkRe = /(?<!!)\[([^\]]{2,80})\]\((https?:\/\/[^)\s]+)\)/g;
+          let lm;
+          while ((lm = lnkRe.exec(bodyStr)) !== null && links.length < 28) {
+            const label = lm[1].replace(/[*_`#]/g, '').trim();
+            const href = lm[2].trim();
+            if (!label || seenLinks.has(href) || /\.(png|jpe?g|gif|webp|svg|ico)(\?|$)/i.test(href)) continue;
+            seenLinks.add(href);
+            links.push({ text: label.slice(0, 72), url: href });
+          }
+
+          bodyStr.split(/\r?\n/).forEach((line) => {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith('![') || /^[-=*_]{3,}$/.test(trimmed)) return;
+            const hMatch = trimmed.match(/^#{1,3}\s+(.+)$/);
+            if (hMatch) {
+              const ht = hMatch[1].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '').trim();
+              if (ht && ht.length <= 120 && headings.length < 12) headings.push(ht);
+              return;
+            }
+            const clean = trimmed
+              .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+              .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+              .replace(/[*_`>]/g, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+            if (clean.length >= 24 && paragraphs.length < 24) {
+              paragraphs.push(clean.slice(0, 480));
+            }
+          });
+          if (!title && headings.length) title = headings[0];
+          if (!paragraphs.length && !links.length) return null;
+          return {
+            ok: true,
+            source: 'REAL-TIME LIVE WEB ENGINE',
+            finalUrl,
+            xFrameBlocked: true,
+            title: title || finalUrl,
+            description: paragraphs[0] ? paragraphs[0].slice(0, 200) : '',
+            image: heroImg,
+            headings,
+            paragraphs,
+            links
+          };
+        };
+
         let bookmarks = DEFAULT_BM.slice();
         try {
           const savedBm = JSON.parse((global.localStorage && global.localStorage.getItem(BM_KEY)) || '[]');
@@ -7052,7 +7272,7 @@
           hist: [startUrl || 'cyber://home'],
           hIdx: 0
         });
-        let tabs = [makeTab('cyber://home', 'CyberBrowser v3.3')];
+        let tabs = [makeTab('cyber://home', 'CyberBrowser v3.5')];
         let activeTabId = tabs[0].id;
         try {
           const savedSess = JSON.parse((global.localStorage && global.localStorage.getItem(VBR_SESSION_KEY)) || 'null');
@@ -7105,26 +7325,28 @@
         };
         const shouldUseReader = (tab) => {
           if (!tab || !/^https?:\/\//i.test(tab.url)) return false;
+          if (extractYouTubeId(tab.url)) return false;
           if (tab.mode === 'reader') return true;
           if (tab.mode === 'frame') return false;
           try {
-            const h = new URL(tab.url).hostname;
-            return FRAME_BLOCKED_HOSTS.test(h);
-          } catch (_e) { return false; }
+            const u = new URL(tab.url);
+            if (u.origin === global.location.origin) return false;
+            return !EMBED_FRIENDLY_HOSTS.test(u.hostname);
+          } catch (_e) { return true; }
         };
 
         const tabsBar = SEC.el('div', { className: 'cmd-vbr-tabs' });
         const urlInput = SEC.el('input', {
           type: 'text',
           className: 'cmd-vbr-url',
-          placeholder: 'Search the web or enter URL (github.com, wikipedia.org, cyberdeckos.html)...',
+          placeholder: 'Browse ANY website or search the web in real-time (bbc.com, github.com, youtube.com, ...)',
           autocomplete: 'off'
         });
         const modeBtn = SEC.el('button', {
           type: 'button',
           className: 'cmd-mini-btn',
           text: '📖 READER',
-          title: 'Switch between Live Interactive Frame and Built-In Live Web Reader',
+          title: 'Switch between Live Interactive Frame and Built-In Real-Time Web Reader',
           onClick: () => {
             const t = getActiveTab();
             if (!/^https?:\/\//i.test(t.url)) return;
@@ -7146,7 +7368,7 @@
         });
         const bmarksBar = SEC.el('div', { className: 'cmd-vbr-bmarks' });
         const stageEl = SEC.el('div', { className: 'cmd-vbr-stage' });
-        const statusLeft = SEC.el('span', { text: 'CYBERBROWSER v3.3 // LIVE SEARCH, READER & ZERO-REFERER ENGINE' });
+        const statusLeft = SEC.el('span', { text: 'CYBERBROWSER v3.5 // REAL-TIME UNIVERSAL WEB ENGINE • ZERO-ERROR MOBILE READY' });
         const statusRight = SEC.el('span', {
           dataset: { vbrAnonPill: '1' },
           text: vAnonState.active ? `🛡 ANON ID: ${vAnonState.hostname} (${vAnonState.code} • ${vAnonState.fpId.slice(0, 9)})` : 'MODE: DIRECT SESSION'
@@ -7225,51 +7447,50 @@
         const renderLiveSearch = async (query) => {
           const wrap = SEC.el('div', { className: 'cmd-vbr-reader' });
           const header = SEC.el('div', { className: 'cmd-vbr-reader__head' }, [
-            SEC.el('div', { className: 'cmd-vbr-reader__title', text: `LIVE WEB SEARCH // "${query}"` }),
-            SEC.el('div', { className: 'cmd-vbr-reader__meta', text: 'Querying live Web Index & Wikipedia Knowledge Engine right inside CyberBrowser...' })
+            SEC.el('div', { className: 'cmd-vbr-reader__title', text: `REAL-TIME WEB SEARCH // "${query}"` }),
+            SEC.el('div', { className: 'cmd-vbr-reader__meta', text: 'Querying live Web Index, DuckDuckGo Instant Answers, Wikipedia, GitHub & Tech News...' })
           ]);
           const listEl = SEC.el('div', { className: 'cmd-vbr-results' });
           wrap.appendChild(header);
           wrap.appendChild(listEl);
           stageEl.appendChild(wrap);
-          statusLeft.textContent = `SEARCHING: "${query}" • LIVE ENGINE`;
+          statusLeft.textContent = `SEARCHING REAL-TIME: "${query}"`;
 
-          const base = resolveReaderBase();
-          const [webRes, wikiRes, hnRes] = await Promise.all([
-            fetch(`${base}/api/public/web-reader?q=${encodeURIComponent(query)}`).then((r) => r.json()).catch(() => null),
-            fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=8&format=json&origin=*`).then((r) => r.json()).catch(() => null),
-            fetch(`https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(query)}&hitsPerPage=6`).then((r) => r.json()).catch(() => null)
+          const rb = resolveReaderBase();
+          const [webRes, wikiRes, hnRes, ghRes] = await Promise.all([
+            rb.available
+              ? fetch(`${rb.base}/api/public/web-reader?q=${encodeURIComponent(query)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+              : Promise.resolve(null),
+            fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=6&format=json&origin=*`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+            fetch(`https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(query)}&hitsPerPage=6`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+            fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&per_page=5`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
           ]);
 
           const items = [];
+          const seenUrls = new Set();
+          const pushItem = (src, title, url, snippet) => {
+            if (!url || !/^https?:\/\//i.test(url) || seenUrls.has(url)) return;
+            seenUrls.add(url);
+            items.push({ src, title: String(title || url).slice(0, 140), url, snippet: String(snippet || '').slice(0, 260) });
+          };
           if (webRes && webRes.ok && Array.isArray(webRes.results)) {
-            webRes.results.forEach((r) => items.push({ src: 'WEB', title: r.title, url: r.url, snippet: r.snippet }));
+            webRes.results.forEach((r) => pushItem('WEB', r.title, r.url, r.snippet));
           }
-          const wikiList = wikiRes?.query?.search || [];
-          wikiList.forEach((w) => {
+          (wikiRes?.query?.search || []).forEach((w) => {
             const cleanSnip = String(w.snippet || '').replace(/<[^>]+>/g, '');
-            items.push({
-              src: 'WIKI',
-              title: w.title,
-              url: `https://en.m.wikipedia.org/wiki/${encodeURIComponent(w.title.replace(/ /g, '_'))}`,
-              snippet: cleanSnip
-            });
+            pushItem('WIKI', w.title, `https://en.m.wikipedia.org/wiki/${encodeURIComponent(w.title.replace(/ /g, '_'))}`, cleanSnip);
           });
-          const hnHits = Array.isArray(hnRes?.hits) ? hnRes.hits : [];
-          hnHits.forEach((h) => {
-            if (!h.url || !/^https?:\/\//i.test(h.url)) return;
-            items.push({
-              src: 'TECH',
-              title: h.title || h.url,
-              url: h.url,
-              snippet: `${h.points || 0} pts • ${h.num_comments || 0} discussions • Published ${String(h.created_at || '').slice(0, 10)}`
-            });
+          (Array.isArray(hnRes?.hits) ? hnRes.hits : []).forEach((h) => {
+            pushItem('NEWS', h.title || h.url, h.url, `${h.points || 0} pts • ${h.num_comments || 0} comments • ${String(h.created_at || '').slice(0, 10)}`);
+          });
+          (Array.isArray(ghRes?.items) ? ghRes.items : []).forEach((rp) => {
+            pushItem('GITHUB', rp.full_name, rp.html_url, `${rp.description || 'Repository'} • ★ ${rp.stargazers_count || 0}`);
           });
 
           listEl.textContent = '';
           if (!items.length) {
             listEl.appendChild(SEC.el('div', { className: 'cmd-vbr-res-card' }, [
-              SEC.el('div', { className: 'cmd-vbr-res-title', text: 'No instant results returned — click below to browse directly:' }),
+              SEC.el('div', { className: 'cmd-vbr-res-title', text: 'Direct search options — tap to open right inside CyberBrowser:' }),
               SEC.el('div', { className: 'cmd-action-row' }, [
                 SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: 'OPEN WIKIPEDIA', onClick: () => navigateTab(`https://en.m.wikipedia.org/w/index.php?search=${encodeURIComponent(query)}`, true, 'frame') }),
                 SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: 'OPEN EXTERNAL SEARCH ↗', onClick: () => global.open(`https://duckduckgo.com/?q=${encodeURIComponent(query)}`, '_blank', 'noopener,noreferrer') })
@@ -7279,7 +7500,7 @@
             return;
           }
 
-          header.lastChild.textContent = `Found ${items.length} live results — tap any result to read directly inside CyberBrowser!`;
+          header.lastChild.textContent = `Found ${items.length} real-time results — tap any link to browse directly inside CyberBrowser!`;
           items.forEach((it) => {
             listEl.appendChild(SEC.el('div', { className: 'cmd-vbr-res-card' }, [
               SEC.el('div', { className: 'cmd-vbr-res-top' }, [
@@ -7294,34 +7515,43 @@
               SEC.el('div', { className: 'cmd-vbr-res-url', text: it.url }),
               ...(it.snippet ? [SEC.el('div', { className: 'cmd-vbr-res-snip', text: it.snippet })] : []),
               SEC.el('div', { className: 'cmd-action-row' }, [
-                SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '📖 READ IN BROWSER', onClick: () => navigateTab(it.url, true, 'reader') }),
+                SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '📖 LIVE READER', onClick: () => navigateTab(it.url, true, 'reader') }),
                 SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '⚡ LIVE FRAME', onClick: () => navigateTab(it.url, true, 'frame') })
               ])
             ]));
           });
-          statusLeft.textContent = `SEARCH COMPLETE: ${items.length} LIVE RESULTS FOR "${query}"`;
+          statusLeft.textContent = `LIVE SEARCH COMPLETE: ${items.length} RESULTS FOR "${query}"`;
         };
 
         const renderLiveReader = async (tab) => {
           const wrap = SEC.el('div', { className: 'cmd-vbr-reader' });
-          wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__meta', text: `⚡ Fetching live readable content from ${tab.url}...` }));
+          wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__meta', text: `⚡ Connecting in real-time to ${tab.url}...` }));
           stageEl.appendChild(wrap);
-          statusLeft.textContent = `LIVE READER LOADING: ${tab.url}`;
+          statusLeft.textContent = `REAL-TIME FETCH: ${tab.url}`;
 
-          const base = resolveReaderBase();
-          let data = await fetch(`${base}/api/public/web-reader?url=${encodeURIComponent(tab.url)}`).then((r) => r.json()).catch(() => null);
+          const rb = resolveReaderBase();
+          let data = null;
 
+          // Tier 1: Local/Hosted Backend Live Web Reader (zero 404 noise on static GitHub Pages!)
+          if (rb.available) {
+            data = await fetch(`${rb.base}/api/public/web-reader?url=${encodeURIComponent(tab.url)}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null);
+          }
+
+          // Tier 2a: Native GitHub Real-Time REST API
           if ((!data || !data.ok) && /github\.com\/[a-z0-9_.-]+/i.test(tab.url)) {
             try {
               const ghParts = new URL(tab.url).pathname.replace(/^\/+|\/+$/g, '').split('/');
               if (ghParts.length === 1 && ghParts[0]) {
                 const [uInfo, repos] = await Promise.all([
                   fetch(`https://api.github.com/users/${encodeURIComponent(ghParts[0])}`).then((r) => r.json()),
-                  fetch(`https://api.github.com/users/${encodeURIComponent(ghParts[0])}/repos?sort=updated&per_page=12`).then((r) => r.json()).catch(() => [])
+                  fetch(`https://api.github.com/users/${encodeURIComponent(ghParts[0])}/repos?sort=updated&per_page=14`).then((r) => r.json()).catch(() => [])
                 ]);
                 if (uInfo && uInfo.login) {
                   data = {
                     ok: true,
+                    source: 'GITHUB LIVE API',
                     finalUrl: tab.url,
                     xFrameBlocked: true,
                     title: `${uInfo.name || uInfo.login} (@${uInfo.login}) · GitHub`,
@@ -7343,6 +7573,7 @@
                 if (rp && rp.full_name) {
                   data = {
                     ok: true,
+                    source: 'GITHUB LIVE API',
                     finalUrl: tab.url,
                     xFrameBlocked: true,
                     title: `${rp.full_name} · GitHub`,
@@ -7363,6 +7594,7 @@
             } catch (_e) { /* fall through */ }
           }
 
+          // Tier 2b: Native Wikipedia Live Summary API
           if ((!data || !data.ok) && /wikipedia\.org\/wiki\//i.test(tab.url)) {
             try {
               const slug = tab.url.split('/wiki/')[1].split('#')[0].split('?')[0];
@@ -7370,6 +7602,7 @@
               if (w && w.title) {
                 data = {
                   ok: true,
+                  source: 'WIKIPEDIA LIVE API',
                   finalUrl: tab.url,
                   title: w.title,
                   description: w.description || '',
@@ -7382,27 +7615,53 @@
             } catch (_e) { /* ignore */ }
           }
 
+          // Tier 3: UNIVERSAL CORS REAL-TIME LIVE WEB ENGINE (r.jina.ai — works on ANY website on Static GitHub Pages & Mobile WebViews!)
+          if (!data || !data.ok) {
+            try {
+              const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+              const tm = ctrl ? setTimeout(() => ctrl.abort(), 11000) : null;
+              const jResp = await fetch(`https://r.jina.ai/${tab.url}`, {
+                headers: { Accept: 'text/plain' },
+                signal: ctrl ? ctrl.signal : undefined
+              });
+              if (tm) clearTimeout(tm);
+              if (jResp.ok) {
+                const mdTxt = await jResp.text();
+                data = parseJinaMarkdown(mdTxt, tab.url);
+              }
+            } catch (_e) { /* fall through */ }
+          }
+
           wrap.textContent = '';
           if (!data || !data.ok) {
+            // Tier 4: Automatic Real-Time Domain Intelligence + Instant Live Frame Option (Zero Dead-End!)
+            const hostTopic = shortLabel(tab.url);
             wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__head' }, [
-              SEC.el('div', { className: 'cmd-vbr-reader__title', text: shortLabel(tab.url) }),
-              SEC.el('div', { className: 'cmd-vbr-reader__meta', text: `Direct live reader bridge unavailable for ${tab.url} (${data?.error || 'remote site restricted direct read'}).` })
+              SEC.el('div', { className: 'cmd-vbr-reader__title', text: `${hostTopic} — LIVE WEB VIEW` }),
+              SEC.el('div', { className: 'cmd-vbr-reader__meta', text: `Target ${tab.url} uses strict bot protection. Choose instant Live Frame, Retry Live Reader, or Live Topic Intelligence:` })
             ]));
             wrap.appendChild(SEC.el('div', { className: 'cmd-action-row' }, [
-              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '⚡ TRY LIVE FRAME', onClick: () => navigateTab(tab.url, false, 'frame') }),
-              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '🔍 SEARCH SITE TOPIC', onClick: () => navigateTab(`cyber://search?q=${encodeURIComponent(shortLabel(tab.url))}`, true) }),
-              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '↗ OPEN NATIVE TAB', onClick: () => global.open(tab.url, '_blank', 'noopener,noreferrer') })
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '⚡ OPEN LIVE FRAME', onClick: () => navigateTab(tab.url, false, 'frame') }),
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '↻ RETRY LIVE READER', onClick: () => navigateTab(tab.url, false, 'reader') }),
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '🔍 LIVE WEB SEARCH', onClick: () => navigateTab(`cyber://search?q=${encodeURIComponent(hostTopic)}`, true) }),
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '↗ EXTERNAL TAB', onClick: () => global.open(tab.url, '_blank', 'noopener,noreferrer') })
             ]));
-            statusLeft.textContent = `READER FALLBACK: ${tab.url}`;
+            statusLeft.textContent = `CONNECTED OPTIONS: ${tab.url}`;
             return;
           }
 
           tab.title = (data.title || shortLabel(tab.url)).slice(0, 24);
           renderTabs();
+          const liveStamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__head' }, [
             SEC.el('div', { className: 'cmd-vbr-reader__title', text: data.title || shortLabel(tab.url) }),
-            SEC.el('div', { className: 'cmd-vbr-reader__meta', text: `${data.finalUrl || tab.url} • LIVE READER ENGINE${data.xFrameBlocked ? ' (BYPASSED EMBED LOCK SAFELY)' : ''}` }),
-            ...(data.description ? [SEC.el('p', { className: 'cmd-vbr-reader__desc', text: data.description })] : [])
+            SEC.el('div', { className: 'cmd-vbr-reader__meta', text: `${data.finalUrl || tab.url} • ${data.source || 'LIVE READER ENGINE'} • LIVE ${liveStamp}` }),
+            ...(data.description ? [SEC.el('p', { className: 'cmd-vbr-reader__desc', text: data.description })] : []),
+            SEC.el('div', { className: 'cmd-action-row' }, [
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '⚡ SWITCH TO LIVE FRAME', onClick: () => navigateTab(tab.url, false, 'frame') }),
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '↻ REFRESH LIVE', onClick: () => navigateTab(tab.url, false, 'reader') }),
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '↗ OPEN NATIVE TAB', onClick: () => global.open(data.finalUrl || tab.url, '_blank', 'noopener,noreferrer') })
+            ])
           ]));
           if (data.image && /^https:\/\//i.test(data.image)) {
             wrap.appendChild(SEC.el('img', { src: data.image, alt: data.title || 'Preview', className: 'cmd-vbr-reader__hero', referrerpolicy: 'no-referrer' }));
@@ -7412,12 +7671,12 @@
             wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__chips' }, data.headings.slice(0, 10).map((h) => SEC.el('span', { className: 'cmd-vbr-res-tag', text: h }))));
           }
           if (Array.isArray(data.paragraphs) && data.paragraphs.length) {
-            wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__sec', text: 'LIVE ARTICLE & PAGE CONTENT' }));
+            wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__sec', text: 'LIVE REAL-TIME PAGE CONTENT' }));
             data.paragraphs.forEach((p) => wrap.appendChild(SEC.el('p', { className: 'cmd-vbr-reader__p', text: p })));
           }
           if (Array.isArray(data.links) && data.links.length) {
-            wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__sec', text: `INTERACTIVE PAGE LINKS (${data.links.length} — TAP TO BROWSE INSIDE CYBERBROWSER)` }));
-            wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__links' }, data.links.slice(0, 24).map((lnk) =>
+            wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__sec', text: `INTERACTIVE PAGE LINKS (${data.links.length} — TAP TO BROWSE LIVE INSIDE CYBERBROWSER)` }));
+            wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__links' }, data.links.slice(0, 26).map((lnk) =>
               SEC.el('button', {
                 type: 'button',
                 className: 'cmd-vbr-reader__linkbtn',
@@ -7427,31 +7686,32 @@
               })
             )));
           }
-          statusLeft.textContent = `LIVE READER CONNECTED: ${data.finalUrl || tab.url}`;
+          statusLeft.textContent = `LIVE CONNECTED (${liveStamp}): ${data.finalUrl || tab.url}`;
         };
 
         const renderViewport = () => {
           const tab = getActiveTab();
           urlInput.value = tab.url.startsWith('cyber://search?q=') ? decodeURIComponent(tab.url.slice(17)) : tab.url;
           stageEl.textContent = '';
+          const ytId = extractYouTubeId(tab.url);
           const usingReader = shouldUseReader(tab);
           modeBtn.textContent = usingReader ? '⚡ FRAME' : '📖 READER';
           modeBtn.classList.toggle('cmd-mini-btn--ok', usingReader);
 
           if (tab.url === 'cyber://home') {
-            statusLeft.textContent = `CYBERBROWSER v3.3 // LIVE WEB, SEARCH & READER ENGINE • ${shieldOn ? 'PRIVACY SHIELD ON' : 'STANDARD'}`;
+            statusLeft.textContent = `CYBERBROWSER v3.5 // REAL-TIME UNIVERSAL WEB ENGINE • ${shieldOn ? 'PRIVACY SHIELD ON' : 'STANDARD'}`;
             const homeSearch = SEC.el('input', {
               type: 'text',
               className: 'cmd-vbr-url',
-              placeholder: 'Search anything or enter website URL (e.g. github.com, philippines news)...'
+              placeholder: 'Browse ANY website (bbc.com, github.com, youtube.com) or search live...'
             });
             const homeForm = SEC.el('form', {
               className: 'cmd-action-row',
               onSubmit: (e) => { e.preventDefault(); if (homeSearch.value.trim()) navigateTab(homeSearch.value, true); }
-            }, [homeSearch, SEC.el('button', { type: 'submit', className: 'cmd-mini-btn cmd-mini-btn--ok', text: 'SEARCH / GO ↵' })]);
+            }, [homeSearch, SEC.el('button', { type: 'submit', className: 'cmd-mini-btn cmd-mini-btn--ok', text: 'BROWSE / SEARCH ↵' })]);
             stageEl.appendChild(SEC.el('div', { className: 'cmd-vbr-home' }, [
-              SEC.el('div', { className: 'cmd-vbr-home__title', text: 'CYBERBROWSER v3.3 // LIVE WEB & READER ENGINE' }),
-              SEC.el('div', { className: 'cmd-vbr-home__sub', text: 'Built-In Live Search • Auto Reader Mode for Any Website • Mobile Touch Ready • Anonymous Identity Sync' }),
+              SEC.el('div', { className: 'cmd-vbr-home__title', text: 'CYBERBROWSER v3.5 // REAL-TIME UNIVERSAL WEB ENGINE' }),
+              SEC.el('div', { className: 'cmd-vbr-home__sub', text: 'Browse ANY Website Real-Time • Live Search • Native YouTube Player • Mobile Portrait & Landscape Ready' }),
               homeForm,
               SEC.el('div', { className: 'cmd-vbr-home__grid' }, DEFAULT_BM.filter((b) => b.url !== 'cyber://home').map((b) =>
                 SEC.el('button', {
@@ -7470,6 +7730,19 @@
           if (tab.url.startsWith('cyber://search?q=')) {
             const qText = decodeURIComponent(tab.url.slice(17));
             renderLiveSearch(qText);
+            return;
+          }
+
+          if (ytId) {
+            statusLeft.textContent = `YOUTUBE LIVE PLAYER: ${tab.url}`;
+            stageEl.appendChild(SEC.el('iframe', {
+              className: 'cmd-vbr-frame',
+              src: `https://www.youtube-nocookie.com/embed/${ytId}?rel=0`,
+              title: `YouTube Video — ${ytId}`,
+              referrerpolicy: 'strict-origin-when-cross-origin',
+              allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen',
+              allowfullscreen: 'true'
+            }));
             return;
           }
 
@@ -8949,7 +9222,7 @@
       const off = appId === 'vworld' ? 10 : (vWinCascade % 5) * 26;
       vWinCascade += 1;
       vWinZ += 1;
-      const isCompactMob = (global.innerWidth || 1280) <= 920;
+      const isCompactMob = isCompactViewport();
       if (isCompactMob) {
         winObj.maximized = true;
         winEl.classList.add('is-maximized');
@@ -9138,7 +9411,7 @@
       SEC.el('div', { className: 'cmd-vscreen-bezel' }, [
         SEC.el('div', { className: 'hud-window__titlegroup' }, [
           SEC.el('span', { className: 'hud-diode hud-diode--emerald' }),
-          SEC.el('span', { text: 'CYBERDECK OS v12.1 // V-DISPLAY • ALL APPS UP-TO-DATE' })
+          SEC.el('span', { text: 'CYBERDECK OS v12.2 // V-DISPLAY • ALL APPS UP-TO-DATE' })
         ]),
         SEC.el('div', { className: 'cmd-action-row' }, [
           SEC.el('button', {
@@ -9147,7 +9420,7 @@
             className: 'cmd-mini-btn cmd-mini-btn--ok',
             title: 'Toggle CyberConky v3.5.2 Live Telemetry HUD (Desktop & Mobile)',
             onClick: () => {
-              if ((global.innerWidth || 1280) <= 920) {
+              if (isCompactViewport()) {
                 vConkyEl.classList.remove('is-hidden');
                 vConkyEl.classList.toggle('is-mobile-open');
               } else {
@@ -9276,7 +9549,7 @@
       if (vDisplayFull) {
         overlay.appendChild(vDisplayEl);
         if (stageWrap) stageWrap.classList.add('is-vdisp-mobile-hidden');
-        if (isVAdmin() && (global.innerWidth || 1280) > 920) ensureDefaultVirtualWindows();
+        if (isVAdmin() && !isCompactViewport()) ensureDefaultVirtualWindows();
       } else {
         if (!isVAdmin()) {
           toggleVirtualDisplay(false);
@@ -9324,7 +9597,7 @@
       vDisplayVisible = true;
       topVDisplayBtn.classList.add('is-active');
       const isVisitorOnly = !isVAdmin();
-      const autoMobileFull = Boolean(forceFull) || isVisitorOnly || (global.innerWidth || 1280) <= 920;
+      const autoMobileFull = Boolean(forceFull) || isVisitorOnly || isCompactViewport();
       if (!isVisitorOnly) {
         if (!companionVisible) setCompanionOpen(true, 'vdisplay');
         else {
@@ -9336,7 +9609,7 @@
       if (autoMobileFull) setVDisplayFullscreen(true);
       requestAnimationFrame(() => applyVDisplayConfigToDom());
       playVirtualOsBoot(Boolean(forceBoot), () => {
-        if (!isVisitorOnly && (global.innerWidth || 1280) > 920 && !vOpenWindows.size) ensureDefaultVirtualWindows();
+        if (!isVisitorOnly && !isCompactViewport() && !vOpenWindows.size) ensureDefaultVirtualWindows();
         applyVDisplayConfigToDom();
         saveVDisplaySessionState(true);
       });
@@ -9441,7 +9714,7 @@
           vOsBootPlayed = true;
           openOverlay(overlay);
           syncTerminalLockUi();
-          toggleVirtualDisplay(true, Boolean(saved.full || (global.innerWidth || 1280) <= 920 || !isVAdmin()), false);
+          toggleVirtualDisplay(true, Boolean(saved.full || isCompactViewport() || !isVAdmin()), false);
           const appsToRestore = Array.isArray(saved.openApps) ? saved.openApps : [];
           appsToRestore.forEach((item) => {
             if (!item || !item.id) return;
@@ -9464,6 +9737,33 @@
     } catch (_e) {
       vRestoringState = false;
     }
+    // Dynamic Re-Layout on Mobile Portrait <-> Landscape Rotation & Mobile WebView Resize
+    let _vRotTimer = null;
+    const handleVDisplayViewportChange = () => {
+      syncUniversalViewport();
+      if (!vDisplayVisible) return;
+      if (_vRotTimer) clearTimeout(_vRotTimer);
+      _vRotTimer = setTimeout(() => {
+        const compactNow = isCompactViewport();
+        if (compactNow && !vDisplayFull) {
+          setVDisplayFullscreen(true);
+        }
+        vOpenWindows.forEach((winObj) => {
+          if (!winObj || !winObj.el) return;
+          if (compactNow) {
+            winObj.maximized = true;
+            winObj.el.classList.add('is-maximized');
+          }
+        });
+        applyVDisplayConfigToDom();
+      }, 90);
+    };
+    global.addEventListener('resize', handleVDisplayViewportChange, { passive: true });
+    global.addEventListener('orientationchange', handleVDisplayViewportChange, { passive: true });
+    if (global.visualViewport && typeof global.visualViewport.addEventListener === 'function') {
+      global.visualViewport.addEventListener('resize', handleVDisplayViewportChange, { passive: true });
+    }
+
     syncTerminalLockUi();
     return overlay;
   }
@@ -9485,7 +9785,9 @@
   function openOverlay(overlay) {
     if (!overlay) return;
     playHudSfx('open');
+    syncUniversalViewport();
     overlay.classList.add('is-open');
+    document.body.classList.add('fs-modal-locked');
     document.body.style.overflow = 'hidden';
     const focusTarget = overlay.querySelector('#hud-cmd-input, .hud-window__close');
     if (focusTarget) {
@@ -9499,7 +9801,10 @@
     overlay.classList.remove('is-open');
     if (typeof overlay._onClose === 'function') overlay._onClose();
     const anyOpen = document.querySelector('.hud-overlay.is-open');
-    if (!anyOpen) document.body.style.overflow = '';
+    if (!anyOpen) {
+      document.body.classList.remove('fs-modal-locked');
+      document.body.style.overflow = '';
+    }
   }
 
   /* ---------- 7. GDPR / CCPA / AdSense Privacy Consent Bar ---------- */
