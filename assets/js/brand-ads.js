@@ -215,7 +215,7 @@
     if (!pool.length) return [];
     const usedIds = new Set();
     const isPinnedAd = (c) => Boolean(c && !c.isHouseSlot && (c.alwaysShow === true || Number(c.weight || 0) >= 9));
-    const pinnedPool = pool.filter((c) => isPinnedAd(c));
+    const pinnedPool = shuffleArray(pool.filter((c) => isPinnedAd(c)));
     const realPool = shuffleArray(pool.filter((c) => !c.isHouseSlot && !isPinnedAd(c)));
     const housePool = shuffleArray(pool.filter((c) => c.isHouseSlot));
     const orderedPool = [...pinnedPool, ...realPool, ...housePool];
@@ -960,19 +960,8 @@
     // Mount dedicated, separated Google AdSense designated placement zones (Display, In-Stream, Mid-Roll, Multiplex)
     mountGoogleAdsenseZones(cfg.googleAdsense, mainEl, sections, pathLower);
 
-    // Populate inline .fs-monetization-slot containers with pinned Official Referral Partner showcase (when AdSense is off)
-    const gaEnabledLive = Boolean(cfg.googleAdsense && cfg.googleAdsense.enabled && /^ca-pub-\d{16}$/.test(String(cfg.googleAdsense.publisherId || '')) && cfg.googleAdsense.publisherId !== 'ca-pub-0000000000000000');
-    const inlineSlots = Array.from(document.querySelectorAll('.fs-monetization-slot'));
-    if (inlineSlots.length && !gaEnabledLive) {
-      const pinnedRef = cfg.campaigns.find((c) => !c.isHouseSlot && (c.alwaysShow === true || Number(c.weight || 0) >= 9)) || cfg.campaigns.find((c) => !c.isHouseSlot);
-      if (pinnedRef) {
-        inlineSlots.forEach((slotEl) => {
-          slotEl.textContent = '';
-          slotEl.classList.add('is-active', 'fs-monetization-slot--partner');
-          slotEl.appendChild(renderLeaderboardAd(pinnedRef));
-        });
-      }
-    }
+    const isPinnedAd = (c) => Boolean(c && !c.isHouseSlot && (c.alwaysShow === true || Number(c.weight || 0) >= 9));
+    const pinnedAll = cfg.campaigns.filter((c) => isPinnedAd(c));
 
     // /about.html: Place ONLY 1 ultra-minimal Brand Partner bar cleanly at the VERY BOTTOM of the page!
     const isAboutPage = /\/about\.html$/i.test(pathLower);
@@ -994,20 +983,47 @@
     const assigned = pickDistinctCampaignsForSlots(cfg.campaigns, availableFormats);
     if (!assigned.length) return;
 
-    // Build non-overlapping Square shelf (max 2 clean tiles) + Carousel slides (ZERO duplicates!)
+    // Build non-overlapping Square shelf (max 2 clean tiles) + Carousel slides (pinned partners FIRST, ZERO duplicates!)
     const usedElsewhere = new Set(assigned.map((a) => a.ad.id));
     const squarePrimary = assigned.find((a) => a.format === 'square');
     let squareAds = [];
     if (squarePrimary) {
-      const extraSquare = shuffleArray(cfg.campaigns.filter((c) => !usedElsewhere.has(c.id))).slice(0, 1);
+      const unusedPinned = pinnedAll.filter((c) => !usedElsewhere.has(c.id));
+      const extraPool = unusedPinned.length ? unusedPinned : cfg.campaigns.filter((c) => !usedElsewhere.has(c.id));
+      const extraSquare = shuffleArray(extraPool).slice(0, 1);
       extraSquare.forEach((c) => usedElsewhere.add(c.id));
       squareAds = [squarePrimary.ad, ...extraSquare];
     }
     const carouselPrimary = assigned.find((a) => a.format === 'carousel');
     let carouselSlides = [];
     if (carouselPrimary) {
-      const extraDistinct = shuffleArray(cfg.campaigns.filter((c) => c.id !== carouselPrimary.ad.id && !usedElsewhere.has(c.id)));
-      carouselSlides = [carouselPrimary.ad, ...extraDistinct].slice(0, 10);
+      const pinnedOthers = pinnedAll.filter((c) => c.id !== carouselPrimary.ad.id && !usedElsewhere.has(c.id));
+      const nonPinnedOthers = shuffleArray(cfg.campaigns.filter((c) => c.id !== carouselPrimary.ad.id && !usedElsewhere.has(c.id) && !isPinnedAd(c)));
+      carouselSlides = [carouselPrimary.ad, ...pinnedOthers, ...nonPinnedOthers].slice(0, 10);
+    }
+
+    // Populate inline .fs-monetization-slot containers with DISTINCT pinned Official Referral Partners (when AdSense is off)
+    const gaEnabledLive = Boolean(cfg.googleAdsense && cfg.googleAdsense.enabled && /^ca-pub-\d{16}$/.test(String(cfg.googleAdsense.publisherId || '')) && cfg.googleAdsense.publisherId !== 'ca-pub-0000000000000000');
+    const inlineSlots = Array.from(document.querySelectorAll('.fs-monetization-slot'));
+    if (inlineSlots.length && !gaEnabledLive) {
+      const preferredInline = [
+        ...pinnedAll.filter((c) => !usedElsewhere.has(c.id)),
+        ...pinnedAll.filter((c) => usedElsewhere.has(c.id))
+      ];
+      const fallbackPool = preferredInline.length ? preferredInline : cfg.campaigns.filter((c) => !c.isHouseSlot);
+      if (fallbackPool.length) {
+        inlineSlots.forEach((slotEl, slotIdx) => {
+          slotEl.textContent = '';
+          slotEl.classList.add('is-active', 'fs-monetization-slot--partner');
+          if (fallbackPool.length >= 2) {
+            const first = fallbackPool[(slotIdx * 2) % fallbackPool.length];
+            const second = fallbackPool[(slotIdx * 2 + 1) % fallbackPool.length];
+            slotEl.appendChild(renderSquareGridAd([first, second]));
+          } else {
+            slotEl.appendChild(renderLeaderboardAd(fallbackPool[0]));
+          }
+        });
+      }
     }
 
     // Anchor strictly below primary content (never right after the hero on multi-section pages!)

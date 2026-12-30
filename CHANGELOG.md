@@ -5,6 +5,20 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.17] — 2026-12-30 22:53:00 +08:00
+
+**Headline:** **Added Pinned Seeed Studio Raspberry Pi 5 8GB Starter Kit (SKU 114993414) & XIAO 1.47" IPS Touch Display (ESP32-S3 Plus) Official Referral Ads + Distinct Multi-Card Inline Shelf**
+
+### Added, Upgraded & Verified
+- **New Pinned Seeed Studio Hardware Partner Campaigns (`assets/uploads/seeed-rpi5-8gb-starter-banner.jpg`, `assets/uploads/seeed-rpi5-8gb-kit-contents.jpg`, `assets/uploads/seeed-xiao-147-ips-esp32s3.jpg`, `assets/data/cms-public.json`, `assets/data/cms-published.js`):**
+  - Added **Raspberry Pi 5 8GB Starter Kit — Everything You Need in One Box** (`SKU 114993414`) & **Raspberry Pi 5 8GB Complete Unboxing Bundle** (`link_id=9056`, `sensecap_affiliate=LF0tCxl`) with both official uploaded photos and verified kit specs (`2.4GHz quad-core Cortex-A76`, `8GB LPDDR4X`, `128GB 64-bit Pi OS microSD + reader`, active-cooled case, `27W USB-C PD PSU`, Micro-HDMI & Gigabit Ethernet cables).
+  - Added **XIAO 1.47" IPS Touch Display (ESP32-S3 Plus) — Mini Smart IoT Dev Board** (`link_id=6525`, `sensecap_affiliate=LF0tCxl`) with uploaded product showcase photo and full hardware specs (`1.47" 172x320` capacitive IPS touch screen, `ESP32-S3 Plus` `240MHz` dual-core, `8MB PSRAM` / `16MB Flash`, Wi-Fi/BLE 5.0, MicroSD slot, PDM digital mic, `LSM6DS3` 6-axis IMU & `3.7V` LiPo battery management).
+- **Zero-Duplicate Multi-Product Inline & Drawer Distribution (`assets/js/brand-ads.js`, all 6 main pages bumped to `?v=13180`):**
+  - Upgraded `.fs-monetization-slot` fallback to render a clean 2-tile `.fs-ad-square-shelf` featuring 2 distinct pinned Seeed Studio products not already shown in `.fs-brand-ad-band`, while pinning all 4 Seeed Studio cards at the top (#1–#4) of the **PARTNER ADS** drawer.
+- **Browser QA Verified (`store.html` @ `1440×900`):** Verified all 4 Seeed Studio images (`HTTP 200`, unclipped `object-fit: contain`), exact affiliate URLs (`link_id=9056`, `link_id=6525`, `link_id=6521`), `0` duplicates across inline slots, `0` console errors, `0` CSP violations, `0` HTTP `>= 400` requests, and `0px` overflow.
+
+---
+
 ## [13.16.16] — 2026-12-30 22:34:00 +08:00
 
 **Headline:** **Pinned Seeed Studio Wio Tracker L2 Pro Official Referral Ad Across All Ad Areas (Full Product Image + Specs + Commission Link), Store Demo Reel CSS `[hidden]` Fix & Live `trycloudflare.com` Public Website Tunnel**
