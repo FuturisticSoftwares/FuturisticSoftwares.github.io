@@ -266,7 +266,7 @@
       "cyberdeckos": {
         "eyebrow": "Sector 06 // Lawful Cyber-Defense, Digital Forensics, OSINT & Zero-Trace Security Operating System",
         "headline": "CyberDeckOS",
-        "headlineAccent": "PROFESSIONAL v2.4.0",
+        "headlineAccent": "v3.4.1 // WHITEHATDEV",
         "description": "Built by FuturisticSoftwares (Cabin Castle / Team White Hat) for cybersecurity experts, digital forensic investigators, CERT teams, and governments to protect citizens from cyber criminals, ransomware syndicates, and cyber hacking groups — uniting 25 CyberTrace OSINT, CYBER // ANONYMOUS MODE v3.6 Zero-Trace Shield, 23 VPN/WireGuard/CloudWARP Hub v1.1, CyberBrowser v3.0 HYPER-TURBO, Universal Drivers v2.0, 4K Watermarked Wallpapers & 26 About CyberDeckOS Mission/Privacy Charter."
       }
     }
