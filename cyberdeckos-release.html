@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, follow">
+  <title>CyberDeckOS Stable Release — Unavailable / Soon To Release | FuturisticSoftwares</title>
+  <meta name="description" content="CyberDeckOS PROFESSIONAL public ISO download is temporarily sealed pending final stable edition release verification by WhiteHatDev | FuturisticSoftwares.">
+  <meta name="author" content="Cabin Castle — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css?v=13176">
+  <link rel="stylesheet" href="assets/css/hud.css?v=13177">
+  <link rel="stylesheet" href="assets/css/components.css?v=13176">
+  <link rel="stylesheet" href="assets/css/pages.css?v=13177">
+  <link rel="stylesheet" href="assets/css/universal-devices.css?v=13176">
+  <link rel="stylesheet" href="assets/css/hud-widgets.css?v=13176">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to release status</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">RELEASE VAULT // STATUS 425 • STABLE EDITION PENDING</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="index.html">
+        <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="cyberdeckos.html" aria-current="page"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">07</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <section class="section">
+      <div class="container">
+        <article id="release-vault-shell" class="hud-panel hud-panel--prism release-vault" aria-labelledby="release-status-heading">
+          <div class="release-vault__scanbeam" aria-hidden="true"></div>
+
+          <div class="hud-panel__bar release-vault__bar">
+            <span>DISTRIBUTION GATE // HTTP 425 • TOO EARLY — RELEASE VAULT SEALED</span>
+            <div class="release-vault__controls">
+              <span class="hud-tag hud-tag--amber">UNAVAILABLE • SOON TO RELEASE</span>
+              <button type="button" id="release-replay-btn" class="hud-pill">Replay Check</button>
+              <button type="button" id="release-motion-btn" class="hud-pill">Pause Animations</button>
+            </div>
+          </div>
+
+          <div class="release-vault__grid">
+            <!-- Animated Multi-Ring Orbital Release Lock Visual -->
+            <div class="release-orb-stage" aria-hidden="true">
+              <div class="release-orb">
+                <svg class="release-orb__svg" viewBox="0 0 280 280" width="260" height="260" focusable="false">
+                  <g class="release-ring release-ring--outer">
+                    <circle cx="140" cy="140" r="126" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="14 8 4 8" opacity="0.58" />
+                    <circle cx="140" cy="140" r="114" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6" opacity="0.42" />
+                  </g>
+                  <g class="release-ring release-ring--mid">
+                    <circle cx="140" cy="140" r="94" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="48 24 18 24" opacity="0.82" />
+                    <circle cx="140" cy="140" r="78" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="6 10" opacity="0.55" />
+                  </g>
+                  <g class="release-ring release-ring--inner">
+                    <circle cx="140" cy="140" r="58" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="22 14" opacity="0.9" />
+                  </g>
+                  <!-- Center Sealed Vault Shield Emblem -->
+                  <g class="release-core">
+                    <polygon points="140,94 176,112 176,154 140,184 104,154 104,112" fill="none" stroke="currentColor" stroke-width="2.2" />
+                    <rect x="125" y="136" width="30" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2.2" />
+                    <path d="M131 136 V127 A9 9 0 0 1 149 127 V136" fill="none" stroke="currentColor" stroke-width="2.2" />
+                    <circle cx="140" cy="148" r="3" fill="currentColor" />
+                  </g>
+                </svg>
+                <div class="release-orb__badge">
+                  <span class="release-orb__code">425</span>
+                  <span class="release-orb__sub">STABLE LOCK</span>
+                </div>
+              </div>
+              <div class="release-orb__telemetry">
+                <span id="release-utc-ticker">SEAL SYNC // INITIALIZING...</span>
+              </div>
+            </div>
+
+            <!-- Executive Status Message & Staged Release Details -->
+            <div class="release-vault__content">
+              <div class="hud-eyebrow">CyberDeckOS PROFESSIONAL // WhiteHatDev | FuturisticSoftwares</div>
+              <h1 id="release-status-heading" class="release-vault__title">
+                DOWNLOAD <span class="text-prism">UNAVAILABLE</span> — <span class="release-vault__soon">SOON TO RELEASE</span>
+              </h1>
+              <p class="release-vault__lead">
+                The public <strong>CyberDeckOS PROFESSIONAL</strong> stable ISO mirror is currently <strong>sealed</strong> while our
+                engineering team completes final hardware driver tests, VirtualBox/bare-metal UEFI QA, forensic suite validation across all
+                <strong>36 built-in applications</strong>, and reproducible SHA-256 checksum signing.
+              </p>
+              <p class="release-vault__sublead">
+                We hold public downloads until every security defense layer, anonymity shield, and desktop performance optimization meets our
+                zero-error stable release standard. Thank you for waiting — the verified stable edition will unlock right here soon.
+              </p>
+
+              <!-- 4 Animated Status KPI Cards -->
+              <div class="release-kpi-grid" role="list" aria-label="Release readiness indicators">
+                <div class="release-kpi" role="listitem">
+                  <span class="release-kpi__label">RELEASE STATUS</span>
+                  <strong class="release-kpi__val release-kpi__val--amber">SOON TO RELEASE</strong>
+                </div>
+                <div class="release-kpi" role="listitem">
+                  <span class="release-kpi__label">TARGET EDITION</span>
+                  <strong class="release-kpi__val">v3.4.1 / SOC v3.6.0</strong>
+                </div>
+                <div class="release-kpi" role="listitem">
+                  <span class="release-kpi__label">TOOL SUITE QA</span>
+                  <strong class="release-kpi__val release-kpi__val--ok">36 / 36 VERIFIED</strong>
+                </div>
+                <div class="release-kpi" role="listitem">
+                  <span class="release-kpi__label">PUBLIC MIRROR</span>
+                  <strong class="release-kpi__val">SEALED (FINAL QA)</strong>
+                </div>
+              </div>
+
+              <div class="hud-btn-row release-cta-row mt-md">
+                <a href="cyberdeckos.html#changelog" class="hud-btn hud-btn--primary">View Full Changelog</a>
+                <a href="cyberdeckos-guide.html" class="hud-btn">Operator Field Manual</a>
+                <a href="cyberdeckos.html" class="hud-btn hud-btn--ghost">Back to CyberDeckOS</a>
+                <a href="contact.html" class="hud-btn hud-btn--ghost">Request Release Notice</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated Pre-Release Verification Pipeline & Terminal Readout -->
+          <div class="release-pipeline mt-lg">
+            <div class="release-pipeline__head">
+              <span>STABLE RELEASE READINESS PIPELINE // LIVE VERIFICATION SEQUENCE</span>
+              <span id="release-progress-pct" class="hud-tag hud-tag--accent">VERIFYING...</span>
+            </div>
+            <div class="release-progress-track" aria-hidden="true">
+              <div id="release-progress-fill" class="release-progress-fill"></div>
+            </div>
+
+            <div class="release-stages-grid mt-md">
+              <div class="release-stage" data-stage-index="0">
+                <div class="release-stage__top">
+                  <span class="release-stage__code">STAGE 01</span>
+                  <span class="hud-tag hud-tag--emerald" data-stage-badge>VERIFIED</span>
+                </div>
+                <p class="release-stage__name">Hardened Debian 13 + KDE Plasma 6 Kernel, AppArmor, UFW &amp; KSPP Sysctl</p>
+              </div>
+              <div class="release-stage" data-stage-index="1">
+                <div class="release-stage__top">
+                  <span class="release-stage__code">STAGE 02</span>
+                  <span class="hud-tag hud-tag--emerald" data-stage-badge>VERIFIED</span>
+                </div>
+                <p class="release-stage__name">All 36 Forensic, OSINT, Anti-DDoS &amp; Live Cyber Attacks SOC v3.6.0 Tools</p>
+              </div>
+              <div class="release-stage" data-stage-index="2">
+                <div class="release-stage__top">
+                  <span class="release-stage__code">STAGE 03</span>
+                  <span class="hud-tag hud-tag--emerald" data-stage-badge>VERIFIED</span>
+                </div>
+                <p class="release-stage__name">400+ Simultaneous Public CCTV v2.5, CyberBrowser v3.5 &amp; Steam Gaming Stack</p>
+              </div>
+              <div class="release-stage" data-stage-index="3">
+                <div class="release-stage__top">
+                  <span class="release-stage__code">STAGE 04</span>
+                  <span class="hud-tag hud-tag--emerald" data-stage-badge>VERIFIED</span>
+                </div>
+                <p class="release-stage__name">Hybrid BIOS + UEFI + USB ISOHybrid Boot &amp; Calamares Full-Disk Installer</p>
+              </div>
+              <div class="release-stage release-stage--pending" data-stage-index="4">
+                <div class="release-stage__top">
+                  <span class="release-stage__code">STAGE 05</span>
+                  <span class="hud-tag hud-tag--amber" data-stage-badge>SOON TO RELEASE</span>
+                </div>
+                <p class="release-stage__name">Public Stable Mirror Unlock &amp; Final Cryptographic Release Announcement</p>
+              </div>
+            </div>
+
+            <div class="release-terminal mt-md" role="log" aria-live="polite" aria-label="CyberDeckOS release gate verification log">
+              <div class="release-terminal__bar">
+                <span>root@cyberdeck-release-vault:~# verify-stable-release --audit</span>
+                <span class="release-terminal__dot" aria-hidden="true"></span>
+              </div>
+              <pre id="release-terminal-log" class="release-terminal__log">Initializing CyberDeckOS Stable Release Vault verification...</pre>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="index.html">
+            <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp; Security Tools — Dev: Team White Hat (Founder &amp; Owner: Cabin Castle (PinoyUnknown)).
+          </p>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation</div>
+          <ul class="hud-footer__list">
+            <li><a href="index.html">01 // Command Deck</a></li>
+            <li><a href="gallery.html">02 // Crafts &amp; Gallery</a></li>
+            <li><a href="store.html">03 // Store</a></li>
+            <li><a href="security.html">04 // Security</a></li>
+            <li><a href="about.html">05 // About</a></li>
+            <li><a href="cyberdeckos.html">06 // CyberDeckOS</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="security.html">Security Posture &amp; Audit</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="contact.html">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">System Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="cyberdeckos.html#changelog">CyberDeckOS Changelog</a></li>
+            <li><a href=".well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span>© 2026 FuturisticSoftwares • Owned by Cabin Castle (PinoyUnknown) • Engineered by Team White Hat.</span>
+        <span>CYBERDECKOS RELEASE GATE // STATUS 425 — SOON TO RELEASE</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/data/site-config.js" defer></script>
+  <script src="assets/data/cms-published.js?v=13176" defer></script>
+  <script src="assets/js/security-core.js?v=13164" defer></script>
+  <script src="assets/js/source-guard.js" defer></script>
+  <script src="assets/js/holo-engine.js" defer></script>
+  <script src="assets/js/kinetic-text.js" defer></script>
+  <script src="assets/js/hud-shell.js?v=13176" defer></script>
+  <script src="assets/js/network-telemetry.js?v=13176" defer></script>
+  <script src="assets/js/release-vault.js?v=13176" defer></script>
+</body>
+</html>

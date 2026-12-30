@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-30T13:28:01.979Z",
+  "updatedAt": "2026-12-30T13:53:32.129Z",
   "settings": {
     "theme": "light",
     "fxMode": "holo",
     "sfxProfile": "loud",
     "sfxVolume": 1,
     "publicIpDisplay": "full",
-    "telemetryCollectorUrl": ""
+    "telemetryCollectorUrl": "https://badge-distinction-tons-mag.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 602,
+    "totalVisits": 604,
     "uniqueVisitors": 14,
-    "syncedAt": "2026-12-30T13:28:55.758Z"
+    "syncedAt": "2026-12-30T13:53:48.358Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (PinoyUnknown)",
@@ -256,36 +256,36 @@
         "description": "Effective Date: December 8, 2026 • Brand: FuturisticSoftwares • Owner: Cabin Castle."
       },
       "cyberdeckos": {
-        "eyebrow": "Sector 06 // Lawful Cyber-Defense, Digital Forensics, OSINT & Zero-Trace Security Operating System",
+        "eyebrow": "Sector 06 // WhiteHatDev | FuturisticSoftwares — Security, Digital Forensics & Threat Intelligence OS",
         "headline": "CyberDeckOS",
-        "headlineAccent": "PROFESSIONAL v2.4.0",
-        "description": "Built by FuturisticSoftwares (Cabin Castle / Team White Hat) for cybersecurity experts, digital forensic investigators, CERT teams, and governments to protect citizens from cyber criminals, ransomware syndicates, and cyber hacking groups — uniting 25 CyberTrace OSINT, CYBER // ANONYMOUS MODE v3.6 Zero-Trace Shield, 23 VPN/WireGuard/CloudWARP Hub v1.1, CyberBrowser v3.0 HYPER-TURBO, Universal Drivers v2.0, 4K Watermarked Wallpapers & 26 About CyberDeckOS Mission/Privacy Charter."
+        "headlineAccent": "PROFESSIONAL v3.4.1",
+        "description": "CyberDeckOS is a security-focused operating system built for cybersecurity professionals, digital-forensics teams, and investigative analysts by WhiteHatDev | FuturisticSoftwares. It delivers all 36 pre-installed tools for evidence acquisition, forensic examination, real-time global & Philippines (.gov.ph) / ASEAN cyber warfare monitoring (SOC v3.6.0 with 60+ country flags), simultaneous 400+ public CCTV & satellite surveillance, incident reporting, and lawful attribution — safeguarding citizens, critical national systems, and government institutions."
       }
     }
   },
   "cyberdeckPage": {
-    "topbarTag": "CYBERDECKOS // v3.4.1 — WHITEHATDEV | FUTURISTICSOFTWARES • ALL 36 APPS UP-TO-DATE",
+    "topbarTag": "CYBERDECKOS // v3.4.1 + SOC v3.6.0 — WHITEHATDEV | FUTURISTICSOFTWARES • SOON TO RELEASE",
     "hero": {
       "eyebrow": "Sector 06 // WhiteHatDev | FuturisticSoftwares — Security, Digital Forensics & Threat Intelligence OS",
       "headline": "CyberDeckOS",
-      "headlineAccent": "v3.4.1 // WHITEHATDEV",
-      "description": "CyberDeckOS is a purpose-built operating system engineered for cybersecurity specialists, digital-forensics teams, and investigative analysts by WhiteHatDev | FuturisticSoftwares. Designed for high-security environments, it provides all 36 pre-installed tools for evidence acquisition, forensic examination, real-time global & Philippines (.gov.ph) / ASEAN cyber warfare monitoring, simultaneous public CCTV & satellite surveillance, incident reporting, and lawful attribution — safeguarding citizens, critical national systems, and government agencies from scammers, attackers, hackers, fraudsters, cyber-criminals, and organized hacking groups.",
-      "downloadUrl": "https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest",
-      "downloadLabel": "Download CyberDeckOS v3.4.1 (WhiteHatDev)",
-      "repoUrl": "https://github.com/FuturisticSoftwares/CyberDeckOS",
-      "repoLabel": "Inspect Source on GitHub",
-      "guideLabel": "VirtualBox & PC Install Guide"
+      "headlineAccent": "PROFESSIONAL v3.4.1",
+      "description": "CyberDeckOS is a security-focused operating system built for cybersecurity professionals, digital-forensics teams, and investigative analysts by WhiteHatDev | FuturisticSoftwares. It delivers all 36 pre-installed tools for evidence acquisition, forensic examination, real-time global & Philippines (.gov.ph) / ASEAN cyber warfare monitoring (SOC v3.6.0 with 60+ country flags), simultaneous 400+ public CCTV & satellite surveillance, incident reporting, and lawful attribution — safeguarding citizens, critical national systems, and government institutions.",
+      "downloadUrl": "cyberdeckos-release.html",
+      "downloadLabel": "Download CyberDeckOS (Soon To Release)",
+      "repoUrl": "cyberdeckos-release.html",
+      "repoLabel": "Release Status",
+      "guideLabel": "VirtualBox & PC Guide"
     },
     "latestRelease": {
-      "version": "v3.4.1",
-      "codename": "WhiteHatDev Tactical Edition",
-      "sizeLabel": "4.07 GiB (4,365,352,960 bytes) • Hybrid BIOS + UEFI ISO (amd64)",
+      "version": "v3.4.1 + SOC v3.6.0",
+      "codename": "WhiteHatDev Tactical Edition (Soon To Release)",
+      "sizeLabel": "4.07 GiB (4,365,352,960 bytes) • Hybrid BIOS + UEFI (amd64)",
       "sha256": "3d34edfb8228f933676932974e26a9bf8ec8f96f4bcea0fc787eab18912a50c0",
       "summary": "WhiteHatDev | FuturisticSoftwares v3.4.1 (ALL 36 APPS UP-TO-DATE): 36 Live Cyber Attacks & Incidents v3.5 (170+ real-time incidents, 36 live cyber news feeds, CISA Gov Advisories, Live Philippines .gov.ph & ASEAN Gov Portal Defacement/Status Monitor + 1-Click PNP-ACG/NBI-CCD/DICT-CERT Preservation Report Generator), 05 Public CCTV Live v2.5 (Simultaneous 25-30 FPS Native Video + WebWorker HLS + 12-20 FPS Low-Latency MJPEG + 18-Thread Refresh across 400+ official public traffic & NASA/Himawari-9 satellite feeds with live Public IPv4/GPS/ASN Telemetry), 35 Mission Briefing & 16 Sound Cues, CyberBrowser v3.5, VirtualDisplay v3.8.2 (Cyber CCTV v3.6), Master Safe Optimizer & 21 Minimal-Watermark 4K Wallpapers.",
-      "downloadUrl": "https://github.com/FuturisticSoftwares/CyberDeckOS/releases/latest",
-      "downloadLabel": "Download Latest ISO (v3.4.1)",
-      "verifyUrl": "https://github.com/FuturisticSoftwares/CyberDeckOS",
-      "verifyLabel": "Verify SHA-256 & Repo"
+      "downloadUrl": "cyberdeckos-release.html",
+      "downloadLabel": "Download CyberDeckOS (Soon To Release)",
+      "verifyUrl": "cyberdeckos-guide.html",
+      "verifyLabel": "Read Operator Field Manual"
     },
     "mission": {
       "eyebrow": "Mission Statement // WhiteHatDev | FuturisticSoftwares",
@@ -568,6 +568,270 @@
       "showBannerWorld3D": true,
       "showBrandLogos": true,
       "showHudIconPack": true
+    },
+    "studioMediaConfig": {
+      "section": {
+        "visible": true,
+        "eyebrow": "Official Studio Media & Brand Packages",
+        "heading": "Demo Showcase Reel, Store Banners & HUD Icon/Logo Pack",
+        "badge": "SVG + PNG + HD VIDEO",
+        "description": ""
+      },
+      "demoReel": {
+        "visible": true,
+        "title": "ECOSYSTEM HD DEMO REEL",
+        "badge": "720P",
+        "description": "Interactive 720p showcase preview of the FuturisticSoftwares CyberDeckOS, TerminalDeck & World 3D ecosystem.",
+        "poster": "assets/store-assets/store-hero-banner.png",
+        "videoWebm": "assets/store-assets/futuristicsoftwares-ecosystem-demo.webm",
+        "videoMp4": "assets/store-assets/futuristicsoftwares-ecosystem-demo.mp4",
+        "linkUrl": "",
+        "linkLabel": "Open Full Showcase"
+      },
+      "banners": [
+        {
+          "id": "banner-cyberdeck",
+          "visibilityKey": "showBannerCyberDeck",
+          "visible": true,
+          "badge": "CYBERDECK OS",
+          "accent": "emerald",
+          "title": "CyberDeckOS Pro",
+          "description": "Bootable OSINT Linux OS • 4K themes, Conky HUD & CyberBrowser.",
+          "image": "assets/store-assets/cyberdeckos-store-card.png",
+          "linkUrl": "cyberdeckos.html",
+          "linkLabel": "Explore CyberDeckOS"
+        },
+        {
+          "id": "banner-terminaldeck",
+          "visibilityKey": "showBannerTerminalDeck",
+          "visible": true,
+          "badge": "TERMINALDECK",
+          "accent": "accent",
+          "title": "TerminalDeck & VirtualDisplay",
+          "description": "Modular tiling HUD drawers, CyberKeyboard RGB & WebUI bridge.",
+          "image": "assets/store-assets/terminaldeck-store-card.png",
+          "linkUrl": "gallery.html",
+          "linkLabel": "View Showcase"
+        },
+        {
+          "id": "banner-world3d",
+          "visibilityKey": "showBannerWorld3D",
+          "visible": true,
+          "badge": "WORLD 3D",
+          "accent": "emerald",
+          "title": "God's Eye Real 3D Earth",
+          "description": "Live global cyber telemetry, orbital satellites & public rail navigator.",
+          "image": "assets/store-assets/world-osint-3d-store-card.png",
+          "linkUrl": "index.html",
+          "linkLabel": "Open 3D Earth"
+        }
+      ],
+      "brandLogosSection": {
+        "visible": true,
+        "openByDefault": true,
+        "title": "OFFICIAL ECOSYSTEM BRAND LOGOS (5 VECTOR SVG + PNG)",
+        "badge": "5 LOGOS",
+        "description": "",
+        "linkUrl": "",
+        "linkLabel": "Download Logo Pack",
+        "items": [
+          {
+            "id": "logo-fs",
+            "visible": true,
+            "name": "FuturisticSoftwares",
+            "image": "assets/icon-logo-pack/brand-logos/logo-futuristicsoftwares.svg",
+            "description": "Official FuturisticSoftwares studio mark",
+            "linkUrl": ""
+          },
+          {
+            "id": "logo-cd",
+            "visible": true,
+            "name": "CyberDeckOS",
+            "image": "assets/icon-logo-pack/brand-logos/logo-cyberdeckos.svg",
+            "description": "CyberDeckOS PROFESSIONAL emblem",
+            "linkUrl": "cyberdeckos.html"
+          },
+          {
+            "id": "logo-td",
+            "visible": true,
+            "name": "TerminalDeck",
+            "image": "assets/icon-logo-pack/brand-logos/logo-terminaldeck.svg",
+            "description": "TerminalDeck core logo",
+            "linkUrl": ""
+          },
+          {
+            "id": "logo-tdw",
+            "visible": true,
+            "name": "TerminalDeck-WebUI",
+            "image": "assets/icon-logo-pack/brand-logos/logo-terminaldeck-webui.svg",
+            "description": "TerminalDeck-WebUI interface emblem",
+            "linkUrl": ""
+          },
+          {
+            "id": "logo-tdp",
+            "visible": true,
+            "name": "TerminalDeck-Python",
+            "image": "assets/icon-logo-pack/brand-logos/logo-terminaldeck-python.svg",
+            "description": "TerminalDeck-Python engine mark",
+            "linkUrl": ""
+          }
+        ]
+      },
+      "hudIconsSection": {
+        "visible": true,
+        "openByDefault": false,
+        "title": "TACTICAL WIREFRAME HUD ICON PACK (18 TRANSPARENT PNG + SVG)",
+        "badge": "EXPAND 18 ICONS",
+        "description": "",
+        "linkUrl": "",
+        "linkLabel": "Get HUD Icon Pack",
+        "items": [
+          {
+            "id": "icon-world3d",
+            "visible": true,
+            "name": "WORLD 3D",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-world-3d.png",
+            "description": "WORLD 3D Earth Telemetry",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-powershell",
+            "visible": true,
+            "name": "PowerShell",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-powershell-cli.png",
+            "description": "PowerShell CLI",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-filesystem",
+            "visible": true,
+            "name": "File System",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-filesystem.png",
+            "description": "File System Explorer",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-programs",
+            "visible": true,
+            "name": "Programs",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-programs.png",
+            "description": "PC Programs Launcher",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-netscan",
+            "visible": true,
+            "name": "Net Scan",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-net-scanner.png",
+            "description": "Network Scanner",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-cyberpad",
+            "visible": true,
+            "name": "CyberPad",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-cyberpad.png",
+            "description": "CyberPad Notes",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-scicalc",
+            "visible": true,
+            "name": "Sci-Calc",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-sci-calc.png",
+            "description": "Scientific Calculator",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-taskmgr",
+            "visible": true,
+            "name": "Task Mgr",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-taskmgr.png",
+            "description": "Task Manager",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-display",
+            "visible": true,
+            "name": "Display",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-display-res.png",
+            "description": "Display Resolution",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-sysmon",
+            "visible": true,
+            "name": "SysMon",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-sysmon.png",
+            "description": "System Monitor",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-threats",
+            "visible": true,
+            "name": "Threats",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-threats.png",
+            "description": "Live Threats SOC",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-satellites",
+            "visible": true,
+            "name": "Satellites",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-satellites.png",
+            "description": "Orbital Satellites",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-shield",
+            "visible": true,
+            "name": "Shield",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-shield.png",
+            "description": "Security Shield",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-cyberdeck",
+            "visible": true,
+            "name": "CyberDeck",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-start-os.png",
+            "description": "CyberDeckOS Start",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-bgmedia",
+            "visible": true,
+            "name": "BG Media",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-bg-media.png",
+            "description": "Background Media",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-lock",
+            "visible": true,
+            "name": "OS Lock",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-lock.png",
+            "description": "OS Security Lock",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-wifi",
+            "visible": true,
+            "name": "Wi-Fi",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-wifi.png",
+            "description": "Wi-Fi Live Monitor",
+            "linkUrl": ""
+          },
+          {
+            "id": "icon-audio",
+            "visible": true,
+            "name": "Audio SFX",
+            "image": "assets/icon-logo-pack/hud-icons-png/hud-volume.png",
+            "description": "Audio SFX Controls",
+            "linkUrl": ""
+          }
+        ]
+      }
     }
   },
   "brandAds": {

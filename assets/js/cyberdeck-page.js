@@ -29,11 +29,45 @@
   function setLink(id, href, label) {
     const a = document.getElementById(id);
     if (!a) return;
-    if (href) a.setAttribute('href', safeHref(href, '#'));
+    if (href) {
+      const clean = safeHref(href, '#');
+      a.setAttribute('href', clean);
+      if (!/^https?:\/\//i.test(clean)) {
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+      }
+    }
     if (label) a.textContent = String(label);
   }
 
+  let changelogBound = false;
+  function bindChangelogAccordion() {
+    if (changelogBound) return;
+    const acc = document.getElementById('cd-changelog-accordion');
+    const toggleAllBtn = document.getElementById('cd-changelog-toggle-all');
+    if (!acc || !toggleAllBtn) return;
+    changelogBound = true;
+
+    const getItems = () => Array.from(acc.querySelectorAll(':scope > details'));
+    function syncToggleLabel() {
+      const items = getItems();
+      const allOpen = items.length > 0 && items.every((d) => d.open);
+      toggleAllBtn.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
+      toggleAllBtn.textContent = allOpen ? 'Collapse All Versions' : 'Expand All Versions';
+    }
+
+    toggleAllBtn.addEventListener('click', () => {
+      const expand = toggleAllBtn.getAttribute('aria-expanded') !== 'true';
+      getItems().forEach((d) => { d.open = expand; });
+      syncToggleLabel();
+    });
+
+    acc.addEventListener('toggle', syncToggleLabel, { capture: true });
+    syncToggleLabel();
+  }
+
   function hydrate() {
+    bindChangelogAccordion();
     const CMS = global.FS_CMS_PUBLISHED || {};
     const CD = CMS.cyberdeckPage;
     if (!CD || typeof CD !== 'object') return;
@@ -45,6 +79,7 @@
       setText('cd-hero-accent', CD.hero.headlineAccent);
       setText('cd-hero-desc', CD.hero.description);
       setLink('cd-hero-dl-btn', CD.hero.downloadUrl, CD.hero.downloadLabel);
+      setLink('cd-latest-dl-btn', CD.latestRelease?.downloadUrl || CD.hero.downloadUrl, CD.latestRelease?.downloadLabel || CD.hero.downloadLabel);
       setLink('cd-hero-repo-btn', CD.hero.repoUrl, CD.hero.repoLabel);
       setLink('cd-hero-guide-btn', '#install-guide', CD.hero.guideLabel);
     }

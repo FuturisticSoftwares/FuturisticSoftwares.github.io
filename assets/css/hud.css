@@ -153,6 +153,7 @@
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
+  color: var(--ink-primary);
 }
 
 .hud-brand__sub {

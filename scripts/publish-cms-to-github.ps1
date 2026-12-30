@@ -43,7 +43,7 @@ foreach ($t in $targets) {
 
 if ($IncludeWebsiteFiles) {
   $siteTargets = @(
-    'index.html', 'gallery.html', 'store.html', 'cyberdeckos.html',
+    'index.html', 'gallery.html', 'store.html', 'cyberdeckos.html', 'cyberdeckos-guide.html', 'cyberdeckos-release.html',
     'about.html', 'contact.html', 'security.html', 'privacy-policy.html',
     'terms.html', '404.html', 'robots.txt', 'sitemap.xml', 'ads.txt',
     'manifest.webmanifest', '.htaccess', '_headers', 'vercel.json',

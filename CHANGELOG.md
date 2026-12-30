@@ -5,6 +5,28 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.15] — 2026-12-30 21:58:00 +08:00
+
+**Headline:** **Animated CyberDeckOS "Unavailable / Soon To Release" Download Gate (`cyberdeckos-release.html`), Full Version-by-Version Changelog on `cyberdeckos.html`, Full Editable Studio Media & Brand Packages CMS (`/store.html`), Always-On `127.0.0.1:8765` Watchdog & 24/7 Cloud Collector Auto-Push Sync**
+
+### Added, Upgraded & Verified
+- **Animated "Unavailable / Soon To Release" Download Gate (`cyberdeckos-release.html`, `assets/js/release-vault.js`, `assets/css/pages.css`):**
+  - Routed all CyberDeckOS **Download** CTA buttons on `cyberdeckos.html` directly to the new dedicated `cyberdeckos-release.html` status gate (`HTTP 425 • TOO EARLY — RELEASE VAULT SEALED`, `noindex, follow`, zero inline JS/CSS, strict CSP).
+  - Features a multi-ring counter-rotating SVG orbital lock reticle, subtle GPU-composited background scanbeam, live UTC seal ticker, 4 readiness KPI cards (`SOON TO RELEASE`, `v3.4.1 / SOC v3.6.0`, `36 / 36 VERIFIED`, `SEALED (FINAL QA)`), 5-stage animated verification pipeline (`86% READY`), sequential terminal audit readout, accessible **Pause / Resume Animations** toggle (`prefers-reduced-motion` compliant), **Replay Check** button, and 1-row desktop CTA navigation back to the changelog, field manual, and CyberDeckOS overview.
+- **Professional `cyberdeckos.html` Hero Fix & Full Version-by-Version Changelog Accordion (`cyberdeckos.html`, `assets/js/cyberdeck-page.js`, `backend/cms-store.mjs`):**
+  - Resolved stale `v2.4.0` override inside `siteContent.pages.cyberdeckos`, syncing both `siteContent.pages.cyberdeckos` and `cyberdeckPage.hero` to **CyberDeckOS PROFESSIONAL v3.4.1** across `cms-database.json`, `cms-public.json`, and `cms-published.js`.
+  - Removed exposed GitHub source buttons from the hero CTA bar and added an expandable 8-release `<details>` version-by-version changelog (`v1.0.0` → `v3.4.1 + SOC v3.6.0`) with frosted light/dark toolbar contrast and an accessible **Expand All / Collapse All Versions** toggle (`aria-expanded`).
+- **Full Editable CMS for "Official Studio Media & Brand Packages" (`/store.html` + FS-VAULT STUDIO v7.5):**
+  - Upgraded `backend/cms-store.mjs`, `backend/server.mjs`, `backend/admin-ui/admin.html`, `backend/admin-ui/admin.css`, `backend/admin-ui/admin.js`, `store.html`, and `assets/js/store-app.js` so every single element inside **Official Studio Media & Brand Packages** is 100% editable in FS-VAULT STUDIO while keeping the 1-click **Hide Entire Section / Show Entire Section** master toggle.
+  - Added full CRUD + magic-byte verified image/video uploads (`PUT /api/admin/store/studio-media`, `POST /api/admin/store/studio-media/upload`, `POST /api/admin/store/studio-media/reset`) for Section Header, Ecosystem HD Demo Reel (poster, WebM/MP4 video, caption, destination link), Showcase Banner Cards (edit/add/delete/hide, custom images, badges, descriptions, destination links), Official Ecosystem Brand Logos (edit every individual logo image, name, description, destination link, visibility, add/remove), and Tactical Wireframe HUD Icon Pack (edit every individual icon image, label, description, destination link, visibility, add/remove).
+  - Live CSP-strict DOM hydration on `store.html` via `assets/js/store-app.js` + zero-cache `fs:cms-updated` sync.
+- **24/7 Edge Telemetry Worker Hardening & Automatic Collector URL Sync on Publish (`backend/telemetry-relay/cloudflare-telemetry-worker.js`, `backend/server.mjs`, `backend/admin-ui/admin.html`, `backend/admin-ui/admin.js`):**
+  - Hardened `cloudflare-telemetry-worker.js` to accept `/api/public/visit-beacon` & `/collect` 24/7 on Cloudflare's edge (even when localhost/PC is shut down), redirect browser `/` visits to `https://futuristicsoftwares.github.io/`, and return zero-leak aggregate counters publicly while keeping detailed forensic logs behind `X-FS-TELEMETRY-KEY`.
+  - Updated `/api/admin/publish-github` and auto-deploy routes to automatically sync the active Collector URL into `cms-public.json` & `cms-published.js` on every publish, plus added a 1-click **▲ Save & Push Collector Live** button and transparent offline-proof vs temporary `trycloudflare.com` guidance inside FS-VAULT STUDIO.
+- **Browser QA Verified (`1440×900` Desktop & `390×844` Mobile):** Verified `cyberdeckos.html`, `cyberdeckos-release.html`, and `store.html` with `0` console errors, `0` CSP violations, `0` HTTP `>= 400` requests, and `0px` horizontal overflow.
+
+---
+
 ## [13.16.14] — 2026-12-30 21:24:00 +08:00
 
 **Headline:** **Universal Live Zero-Cache CMS Hide/Unhide & Content Sync Across All Pages (`assets/data/cms-public.json` + `fs:cms-updated` + `BroadcastChannel`)** & **`36 Live Cyber Attacks & Incidents v3.6.0` (`CyberDeckOS` `936b548`)**
