@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-30T13:53:32.129Z",
+  "updatedAt": "2026-12-30T14:01:30.170Z",
   "settings": {
-    "theme": "light",
+    "theme": "crimson",
     "fxMode": "holo",
     "sfxProfile": "loud",
     "sfxVolume": 1,
@@ -9,9 +9,9 @@
     "telemetryCollectorUrl": "https://badge-distinction-tons-mag.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 604,
+    "totalVisits": 607,
     "uniqueVisitors": 14,
-    "syncedAt": "2026-12-30T13:53:48.358Z"
+    "syncedAt": "2026-12-30T14:01:30.176Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (PinoyUnknown)",
@@ -562,10 +562,10 @@
     "products": [],
     "studioMediaVisibility": {
       "showSection": true,
-      "showDemoReel": true,
-      "showBannerCyberDeck": true,
-      "showBannerTerminalDeck": true,
-      "showBannerWorld3D": true,
+      "showDemoReel": false,
+      "showBannerCyberDeck": false,
+      "showBannerTerminalDeck": false,
+      "showBannerWorld3D": false,
       "showBrandLogos": true,
       "showHudIconPack": true
     },
@@ -578,7 +578,7 @@
         "description": ""
       },
       "demoReel": {
-        "visible": true,
+        "visible": false,
         "title": "ECOSYSTEM HD DEMO REEL",
         "badge": "720P",
         "description": "Interactive 720p showcase preview of the FuturisticSoftwares CyberDeckOS, TerminalDeck & World 3D ecosystem.",
@@ -588,44 +588,7 @@
         "linkUrl": "",
         "linkLabel": "Open Full Showcase"
       },
-      "banners": [
-        {
-          "id": "banner-cyberdeck",
-          "visibilityKey": "showBannerCyberDeck",
-          "visible": true,
-          "badge": "CYBERDECK OS",
-          "accent": "emerald",
-          "title": "CyberDeckOS Pro",
-          "description": "Bootable OSINT Linux OS • 4K themes, Conky HUD & CyberBrowser.",
-          "image": "assets/store-assets/cyberdeckos-store-card.png",
-          "linkUrl": "cyberdeckos.html",
-          "linkLabel": "Explore CyberDeckOS"
-        },
-        {
-          "id": "banner-terminaldeck",
-          "visibilityKey": "showBannerTerminalDeck",
-          "visible": true,
-          "badge": "TERMINALDECK",
-          "accent": "accent",
-          "title": "TerminalDeck & VirtualDisplay",
-          "description": "Modular tiling HUD drawers, CyberKeyboard RGB & WebUI bridge.",
-          "image": "assets/store-assets/terminaldeck-store-card.png",
-          "linkUrl": "gallery.html",
-          "linkLabel": "View Showcase"
-        },
-        {
-          "id": "banner-world3d",
-          "visibilityKey": "showBannerWorld3D",
-          "visible": true,
-          "badge": "WORLD 3D",
-          "accent": "emerald",
-          "title": "God's Eye Real 3D Earth",
-          "description": "Live global cyber telemetry, orbital satellites & public rail navigator.",
-          "image": "assets/store-assets/world-osint-3d-store-card.png",
-          "linkUrl": "index.html",
-          "linkLabel": "Open 3D Earth"
-        }
-      ],
+      "banners": [],
       "brandLogosSection": {
         "visible": true,
         "openByDefault": true,
