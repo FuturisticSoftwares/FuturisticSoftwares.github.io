@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-30T14:01:30.170Z",
+  "updatedAt": "2026-12-30T14:23:20.555Z",
   "settings": {
     "theme": "crimson",
     "fxMode": "holo",
     "sfxProfile": "loud",
     "sfxVolume": 1,
     "publicIpDisplay": "full",
-    "telemetryCollectorUrl": "https://badge-distinction-tons-mag.trycloudflare.com/api/public/visit-beacon"
+    "telemetryCollectorUrl": "https://toe-answering-principles-goals.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 607,
+    "totalVisits": 608,
     "uniqueVisitors": 14,
-    "syncedAt": "2026-12-30T14:01:30.176Z"
+    "syncedAt": "2026-12-30T14:23:20.580Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (PinoyUnknown)",
