@@ -3768,6 +3768,15 @@
   display: block;
 }
 
+.fs-monetization-slot.fs-monetization-slot--partner {
+  border: none;
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  text-align: left;
+  margin: 1.5rem auto;
+}
+
 .fs-monetization-slot__label {
   display: block;
   font-family: var(--font-mono);
@@ -4546,7 +4555,7 @@ body[data-theme*="light"] .fs-ad__ref-pill,
 .fs-ad-drawer__media {
   display: block;
   width: 100%;
-  height: 126px;
+  height: 196px;
   background: #070d20;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
@@ -4555,7 +4564,7 @@ body[data-theme*="light"] .fs-ad__ref-pill,
 .fs-ad-drawer__media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -4771,13 +4780,46 @@ body[data-theme*="light"] .fs-ad-drawer__chip,
 }
 
 .fs-ad__leader-thumb {
-  width: 88px;
-  height: 46px;
+  display: block;
+  width: 132px;
+  height: 82px;
   border-radius: 6px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(2, 8, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(2, 8, 18, 0.85);
   flex-shrink: 0;
+}
+
+.fs-ad__media-link {
+  display: block;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.fs-ad__media-link:hover {
+  border-color: var(--accent-primary, #38ecff);
+  transform: scale(1.015);
+}
+
+.fs-ad__ref-link {
+  display: inline-block;
+  margin-top: 0.24rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent-tertiary, #2ef2a4);
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.fs-ad__ref-link:hover {
+  text-decoration: underline;
+}
+
+[data-hud-theme="light"] .fs-ad__ref-link,
+[data-hud-theme$="-light"] .fs-ad__ref-link {
+  color: #047857;
 }
 
 .fs-ad__leader-thumb img,
@@ -4892,8 +4934,9 @@ body[data-theme*="light"] .fs-ad-drawer__chip,
 }
 
 .fs-ad-square__media {
+  display: block;
   width: 100%;
-  height: 104px;
+  height: 150px;
   border-radius: 6px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -4905,7 +4948,7 @@ body[data-theme*="light"] .fs-ad-drawer__chip,
 .fs-ad-square__media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -5001,8 +5044,9 @@ body[data-theme*="light"] .fs-ad-square__desc,
 }
 
 .fs-ad__card-media {
-  width: 110px;
-  height: 56px;
+  display: block;
+  width: 140px;
+  height: 86px;
   border-radius: 6px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -5050,8 +5094,9 @@ body[data-theme*="light"] .fs-ad-square__desc,
 }
 
 .fs-ad-carousel__banner {
-  width: 132px;
-  height: 66px;
+  display: block;
+  width: 164px;
+  height: 98px;
   border-radius: 6px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);

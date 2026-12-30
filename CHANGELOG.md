@@ -5,6 +5,23 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.16] — 2026-12-30 22:34:00 +08:00
+
+**Headline:** **Pinned Seeed Studio Wio Tracker L2 Pro Official Referral Ad Across All Ad Areas (Full Product Image + Specs + Commission Link), Store Demo Reel CSS `[hidden]` Fix & Live `trycloudflare.com` Public Website Tunnel**
+
+### Added, Fixed & Verified
+- **Seeed Studio Wio Tracker L2 Pro for Meshtastic — Pinned Always-Show Referral Campaign (`assets/uploads/seeed-wio-tracker-l2-pro.jpg`, `assets/js/brand-ads.js`, `assets/css/components.css`, `backend/cms-store.mjs`, all 6 main pages bumped to `?v=13179`):**
+  - Added and pinned (`alwaysShow: true`, `weight: 10`) the **Seeed Studio — Wio Tracker L2 Pro for Meshtastic** official referral campaign featuring the uploaded product showcase photo, complete fetched hardware specs (`3.2-inch IPS touchscreen (MUI)`, Dual-Core `ESP32-S3`, Semtech `SX1262` LoRa `863–928 MHz`, `L76K` GPS/GNSS + microSD offline maps, `3000 mAh` USB-C/Solar battery, built-in mic/speaker, Grove port & `1/4"` tripod mount), and exact affiliate link (`sensecap_affiliate=LF0tCxl&link_id=6521`).
+  - Upgraded `brand-ads.js` so pinned referral ads always render as **Card #1** in the **PARTNER ADS** right-hand drawer, **always lead** in-page `.fs-brand-ad-band` slots (Leaderboard, Carousel Slide #1, Square Grid #1, Compact Card), and automatically populate inline `.fs-monetization-slot` containers whenever Google AdSense is inactive.
+  - Made every product image clickable with `rel="noopener sponsored"` (preserving full affiliate referral attribution) and added a visible clickable `Official Referral Link: seeedstudio.com • Referral ID: LF0tCxl ↗` chip across all ad formats, with larger crisp media frames in `components.css`.
+- **Store `ECOSYSTEM HD DEMO REEL` Hide Fix (`assets/css/base.css`, `assets/css/pages.css`, `assets/js/store-app.js`, `store.html`):**
+  - Added site-wide `[hidden] { display: none !important; }` in `base.css`, explicit `[hidden]` and single-column grid fallbacks in `pages.css`, and cleared hidden Demo Reel video DOM in `store-app.js`.
+- **Live Public Website Cloudflare Quick Tunnel (`https://asylum-causing-understood-novel.trycloudflare.com`):**
+  - Launched HTTP/2 `cloudflared` tunnel serving the full public FuturisticSoftwares website (`HTTP 200` on `/`, `/store.html`, `/cyberdeckos.html`, `/cyberdeckos-release.html`) and zero-leak `/api/public/visit-beacon` (`HTTP 200`) while keeping `/fs-command-vault` and `/api/admin/*` strictly `404` locked.
+- **Browser QA Verified (`1440×900`):** Verified `index.html` and `store.html` with `0` console errors, `0` CSP violations, `0` HTTP `>= 400` requests, and `0px` overflow.
+
+---
+
 ## [13.16.15] — 2026-12-30 21:58:00 +08:00
 
 **Headline:** **Animated CyberDeckOS "Unavailable / Soon To Release" Download Gate (`cyberdeckos-release.html`), Full Version-by-Version Changelog on `cyberdeckos.html`, Full Editable Studio Media & Brand Packages CMS (`/store.html`), Always-On `127.0.0.1:8765` Watchdog & 24/7 Cloud Collector Auto-Push Sync**

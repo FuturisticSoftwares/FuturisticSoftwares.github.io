@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-30T14:23:20.555Z",
+  "updatedAt": "2026-12-30T14:30:49.185Z",
   "settings": {
     "theme": "crimson",
     "fxMode": "holo",
     "sfxProfile": "loud",
     "sfxVolume": 1,
     "publicIpDisplay": "full",
-    "telemetryCollectorUrl": "https://toe-answering-principles-goals.trycloudflare.com/api/public/visit-beacon"
+    "telemetryCollectorUrl": "https://asylum-causing-understood-novel.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 608,
-    "uniqueVisitors": 14,
-    "syncedAt": "2026-12-30T14:23:20.580Z"
+    "totalVisits": 609,
+    "uniqueVisitors": 15,
+    "syncedAt": "2026-12-30T14:30:49.192Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (PinoyUnknown)",
@@ -849,6 +849,33 @@
       }
     },
     "campaigns": [
+      {
+        "id": "ad-seeed-wio-tracker-l2-pro",
+        "brandName": "Seeed Studio",
+        "headline": "Wio Tracker L2 Pro for Meshtastic — Versatile All-in-One LoRa GPS Handheld",
+        "description": "Standalone phone-free Meshtastic communicator with 3.2-inch IPS touchscreen (MUI), Dual-Core ESP32-S3, Semtech SX1262 LoRa (863–928 MHz), L76K GPS/GNSS + microSD offline maps, 3000 mAh battery (USB-C & Solar), built-in mic/speaker, Grove port & 1/4-inch tripod mount.",
+        "ctaLabel": "Shop Wio Tracker L2 Pro ↗",
+        "destinationUrl": "https://www.seeedstudio.com/Wio-Tracker-L2-Pro-for-Meshtastic-p-0000.html?referring_service=link&sensecap_affiliate=LF0tCxl&link_id=6521",
+        "logoUrl": "assets/uploads/seeed-wio-tracker-l2-pro.jpg",
+        "bannerUrl": "assets/uploads/seeed-wio-tracker-l2-pro.jpg",
+        "placementSize": "auto",
+        "accent": "emerald",
+        "status": "active",
+        "hidden": false,
+        "countdownEnabled": false,
+        "countdownPreset": "24h",
+        "expiresAt": "",
+        "referralCode": "LF0tCxl",
+        "referralBadge": "REF: LF0tCxl • OFFICIAL PARTNER",
+        "tier": "Official Hardware Partner",
+        "isHouseSlot": false,
+        "alwaysShow": true,
+        "weight": 10,
+        "startDate": "",
+        "endDate": "",
+        "createdAt": "2026-12-30T14:30:21.280Z",
+        "updatedAt": "2026-12-30T14:30:21.280Z"
+      },
       {
         "id": "ad-hostinger-7cb284",
         "brandName": "Hostinger",

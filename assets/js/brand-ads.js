@@ -188,10 +188,12 @@
       return true;
     });
 
-    // Prioritize real brand sponsors; top up with distinct AdHere Open Slots ONLY when showOpenPartnerSlots is on
-    const realSponsors = activeRaw.filter((a) => !a.isHouseSlot);
+    // Prioritize pinned always-show affiliate/referral sponsors FIRST, then other real sponsors, then optional open slots
+    const isPinnedAd = (a) => Boolean(a && !a.isHouseSlot && (a.alwaysShow === true || Number(a.weight || 0) >= 9));
+    const pinnedSponsors = activeRaw.filter((a) => isPinnedAd(a));
+    const otherSponsors = activeRaw.filter((a) => !a.isHouseSlot && !isPinnedAd(a));
     const houseSlots = activeRaw.filter((a) => a.isHouseSlot);
-    let pool = realSponsors.slice();
+    let pool = [...pinnedSponsors, ...otherSponsors];
     if (showOpenPartnerSlots) {
       const extras = houseSlots.length ? houseSlots : FALLBACK_BRAND_ADS.campaigns;
       extras.forEach((h) => {
@@ -212,13 +214,16 @@
   function pickDistinctCampaignsForSlots(pool, slotFormats) {
     if (!pool.length) return [];
     const usedIds = new Set();
-    const realPool = shuffleArray(pool.filter((c) => !c.isHouseSlot));
+    const isPinnedAd = (c) => Boolean(c && !c.isHouseSlot && (c.alwaysShow === true || Number(c.weight || 0) >= 9));
+    const pinnedPool = pool.filter((c) => isPinnedAd(c));
+    const realPool = shuffleArray(pool.filter((c) => !c.isHouseSlot && !isPinnedAd(c)));
     const housePool = shuffleArray(pool.filter((c) => c.isHouseSlot));
-    const orderedPool = [...realPool, ...housePool];
+    const orderedPool = [...pinnedPool, ...realPool, ...housePool];
 
     return slotFormats.map((fmt) => {
-      // Prefer campaign matching slot size preference first, else any unused distinct campaign
-      let chosen = orderedPool.find((c) => !usedIds.has(c.id) && c.placementSize === fmt);
+      // Pinned referral campaigns ALWAYS take priority first regardless of format!
+      let chosen = pinnedPool.find((c) => !usedIds.has(c.id));
+      if (!chosen) chosen = orderedPool.find((c) => !usedIds.has(c.id) && c.placementSize === fmt);
       if (!chosen) chosen = orderedPool.find((c) => !usedIds.has(c.id) && (!c.placementSize || c.placementSize === 'auto'));
       if (!chosen) chosen = orderedPool.find((c) => !usedIds.has(c.id));
       if (!chosen) return null;
@@ -267,12 +272,48 @@
     activeDwellStart.clear();
   }
 
-  function buildAdMediaThumb(ad, cls) {
+  function buildAdMediaThumb(ad, cls, dest, slotType) {
     const imgSrc = safeUrl(ad.bannerUrl) || safeUrl(ad.logoUrl);
     if (!imgSrc) return null;
-    return el('div', { className: cls }, [
-      el('img', { src: imgSrc, alt: `${ad.brandName} promotional visual`, loading: 'lazy', decoding: 'async' })
-    ]);
+    const imgEl = el('img', { src: imgSrc, alt: `${ad.brandName} — ${ad.headline || 'promotional visual'}`, loading: 'lazy', decoding: 'async' });
+    if (dest) {
+      return el('a', {
+        href: dest,
+        target: '_blank',
+        rel: 'noopener sponsored',
+        className: `${cls} fs-ad__media-link`,
+        'aria-label': `Open ${ad.brandName} referral offer`,
+        onClick: () => sendAdTelemetry(ad.id, 'click', slotType || 'media', 0)
+      }, [imgEl]);
+    }
+    return el('div', { className: cls }, [imgEl]);
+  }
+
+  function formatDisplayRefHost(dest, ad) {
+    try {
+      const u = new URL(dest);
+      const host = u.hostname.replace(/^www\./i, '');
+      const refCode = String(ad?.referralCode || '').trim();
+      return refCode ? `${host} • Referral ID: ${refCode}` : `${host}${u.pathname.slice(0, 28)}`;
+    } catch (_e) {
+      return String(ad?.referralCode || '').trim();
+    }
+  }
+
+  function buildReferralLinkRow(ad, dest, slotType) {
+    if (!ad || ad.isHouseSlot) return null;
+    const hasRef = Boolean(ad.referralCode || /[?&](?:sensecap_affiliate|REFERRALCODE|referral|ref|aff)=/i.test(dest));
+    if (!hasRef) return null;
+    const label = formatDisplayRefHost(dest, ad);
+    return el('a', {
+      href: dest,
+      target: '_blank',
+      rel: 'noopener sponsored',
+      className: 'fs-ad__ref-link',
+      title: dest,
+      text: `Official Referral Link: ${label} ↗`,
+      onClick: () => sendAdTelemetry(ad.id, 'click', slotType || 'ref-link', 0)
+    });
   }
 
   function buildAdLogo(ad) {
@@ -324,20 +365,21 @@
         ])
       ]),
       el('div', { className: 'fs-ad__leader-body' }, [
-        buildAdMediaThumb(ad, 'fs-ad__leader-thumb'),
+        buildAdMediaThumb(ad, 'fs-ad__leader-thumb', dest, 'leaderboard'),
         el('div', { className: 'fs-ad__copy' }, [
           el('div', { className: 'fs-ad__brand-row' }, [
             buildAdLogo(ad),
             el('strong', { className: 'fs-ad__brand', text: ad.brandName })
           ]),
           el('h3', { className: 'fs-ad__headline', text: ad.headline }),
-          ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null
+          ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null,
+          buildReferralLinkRow(ad, dest, 'leaderboard')
         ]),
         el('div', { className: 'fs-ad__cta-wrap' }, [
           el('a', {
             href: dest,
             target: '_blank',
-            rel: 'noopener noreferrer sponsored',
+            rel: 'noopener sponsored',
             className: 'fs-ad__cta',
             text: ad.ctaLabel || 'Visit Brand ↗',
             onClick: onClickTrack
@@ -367,20 +409,21 @@
         ])
       ]),
       el('div', { className: 'fs-ad__card-grid' }, [
-        buildAdMediaThumb(ad, 'fs-ad__card-media'),
+        buildAdMediaThumb(ad, 'fs-ad__card-media', dest, 'card'),
         el('div', { className: 'fs-ad__copy' }, [
           el('div', { className: 'fs-ad__brand-row' }, [
             buildAdLogo(ad),
             el('strong', { className: 'fs-ad__brand', text: ad.brandName })
           ]),
           el('h3', { className: 'fs-ad__headline', text: ad.headline }),
-          ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null
+          ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null,
+          buildReferralLinkRow(ad, dest, 'card')
         ]),
         el('div', { className: 'fs-ad__cta-wrap' }, [
           el('a', {
             href: dest,
             target: '_blank',
-            rel: 'noopener noreferrer sponsored',
+            rel: 'noopener sponsored',
             className: 'fs-ad__cta',
             text: ad.ctaLabel || 'Explore ↗',
             onClick: onClickTrack
@@ -414,7 +457,7 @@
             el('span', { className: 'fs-ad__rot-pill', text: 'AD' })
           ])
         ]),
-        buildAdMediaThumb(ad, 'fs-ad-square__media'),
+        buildAdMediaThumb(ad, 'fs-ad-square__media', dest, 'square'),
         el('div', { className: 'fs-ad-square__body' }, [
           el('div', { className: 'fs-ad__brand-row' }, [
             buildAdLogo(ad),
@@ -422,13 +465,14 @@
             buildReferralPill(ad)
           ]),
           el('h3', { className: 'fs-ad-square__headline', text: ad.headline }),
-          ad.description ? el('p', { className: 'fs-ad-square__desc', text: ad.description }) : null
+          ad.description ? el('p', { className: 'fs-ad-square__desc', text: ad.description }) : null,
+          buildReferralLinkRow(ad, dest, 'square')
         ]),
         el('div', { className: 'fs-ad-square__foot' }, [
           el('a', {
             href: dest,
             target: '_blank',
-            rel: 'noopener noreferrer sponsored',
+            rel: 'noopener sponsored',
             className: 'fs-ad__cta fs-ad-square__cta',
             text: ad.ctaLabel || 'Claim Offer ↗',
             onClick: onClickTrack
@@ -458,7 +502,7 @@
       stage.textContent = '';
       stage.className = `fs-ad-carousel__stage fs-ad-accent--${accent}`;
       const slideNode = el('div', { className: 'fs-ad-carousel__slide is-entering' }, [
-        buildAdMediaThumb(ad, 'fs-ad-carousel__banner'),
+        buildAdMediaThumb(ad, 'fs-ad-carousel__banner', dest, 'carousel'),
         el('div', { className: 'fs-ad__copy' }, [
           el('div', { className: 'fs-ad__brand-row' }, [
             buildAdLogo(ad),
@@ -468,13 +512,14 @@
             buildCountdownBadge(ad)
           ]),
           el('h3', { className: 'fs-ad__headline', text: ad.headline }),
-          ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null
+          ad.description ? el('p', { className: 'fs-ad__desc', text: ad.description }) : null,
+          buildReferralLinkRow(ad, dest, 'carousel')
         ]),
         el('div', { className: 'fs-ad__cta-wrap' }, [
           el('a', {
             href: dest,
             target: '_blank',
-            rel: 'noopener noreferrer sponsored',
+            rel: 'noopener sponsored',
             className: 'fs-ad__cta',
             text: ad.ctaLabel || 'Visit ↗',
             onClick: () => sendAdTelemetry(ad.id, 'click', 'carousel', 0)
@@ -555,6 +600,10 @@
     if (!ad) return { key: 'sponsor-card', label: 'SPONSOR AD' };
     if (ad.isHouseSlot) return { key: 'house', label: 'ADHERE // OPEN SLOT' };
     const fmt = String(ad.placementSize || 'auto').toLowerCase();
+    if (ad.alwaysShow === true || Number(ad.weight || 0) >= 9 || ad.referralCode) {
+      if (fmt === 'square') return { key: 'square', label: 'OFFICIAL REFERRAL // SQUARE' };
+      return { key: 'official-referral', label: 'PARTNER // OFFICIAL REFERRAL' };
+    }
     if (fmt === 'square') return { key: 'square', label: 'SQUARE AD // ADSENSE' };
     if (fmt === 'carousel') return { key: 'carousel', label: 'BRAND SPOTLIGHT CAROUSEL' };
     if (fmt === 'leaderboard') return { key: 'official-referral', label: 'PARTNER // OFFICIAL REFERRAL' };
@@ -599,7 +648,7 @@
         ? el('a', {
             href: dest,
             target: '_blank',
-            rel: 'noopener noreferrer sponsored',
+            rel: 'noopener sponsored',
             className: 'fs-ad-drawer__media',
             onClick: () => sendAdTelemetry(ad.id, 'click', 'partner-drawer', 0)
           }, [
@@ -615,10 +664,11 @@
         ]),
         el('h4', { className: 'fs-ad-drawer__title', text: ad.headline }),
         ad.description ? el('p', { className: 'fs-ad-drawer__desc', text: ad.description }) : null,
+        buildReferralLinkRow(ad, dest, 'partner-drawer'),
         el('a', {
           href: dest,
           target: '_blank',
-          rel: 'noopener noreferrer sponsored',
+          rel: 'noopener sponsored',
           className: 'fs-ad-drawer__cta',
           text: ad.ctaLabel || 'Claim Partner Offer ↗',
           onClick: () => sendAdTelemetry(ad.id, 'click', 'partner-drawer', 0)
@@ -909,6 +959,20 @@
 
     // Mount dedicated, separated Google AdSense designated placement zones (Display, In-Stream, Mid-Roll, Multiplex)
     mountGoogleAdsenseZones(cfg.googleAdsense, mainEl, sections, pathLower);
+
+    // Populate inline .fs-monetization-slot containers with pinned Official Referral Partner showcase (when AdSense is off)
+    const gaEnabledLive = Boolean(cfg.googleAdsense && cfg.googleAdsense.enabled && /^ca-pub-\d{16}$/.test(String(cfg.googleAdsense.publisherId || '')) && cfg.googleAdsense.publisherId !== 'ca-pub-0000000000000000');
+    const inlineSlots = Array.from(document.querySelectorAll('.fs-monetization-slot'));
+    if (inlineSlots.length && !gaEnabledLive) {
+      const pinnedRef = cfg.campaigns.find((c) => !c.isHouseSlot && (c.alwaysShow === true || Number(c.weight || 0) >= 9)) || cfg.campaigns.find((c) => !c.isHouseSlot);
+      if (pinnedRef) {
+        inlineSlots.forEach((slotEl) => {
+          slotEl.textContent = '';
+          slotEl.classList.add('is-active', 'fs-monetization-slot--partner');
+          slotEl.appendChild(renderLeaderboardAd(pinnedRef));
+        });
+      }
+    }
 
     // /about.html: Place ONLY 1 ultra-minimal Brand Partner bar cleanly at the VERY BOTTOM of the page!
     const isAboutPage = /\/about\.html$/i.test(pathLower);
