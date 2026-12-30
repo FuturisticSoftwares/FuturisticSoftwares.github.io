@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T13:23:42.340Z",
+  "updatedAt": "2026-12-30T13:28:01.979Z",
   "settings": {
     "theme": "light",
     "fxMode": "holo",
@@ -11,7 +11,7 @@
   "telemetrySnapshot": {
     "totalVisits": 602,
     "uniqueVisitors": 14,
-    "syncedAt": "2026-12-30T13:23:42.348Z"
+    "syncedAt": "2026-12-30T13:28:55.758Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (PinoyUnknown)",
@@ -559,7 +559,16 @@
         "visibility": "visible"
       }
     ],
-    "products": []
+    "products": [],
+    "studioMediaVisibility": {
+      "showSection": true,
+      "showDemoReel": true,
+      "showBannerCyberDeck": true,
+      "showBannerTerminalDeck": true,
+      "showBannerWorld3D": true,
+      "showBrandLogos": true,
+      "showHudIconPack": true
+    }
   },
   "brandAds": {
     "enabled": true,

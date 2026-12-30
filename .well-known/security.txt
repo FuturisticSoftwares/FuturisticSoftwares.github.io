@@ -1,10 +1,49 @@
-# RFC 9116 Security Disclosure Policy -- FuturisticSoftwares
-# Owner: Cabin Castle | Engineering: Team White Hat x PinoyUnknown
-
-Contact: https://github.com/FuturisticSoftwares/FuturisticSoftwares.github.io/security/advisories/new
-Contact: https://futuristicsoftwares.github.io/contact.html
+# ==============================================================================
+# RFC 9116 // Coordinated Vulnerability Disclosure & Security Policy
+# Organization : FuturisticSoftwares (WhiteHatDev | Team White Hat)
+# Architect    : Cabin Castle
+# Classification: PUBLIC // STANDARD SECURITY DISCLOSURE CHANNEL
+# ==============================================================================
+#
+# SECURITY MISSION & SAFE HARBOR STATEMENT
+# ------------------------------------------------------------------------------
+# FuturisticSoftwares is committed to protecting users, critical digital
+# infrastructure, and client systems through proactive, ethical security
+# engineering and transparent coordinated vulnerability disclosure (CVD).
+#
+# We welcome good-faith security research from ethical researchers, CERT teams,
+# and government security agencies. When testing is conducted responsibly within
+# scope and reported promptly through our official disclosure portal, we commit
+# to working collaboratively toward timely verification and remediation.
+#
+# IN-SCOPE SECURITY REPORTS
+# ------------------------------------------------------------------------------
+#   • Web application vulnerabilities (XSS, CSRF, CSP bypass, injection, SSRF)
+#   • Authentication, session integrity, and access-control weaknesses
+#   • Cryptographic implementation flaws and transport security issues
+#   • Software release supply-chain or checksum integrity anomalies
+#   • Misconfigured security headers or unintentional data exposure
+#
+# STRICTLY OUT-OF-SCOPE / PROHIBITED ACTIVITIES
+# ------------------------------------------------------------------------------
+#   • Denial-of-Service (DoS / DDoS), resource exhaustion, or load flooding
+#   • Social engineering, phishing, or physical security testing
+#   • Automated high-volume vulnerability scanners causing service degradation
+#   • Accessing, modifying, exfiltrating, or destroying non-public data
+#   • Publicly disclosing unpatched findings prior to coordinated remediation
+#
+# DISCLOSURE RESPONSE SLA (TARGET)
+# ------------------------------------------------------------------------------
+#   • Initial Receipt Acknowledgment : Within 24-48 hours (UTC)
+#   • Severity Triage & Validation   : Within 72 hours (UTC)
+#   • Coordinated Patch & Advisory   : Prioritized by CVSS v3.1 / v4.0 impact
+#
+# MACHINE-READABLE RFC 9116 DIRECTIVES
+# ------------------------------------------------------------------------------
+Contact: https://futuristicsoftwares.dev/contact.html
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en
-Canonical: https://futuristicsoftwares.github.io/.well-known/security.txt
-Policy: https://futuristicsoftwares.github.io/security.html
-Hiring: https://futuristicsoftwares.github.io/about.html
+Canonical: https://futuristicsoftwares.dev/.well-known/security.txt
+Policy: https://futuristicsoftwares.dev/security.html
+Acknowledgments: https://futuristicsoftwares.dev/security.html#disclosure-hall
+Hiring: https://futuristicsoftwares.dev/about.html

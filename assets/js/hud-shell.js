@@ -260,8 +260,8 @@
   function applyFreshCmsPayload(fresh) {
     if (!fresh || typeof fresh !== 'object') return false;
     const prev = global.FS_CMS_PUBLISHED || {};
-    const nextSig = `${fresh.updatedAt || ''}|${(fresh.niches || []).length}|${fresh.settings?.theme || ''}|${(fresh.storeCatalog?.products || []).length}|${(fresh.brandAds?.campaigns || []).length}`;
-    const prevSig = `${prev.updatedAt || ''}|${(prev.niches || []).length}|${prev.settings?.theme || ''}|${(prev.storeCatalog?.products || []).length}|${(prev.brandAds?.campaigns || []).length}`;
+    const nextSig = `${fresh.updatedAt || ''}|${(fresh.niches || []).length}|${fresh.settings?.theme || ''}|${(fresh.storeCatalog?.products || []).length}|${(fresh.brandAds?.campaigns || []).length}|${JSON.stringify(fresh.storeCatalog?.studioMediaVisibility || {})}`;
+    const prevSig = `${prev.updatedAt || ''}|${(prev.niches || []).length}|${prev.settings?.theme || ''}|${(prev.storeCatalog?.products || []).length}|${(prev.brandAds?.campaigns || []).length}|${JSON.stringify(prev.storeCatalog?.studioMediaVisibility || {})}`;
     const changed = !lastCmsSyncSig ? (nextSig !== prevSig) : (nextSig !== lastCmsSyncSig);
     lastCmsSyncSig = nextSig;
     global.FS_CMS_PUBLISHED = fresh;

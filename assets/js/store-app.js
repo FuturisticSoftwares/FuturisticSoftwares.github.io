@@ -15,7 +15,56 @@
       .filter((sf) => sf && sf.visibility !== 'hidden');
     const products = (cmsStore && Array.isArray(cmsStore.products) ? cmsStore.products : (baseStore.products || []))
       .filter((p) => p && p.visibility !== 'hidden');
-    return { storefronts, products };
+    const studioMediaVisibility = {
+      showSection: true,
+      showDemoReel: true,
+      showBannerCyberDeck: true,
+      showBannerTerminalDeck: true,
+      showBannerWorld3D: true,
+      showBrandLogos: true,
+      showHudIconPack: true,
+      ...((cmsStore && cmsStore.studioMediaVisibility) || {})
+    };
+    return { storefronts, products, studioMediaVisibility };
+  }
+
+  function applyStudioMediaVisibility(vis) {
+    const sec = document.getElementById('store-studio-media-section');
+    if (!sec) return;
+    const v = vis || {};
+    const setVis = (id, show) => {
+      const node = document.getElementById(id);
+      if (!node) return;
+      if (show) node.removeAttribute('hidden');
+      else node.setAttribute('hidden', '');
+    };
+    const showReel = v.showDemoReel !== false;
+    const showCd = v.showBannerCyberDeck !== false;
+    const showTd = v.showBannerTerminalDeck !== false;
+    const showW3 = v.showBannerWorld3D !== false;
+    const showBanners = showCd || showTd || showW3;
+    const showLogos = v.showBrandLogos !== false;
+    const showIcons = v.showHudIconPack !== false;
+    const showAccordions = showLogos || showIcons;
+    const showAny = (v.showSection !== false) && (showReel || showBanners || showAccordions);
+
+    setVis('store-studio-media-section', showAny);
+    setVis('store-media-demo-reel', showReel);
+    setVis('store-media-banner-cyberdeck', showCd);
+    setVis('store-media-banner-terminaldeck', showTd);
+    setVis('store-media-banner-world3d', showW3);
+    setVis('store-media-banners-pile', showBanners);
+    setVis('store-media-top-grid', showReel || showBanners);
+    setVis('store-media-brand-logos', showLogos);
+    setVis('store-media-hud-icons', showIcons);
+    setVis('store-media-accordions', showAccordions);
+
+    if (!showAny || !showReel) {
+      const vid = sec.querySelector('video');
+      if (vid && !vid.paused) {
+        try { vid.pause(); } catch (_e) {}
+      }
+    }
   }
 
   function bootStore() {
@@ -26,6 +75,7 @@
 
     function renderAll() {
       const storeData = getLiveStoreData();
+      applyStudioMediaVisibility(storeData.studioMediaVisibility);
       if (channelsMount) {
         channelsMount.textContent = '';
         storeData.storefronts.forEach((sf) => {
