@@ -667,6 +667,19 @@
   align-items: stretch;
 }
 
+.store-media-minimal-grid--single {
+  grid-template-columns: 1fr;
+}
+
+.store-media-minimal-grid[hidden],
+.store-reel-card[hidden],
+.store-banners-pile[hidden],
+.store-brand-accordion-grid[hidden],
+.store-mini-drawer[hidden],
+#store-studio-media-section[hidden] {
+  display: none !important;
+}
+
 .store-reel-card {
   padding: 0.85rem;
   display: flex;

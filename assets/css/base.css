@@ -8,6 +8,11 @@
   box-sizing: border-box;
 }
 
+/* Guarantee HTML hidden attribute overrides flex/grid display utilities site-wide */
+[hidden] {
+  display: none !important;
+}
+
 html {
   font-size: 16px;
   scroll-behavior: smooth;

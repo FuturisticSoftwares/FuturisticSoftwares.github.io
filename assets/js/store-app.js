@@ -222,61 +222,69 @@
     const reelCfg = c.demoReel || DEFAULT_STUDIO_MEDIA.demoReel;
     const showReel = (v.showDemoReel !== false) && (reelCfg.visible !== false);
     const reelEl = document.getElementById('store-media-demo-reel');
-    if (reelEl && showReel) {
-      reelEl.textContent = '';
-      reelEl.appendChild(
-        SEC.el('div', { className: 'hud-panel__bar' }, [
-          SEC.el('span', { text: reelCfg.title || 'ECOSYSTEM HD DEMO REEL' }),
-          ...(reelCfg.badge ? [SEC.el('span', { className: 'hud-tag hud-tag--emerald', text: reelCfg.badge })] : [])
-        ])
-      );
-      const safePoster = safeLink(reelCfg.poster);
-      const safeWebm = safeLink(reelCfg.videoWebm);
-      const safeMp4 = safeLink(reelCfg.videoMp4);
-      const mediaWrap = SEC.el('div', { className: 'store-demo-media-wrap mt-xs' });
-      if (safeWebm || safeMp4) {
-        const videoAttrs = {
-          className: 'store-demo-video',
-          controls: '',
-          muted: '',
-          loop: '',
-          playsinline: '',
-          preload: 'metadata'
-        };
-        if (safePoster) videoAttrs.poster = safePoster;
-        const sources = [];
-        if (safeWebm) sources.push(SEC.el('source', { src: safeWebm, type: 'video/webm' }));
-        if (safeMp4) sources.push(SEC.el('source', { src: safeMp4, type: 'video/mp4' }));
-        mediaWrap.appendChild(SEC.el('video', videoAttrs, sources));
-      } else if (safePoster) {
-        mediaWrap.appendChild(
-          SEC.el('img', {
-            src: safePoster,
-            alt: reelCfg.title || 'Studio Media Showcase',
-            className: 'store-demo-video',
-            loading: 'lazy'
-          })
-        );
-      }
-      reelEl.appendChild(mediaWrap);
-
-      const safeReelHref = safeLink(reelCfg.linkUrl);
-      if (reelCfg.description || safeReelHref) {
-        const footChildren = [];
-        if (reelCfg.description) {
-          footChildren.push(SEC.el('p', { className: 'store-reel-card__desc', text: reelCfg.description }));
+    if (reelEl) {
+      if (!showReel || !masterVisible) {
+        const oldVid = reelEl.querySelector('video');
+        if (oldVid && !oldVid.paused) {
+          try { oldVid.pause(); } catch (_e) {}
         }
-        if (safeReelHref) {
-          const lbl = reelCfg.linkLabel || 'Open Showcase';
-          footChildren.push(
-            buildSafeAnchor(
-              safeReelHref,
-              'hud-btn hud-btn--primary hud-btn--sm',
-              isExternalUrl(safeReelHref) ? `${lbl} ↗` : lbl
-            )
+        reelEl.textContent = '';
+      } else {
+        reelEl.textContent = '';
+        reelEl.appendChild(
+          SEC.el('div', { className: 'hud-panel__bar' }, [
+            SEC.el('span', { text: reelCfg.title || 'ECOSYSTEM HD DEMO REEL' }),
+            ...(reelCfg.badge ? [SEC.el('span', { className: 'hud-tag hud-tag--emerald', text: reelCfg.badge })] : [])
+          ])
+        );
+        const safePoster = safeLink(reelCfg.poster);
+        const safeWebm = safeLink(reelCfg.videoWebm);
+        const safeMp4 = safeLink(reelCfg.videoMp4);
+        const mediaWrap = SEC.el('div', { className: 'store-demo-media-wrap mt-xs' });
+        if (safeWebm || safeMp4) {
+          const videoAttrs = {
+            className: 'store-demo-video',
+            controls: '',
+            muted: '',
+            loop: '',
+            playsinline: '',
+            preload: 'metadata'
+          };
+          if (safePoster) videoAttrs.poster = safePoster;
+          const sources = [];
+          if (safeWebm) sources.push(SEC.el('source', { src: safeWebm, type: 'video/webm' }));
+          if (safeMp4) sources.push(SEC.el('source', { src: safeMp4, type: 'video/mp4' }));
+          mediaWrap.appendChild(SEC.el('video', videoAttrs, sources));
+        } else if (safePoster) {
+          mediaWrap.appendChild(
+            SEC.el('img', {
+              src: safePoster,
+              alt: reelCfg.title || 'Studio Media Showcase',
+              className: 'store-demo-video',
+              loading: 'lazy'
+            })
           );
         }
-        reelEl.appendChild(SEC.el('div', { className: 'store-reel-card__foot' }, footChildren));
+        reelEl.appendChild(mediaWrap);
+
+        const safeReelHref = safeLink(reelCfg.linkUrl);
+        if (reelCfg.description || safeReelHref) {
+          const footChildren = [];
+          if (reelCfg.description) {
+            footChildren.push(SEC.el('p', { className: 'store-reel-card__desc', text: reelCfg.description }));
+          }
+          if (safeReelHref) {
+            const lbl = reelCfg.linkLabel || 'Open Showcase';
+            footChildren.push(
+              buildSafeAnchor(
+                safeReelHref,
+                'hud-btn hud-btn--primary hud-btn--sm',
+                isExternalUrl(safeReelHref) ? `${lbl} ↗` : lbl
+              )
+            );
+          }
+          reelEl.appendChild(SEC.el('div', { className: 'store-reel-card__foot' }, footChildren));
+        }
       }
     }
 
@@ -445,6 +453,10 @@
     setVis('store-media-demo-reel', showReel);
     setVis('store-media-banners-pile', showBanners);
     setVis('store-media-top-grid', showReel || showBanners);
+    const topGridEl = document.getElementById('store-media-top-grid');
+    if (topGridEl) {
+      topGridEl.classList.toggle('store-media-minimal-grid--single', showReel !== showBanners);
+    }
     setVis('store-media-brand-logos', showLogos);
     setVis('store-media-hud-icons', showIcons);
     setVis('store-media-accordions', showAccordions);
