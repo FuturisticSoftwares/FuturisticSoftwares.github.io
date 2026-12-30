@@ -3016,6 +3016,19 @@
   letter-spacing: 0.08em;
 }
 
+.cmd-vcctv-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.cmd-vcctv-ip {
+  margin-left: auto;
+  color: #67e8f9;
+  font-family: var(--font-mono);
+}
+
 .cmd-vcctv-name {
   color: #d6effc;
   white-space: nowrap;

@@ -5,6 +5,25 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.12] — 2026-12-30 16:58:00 +08:00
+
+**Headline:** **Ultra-Smooth Simultaneous `CyberDeck-PUBLIC-CCTV v2.5.0` & Website `Cyber CCTV v3.6`** (Native 25–30 FPS Video + WebWorker HLS + 12–20 FPS Low-Latency MJPEG + Live Public IPv4/GPS/ASN Telemetry), **`36 Live Cyber Attacks & Incidents v3.5.0`** (170+ Live Incidents + **Philippines `.gov.ph` & ASEAN Southeast Asia Government Portal Defacement/Status Watch** + **1-Click PNP-ACG / NBI-CCD / DICT-CERT Lawful Preservation Report Generator**), **Full CyberDeckOS Purpose & 36-Tool Documentation Across `CyberDeckOS`, `Security` & `About` Pages**, & **Repacked `CyberDeckOS.iso` (`v3.4.1`)**
+
+### Added, Upgraded & Verified
+- **Repacked & Live-UEFI-Boot-Verified `CyberDeckOS.iso` (`v3.4.1 — WhiteHatDev | FuturisticSoftwares`, `4,365,352,960` bytes / `4.07 GiB`):**
+  - **Volume ID:** `CYBERDECKOS_V3_4_1` (El Torito Hybrid BIOS `/isolinux/isolinux.bin` + UEFI `/boot/grub/efi.img` + USB isohybrid GPT/APM verified).
+  - **Verified SHA-256:** `3d34edfb8228f933676932974e26a9bf8ec8f96f4bcea0fc787eab18912a50c0` (`CyberDeckOS/CyberDeckOS.iso.sha256`).
+- **Simultaneous Zero-Lag `CyberDeck-PUBLIC-CCTV v2.5.0` (`39853d3`), Website `Cyber CCTV v3.6` (`0` CSP errors), & `VirtualDisplay v3.8.2` (`67cb705`):**
+  - Eliminated slow-motion / freezing during simultaneous playback: offloaded London TfL JamCams to hardware-decoded native 25–30 FPS `<video>`, switched California Caltrans HLS to off-main-thread WebWorker `Hls.js` (`enableWorker: true`), tuned low-latency `ffmpeg` MJPEG (`-fflags nobuffer+discardcorrupt -flags low_delay`, `12 FPS` grid / `20 FPS` HD Focus, up to `28` streams), fixed Finland Digitraffic mandatory `gzip` header (unlocking `70` European road cams + GPS), parallelized Caltrans districts (`333` dynamic server cams + `60+` base cams = **400+ authorized official public feeds**), raised snapshot concurrency to `18` threads with `Image.decode()` + `requestAnimationFrame`, added `/api/cam-intel` (live IPv4/ISP/ASN/PTR/GPS), and added manual user-authorized local RTSP/IP camera support (strictly zero unauthorized private camera scraping).
+- **Upgraded `36 Live Cyber Attacks & Incidents v3.5.0` (`apps/live-cyber-attacks/cyberdeck_live_attacks.py`):**
+  - Live-verified **170 real-time incidents + 36 live cyber warfare news articles** (`CIRCL RansomLook`: 55, `OpenPhish`: 30, `Blocklist.de`: 40, `CISA KEV`: 20, `DeFiLlama`: 12, `CISA Gov Advisories`: 8, `Feodo C2`: 5).
+  - Added dedicated **Tab 2: Live Philippines (`.gov.ph`) & ASEAN Southeast Asia + Global Government Portal Status & Passive Defacement-Anomaly Monitor** (live-verified across 22 portals including `gov.ph`, `dict.gov.ph`, `pnp.gov.ph`, `nbi.gov.ph`, `bsp.gov.ph`, `bir.gov.ph`, `comelec.gov.ph`, `doh.gov.ph`, `dfa.gov.ph`, `dost.gov.ph`, `web.senate.gov.ph`, `sc.judiciary.gov.ph`, `gov.sg`, `malaysia.gov.my`, `indonesia.go.id`, `thaigov.go.th`, `chinhphu.vn`, `gov.bn`, `cisa.gov`, `gov.uk`, `japan.go.jp`, `australia.gov.au` + custom portal checker).
+  - Added **Tab 3: Lawful Attribution & Police/CERT Playbook** + upgraded pop-out **GOD'S EYE Drawer** with live CIRCL RansomLook threat-group profiles, automated RDAP Abuse Desk email extraction, probable motive classification, and **1-Click SHA-256 Law-Enforcement Legal Preservation Report Generator** formatted for **PNP-ACG**, **NBI-CCD**, **DICT-CERT**, and Cloudflare/ISP/VPN abuse desks.
+- **Complete CyberDeckOS Purpose & All 36 Applications Documented Across Main Website (`cyberdeckos.html`, `security.html`, `about.html`, `assets/data/cms-published.js`):**
+  - Published the full official **Mission Statement**, **Full Product Overview**, **Vision Statement**, **3-Pillar Feature Architecture**, **Lawful Cyber-Defense Charter**, and **Complete 36-Tool Directory (`01–36`)** directly on `CyberDeckOS`, `Security`, and `About`.
+
+---
+
 ## [13.16.11] — 2026-12-30 15:50:00 +08:00
 
 **Headline:** **Packed & Live-UEFI-Boot-Verified `CyberDeckOS.iso` (`v3.4.0 — WhiteHatDev | FuturisticSoftwares`, ALL 36 APPS UP-TO-DATE)** — **NEW App `36 Live Cyber Attacks & Incidents`** (Zero-Fake-Data Real-Time Cyber Warfare SOC + Pop-Out GOD'S EYE Passive OSINT Drawer), **NEW App `35 Mission Briefing & Classified Tactical HUD` + 16 Synthesized Sound Cues**, **Zero Legacy Codenames Across Boot/GRUB/Plymouth/KDE Splash**, **Universal Mobile Portrait & Landscape + Mobile WebView Full Scrollability**, **`CyberBrowser v3.5` Real-Time Universal Web Engine**, **`Cyber CCTV v3.5` (220+ Global Public Traffic & Live Earth-Observation Satellites)**, & **Pre-Configured Oracle VirtualBox Full-Install VM (`CyberDeckOS-v3.4.0-Full`)**

@@ -6365,7 +6365,7 @@
 
     const V_APP_DEFS = [
       { id: 'vbrowser', ver: 'v3.5', tone: 'emerald', label: 'CyberBrowser', cat: 'app', w: 940, h: 560 },
-      { id: 'vcctv', ver: 'v3.5', tone: 'emerald', label: 'Cyber CCTV', cat: 'sec', w: 920, h: 570 },
+      { id: 'vcctv', ver: 'v3.6', tone: 'emerald', label: 'Cyber CCTV', cat: 'sec', w: 920, h: 570 },
       { id: 'vanon', ver: 'v3.8', tone: 'amber', label: 'Anon Shield', cat: 'sec', w: 620, h: 450 },
       { id: 'vleak', ver: 'v3.4', tone: 'amber', label: 'My Leak Check', cat: 'sec', w: 680, h: 470 },
       { id: 'vworld', ver: 'v9.8', tone: 'emerald', label: 'WORLD 3D', cat: 'hud', w: 980, h: 580 },
@@ -6857,6 +6857,9 @@
           { id: 'AU-SYDNEY', name: 'Australia · Sydney Harbour Bridge Traffic CCTV', reg: 'TRAFFIC-HK-EU', url: 'https://webcams.transport.nsw.gov.au/livetraffic-webcams/cameras/sydney_harbour_bridge.jpeg' },
           { id: 'US-SEATTLE', name: 'USA Seattle · I-5 Express Traffic CCTV', reg: 'TRAFFIC-US-CA', url: 'https://images.wsdot.wa.gov/nw/005vc16645.jpg' },
           { id: 'PH-PAGASA', name: 'Philippines · DOST-PAGASA Live Satellite', reg: 'SATELLITE', url: 'https://src.meteopilipinas.gov.ph/repo/mtsat-colored/24hour/latest-him-colored.gif' },
+          { id: 'UK-LON-01', name: 'UK London · TfL Central Live 25fps Traffic Video', reg: 'TRAFFIC-HK-EU', mp4: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06502.mp4', url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06502.jpg' },
+          { id: 'UK-LON-02', name: 'UK London · TfL Piccadilly Live 25fps Traffic Video', reg: 'TRAFFIC-HK-EU', mp4: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06501.mp4', url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06501.jpg' },
+          { id: 'UK-LON-03', name: 'UK London · TfL Westminster Live 25fps Traffic Video', reg: 'TRAFFIC-HK-EU', mp4: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06600.mp4', url: 'https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06600.jpg' },
           { id: 'SAT-CIRA-FD', name: 'Satellite · CIRA/RAMMB Hi-Res True-Color Earth', reg: 'SATELLITE', url: 'https://rammb.cira.colostate.edu/ramsdis/online/images/latest_hi_res/himawari-8/full_disk_ahi_true_color.jpg' },
           { id: 'SAT-SEASIA', name: 'Satellite · Himawari-9 SE-Asia & Philippines', reg: 'SATELLITE', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/se2/se2_trm_0000.jpg' },
           { id: 'JP-FUJI', name: 'Japan · Mt. Fuji / Honshu True-Color (JMA)', reg: 'JAPAN', url: 'https://www.data.jma.go.jp/mscweb/data/himawari/img/jpn/jpn_trm_0000.jpg' },
@@ -6880,25 +6883,52 @@
         let customCams = [];
         let allLiveCams = GLOBAL_PUBLIC_CAMS.slice();
         const activeImgRefs = [];
+        const camIpCache = {};
+
+        const resolveCamHostIp = (rawUrl, ipBadgeEl) => {
+          try {
+            const host = new URL(rawUrl).hostname;
+            if (!host) return;
+            if (camIpCache[host]) {
+              if (ipBadgeEl && ipBadgeEl.isConnected) ipBadgeEl.textContent = `IP ${camIpCache[host]}`;
+              return;
+            }
+            fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=A`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((d) => {
+                const a = (d?.Answer || []).find((x) => x.type === 1 && x.data);
+                if (a?.data) {
+                  camIpCache[host] = String(a.data);
+                  if (ipBadgeEl && ipBadgeEl.isConnected) ipBadgeEl.textContent = `IP ${camIpCache[host]}`;
+                }
+              }).catch(() => {});
+          } catch (_e) {}
+        };
 
         const statusEl = SEC.el('div', {
           className: 'cmd-deck-sec-lbl',
           text: adminClearance
-            ? 'CYBER CCTV v3.5 // ADMIN FULL CLEARANCE (SYNCING 220+ GLOBAL TRAFFIC & DEEP-SPACE EARTH SATELLITE CAMERAS...)'
-            : 'CYBER CCTV v3.5 // VISITOR CLEARANCE (6 / 220+ LIVE PUBLIC TRAFFIC & SATELLITE CAMERAS UNLOCKED)'
+            ? 'CYBER CCTV v3.6 // ADMIN FULL CLEARANCE (SIMULTANEOUS SMOOTH 25FPS + 225+ PUBLIC TRAFFIC & SATELLITE CAMERAS...)'
+            : 'CYBER CCTV v3.6 // VISITOR CLEARANCE (6 / 225+ LIVE PUBLIC TRAFFIC & SATELLITE CAMERAS UNLOCKED)'
         });
         const gridEl = SEC.el('div', { className: `cmd-vcctv-grid cmd-vcctv-grid--c${gridCols}` });
         const focusEl = SEC.el('div', { className: 'cmd-vcctv-focus is-hidden' });
         const restrictBanner = SEC.el('div', { className: 'cmd-vcctv-lock' }, [
-          SEC.el('div', { className: 'cmd-vcctv-lock__title', text: '🔒 VISITOR CLEARANCE LIMIT (6 OF 220+ LIVE PUBLIC TRAFFIC & SATELLITE CAMERAS ACTIVE)' }),
-          SEC.el('div', { className: 'cmd-vcctv-lock__desc', text: 'You are viewing the 6-camera Public Visitor stream (Himawari-9 Earth Satellite, Japan, Hong Kong, Sydney, Seattle & DOST-PAGASA) under Standard User Clearance. Authenticate with Administrator Clearance in the Command Deck to unlock the complete 220+ Global DOT Traffic (Singapore LTA, USA Austin TX, Canada Calgary, Europe Motorways, HK) & Live Space Satellites (NASA DSCOVR EPIC, ISS Orbital Live, Himawari-9) Matrix plus Custom Public Camera Loader.' })
+          SEC.el('div', { className: 'cmd-vcctv-lock__title', text: '🔒 VISITOR CLEARANCE LIMIT (6 OF 225+ LIVE PUBLIC TRAFFIC & SATELLITE CAMERAS ACTIVE)' }),
+          SEC.el('div', { className: 'cmd-vcctv-lock__desc', text: 'You are viewing the 6-camera Public Visitor stream (Himawari-9 Earth Satellite, NASA DSCOVR EPIC, Japan, Hong Kong, Sydney & Seattle) under Standard User Clearance. Authenticate with Administrator Clearance in the Command Deck to unlock the complete 225+ Global DOT Traffic (Singapore LTA, London 25fps Video, USA Austin TX, Canada Calgary, Europe Motorways, HK) & Live Space Satellites Matrix plus Authorized Custom Camera Loader.' })
         ]);
 
         const swapSmoothFrame = (imgNode, baseUrl) => {
           const nextSrc = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
           const pre = new Image();
           pre.referrerPolicy = 'no-referrer';
-          pre.onload = () => { if (imgNode.isConnected) imgNode.src = nextSrc; };
+          pre.decoding = 'async';
+          pre.onload = () => {
+            if (!imgNode.isConnected) return;
+            const commit = () => requestAnimationFrame(() => { if (imgNode.isConnected) imgNode.src = nextSrc; });
+            if (pre.decode) pre.decode().then(commit).catch(commit);
+            else commit();
+          };
           pre.src = nextSrc;
         };
 
@@ -6954,32 +6984,53 @@
           }
           const visibleList = adminClearance ? list.slice(0, 60) : list.slice(0, VISITOR_MAX_CAMS);
           visibleList.forEach((cam, idx) => {
-            const img = SEC.el('img', {
-              src: `${cam.url}${cam.url.includes('?') ? '&' : '?'}t=${ts}`,
-              alt: cam.name,
-              className: 'cmd-vcctv-img',
-              loading: idx < 8 ? 'eager' : 'lazy',
-              referrerpolicy: 'no-referrer'
-            });
-            img.addEventListener('error', () => {
-              const sgFallbacks = allLiveCams.filter((x) => x.reg === 'SG-LTA' && x.url !== cam.url);
-              const pick = sgFallbacks[idx % Math.max(1, sgFallbacks.length)];
-              if (pick && !img.dataset.fb) {
-                img.dataset.fb = '1';
-                img.src = pick.url;
-              }
-            });
-            activeImgRefs.push({ img, url: cam.url });
-            const tagTxt = cam.reg === 'SATELLITE' ? `🛰 SAT • ${cam.id}` : `● LIVE • CAM-${String(idx + 1).padStart(2, '0')}`;
+            let mediaNode = null;
+            if (cam.mp4 && smoothStreamOn) {
+              const vid = document.createElement('video');
+              vid.className = 'cmd-vcctv-img';
+              vid.src = cam.mp4;
+              vid.poster = cam.url;
+              vid.autoplay = true;
+              vid.muted = true;
+              vid.loop = true;
+              vid.playsInline = true;
+              vid.preload = 'auto';
+              mediaNode = vid;
+            } else {
+              const img = SEC.el('img', {
+                src: `${cam.url}${cam.url.includes('?') ? '&' : '?'}t=${ts}`,
+                alt: cam.name,
+                className: 'cmd-vcctv-img',
+                loading: idx < 16 ? 'eager' : 'lazy',
+                decoding: 'async',
+                referrerpolicy: 'no-referrer'
+              });
+              img.addEventListener('error', () => {
+                const sgFallbacks = allLiveCams.filter((x) => x.reg === 'SG-LTA' && x.url !== cam.url);
+                const pick = sgFallbacks[idx % Math.max(1, sgFallbacks.length)];
+                if (pick && !img.dataset.fb) {
+                  img.dataset.fb = '1';
+                  img.src = pick.url;
+                }
+              });
+              activeImgRefs.push({ img, url: cam.url });
+              mediaNode = img;
+            }
+            const tagTxt = cam.mp4 ? `● 25FPS • ${cam.id}` : (cam.reg === 'SATELLITE' ? `🛰 SAT • ${cam.id}` : `● LIVE • CAM-${String(idx + 1).padStart(2, '0')}`);
+            const ipBadge = SEC.el('span', { className: 'cmd-vcctv-dot cmd-vcctv-ip', text: 'IP SYNC...' });
+            resolveCamHostIp(cam.mp4 || cam.url, ipBadge);
             const card = SEC.el('button', {
               type: 'button',
               className: 'cmd-vcctv-card',
               title: `Expand ${cam.name}`,
               onClick: () => openFocusCam(cam)
             }, [
-              img,
+              mediaNode,
               SEC.el('div', { className: 'cmd-vcctv-meta' }, [
-                SEC.el('span', { className: 'cmd-vcctv-dot', text: tagTxt }),
+                SEC.el('div', { className: 'cmd-vcctv-meta-row' }, [
+                  SEC.el('span', { className: 'cmd-vcctv-dot', text: tagTxt }),
+                  ipBadge
+                ]),
                 SEC.el('span', { className: 'cmd-vcctv-name', text: cam.name })
               ])
             ]);
@@ -6987,8 +7038,8 @@
           });
           const totalPool = customCams.length + allLiveCams.length;
           statusEl.textContent = adminClearance
-            ? `CYBER CCTV v3.5 // ADMIN UNRESTRICTED • SHOWING ${visibleList.length} OF ${totalPool} LIVE PUBLIC TRAFFIC & SATELLITE FEEDS`
-            : `CYBER CCTV v3.5 // VISITOR ACCESS • ${visibleList.length} / ${totalPool} PUBLIC TRAFFIC & SATELLITE CAMERAS UNLOCKED`;
+            ? `CYBER CCTV v3.6 // ADMIN UNRESTRICTED • SIMULTANEOUS PLAYBACK (${visibleList.length} OF ${totalPool} LIVE PUBLIC TRAFFIC & SATELLITE FEEDS)`
+            : `CYBER CCTV v3.6 // VISITOR ACCESS • ${visibleList.length} / ${totalPool} PUBLIC TRAFFIC & SATELLITE CAMERAS UNLOCKED`;
         };
 
         const loadAllCameras = async () => {
@@ -7058,17 +7109,17 @@
           autoRefreshTimer = setInterval(() => {
             if (!document.body.contains(gridEl)) { clearInterval(autoRefreshTimer); autoRefreshTimer = 0; return; }
             if (!smoothStreamOn) return;
-            activeImgRefs.slice(0, 18).forEach((ref) => swapSmoothFrame(ref.img, ref.url));
-          }, 8000);
+            activeImgRefs.slice(0, 36).forEach((ref) => swapSmoothFrame(ref.img, ref.url));
+          }, 4000);
         };
 
         const streamBtn = SEC.el('button', {
           type: 'button',
           className: 'cmd-mini-btn cmd-mini-btn--ok is-active',
-          text: '● SMOOTH LIVE: ON (8S)',
+          text: '● SIMULTANEOUS LIVE: ON (4S)',
           onClick: () => {
             smoothStreamOn = !smoothStreamOn;
-            streamBtn.textContent = smoothStreamOn ? '● SMOOTH LIVE: ON (8S)' : '○ SMOOTH LIVE: PAUSED';
+            streamBtn.textContent = smoothStreamOn ? '● SIMULTANEOUS LIVE: ON (4S)' : '○ SIMULTANEOUS LIVE: PAUSED';
             streamBtn.classList.toggle('cmd-mini-btn--ok', smoothStreamOn);
             streamBtn.classList.toggle('is-active', smoothStreamOn);
           }
