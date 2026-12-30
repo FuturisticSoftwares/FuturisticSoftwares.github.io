@@ -225,7 +225,7 @@
     }, 3200);
   }
 
-  /* ---------- 3. Apply Admin-Configured Theme & FX Mode ---------- */
+  /* ---------- 3. Apply Admin-Configured Theme & FX Mode (+ Live Zero-Cache Sync) ---------- */
   function applyAdminVisualConfig() {
     const validTheme = SEC.ALLOWED_THEMES.includes(uiState.theme) ? uiState.theme : 'ice';
     if (validTheme === 'ice') {
@@ -235,6 +235,71 @@
     }
     document.body.classList.toggle('hud-fx-reduced', Boolean(uiState.reducedFx));
     if (global.FS_HOLO) global.FS_HOLO.setReducedFx(Boolean(uiState.reducedFx));
+  }
+
+  let lastThemeSyncAt = 0;
+  function applyLiveThemeSettings(cfg) {
+    if (!cfg || typeof cfg !== 'object') return false;
+    let changed = false;
+    if (cfg.theme && SEC.ALLOWED_THEMES.includes(cfg.theme) && cfg.theme !== uiState.theme) {
+      uiState.theme = cfg.theme;
+      changed = true;
+    }
+    const nextReduced = cfg.fxMode === 'calm';
+    if (typeof cfg.fxMode === 'string' && nextReduced !== uiState.reducedFx) {
+      uiState.reducedFx = nextReduced;
+      changed = true;
+    }
+    if (typeof cfg.sfxProfile === 'string' && cfg.sfxProfile) uiState.sfxProfile = cfg.sfxProfile;
+    if (typeof cfg.sfxVolume === 'number') uiState.sfxVolume = cfg.sfxVolume;
+    if (changed) applyAdminVisualConfig();
+    return changed;
+  }
+
+  function syncLivePublishedTheme(force) {
+    const now = Date.now();
+    if (!force && (now - lastThemeSyncAt) < 1800) return;
+    lastThemeSyncAt = now;
+    fetch(`assets/data/cms-theme.json?cb=${now}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && d.theme) {
+          applyLiveThemeSettings(d);
+          return;
+        }
+        throw new Error('fallback');
+      })
+      .catch(() => {
+        fetch(`assets/data/cms-published.js?cb=${now}`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.text() : ''))
+          .then((txt) => {
+            if (!txt) return;
+            const mTheme = txt.match(/"theme"\s*:\s*"([a-z-]+)"/);
+            const mFx = txt.match(/"fxMode"\s*:\s*"([a-z-]+)"/);
+            if (mTheme) applyLiveThemeSettings({ theme: mTheme[1], fxMode: mFx ? mFx[1] : undefined });
+          })
+          .catch(() => {});
+      });
+  }
+
+  function initLiveThemeSyncListeners() {
+    syncLivePublishedTheme(true);
+    global.addEventListener('focus', () => syncLivePublishedTheme(false));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncLivePublishedTheme(false);
+    });
+    try {
+      if (typeof global.BroadcastChannel === 'function') {
+        const bc = new global.BroadcastChannel('fs_cms_live_sync');
+        bc.addEventListener('message', (ev) => {
+          const msg = ev && ev.data;
+          if (msg && msg.type === 'theme-updated') {
+            if (msg.theme) applyLiveThemeSettings(msg);
+            syncLivePublishedTheme(true);
+          }
+        });
+      }
+    } catch (_e) {}
   }
 
   /* ---------- 4. Live UTC Telemetry Clock & Scroll Gauge ---------- */
@@ -10007,6 +10072,7 @@
       // Never let CMS text hydration break the HUD shell
     }
     applyAdminVisualConfig();
+    initLiveThemeSyncListeners();
     bindGlobalCyberAudio();
 
     document.querySelectorAll('.hud-progress-fill[data-width]').forEach((bar) => {

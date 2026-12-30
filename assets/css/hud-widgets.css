@@ -90,6 +90,22 @@
   color: #ffb0be;
 }
 
+/* Light-Theme Override for Locked WORLD Edge Tab */
+[data-hud-theme="light"] .hud-edge-tab--world.is-locked,
+[data-hud-theme$="-light"] .hud-edge-tab--world.is-locked {
+  background: var(--bg-panel-solid, rgba(255, 255, 255, 0.94));
+  border-color: rgba(var(--accent-danger-rgb), 0.45);
+  color: var(--accent-danger, #c8233c);
+  box-shadow: var(--glow-soft);
+}
+
+[data-hud-theme="light"] .hud-edge-tab--world.is-locked:hover,
+[data-hud-theme$="-light"] .hud-edge-tab--world.is-locked:hover {
+  background: rgba(var(--accent-danger-rgb), 0.12);
+  border-color: var(--accent-danger, #c8233c);
+  color: var(--accent-danger, #c8233c);
+}
+
 .hud-edge-tab--defense {
   border-color: rgba(var(--accent-tertiary-rgb), 0.55);
   color: var(--accent-tertiary);

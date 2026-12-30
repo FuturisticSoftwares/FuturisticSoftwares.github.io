@@ -502,6 +502,41 @@
   text-overflow: ellipsis;
 }
 
+/* Crisp Light-Theme Surfaces for Sector 02 Flagship Build Cards (All 4 Light Themes) */
+[data-hud-theme="light"] .pile-card,
+[data-hud-theme$="-light"] .pile-card {
+  background: var(--bg-panel-solid, #ffffff);
+  border-color: var(--border-active, rgba(7, 131, 90, 0.32));
+  box-shadow: 0 10px 26px rgba(10, 42, 32, 0.11), 0 0 0 1px rgba(7, 131, 90, 0.08);
+}
+
+[data-hud-theme="light"] .pile-card:hover,
+[data-hud-theme="light"] .pile-card:focus-visible,
+[data-hud-theme$="-light"] .pile-card:hover,
+[data-hud-theme$="-light"] .pile-card:focus-visible {
+  box-shadow: 0 16px 34px rgba(10, 42, 32, 0.18), 0 0 0 1.5px var(--accent-primary);
+}
+
+[data-hud-theme="light"] .pile-card__media,
+[data-hud-theme$="-light"] .pile-card__media {
+  background: var(--bg-card-visual, #e6f4ee);
+}
+
+[data-hud-theme="light"] .pile-card__caption,
+[data-hud-theme$="-light"] .pile-card__caption {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), var(--bg-deep, #f4fcf8));
+  border-top: 1px solid var(--border-subtle, rgba(7, 131, 90, 0.2));
+}
+
+[data-hud-theme="light"] .pile-card__code,
+[data-hud-theme="light"] .pile-card__cat,
+[data-hud-theme$="-light"] .pile-card__code,
+[data-hud-theme$="-light"] .pile-card__cat {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--border-active, rgba(7, 131, 90, 0.38));
+  color: var(--accent-primary);
+}
+
 /* ---------- 9. Minimal Compact Store Hub (/store.html) ---------- */
 .store-section-compact {
   padding-top: 1.5rem;

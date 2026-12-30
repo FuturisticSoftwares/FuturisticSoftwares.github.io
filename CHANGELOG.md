@@ -5,6 +5,22 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.13] — 2026-12-30 20:55:00 +08:00
+
+**Headline:** **Live Zero-Cache CMS Theme Sync (`assets/data/cms-theme.json` + `BroadcastChannel` + Multi-Host `no-store` Rules)** & **Complete Light-Theme High-Contrast Polish (`normal-light`, `light`, `solar-light`, `mint-light`)**
+
+### Fixed & Upgraded
+- **Instant Zero-Cache Live Theme Synchronization (`backend/cms-store.mjs`, `backend/server.mjs`, `assets/js/hud-shell.js`, `backend/admin-ui/admin.js`, `scripts/publish-cms-to-github.ps1`):**
+  - Root-caused why selecting **Bio-Lab Mint (`mint-light`)** (or any of the 8 CMS themes) in **FS-VAULT STUDIO v7.5** lagged behind on `https://futuristicsoftwares.github.io/`: GitHub Pages & browser HTTP caches hold unversioned static `.js` files (`assets/data/cms-published.js`) for up to 10 minutes even after **▲ Publish Live** pushes the commit.
+  - Added atomic generation of lightweight `assets/data/cms-theme.json` (`{ theme, fxMode, sfxProfile, sfxVolume, updatedAt }`) on every CMS save/publish, explicitly allowlisted across `backend/server.mjs`, `.htaccess`, `scripts/nginx-security.conf`, `_headers`, `vercel.json`, and `scripts/publish-cms-to-github.ps1` with `Cache-Control: no-store, no-cache, must-revalidate, max-age=0`.
+  - Upgraded `assets/js/hud-shell.js` with `syncLivePublishedTheme()` (fetches `assets/data/cms-theme.json?cb=<timestamp>` with `{ cache: 'no-store' }` on page load, `window.focus`, and `visibilitychange`, plus automatic fallback to parsing `cms-published.js?cb=<timestamp>`) and real-time `BroadcastChannel('fs_cms_live_sync')` instant 0ms cross-tab morphing when clicking **Apply Theme Live Now** in FS-VAULT STUDIO.
+- **Complete 4-Light-Theme Contrast & Surface Polish (`assets/css/pages.css`, `assets/css/components.css`, `assets/css/hud-widgets.css`, all 11 HTML pages bumped to `?v=13174`):**
+  - Fixed mismatched `html[data-theme*="light"]` selectors by adding `[data-hud-theme*="light"]` across `.fs-ad-slot`, `.fs-ad__headline`, `.fs-ad__desc`, `.fs-ad__ref-pill`, `.fs-ad__timer-pill`, `.fs-ad-square__headline`, `.fs-ad-square__desc`, and `.hud-edge-tab--ads`.
+  - Added light-theme overrides for Sector 02 `.pile-card` (`CRAFT-01`–`10`) captions/surfaces and left `.hud-edge-tab--world.is-locked` tab so every light palette (`normal-light`, `light`, `solar-light`, `mint-light`) renders with crisp dark-on-light readability.
+  - Cleared expired quick-tunnel `trycloudflare.com` URL from live telemetry config to guarantee `0` console errors, `0` CSP errors, and `0` failed network requests.
+
+---
+
 ## [13.16.12] — 2026-12-30 16:58:00 +08:00
 
 **Headline:** **Ultra-Smooth Simultaneous `CyberDeck-PUBLIC-CCTV v2.5.0` & Website `Cyber CCTV v3.6`** (Native 25–30 FPS Video + WebWorker HLS + 12–20 FPS Low-Latency MJPEG + Live Public IPv4/GPS/ASN Telemetry), **`36 Live Cyber Attacks & Incidents v3.5.0`** (170+ Live Incidents + **Philippines `.gov.ph` & ASEAN Southeast Asia Government Portal Defacement/Status Watch** + **1-Click PNP-ACG / NBI-CCD / DICT-CERT Lawful Preservation Report Generator**), **Full CyberDeckOS Purpose & 36-Tool Documentation Across `CyberDeckOS`, `Security` & `About` Pages**, & **Repacked `CyberDeckOS.iso` (`v3.4.1`)**

@@ -32,7 +32,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "[3/4] Staging ONLY clean public website & CMS outputs..." -ForegroundColor Yellow
-$targets = @('assets/data/cms-published.js', 'assets/data/cms-encrypted.json')
+$targets = @('assets/data/cms-published.js', 'assets/data/cms-encrypted.json', 'assets/data/cms-theme.json')
 if (Test-Path "$root\assets\uploads") { $targets += 'assets/uploads' }
 
 foreach ($t in $targets) {

@@ -4270,20 +4270,27 @@
 }
 
 html[data-theme*="light"] .fs-ad-slot,
-body[data-theme*="light"] .fs-ad-slot {
-  background: rgba(255, 255, 255, 0.44);
-  border-color: rgba(2, 132, 199, 0.32);
+body[data-theme*="light"] .fs-ad-slot,
+[data-hud-theme*="light"] .fs-ad-slot {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: var(--border-active, rgba(2, 132, 199, 0.36));
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
 }
 
+[data-hud-theme*="light"] .fs-ad-slot:hover {
+  background: rgba(255, 255, 255, 0.92);
+}
+
 html[data-theme*="light"] .fs-ad__headline,
-body[data-theme*="light"] .fs-ad__headline {
-  color: #0f172a;
+body[data-theme*="light"] .fs-ad__headline,
+[data-hud-theme*="light"] .fs-ad__headline {
+  color: var(--ink-primary, #0f172a);
 }
 
 html[data-theme*="light"] .fs-ad__desc,
-body[data-theme*="light"] .fs-ad__desc {
-  color: #334155;
+body[data-theme*="light"] .fs-ad__desc,
+[data-hud-theme*="light"] .fs-ad__desc {
+  color: var(--ink-secondary, #334155);
 }
 
 .fs-ad__head-right {
@@ -4318,10 +4325,17 @@ body[data-theme*="light"] .fs-ad__desc {
 }
 
 html[data-theme*="light"] .fs-ad__ref-pill,
-body[data-theme*="light"] .fs-ad__ref-pill {
-  background: rgba(103, 61, 230, 0.12);
-  border-color: rgba(103, 61, 230, 0.45);
-  color: #4c1d95;
+body[data-theme*="light"] .fs-ad__ref-pill,
+[data-hud-theme*="light"] .fs-ad__ref-pill {
+  background: rgba(103, 61, 230, 0.14);
+  border-color: rgba(103, 61, 230, 0.5);
+  color: #3b0764;
+}
+
+[data-hud-theme*="light"] .fs-ad__timer-pill {
+  background: rgba(180, 105, 14, 0.12);
+  border-color: rgba(180, 105, 14, 0.45);
+  color: #7c2d12;
 }
 
 /* ---------- Collapsible PARTNER ADS Edge Tab (Docked Next to DEFENSE) & Full-Visibility Drawer ---------- */
@@ -4329,6 +4343,20 @@ body[data-theme*="light"] .fs-ad__ref-pill {
   border-color: rgba(255, 182, 72, 0.65) !important;
   color: #ffd584 !important;
   background: linear-gradient(180deg, rgba(28, 16, 44, 0.94), rgba(10, 14, 30, 0.96)) !important;
+}
+
+[data-hud-theme*="light"] .hud-edge-tab--ads {
+  border-color: rgba(180, 105, 14, 0.55) !important;
+  color: #7c2d12 !important;
+  background: var(--bg-panel-solid, rgba(255, 255, 255, 0.94)) !important;
+  box-shadow: var(--glow-soft);
+}
+
+[data-hud-theme*="light"] .hud-edge-tab--ads:hover,
+[data-hud-theme*="light"] .hud-edge-tab--ads.is-active {
+  border-color: #b4690e !important;
+  background: rgba(180, 105, 14, 0.14) !important;
+  color: #451a03 !important;
 }
 
 .hud-edge-tab--ads:hover,
@@ -4923,13 +4951,15 @@ body[data-theme*="light"] .fs-ad-drawer__chip,
 }
 
 html[data-theme*="light"] .fs-ad-square__headline,
-body[data-theme*="light"] .fs-ad-square__headline {
-  color: #0f172a;
+body[data-theme*="light"] .fs-ad-square__headline,
+[data-hud-theme*="light"] .fs-ad-square__headline {
+  color: var(--ink-primary, #0f172a);
 }
 
 html[data-theme*="light"] .fs-ad-square__desc,
-body[data-theme*="light"] .fs-ad-square__desc {
-  color: #334155;
+body[data-theme*="light"] .fs-ad-square__desc,
+[data-hud-theme*="light"] .fs-ad-square__desc {
+  color: var(--ink-secondary, #334155);
 }
 
 /* Square AdSense-Style Tile Inside Right-Panel Collapsible Ad Column (Zero Clipping!) */
