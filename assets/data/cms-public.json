@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T15:44:34.782Z",
+  "updatedAt": "2026-12-30T16:06:53.734Z",
   "settings": {
     "theme": "crimson",
     "fxMode": "holo",
@@ -9,9 +9,9 @@
     "telemetryCollectorUrl": "https://asylum-causing-understood-novel.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 630,
+    "totalVisits": 634,
     "uniqueVisitors": 15,
-    "syncedAt": "2026-12-30T15:44:34.789Z"
+    "syncedAt": "2026-12-30T16:06:53.738Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (PinoyUnknown)",
@@ -1095,7 +1095,7 @@
         "ctaLabel": "Get Premium + Mail ↗",
         "destinationUrl": "https://www.hostinger.com/cart?product=hosting%3Ahostinger_premium%3A24&product=hostinger_mail%3Apremium%3A24&period=24&referral_type=cart_link&REFERRALCODE=DPDCABINCEHM&referral_id=01a2bc05-35c9-712f-afe5-9f4230eb175c",
         "logoUrl": "assets/img/partners/hostinger-logo.png",
-        "bannerUrl": "assets/img/partners/hostinger-web-banner.svg",
+        "bannerUrl": "assets/uploads/brand-ad-fdcbd044-350c-449f-b0b0-1c110207ea03.jpg",
         "placementSize": "card",
         "accent": "magenta",
         "status": "active",
@@ -1111,7 +1111,7 @@
         "startDate": "",
         "endDate": "",
         "createdAt": "2026-12-28T09:48:26.498Z",
-        "updatedAt": "2026-12-28T10:06:30.952Z"
+        "updatedAt": "2026-12-30T16:06:04.277Z"
       },
       {
         "id": "ad-hostinger-f6c63b",
