@@ -5,6 +5,25 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.23] — 2026-12-31 11:12:00 +08:00
+
+**Headline:** **24/7 Automated Copyright-Safe Cyber & Tech News Publisher (GitHub Actions 8–10 Daily Posts + Zero-Cache Auto-Sync Across All Sites)**
+
+### Added, Upgraded & Verified
+- **24/7 Automated Copyright-Safe News Generator (`scripts/auto-publish-news.mjs`, `assets/data/news-auto-feed.js`, `assets/data/news-auto-feed.json`):**
+  - Harvests public factual metadata only (headline, URL, date, CVE metadata — never copying full copyrighted articles or third-party photos) from 6 authoritative keyless feeds: **CISA KEV (Public Domain)**, **Hacker News Algolia API**, **BleepingComputer RSS**, **The Hacker News RSS**, **KrebsOnSecurity RSS**, and **Ars Technica RSS**.
+  - Composes 100% original analytical micro-blog commentary (with automatic optional `GEMINI_API_KEY` / `OPENAI_API_KEY` AI enhancement when configured in GitHub Secrets, plus a built-in zero-key WhiteHatDev synthesis engine so daily automation runs reliably 24/7 without paid API failures), paired with owned FuturisticSoftwares 4K cover artwork and transparent primary source links.
+  - Strictly deduplicates against both manual FS-VAULT CMS posts and previously published auto-wire stories, maintaining a fast rolling archive of up to 80 recent automated posts.
+- **GitHub Actions Twice-Daily Unattended Automation (`.github/workflows/auto-news-publisher.yml`):**
+  - Runs automatically on GitHub Actions at `01:00 UTC` (09:00 PH) and `13:00 UTC` (21:00 PH) every day (`5` fresh posts/run = `10` original posts/day even while sleeping or with your PC powered off), plus on-demand `workflow_dispatch` manual runs, validating JS/JSON syntax before pushing live to `main`.
+- **Seamless Multi-Site Auto-Sync (`news.html`, `assets/js/news-app.js`, `backend/server.mjs`, `backend/admin-ui/admin.html`, `admin.js`, `scripts/publish-cms-to-github.ps1`):**
+  - `news-app.js` cleanly merges manual FS-VAULT Studio CMS articles with `news-auto-feed.js` and performs a zero-cache live refresh of `news-auto-feed.json` on page load (`ALLOWED_PUBLIC_TXT_PATHS` updated in local server so both localhost and `trycloudflare.com` return `HTTP 200` while keeping all backend databases strictly `404`).
+  - Added a 1-click **`⚡ Auto-Generate 5 Posts Now`** trigger inside FS-VAULT Studio → **News & Micro-Blog** (`POST /api/admin/news/auto-generate`) plus an automatic 30-minute mirror sync inside `backend/server.mjs` so `https://asylum-causing-understood-novel.trycloudflare.com/news.html`, `https://futuristicsoftwares.github.io/news.html`, and `https://futuristicsoftwares.dev/news.html` stay synchronized automatically.
+- **Sitewide Footer Copyright Standardization & `404.html` Nav Sync (`*.html`, `assets/data/cms-published.js`, `cms-public.json`, `cms-encrypted.json`, `backend/cms-store.mjs`):**
+  - Standardized the footer copyright notice across all website pages and CMS bundles to **`© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.`** and synced the `07 News` / `08 Nav & Share` navigation bar on `404.html`.
+
+---
+
 ## [13.16.22] — 2026-12-31 10:42:00 +08:00
 
 **Headline:** **TerminalDeck Zero-Hint CTF Challenge Gate + Automated Attack-Method & Forensic Actor Logging + WordPress-Style Cyber & Tech News Micro-Blog CMS**

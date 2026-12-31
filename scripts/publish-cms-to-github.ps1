@@ -32,7 +32,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "[3/4] Staging ONLY clean public website & CMS outputs..." -ForegroundColor Yellow
-$targets = @('assets/data/cms-published.js', 'assets/data/cms-public.json', 'assets/data/cms-encrypted.json', 'assets/data/cms-theme.json')
+$targets = @('assets/data/cms-published.js', 'assets/data/cms-public.json', 'assets/data/cms-encrypted.json', 'assets/data/cms-theme.json', 'assets/data/news-auto-feed.js', 'assets/data/news-auto-feed.json')
 if (Test-Path "$root\assets\uploads") { $targets += 'assets/uploads' }
 
 foreach ($t in $targets) {
@@ -43,7 +43,7 @@ foreach ($t in $targets) {
 
 if ($IncludeWebsiteFiles) {
   $siteTargets = @(
-    'index.html', 'gallery.html', 'store.html', 'cyberdeckos.html', 'cyberdeckos-guide.html', 'cyberdeckos-release.html',
+    'index.html', 'gallery.html', 'store.html', 'news.html', 'cyberdeckos.html', 'cyberdeckos-guide.html', 'cyberdeckos-release.html',
     'about.html', 'contact.html', 'security.html', 'privacy-policy.html',
     'terms.html', '404.html', 'robots.txt', 'sitemap.xml', 'ads.txt',
     'manifest.webmanifest', '.htaccess', '_headers', 'vercel.json',

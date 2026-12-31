@@ -84,17 +84,35 @@
 
   function getNewsData() {
     const pub = global.FS_CMS_PUBLISHED && global.FS_CMS_PUBLISHED.newsBlog;
-    if (pub && Array.isArray(pub.posts) && pub.posts.length) {
-      return {
-        settings: pub.settings || {},
-        categories: Array.isArray(pub.categories) && pub.categories.length
-          ? pub.categories
-          : [...new Set(pub.posts.map((p) => p.category).filter(Boolean))],
-        posts: pub.posts.filter((p) => p && p.status !== 'draft')
-      };
-    }
+    const autoFeed = global.FS_AUTO_NEWS_FEED && Array.isArray(global.FS_AUTO_NEWS_FEED.posts)
+      ? global.FS_AUTO_NEWS_FEED.posts
+      : [];
+    const manualPosts = (pub && Array.isArray(pub.posts) ? pub.posts : FALLBACK_POSTS)
+      .filter((p) => p && p.status !== 'draft');
+
+    // Merge manual FS-VAULT CMS posts + 24/7 GitHub Actions auto-published posts cleanly (zero duplicates!)
+    const seen = new Set();
+    const merged = [];
+    const pushPost = (p) => {
+      if (!p || p.status === 'draft' || !p.title) return;
+      const key = String(p.slug || p.id || p.title).toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      merged.push(p);
+    };
+    manualPosts.forEach(pushPost);
+    autoFeed.forEach(pushPost);
+    merged.sort((a, b) => Date.parse(b.publishedAt || b.createdAt || 0) - Date.parse(a.publishedAt || a.createdAt || 0));
+
+    const catSet = new Set(
+      (pub && Array.isArray(pub.categories) && pub.categories.length)
+        ? pub.categories
+        : ['Cyber Crime', 'Cyber Attacks', 'Tech News', 'AI & Software', 'Zero-Day & Advisories', 'Micro-Blog']
+    );
+    merged.forEach((p) => { if (p.category) catSet.add(p.category); });
+
     return {
-      settings: {
+      settings: (pub && pub.settings) || {
         headline: 'Cyber Crime, Cyber Attacks & Tech Intelligence',
         subheadline: 'Independent security briefings, live cyber-crime analysis, defensive software engineering notes, and developer micro-blog updates.',
         template: 'magazine',
@@ -102,9 +120,23 @@
         authorName: 'WhiteHatDev | FuturisticSoftwares',
         authorBio: 'White-hat security developer, systems architect & digital forensics engineer publishing timely advisories on cyber crime, threat defense, AI, and modern software.'
       },
-      categories: ['Cyber Crime', 'Cyber Attacks', 'Tech News', 'AI & Software', 'Zero-Day & Advisories', 'Micro-Blog'],
-      posts: FALLBACK_POSTS
+      categories: [...catSet],
+      posts: merged,
+      autoCount: autoFeed.length,
+      autoUpdatedAt: global.FS_AUTO_NEWS_FEED?.updatedAt || ''
     };
+  }
+
+  async function refreshLiveAutoFeedZeroCache() {
+    try {
+      const resp = await fetch(`assets/data/news-auto-feed.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (data && Array.isArray(data.posts)) {
+        global.FS_AUTO_NEWS_FEED = data;
+        renderAll();
+      }
+    } catch (_e) { /* bundled JS fallback already rendered */ }
   }
 
   function openArticleReader(post) {
@@ -346,7 +378,7 @@
     if (headEl) headEl.textContent = set.headline || 'Cyber Crime, Cyber Attacks & Tech Intelligence';
     if (subEl) subEl.textContent = set.subheadline || '';
     if (dateEl) dateEl.textContent = `EDITION // ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).toUpperCase()}`;
-    if (countEl) countEl.textContent = `${posts.length} PUBLISHED DISPATCHES`;
+    if (countEl) countEl.textContent = `${posts.length} PUBLISHED DISPATCHES${data.autoCount ? ` • 24/7 AUTO-WIRE ACTIVE (${data.autoCount})` : ''}`;
 
     renderBreakingTicker(posts, set.showBreakingTicker !== false);
 
@@ -539,6 +571,7 @@
     bindEvents();
     renderAll();
     checkDeepLinkPost();
+    refreshLiveAutoFeedZeroCache();
   }
 
   if (document.readyState === 'loading') {
