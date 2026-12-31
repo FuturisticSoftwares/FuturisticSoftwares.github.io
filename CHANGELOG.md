@@ -5,6 +5,22 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.21] — 2026-12-31 10:00:00 +08:00
+
+**Headline:** **Confidential In-OS CyberDeckOS Field Manual Preview Gate + All 3 Official Hostinger Referral Photos Always Shown Across Partner Ads**
+
+### Added, Changed & Verified
+- **Confidential Operator Field Manual Preview (`cyberdeckos-guide.html`, `assets/css/pages.css` bumped to `?v=13184`):**
+  - Replaced publicly exposed step-by-step configuration commands and operational playbooks on `cyberdeckos-guide.html` with a persuasive, enterprise-grade **In-OS Confidential Curriculum Preview** encouraging operators to download and boot `CyberDeckOS.iso` on their own PC, laptop, USB, or VirtualBox VM to unlock the complete offline manual inside **App 31 — Complete Operator Field Manual**.
+  - Featured all 5 core confidential modules plus a bonus 36+ tool runbook module (*How to Stay 100% Anonymous & Avoid Tunnel Loops*, *Importing WireGuard `.conf`, CloudWARP & Tunnels*, *Multi-Hop Proxychaining Without DNS Leaks*, *4-Layer Real Website DDoS Defense (100% Defensive — Zero Botnets)*, and *How to Trace Attackers Lawfully With Zero-Contact OPSEC*), paired with a 3-step unlock guide, rationale cards, and an accessible `<details>` FAQ accordion.
+  - Preserved a bit-for-bit verified local backup of the original full manual inside the git-ignored local `backups/` directory (`backups/cyberdeckos-guide-full-manual-backup-2026-12-31.html`) — strictly excluded from GitHub pushes.
+- **Official 3-Photo Hostinger Referral Showcase & Partner Drawer Upgrade (`assets/uploads/hostinger-web-hosting-trust.jpg`, `assets/uploads/hostinger-mission-hosting.webp`, `assets/uploads/hostinger-team-brand.jpg`, `assets/js/brand-ads.js`, `assets/css/components.css`, `assets/data/cms-published.js` bumped to `?v=13184`):**
+  - Upgraded all 9 Hostinger referral campaigns in the CMS to feature the 3 uploaded official Hostinger promotional banners (`hostinger-web-hosting-trust.jpg`, `hostinger-mission-hosting.webp`, `hostinger-team-brand.jpg`) across the **Partner Ads Drawer** and partner ad placements while preserving every `DPDCABINCEHM` referral URL.
+  - Replaced the icon-only Hostinger bar with a sleek, non-spammy **3-Column Minimal Hostinger Photo Strip** (`.fs-ad-hostinger-strip`) in a dedicated section separate from the 4-in-1 Seeed Studio row, ensuring all 3 Hostinger photos remain continuously visible, unclipped (`object-fit: contain`), and cleanly linked to official referral URLs.
+- **Browser QA Verified (`cyberdeckos-guide.html` & `index.html` @ `1440×900`):** Verified `6` curriculum cards, `3` unlock step cards, working `<details>` FAQ toggle, `0` leaked raw commands/configs, all `3` Hostinger photos rendering cleanly in both the minimal inline strip and Partner Ads drawer, `0` horizontal overflow, `0` console errors, `0` CSP violations, and `0` failed HTTP requests.
+
+---
+
 ## [13.16.20] — 2026-12-31 09:46:00 +08:00
 
 **Headline:** **Enterprise Defensive Cybersecurity Positioning & Copy Refinement Across CyberDeckOS Showcase, Companion Pages & CMS Bundle**

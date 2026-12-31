@@ -1632,3 +1632,250 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- 12. CyberDeckOS Confidential Field Manual Preview Gate ---------- */
+.guide-vault-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  margin-top: 1.15rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.guide-vault-notice__text {
+  flex: 1 1 320px;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.guide-module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.guide-module-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.25rem 1.3rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel, rgba(6, 17, 32, 0.82));
+  backdrop-filter: blur(10px);
+}
+
+.guide-module-card:hover {
+  border-color: var(--border-active, rgba(56, 236, 255, 0.48));
+}
+
+.guide-module-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  color: var(--accent-primary);
+}
+
+.guide-module-card__title {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.35;
+}
+
+.guide-module-card__lead {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.56;
+  color: var(--ink-secondary);
+}
+
+.guide-module-card__list {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.guide-module-card__list li + li {
+  margin-top: 0.35rem;
+}
+
+.guide-module-card__lock {
+  margin-top: auto;
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  border: 1px dashed rgba(245, 158, 11, 0.44);
+  background: rgba(245, 158, 11, 0.06);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--ink-secondary);
+}
+
+.guide-module-card__lock strong {
+  color: #f59e0b;
+}
+
+.guide-unlock-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.guide-step-card {
+  padding: 1.15rem 1.2rem;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel, rgba(6, 17, 32, 0.78));
+}
+
+.guide-step-card__num {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-active);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.guide-faq-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.guide-faq-item {
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel, rgba(6, 17, 32, 0.78));
+  overflow: hidden;
+}
+
+.guide-faq-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.9rem 1.1rem;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  user-select: none;
+}
+
+.guide-faq-summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-faq-summary::before {
+  content: "▸";
+  content: "▸" / "";
+  display: inline-grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  color: var(--accent-primary);
+  transform: rotate(0deg);
+}
+
+.guide-faq-item[open] > .guide-faq-summary::before {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guide-faq-summary::before {
+    transition: transform 0.2s ease;
+  }
+}
+
+.guide-faq-summary:hover {
+  background: rgba(56, 236, 255, 0.06);
+}
+
+.guide-faq-body {
+  padding: 0.85rem 1.15rem 1.05rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.guide-faq-body p {
+  margin: 0;
+}
+
+.guide-faq-item::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.guide-faq-item:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guide-faq-item::details-content {
+    transition: block-size 0.26s ease-in-out, content-visibility 0.26s ease-in-out, display 0.26s ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+[data-hud-theme="light"] .guide-vault-notice,
+[data-hud-theme$="-light"] .guide-vault-notice {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(180, 83, 9, 0.35);
+}
+
+[data-hud-theme="light"] .guide-module-card,
+[data-hud-theme$="-light"] .guide-module-card,
+[data-hud-theme="light"] .guide-step-card,
+[data-hud-theme$="-light"] .guide-step-card,
+[data-hud-theme="light"] .guide-faq-item,
+[data-hud-theme$="-light"] .guide-faq-item {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+[data-hud-theme="light"] .guide-module-card__lock,
+[data-hud-theme$="-light"] .guide-module-card__lock {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(180, 83, 9, 0.35);
+}
+
+[data-hud-theme="light"] .guide-module-card__lock strong,
+[data-hud-theme$="-light"] .guide-module-card__lock strong {
+  color: #b45309;
+}
+
+@media (max-width: 960px) {
+  .guide-module-grid,
+  .guide-unlock-steps {
+    grid-template-columns: 1fr;
+  }
+}

@@ -596,112 +596,118 @@
     return wrap;
   }
 
-  function renderMinimalPartnerRibbon(ads, slideRotateSec) {
-    const list = (Array.isArray(ads) ? ads : []).filter(Boolean);
-    if (!list.length) return null;
-    let idx = 0;
-    let paused = false;
-
-    const inner = el('div', { className: 'fs-ad-ribbon__inner' });
-    const countEl = el('span', { className: 'fs-ad-ribbon__count', text: `1/${list.length}` });
-
-    const paint = () => {
-      const ad = list[idx];
-      const dest = safeDestUrl(ad.destinationUrl);
-      const logoSrc = safeUrl(ad.logoUrl) || safeUrl(ad.bannerUrl);
-      const trackClick = () => sendAdTelemetry(ad.id, 'click', 'partner-ribbon', 0);
-      inner.textContent = '';
-
-      const leftNodes = [
-        el('span', { className: 'fs-ad-ribbon__kicker', text: 'HOSTING PARTNER' })
-      ];
-      if (logoSrc) {
-        leftNodes.push(
-          el('a', {
-            href: dest,
-            target: '_blank',
-            rel: 'noopener sponsored',
-            className: 'fs-ad-ribbon__logo-link',
-            'aria-label': `Visit ${ad.brandName}`,
-            onClick: trackClick
-          }, [
-            el('img', { src: logoSrc, alt: `${ad.brandName} logo`, className: 'fs-ad-ribbon__logo', width: '24', height: '24', loading: 'lazy' })
-          ])
-        );
+  function pickFeaturedHostingerPhotoAds(hostingerAds) {
+    const list = (Array.isArray(hostingerAds) ? hostingerAds : []).filter(Boolean);
+    if (!list.length) return [];
+    const wantedPhotos = [
+      'assets/uploads/hostinger-web-hosting-trust.jpg',
+      'assets/uploads/hostinger-mission-hosting.webp',
+      'assets/uploads/hostinger-team-brand.jpg'
+    ];
+    const picked = [];
+    const usedIds = new Set();
+    wantedPhotos.forEach((photo) => {
+      const match = list.find((c) => !usedIds.has(c.id) && String(c.bannerUrl || '').toLowerCase() === photo.toLowerCase());
+      if (match) {
+        picked.push(match);
+        usedIds.add(match.id);
       }
+    });
+    list.forEach((c) => {
+      if (picked.length < 3 && !usedIds.has(c.id)) {
+        picked.push(c);
+        usedIds.add(c.id);
+      }
+    });
+    return picked;
+  }
 
-      inner.appendChild(el('div', { className: 'fs-ad-ribbon__left' }, leftNodes));
-      inner.appendChild(
-        el('div', { className: 'fs-ad-ribbon__copy' }, [
+  function renderMinimalHostingerShowcase(hostingerAds) {
+    const featured = pickFeaturedHostingerPhotoAds(hostingerAds);
+    if (!featured.length) return null;
+
+    const head = el('div', { className: 'fs-ad-hostinger-head' }, [
+      el('div', { className: 'fs-ad-hostinger-head__left' }, [
+        el('span', { className: 'fs-ad-ribbon__kicker', text: 'OFFICIAL HOSTING PARTNER' }),
+        el('span', { className: 'fs-ad-hostinger-head__sub', text: 'Hostinger Referral Deals • Extra +20% Off with Code DPDCABINCEHM' })
+      ]),
+      el('button', {
+        type: 'button',
+        className: 'fs-ad-hostinger-head__more',
+        text: `All ${hostingerAds.length} Hostinger Offers ↗`,
+        onClick: () => {
+          const tab = document.getElementById('edge-tab-partner-ads');
+          if (tab) tab.click();
+        }
+      })
+    ]);
+
+    const grid = el('div', {
+      className: `fs-ad-hostinger-grid fs-ad-hostinger-grid--count-${featured.length}`,
+      role: 'list'
+    }, featured.map((ad) => {
+      const dest = safeDestUrl(ad.destinationUrl);
+      const imgSrc = safeUrl(ad.bannerUrl) || safeUrl(ad.logoUrl);
+      const logoSrc = safeUrl(ad.logoUrl);
+      const trackClick = () => sendAdTelemetry(ad.id, 'click', 'hostinger-photo-strip', 0);
+
+      const card = el('article', {
+        className: 'fs-ad-hostinger-card',
+        role: 'listitem',
+        'aria-label': `${ad.brandName}: ${ad.headline}`
+      }, [
+        imgSrc
+          ? el('a', {
+              href: dest,
+              target: '_blank',
+              rel: 'noopener sponsored',
+              className: 'fs-ad-hostinger-card__media',
+              'aria-label': `Open ${ad.brandName} — ${ad.headline}`,
+              onClick: trackClick
+            }, [
+              el('img', {
+                src: imgSrc,
+                alt: `${ad.brandName} — ${ad.headline}`,
+                loading: 'lazy',
+                decoding: 'async'
+              })
+            ])
+          : null,
+        el('div', { className: 'fs-ad-hostinger-card__body' }, [
+          el('div', { className: 'fs-ad-hostinger-card__brand-row' }, [
+            logoSrc ? el('img', { src: logoSrc, alt: `${ad.brandName} logo`, className: 'fs-ad-ribbon__logo', width: '20', height: '20', loading: 'lazy' }) : null,
+            el('strong', { className: 'fs-ad-hostinger-card__brand', text: ad.brandName }),
+            buildReferralPill(ad)
+          ]),
           el('a', {
             href: dest,
             target: '_blank',
             rel: 'noopener sponsored',
-            className: 'fs-ad-ribbon__headline',
-            text: `${ad.brandName} — ${ad.headline}`,
+            className: 'fs-ad-hostinger-card__title',
+            text: ad.headline,
             onClick: trackClick
           }),
-          el('div', { className: 'fs-ad-ribbon__meta' }, [
-            buildReferralPill(ad),
-            buildReferralLinkRow(ad, dest, 'partner-ribbon')
-          ])
-        ])
-      );
-
-      const rightNodes = [
-        el('a', {
-          href: dest,
-          target: '_blank',
-          rel: 'noopener sponsored',
-          className: 'fs-ad-ribbon__cta',
-          text: ad.ctaLabel || 'Claim Offer ↗',
-          onClick: trackClick
-        })
-      ];
-      if (list.length > 1) {
-        rightNodes.push(
-          el('div', { className: 'fs-ad-ribbon__pager' }, [
-            countEl,
-            el('button', {
-              type: 'button',
-              className: 'fs-ad-ribbon__nav',
-              'aria-label': 'Previous hosting referral offer',
-              text: '‹',
-              onClick: () => { idx = (idx - 1 + list.length) % list.length; paint(); }
-            }),
-            el('button', {
-              type: 'button',
-              className: 'fs-ad-ribbon__nav',
-              'aria-label': 'Next hosting referral offer',
-              text: '›',
-              onClick: () => { idx = (idx + 1) % list.length; paint(); }
+          el('div', { className: 'fs-ad-hostinger-card__foot' }, [
+            buildReferralLinkRow(ad, dest, 'hostinger-photo-strip'),
+            el('a', {
+              href: dest,
+              target: '_blank',
+              rel: 'noopener sponsored',
+              className: 'fs-ad-ribbon__cta',
+              text: ad.ctaLabel || 'Claim Offer ↗',
+              onClick: trackClick
             })
           ])
-        );
-      }
-      inner.appendChild(el('div', { className: 'fs-ad-ribbon__right' }, rightNodes));
-      countEl.textContent = `${idx + 1}/${list.length}`;
-      observeAdElement(inner, ad.id, 'partner-ribbon');
-    };
+        ])
+      ]);
+      observeAdElement(card, ad.id, 'hostinger-photo-strip');
+      return card;
+    }));
 
-    const wrap = el('aside', {
-      className: 'fs-ad-ribbon',
-      'aria-label': 'Official Hosting Referral Partner'
-    }, [inner]);
-
-    wrap.addEventListener('mouseenter', () => { paused = true; });
-    wrap.addEventListener('mouseleave', () => { paused = false; });
-
-    paint();
-    if (list.length > 1) {
-      wrap._fsCarouselTimer = setInterval(() => {
-        if (!paused && document.visibilityState === 'visible') {
-          idx = (idx + 1) % list.length;
-          paint();
-        }
-      }, Math.max(30, Number(slideRotateSec || 60)) * 1000);
-    }
-    return wrap;
+    return el('aside', {
+      className: 'fs-ad-hostinger-strip',
+      'aria-label': 'Official Hostinger Partner Advertisements'
+    }, [head, grid]);
   }
 
   let rightRailDockPoll = null;
@@ -1106,7 +1112,7 @@
         }
       }
 
-      // Mount ONE slim, minimal Hostinger Referral Ribbon in a SEPARATE quiet section away from the 4-card Seeed row
+      // Mount ONE minimal 3-Photo Hostinger Referral Showcase in a SEPARATE quiet section away from the 4-card Seeed row
       if (hostingerAds.length && sections.length >= 2) {
         let hostIdx = 1;
         if (seeedSectionIndex <= 1) {
@@ -1116,16 +1122,16 @@
         } else {
           hostIdx = 0;
         }
-        // Keep Hostinger ribbon strictly separated from the Seeed Studio row section
+        // Keep Hostinger strip strictly separated from the Seeed Studio row section
         if (hostIdx === seeedSectionIndex) {
           hostIdx = seeedSectionIndex > 0 ? seeedSectionIndex - 1 : Math.min(1, sections.length - 1);
         }
         const hostAnchor = sections[hostIdx];
         if (hostAnchor) {
-          const ribbon = renderMinimalPartnerRibbon(hostingerAds, cfg.slideRotateSec);
-          if (ribbon) {
+          const showcase = renderMinimalHostingerShowcase(hostingerAds);
+          if (showcase) {
             const hBand = el('div', { className: 'fs-brand-ad-band fs-brand-ad-band--hostinger-minimal' }, [
-              el('div', { className: 'container' }, [ribbon])
+              el('div', { className: 'container' }, [showcase])
             ]);
             hostAnchor.insertAdjacentElement('afterend', hBand);
           }
