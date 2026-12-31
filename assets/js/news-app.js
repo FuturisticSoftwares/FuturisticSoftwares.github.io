@@ -1,12 +1,13 @@
 /* ============================================================================
- * FuturisticSoftwares — WordPress-Style Real-Time Cyber & Tech News Engine (v2.0)
+ * FuturisticSoftwares — WordPress-Style Real-Time Cyber & Tech News Engine (v2.2)
  * Strictly DOM-safe (zero innerHTML, CSP-enforced, HTTPS/relative URL guarded)
  * Features:
- * - Merges FS-VAULT Studio CMS manual articles + 24/7 Hourly Auto-Wire dispatches
+ * - 100% Own-Brand Editorial Experience (Zero external news publisher links!)
+ * - Full-Face Portrait Framing (blurred studio backdrop + object-fit: contain —
+ *   NEVER half-face cropped!) across Hero, Grid Cards, Stream & Article Reader
  * - Full Date + Exact Time + Live Relative Age badges on every card & reader
- * - Portrait-aware framing (`object-position: center 18%`) + verified photo credit
  * - Structured long-form article rendering (## Headings, - Bullet checklists, Intel Strip)
- * - Related Dispatches ("Continue Reading") + Randomized Suggested Partner Ads inside
+ * - Continue Reading related articles + Randomized Suggested Partner Ads inside
  *   every opened article (shuffled Seeed Studio & Hostinger official referral cards)
  * - Silent 5-minute background live feed sync (zero manual refresh needed)
  * ============================================================================ */
@@ -22,9 +23,10 @@
       status: 'published',
       featured: true,
       author: 'WhiteHatDev // FuturisticSoftwares',
-      publishedAt: '2026-12-31T08:30:00Z',
-      readTime: '5 min read',
-      coverImage: 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cyber-crimson.jpg',
+      publishedAt: '2026-12-30T12:30:00Z',
+      readTime: '6 min read',
+      coverImage: 'assets/uploads/news-media/cyberwarfare.jpg',
+      coverIsPortrait: false,
       excerpt: 'Unpatched VPN gateways, stale edge proxies, and flat internal VLANs remain the #1 initial access vector for organized ransomware operators.',
       content: 'Across enterprise and public-sector incident-response telemetry, initial access brokers continue to target exposed edge appliances within hours of CVE publication.\n\n## Defensive 4-Layer Architecture\n\nEffective resilience requires default-deny egress controls, immutable offline backups, continuous passive exposure auditing, and SHA-256 evidence preservation.',
       tags: ['Ransomware', 'Incident Response', 'Blue Team']
@@ -67,7 +69,7 @@
     const s = String(src || '').trim();
     if (/^https?:\/\//i.test(s)) return s;
     if (/^assets\/[a-zA-Z0-9._/-]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(s)) return s;
-    return 'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cryo-earth.jpg';
+    return 'assets/uploads/news-media/cyberwarfare.jpg';
   }
 
   function safeHref(url) {
@@ -87,7 +89,8 @@
   function formatRelativeAge(iso) {
     const ms = Date.parse(iso || '');
     if (!Number.isFinite(ms)) return '';
-    const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    const diffSec = Math.floor((Date.now() - ms) / 1000);
+    if (diffSec < 0) return 'Today';
     if (diffSec < 90) return 'Just now';
     if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
     if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
@@ -105,6 +108,40 @@
     return 'wp-post-cat';
   }
 
+  /* Builds crisp media frame: full-face blurred-studio portrait frame for portraits, crisp cover for landscapes! */
+  function buildCoverMediaNodes(post, imgSrc, loadingMode, extraOverlayNodes) {
+    const altText = post.matchedEntity ? `${post.matchedEntity} — ${post.title}` : post.title;
+    const nodes = [];
+    if (post.coverIsPortrait) {
+      nodes.push(el('img', {
+        src: imgSrc,
+        alt: '',
+        'aria-hidden': 'true',
+        className: 'wp-portrait-bg',
+        loading: loadingMode,
+        decoding: 'async'
+      }));
+      nodes.push(el('img', {
+        src: imgSrc,
+        alt: altText,
+        className: 'wp-portrait-fg',
+        loading: loadingMode,
+        decoding: 'async'
+      }));
+    } else {
+      nodes.push(el('img', {
+        src: imgSrc,
+        alt: altText,
+        loading: loadingMode,
+        decoding: 'async'
+      }));
+    }
+    if (Array.isArray(extraOverlayNodes)) {
+      extraOverlayNodes.forEach((n) => { if (n) nodes.push(n); });
+    }
+    return nodes;
+  }
+
   function getNewsData() {
     const pub = global.FS_CMS_PUBLISHED && global.FS_CMS_PUBLISHED.newsBlog;
     const autoFeed = global.FS_AUTO_NEWS_FEED && Array.isArray(global.FS_AUTO_NEWS_FEED.posts)
@@ -113,7 +150,6 @@
     const manualPosts = (pub && Array.isArray(pub.posts) ? pub.posts : FALLBACK_POSTS)
       .filter((p) => p && p.status !== 'draft');
 
-    // Merge manual FS-VAULT CMS posts + 24/7 Hourly GitHub Actions auto-published posts cleanly
     const seen = new Set();
     const merged = [];
     const pushPost = (p) => {
@@ -123,8 +159,8 @@
       seen.add(key);
       merged.push(p);
     };
-    manualPosts.forEach(pushPost);
     autoFeed.forEach(pushPost);
+    manualPosts.forEach(pushPost);
     merged.sort((a, b) => Date.parse(b.publishedAt || b.createdAt || 0) - Date.parse(a.publishedAt || a.createdAt || 0));
 
     const catSet = new Set(
@@ -137,11 +173,11 @@
     return {
       settings: (pub && pub.settings) || {
         headline: 'Cyber Crime, Cyber Attacks & Tech Intelligence',
-        subheadline: 'Hourly real-time briefings on tech leaders, AI breakthroughs, cyber-crime investigations, zero-day advisories, and developer security notes.',
+        subheadline: 'Original hourly briefings on tech leaders, AI breakthroughs, cyber-crime investigations, zero-day advisories, and developer security engineering.',
         template: 'magazine',
         showBreakingTicker: true,
         authorName: 'WhiteHatDev | FuturisticSoftwares',
-        authorBio: 'White-hat security developer, systems architect & digital forensics engineer publishing timely advisories on cyber crime, threat defense, AI, and modern software.'
+        authorBio: 'White-hat security developer, systems architect & digital forensics engineer publishing original advisories on cyber crime, threat defense, AI, and modern software.'
       },
       categories: [...catSet],
       posts: merged,
@@ -219,7 +255,6 @@
 
     if (!active.length) return [];
 
-    // Ensure smart partner variety: prefer 1 Seeed Studio hardware offer + 1 Hostinger cloud offer when both exist!
     const seeedPool = shuffleArray(active.filter((c) => /seeed/i.test(String(c.brandName || ''))));
     const hostingerPool = shuffleArray(active.filter((c) => /hostinger/i.test(String(c.brandName || ''))));
     const otherPool = shuffleArray(active.filter((c) => !/seeed|hostinger/i.test(String(c.brandName || ''))));
@@ -237,7 +272,6 @@
       return false;
     };
 
-    // Randomize order between Hardware & Cloud Hosting on every article open!
     if (Math.random() < 0.5) {
       takeFrom(seeedPool);
       takeFrom(hostingerPool);
@@ -326,14 +360,13 @@
       contentDiv.appendChild(el('p', { text: blk }));
     });
 
-    // If a legacy shorter post lacks a practical takeaway box, enrich it with a clean structured Editorial Quick Brief
     const hasHeading = blocks.some((b) => b.startsWith('## '));
     if (!hasHeading && blocks.length <= 3) {
       contentDiv.appendChild(el('h3', { className: 'wp-reader__h3', text: 'Key Operational Takeaways' }));
       const ul = el('ul', { className: 'wp-reader__list' }, [
         el('li', { text: `Primary Focus: ${post.category || 'Technology & Security'} — tagged across ${(post.tags || ['FuturisticSoftwares']).slice(0, 4).join(', ')}.` }),
         el('li', { text: 'Apply defense-in-depth engineering principles: verify software checksums, enforce least-privilege controls, and monitor telemetry continuously.' }),
-        el('li', { text: post.externalUrl ? 'Verify upstream details directly through the primary reference source button below.' : 'Bookmark or copy this article link to reference this engineering briefing later.' })
+        el('li', { text: 'Bookmark or copy this article link to revisit this FuturisticSoftwares technical briefing anytime.' })
       ]);
       contentDiv.appendChild(ul);
     }
@@ -385,12 +418,13 @@
 
     const cover = safeImg(post.coverImage);
     if (cover) {
+      const stage = el(
+        'div',
+        { className: `wp-reader__media-stage${post.coverIsPortrait ? ' wp-media--portrait' : ''}` },
+        buildCoverMediaNodes(post, cover, 'eager', [])
+      );
       const fig = el('figure', { className: 'wp-reader__figure' }, [
-        el('img', {
-          src: cover,
-          alt: post.matchedEntity ? `${post.matchedEntity} — ${post.title}` : post.title,
-          className: `wp-reader__cover${post.coverIsPortrait ? ' wp-img--portrait' : ''}`
-        }),
+        stage,
         post.imageCredit
           ? el('figcaption', { className: 'wp-reader__credit', text: post.imageCredit })
           : null
@@ -402,7 +436,7 @@
       el('div', { className: 'wp-post-meta' }, [
         el('span', { className: catBadgeClass(post.category), text: post.category || 'Tech News' }),
         post.matchedEntity ? el('span', { className: 'wp-entity-chip', text: post.matchedEntity }) : null,
-        el('span', { text: `By ${post.author || 'WhiteHatDev'}` }),
+        el('span', { text: `By ${post.author || 'WhiteHatDev // FuturisticSoftwares'}` }),
         el('span', { text: `• ${formatDateTime(post.publishedAt)}`, title: post.publishedAt || '' }),
         relAge ? el('span', { className: 'wp-age-pill', text: relAge }) : null,
         el('span', { text: `• ${post.readTime || '4 min read'}` })
@@ -411,12 +445,12 @@
 
     bodyMount.appendChild(el('h2', { className: 'wp-reader__title', text: post.title }));
 
-    // Quick Intel Summary Strip for instant scanning
+    // Quick Intel Summary Strip (100% Own-Brand Desk — zero external publisher names!)
     const intelItems = [
       ['PUBLISHED', formatDateTime(post.publishedAt)],
       ['NICHE', post.category || 'Tech News'],
       post.matchedEntity ? ['SUBJECT', post.matchedEntity] : null,
-      post.sourceName ? ['WIRE SOURCE', post.sourceName] : ['DESK', 'FuturisticSoftwares Editorial'],
+      ['DESK', 'FuturisticSoftwares Editorial'],
       ['READ TIME', post.readTime || '4 min read']
     ].filter(Boolean);
     const intelBar = el('div', { className: 'wp-reader-intel' });
@@ -454,6 +488,7 @@
       bodyMount.appendChild(tagBar);
     }
 
+    // Strictly on-site actions (Zero external news publisher redirects!)
     const actions = el('div', { className: 'hud-btn-row mt-md' }, [
       el('button', {
         type: 'button',
@@ -468,31 +503,26 @@
             global.FS_HUD.showToast('Article link copied to clipboard!');
           }
         }
+      }),
+      el('a', {
+        href: 'cyberdeckos.html',
+        className: 'hud-btn hud-btn--primary hud-btn--sm',
+        text: 'Explore CyberDeckOS →'
+      }),
+      el('a', {
+        href: 'store.html',
+        className: 'hud-btn hud-btn--ghost hud-btn--sm',
+        text: 'Official Store →'
       })
     ]);
-    const ext = safeHref(post.externalUrl);
-    if (ext) {
-      actions.appendChild(
-        el('a', {
-          href: ext,
-          target: '_blank',
-          rel: 'noopener noreferrer',
-          className: 'hud-btn hud-btn--primary hud-btn--sm',
-          text: post.sourceName ? `Open Primary Source (${post.sourceName}) ↗` : 'Open Reference Source ↗'
-        })
-      );
-    }
     bodyMount.appendChild(actions);
 
-    // Related Dispatches
     const relatedSec = buildRelatedDispatches(post, allPosts);
     if (relatedSec) bodyMount.appendChild(relatedSec);
 
-    // Randomized Suggested Partner Ads at Bottom of Opened Article
     const adsSec = buildSuggestedAdsSection();
     if (adsSec) bodyMount.appendChild(adsSec);
 
-    // Reset scroll position to top when switching articles inside the reader
     const scrollWrap = dlg.querySelector('.wp-reader__scroll');
     if (scrollWrap) scrollWrap.scrollTop = 0;
 
@@ -553,17 +583,17 @@
     const img = safeImg(post.coverImage);
     const relAge = formatRelativeAge(post.publishedAt);
     return el('article', { className: 'wp-hero-post' }, [
-      el('div', { className: 'wp-hero-post__media', onClick: () => openArticleReader(post) }, [
-        el('img', {
-          src: img,
-          alt: post.matchedEntity ? `${post.matchedEntity} — ${post.title}` : post.title,
-          className: post.coverIsPortrait ? 'wp-img--portrait' : '',
-          loading: 'eager',
-          decoding: 'async'
-        }),
-        el('span', { className: 'wp-hero-post__badge', text: `LATEST LEAD // ${post.category || 'NEWS'}` }),
-        post.matchedEntity ? el('span', { className: 'wp-media-entity-badge', text: post.matchedEntity }) : null
-      ]),
+      el(
+        'div',
+        {
+          className: `wp-hero-post__media${post.coverIsPortrait ? ' wp-media--portrait' : ''}`,
+          onClick: () => openArticleReader(post)
+        },
+        buildCoverMediaNodes(post, img, 'eager', [
+          el('span', { className: 'wp-hero-post__badge', text: `LATEST LEAD // ${post.category || 'NEWS'}` }),
+          post.matchedEntity ? el('span', { className: 'wp-media-entity-badge', text: post.matchedEntity }) : null
+        ])
+      ),
       el('div', { className: 'wp-hero-post__body' }, [
         el('div', { className: 'wp-post-meta' }, [
           el('span', { className: catBadgeClass(post.category), text: post.category || 'Tech News' }),
@@ -585,7 +615,7 @@
             ))
           : null,
         el('div', { className: 'wp-hero-post__foot' }, [
-          el('span', { className: 'wp-post-meta', text: post.sourceName ? `Via ${post.sourceName} • ${post.readTime || '4 min read'}` : `By ${post.author || 'WhiteHatDev'}` }),
+          el('span', { className: 'wp-post-meta', text: `FuturisticSoftwares Desk • ${post.readTime || '4 min read'}` }),
           el('button', { type: 'button', className: 'wp-read-btn', text: 'Read Full Article →', onClick: () => openArticleReader(post) })
         ])
       ])
@@ -596,16 +626,16 @@
     const img = safeImg(post.coverImage);
     const relAge = formatRelativeAge(post.publishedAt);
     return el('article', { className: 'wp-card' }, [
-      el('div', { className: 'wp-card__media', onClick: () => openArticleReader(post) }, [
-        el('img', {
-          src: img,
-          alt: post.matchedEntity ? `${post.matchedEntity} — ${post.title}` : post.title,
-          className: post.coverIsPortrait ? 'wp-img--portrait' : '',
-          loading: 'lazy',
-          decoding: 'async'
-        }),
-        post.matchedEntity ? el('span', { className: 'wp-media-entity-badge', text: post.matchedEntity }) : null
-      ]),
+      el(
+        'div',
+        {
+          className: `wp-card__media${post.coverIsPortrait ? ' wp-media--portrait' : ''}`,
+          onClick: () => openArticleReader(post)
+        },
+        buildCoverMediaNodes(post, img, 'lazy', [
+          post.matchedEntity ? el('span', { className: 'wp-media-entity-badge', text: post.matchedEntity }) : null
+        ])
+      ),
       el('div', { className: 'wp-card__body' }, [
         el('div', { className: 'wp-post-meta' }, [
           el('span', { className: catBadgeClass(post.category), text: post.category || 'Tech News' }),
@@ -617,7 +647,7 @@
         ]),
         el('p', { className: 'wp-card__excerpt', text: post.excerpt || '' }),
         el('div', { className: 'wp-card__foot' }, [
-          el('span', { text: post.sourceName ? `${post.sourceName} • ${post.readTime || '4 min read'}` : (post.readTime || '3 min read') }),
+          el('span', { text: `WhiteHatDev Editorial • ${post.readTime || '4 min read'}` }),
           el('button', { type: 'button', className: 'wp-read-btn', text: 'Read →', onClick: () => openArticleReader(post) })
         ])
       ])
@@ -628,22 +658,21 @@
     const img = safeImg(post.coverImage);
     const relAge = formatRelativeAge(post.publishedAt);
     return el('article', { className: 'wp-stream-item' }, [
-      el('div', { className: 'wp-stream-item__media', onClick: () => openArticleReader(post) }, [
-        el('img', {
-          src: img,
-          alt: post.matchedEntity ? `${post.matchedEntity} — ${post.title}` : post.title,
-          className: post.coverIsPortrait ? 'wp-img--portrait' : '',
-          loading: 'lazy',
-          decoding: 'async'
-        })
-      ]),
+      el(
+        'div',
+        {
+          className: `wp-stream-item__media${post.coverIsPortrait ? ' wp-media--portrait' : ''}`,
+          onClick: () => openArticleReader(post)
+        },
+        buildCoverMediaNodes(post, img, 'lazy', [])
+      ),
       el('div', {}, [
         el('div', { className: 'wp-post-meta' }, [
           el('span', { className: catBadgeClass(post.category), text: post.category || 'Micro-Blog' }),
           post.matchedEntity ? el('span', { className: 'wp-entity-chip', text: post.matchedEntity }) : null,
           el('span', { text: formatDateTime(post.publishedAt), title: post.publishedAt || '' }),
           relAge ? el('span', { className: 'wp-age-pill', text: relAge }) : null,
-          el('span', { text: `• ${post.readTime || '3 min read'}` })
+          el('span', { text: `• ${post.readTime || '4 min read'}` })
         ]),
         el('h3', { className: 'wp-stream-item__title' }, [
           el('button', { type: 'button', text: post.title, onClick: () => openArticleReader(post) })
@@ -684,12 +713,11 @@
     }
     if (countEl) {
       const updLabel = data.autoUpdatedAt ? ` • LAST SYNC ${formatDateTime(data.autoUpdatedAt)}` : '';
-      countEl.textContent = `${posts.length} PUBLISHED DISPATCHES • HOURLY 24/7 AUTO-WIRE (${data.autoCount})${updLabel}`;
+      countEl.textContent = `${posts.length} ORIGINAL DISPATCHES • HOURLY 24/7 EDITORIAL WIRE (${data.autoCount})${updLabel}`;
     }
 
     renderBreakingTicker(posts, set.showBreakingTicker !== false);
 
-    // Category tabs
     const tabsEl = document.getElementById('wp-cat-tabs');
     if (tabsEl) {
       tabsEl.textContent = '';
@@ -710,7 +738,6 @@
       });
     }
 
-    // Template switcher buttons
     document.querySelectorAll('[data-wp-template]').forEach((b) => {
       b.classList.toggle('is-active', b.getAttribute('data-wp-template') === activeTpl);
     });
@@ -718,13 +745,12 @@
     const layoutEl = document.getElementById('wp-layout');
     if (layoutEl) layoutEl.classList.toggle('is-full-grid', activeTpl === 'grid');
 
-    // Filter posts
     const q = String(state.search || '').trim().toLowerCase();
     const filtered = posts.filter((p) => {
       if (state.category !== 'all' && p.category !== state.category) return false;
       if (state.tag && !(Array.isArray(p.tags) && p.tags.some((t) => t.toLowerCase() === state.tag.toLowerCase()))) return false;
       if (q) {
-        const hay = `${p.title} ${p.category} ${p.matchedEntity || ''} ${p.sourceName || ''} ${p.excerpt} ${p.content} ${(p.tags || []).join(' ')}`.toLowerCase();
+        const hay = `${p.title} ${p.category} ${p.matchedEntity || ''} ${p.excerpt} ${p.content} ${(p.tags || []).join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -762,7 +788,6 @@
         filtered.forEach((p) => grid.appendChild(renderArticleCard(p)));
         mainCol.appendChild(grid);
       } else {
-        // Magazine Classic: Freshest breaking dispatch (or featured) as Lead Hero + 2-Col Editorial Grid
         const featured = filtered[0];
         const rest = filtered.slice(1);
         mainCol.appendChild(renderHeroCard(featured));
@@ -774,7 +799,6 @@
       }
     }
 
-    // Sidebar Widgets
     const sidebar = document.getElementById('wp-sidebar');
     if (sidebar) {
       sidebar.hidden = activeTpl === 'grid';
@@ -882,7 +906,6 @@
     renderAll();
     checkDeepLinkPost();
     refreshLiveAutoFeedZeroCache();
-    // Automatically poll every 5 minutes for newly published hourly dispatches
     if (state.livePollTimer) clearInterval(state.livePollTimer);
     state.livePollTimer = setInterval(() => {
       if (document.visibilityState === 'visible') {

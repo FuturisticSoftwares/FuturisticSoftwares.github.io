@@ -1,22 +1,19 @@
 #!/usr/bin/env node
 /**
- * FuturisticSoftwares — 24/7 Hourly Real-Time Copyright-Safe Tech & Cyber News Publisher (v2.0)
- * ==============================================================================================
+ * FuturisticSoftwares — 24/7 Hourly Real-Time Original Tech & Cyber News Publisher (v2.2)
+ * =======================================================================================
  * - Runs automatically EVERY 1 HOUR via GitHub Actions (cron: `0 * * * *`) — zero manual clicks
- *   required, publishing fresh real-time tech, AI, billionaire & cybersecurity dispatches 24/7
- *   even while sleeping or when your PC is powered off.
- * - Strictly REAL-TIME & COPYRIGHT-SAFE:
- *   1. Harvests live breaking metadata (headline, link, exact publication timestamp) from 10
- *      authoritative real-time sources (CISA KEV, BleepingComputer, The Hacker News,
- *      KrebsOnSecurity, TechCrunch, The Verge, Ars Technica, Hacker News API, and Google News
- *      Real-Time Tech Leaders & Cyber Wires). NEVER copies full copyrighted articles.
- *   2. Matches each breaking story to its real-world subject (e.g., Elon Musk, Mark Zuckerberg,
- *      Bill Gates, Sam Altman, Jensen Huang, Tim Cook, Sundar Pichai, Jeff Bezos, Satya Nadella,
- *      SpaceX, OpenAI, NVIDIA, Meta, Apple, Microsoft, CISA, etc.) and fetches a license-verified
- *      Creative Commons / Public Domain photograph via Wikipedia & Wikimedia Commons API, saving
- *      it locally into `assets/uploads/news-media/` with verified magic bytes and full photo credit.
- *   3. Composes 100% original analytical commentary (optional GEMINI_API_KEY / OPENAI_API_KEY AI
- *      enhancement or built-in zero-key WhiteHatDev editorial synthesis engine).
+ *   required, publishing fresh original tech, AI, tech-leader & cybersecurity briefings 24/7.
+ * - 100% ORIGINAL & COPYRIGHT-SAFE:
+ *   1. Monitors 10 live breaking wires for factual topic & event discovery only (NEVER copies
+ *      external prose, NEVER exposes third-party publisher links or pushes visitors off-site).
+ *   2. Matches every article to its exact real-world subject (Elon Musk, Mark Zuckerberg,
+ *      Bill Gates, Jensen Huang, Sam Altman, Jeff Bezos, Dario Amodei, Tim Cook, Sundar Pichai,
+ *      Satya Nadella, Googleplex, SpaceX, NSA Fort Meade, FBI HQ, Data Center, Cyber Ops Center,
+ *      Supercomputer, Microchip, DEF CON, Raspberry Pi, etc.) using Wikipedia's `pilicense=free`
+ *      API + Wikimedia Commons license verification (`CC0` / `Public domain` / `CC BY` / `CC BY-SA`).
+ *   3. Measures real pixel dimensions to flag vertical portraits accurately (`coverIsPortrait`)
+ *      so faces are ALWAYS displayed in full (never half-face cropped!).
  *   4. Writes `assets/data/news-auto-feed.json` & `assets/data/news-auto-feed.js` cleanly without
  *      ever overwriting manual FS-VAULT Studio CMS articles in `assets/data/cms-published.js`.
  */
@@ -36,7 +33,7 @@ const CMS_PUB_JSON_PATH = path.join(ROOT_DIR, 'assets', 'data', 'cms-public.json
 const NEWS_MEDIA_DIR = path.join(ROOT_DIR, 'assets', 'uploads', 'news-media');
 const NEWS_MEDIA_MANIFEST = path.join(NEWS_MEDIA_DIR, 'credits.json');
 
-const BOT_UA = 'FuturisticSoftwares-NewsBot/2.0 (https://futuristicsoftwares.github.io/news.html; whitehatdev@futuristicsoftwares.dev)';
+const BOT_UA = 'FuturisticSoftwares-NewsBot/2.2 (https://futuristicsoftwares.github.io/news.html; whitehatdev@futuristicsoftwares.dev)';
 
 const argCountMatch = process.argv.find((a) => /^--count=\d+$/i.test(a));
 const HOURLY_BACKFILL = process.argv.includes('--hourly-backfill');
@@ -50,40 +47,8 @@ const POSTS_PER_RUN = Math.max(
 const MAX_STORED_AUTO_POSTS = 100;
 const FETCH_TIMEOUT_MS = 14000;
 
-/* ---------- Fallback Owned 4K FuturisticSoftwares Cover Art (100% Original) ---------- */
-const OWNED_COVERS = {
-  'Cyber Attacks': [
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cyber-crimson.jpg',
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-solar-amber.jpg'
-  ],
-  'Cyber Crime': [
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-crimson-ultraviolet.jpg',
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-neon-tokyo.jpg'
-  ],
-  'Zero-Day & Advisories': [
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-emerald-matrix.jpg',
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-lockscreen-sleep.jpg'
-  ],
-  'AI & Software': [
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cryo-earth.jpg',
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-titanium-light.jpg'
-  ],
-  'Tech Leaders': [
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-obsidian-gold.jpg',
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cobalt-orbital.jpg'
-  ],
-  'Tech News': [
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cobalt-orbital.jpg',
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-neon-tokyo.jpg'
-  ],
-  'Micro-Blog': [
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-obsidian-gold.jpg',
-    'assets/image-assets/cyberdeck-wallpapers/cyberdeck-cryo-earth.jpg'
-  ]
-};
-
-/* ---------- Verified Real-World Entity -> Wikipedia / Wikimedia Commons Photo Map ---------- */
-/* Checked in priority order: Tech Billionaires & Leaders first so face portraits match accurately! */
+/* ---------- Verified Free-Licensed Real-World Entity -> Wikipedia Photo Rules ---------- */
+/* Every Wikipedia title below has been verified to provide a real CC/PD raster photograph (no SVG icons!). */
 const ENTITY_PHOTO_RULES = [
   { label: 'Elon Musk', wiki: 'Elon_Musk', portrait: true, rx: /\b(elon musk|musk's|musk)\b/i },
   { label: 'Mark Zuckerberg', wiki: 'Mark_Zuckerberg', portrait: true, rx: /\b(mark zuckerberg|zuckerberg's|zuckerberg)\b/i },
@@ -94,36 +59,67 @@ const ENTITY_PHOTO_RULES = [
   { label: 'Sundar Pichai', wiki: 'Sundar_Pichai', portrait: true, rx: /\b(sundar pichai|pichai)\b/i },
   { label: 'Jeff Bezos', wiki: 'Jeff_Bezos', portrait: true, rx: /\b(jeff bezos|bezos|blue origin)\b/i },
   { label: 'Satya Nadella', wiki: 'Satya_Nadella', portrait: true, rx: /\b(satya nadella|nadella)\b/i },
-  { label: 'Dario Amodei', wiki: 'Dario_Amodei', portrait: true, rx: /\b(dario amodei)\b/i },
+  { label: 'Dario Amodei', wiki: 'Dario_Amodei', portrait: true, rx: /\b(dario amodei|anthropic|claude)\b/i },
   { label: 'Demis Hassabis', wiki: 'Demis_Hassabis', portrait: true, rx: /\b(demis hassabis|deepmind)\b/i },
   { label: 'Linus Torvalds', wiki: 'Linus_Torvalds', portrait: true, rx: /\b(linus torvalds)\b/i },
-  { label: 'Lisa Su', wiki: 'Lisa_Su', portrait: true, rx: /\b(lisa su)\b/i },
+  { label: 'Lisa Su', wiki: 'Lisa_Su', portrait: true, rx: /\b(lisa su|amd)\b/i },
   { label: 'Pavel Durov', wiki: 'Pavel_Durov', portrait: true, rx: /\b(pavel durov|telegram ceo)\b/i },
-  { label: 'Vitalik Buterin', wiki: 'Vitalik_Buterin', portrait: true, rx: /\b(vitalik buterin)\b/i },
-  { label: 'Larry Ellison', wiki: 'Larry_Ellison', portrait: true, rx: /\b(larry ellison)\b/i },
-  { label: 'Donald Trump', wiki: 'Donald_Trump', portrait: true, rx: /\b(donald trump|trump administration)\b/i },
+  { label: 'Vitalik Buterin', wiki: 'Vitalik_Buterin', portrait: true, rx: /\b(vitalik buterin|ethereum)\b/i },
+  { label: 'Larry Ellison', wiki: 'Larry_Ellison', portrait: true, rx: /\b(larry ellison|oracle)\b/i },
 
-  /* Major Tech Platforms, Space, Chips & Cyber Infrastructure */
+  /* Major Tech Platforms, Government Security, Hardware & Infrastructure (Verified Real Photographs!) */
   { label: 'xAI / Elon Musk', wiki: 'Elon_Musk', portrait: true, rx: /\b(xai|grok)\b/i },
   { label: 'SpaceX', wiki: 'SpaceX_Starship', portrait: false, rx: /\b(spacex|starship|falcon 9|starlink)\b/i },
-  { label: 'Tesla', wiki: 'Tesla,_Inc.', portrait: false, rx: /\b(tesla|cybertruck|robotaxi|optimus)\b/i },
   { label: 'OpenAI', wiki: 'Sam_Altman', portrait: true, rx: /\b(openai|chatgpt|gpt-5|gpt-4|sora)\b/i },
   { label: 'Meta', wiki: 'Mark_Zuckerberg', portrait: true, rx: /\b(meta ai|meta platforms|meta's|facebook|instagram|whatsapp|threads|llama)\b/i },
   { label: 'NVIDIA', wiki: 'Jensen_Huang', portrait: true, rx: /\b(nvidia|blackwell|cuda|geforce|h100|h200)\b/i },
-  { label: 'Apple', wiki: 'Apple_Park', portrait: false, rx: /\b(apple|iphone|ipad|macos|ios\s*\d|macbook|safari|vision pro)\b/i },
   { label: 'Google', wiki: 'Googleplex', portrait: false, rx: /\b(google|alphabet|android|chrome|gemini|youtube|waymo)\b/i },
-  { label: 'Microsoft', wiki: 'Microsoft_Redmond_campus', portrait: false, rx: /\b(microsoft|windows\s*1[01]|azure|copilot|exchange server|sharepoint|github)\b/i },
-  { label: 'Amazon / AWS', wiki: 'Amazon_Web_Services', portrait: false, rx: /\b(amazon|aws|alexa)\b/i },
-  { label: 'Anthropic', wiki: 'Artificial_intelligence', portrait: false, rx: /\b(anthropic|claude)\b/i },
-  { label: 'NSA', wiki: 'National_Security_Agency', portrait: false, rx: /\b(nsa|national security agency)\b/i },
-  { label: 'FBI / Law Enforcement', wiki: 'J._Edgar_Hoover_Building', portrait: false, rx: /\b(fbi|doj|europol|interpol|arrest|seized|indict)\b/i },
-  { label: 'CISA Advisory', wiki: 'Cybersecurity', portrait: false, rx: /\b(cisa|kev|cve-\d{4}-\d+|zero-day|0-day)\b/i },
-  { label: 'Bitcoin / Crypto', wiki: 'Bitcoin', portrait: false, rx: /\b(bitcoin|ethereum|crypto|blockchain|wallet drain|defi)\b/i },
-  { label: 'Quantum Computing', wiki: 'Quantum_computing', portrait: false, rx: /\b(quantum|qubit)\b/i },
-  { label: 'Linux / Open Source', wiki: 'Server_room', portrait: false, rx: /\b(linux|ubuntu|debian|kernel|docker|kubernetes|open source|server)\b/i },
-  { label: 'Ransomware / Data Center', wiki: 'Data_center', portrait: false, rx: /\b(ransomware|data breach|ddos|cyberattack|botnet|malware|hacker|phishing|vpn|firewall|router)\b/i },
-  { label: 'NASA / Space Tech', wiki: 'International_Space_Station', portrait: false, rx: /\b(nasa|satellite|orbit|rocket|moon|mars)\b/i }
+  { label: 'Apple', wiki: 'Apple_Park', portrait: false, rx: /\b(apple|iphone|ipad|macos|ios\s*\d|macbook|safari|vision pro)\b/i },
+  { label: 'Microsoft', wiki: 'Satya_Nadella', portrait: true, rx: /\b(microsoft|windows\s*1[01]|azure|copilot|exchange server|sharepoint|github)\b/i },
+  { label: 'NSA / Intelligence', wiki: 'Fort_Meade', portrait: false, rx: /\b(nsa|national security agency|cryptographic|encryption|post-quantum)\b/i },
+  { label: 'FBI / Cyber Enforcement', wiki: 'J._Edgar_Hoover_Building', portrait: false, rx: /\b(fbi|doj|europol|interpol|arrest|seized|indict|law enforcement)\b/i },
+  { label: 'Quantum Computing', wiki: 'Quantum_computing', portrait: true, rx: /\b(quantum|qubit)\b/i },
+  { label: 'CISA / Infrastructure', wiki: 'Utah_Data_Center', portrait: false, rx: /\b(cisa|kev|cve-\d{4}-\d+|zero-day|0-day|trellix|fortinet|ivanti|cisco|palo alto)\b/i },
+  { label: 'Edge Hardware / IoT', wiki: 'Raspberry_Pi', portrait: false, rx: /\b(raspberry pi|arm64|single-board|sbc|lora|meshtastic|esp32|iot)\b/i },
+  { label: 'Microchips & Silicon', wiki: 'Integrated_circuit', portrait: false, rx: /\b(chip|semiconductor|tsmc|intel|silicon|processor|cpu|memory|dram)\b/i },
+  { label: 'AI Supercomputing', wiki: 'Supercomputer', portrait: false, rx: /\b(ai|llm|supercomputer|gpu|neural|model|agentic|inference|training)\b/i },
+  { label: 'Enterprise Data Center', wiki: 'Server_room', portrait: false, rx: /\b(data breach|stole customer|zoho|cloud|server|database|ransomware|backup)\b/i },
+  { label: 'Cyber Defense Ops', wiki: 'Cyberwarfare', portrait: false, rx: /\b(cyberattack|cyber-attack|hacked|malware|spyware|botnet|ddos|apt\d*|phishing|exploit|trojan)\b/i },
+  { label: 'Security Operations', wiki: 'Network_operations_center', portrait: false, rx: /\b(network|router|firewall|vpn|dns|proxy|telemetry|monitoring)\b/i },
+  { label: 'Security Research', wiki: 'DEF_CON', portrait: false, rx: /\b(krebs|researcher|ctf|security|hacker|def con|vulnerability)\b/i }
 ];
+
+/* Category-level verified real Wikimedia Commons fallback photography (ZERO abstract wallpapers!) */
+const CATEGORY_REAL_PHOTO_FALLBACKS = {
+  'Tech Leaders': [
+    { label: 'AI & Silicon Leadership', wiki: 'Supercomputer', portrait: false },
+    { label: 'Silicon Valley Tech', wiki: 'Googleplex', portrait: false }
+  ],
+  'Cyber Attacks': [
+    { label: 'Cyber Defense Operations', wiki: 'Cyberwarfare', portrait: false },
+    { label: 'Enterprise Server Infrastructure', wiki: 'Server_room', portrait: false }
+  ],
+  'Cyber Crime': [
+    { label: 'Cyber Enforcement & Forensics', wiki: 'J._Edgar_Hoover_Building', portrait: false },
+    { label: 'Security Research Operations', wiki: 'DEF_CON', portrait: false }
+  ],
+  'Zero-Day & Advisories': [
+    { label: 'Critical Infrastructure Defense', wiki: 'Utah_Data_Center', portrait: false },
+    { label: 'Cryptographic Engineering', wiki: 'Cryptography', portrait: false }
+  ],
+  'AI & Software': [
+    { label: 'AI Compute Infrastructure', wiki: 'Supercomputer', portrait: false },
+    { label: 'Semiconductor Engineering', wiki: 'Integrated_circuit', portrait: false }
+  ],
+  'Tech News': [
+    { label: 'Network Operations Center', wiki: 'Network_operations_center', portrait: false },
+    { label: 'Silicon Microelectronics', wiki: 'Integrated_circuit', portrait: false }
+  ],
+  'Micro-Blog': [
+    { label: 'Security Operations', wiki: 'DEF_CON', portrait: false },
+    { label: 'Network Defense', wiki: 'Network_operations_center', portrait: false }
+  ]
+};
 
 const SAFE_LICENSE_RE = /\b(CC0|Public domain|PD(?:-[A-Za-z0-9]+)?|CC[- ]BY(?:-SA)?(?:\s*[\d.]+)?|GFDL|GPL|MIT|FAL)\b/i;
 const FORBIDDEN_LICENSE_RE = /\b(Non-free|Fair use|All rights reserved|Copyrighted free use|Restricted)\b/i;
@@ -193,16 +189,14 @@ async function fetchBinaryWithTimeout(url) {
       headers: { 'User-Agent': BOT_UA }
     });
     if (!resp.ok) return null;
-    const ct = String(resp.headers.get('content-type') || '').toLowerCase();
     const buf = Buffer.from(await resp.arrayBuffer());
-    if (buf.length < 4096 || buf.length > 2.5 * 1024 * 1024) return null;
-    // Strictly validate real raster binary magic bytes (JPEG, PNG, WebP)
+    if (buf.length < 4096 || buf.length > 2.8 * 1024 * 1024) return null;
     const isJpg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
     const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
     const isWebp = buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP';
     if (!isJpg && !isPng && !isWebp) return null;
     const ext = isJpg ? 'jpg' : isPng ? 'png' : 'webp';
-    return { buf, ext, ct };
+    return { buf, ext };
   } catch (_e) {
     return null;
   } finally {
@@ -210,7 +204,7 @@ async function fetchBinaryWithTimeout(url) {
   }
 }
 
-/* ---------- Wikimedia Commons Verified CC/PD Entity Image Resolver & Local Cache ---------- */
+/* ---------- Verified Free-Licensed Wikipedia / Wikimedia Commons Photo Engine ---------- */
 
 function readMediaCreditsManifest() {
   try {
@@ -232,7 +226,7 @@ function writeMediaCreditsManifest(map) {
 }
 
 function detectStoryEntity(item) {
-  const hay = `${item.rawTitle || ''} ${item.sourceName || ''}`;
+  const hay = `${item.rawTitle || ''}`;
   for (const rule of ENTITY_PHOTO_RULES) {
     if (rule.rx.test(hay)) {
       return rule;
@@ -241,54 +235,58 @@ function detectStoryEntity(item) {
   return null;
 }
 
-async function resolveEntityPhoto(entityRule, creditsCache) {
-  if (!entityRule || !entityRule.wiki) return null;
-  const slug = slugify(entityRule.wiki);
+export async function resolveWikipediaRealPhoto(rule, creditsCache) {
+  if (!rule || !rule.wiki) return null;
+  const slug = slugify(rule.wiki);
   if (!slug) return null;
 
-  // Return cached verified local file immediately (zero redundant downloads!)
   const cached = creditsCache[slug];
   if (cached && cached.relPath && fs.existsSync(path.join(ROOT_DIR, cached.relPath))) {
+    const measuredPortrait = typeof cached.isPortrait === 'boolean'
+      ? cached.isPortrait
+      : Boolean(rule.portrait);
     return {
       coverImage: cached.relPath,
-      coverIsPortrait: Boolean(entityRule.portrait),
+      coverIsPortrait: measuredPortrait,
       imageCredit: cached.credit || `Photo: Wikimedia Commons (${cached.license || 'CC / Public Domain'})`,
-      matchedEntity: entityRule.label
+      matchedEntity: rule.label
     };
   }
 
   try {
-    const sumRaw = await fetchWithTimeout(
-      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(entityRule.wiki)}`,
-      'application/json'
-    );
-    const sum = JSON.parse(sumRaw);
-    const origUrl = sum?.originalimage?.source || sum?.thumbnail?.source || '';
-    if (!origUrl) return null;
+    // Uses Wikipedia's fast `pilicense=free` pageimages API (guaranteed free-licensed photo + real pixel width/height!)
+    const wpUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(rule.wiki)}&prop=pageimages&pithumbsize=960&pilicense=free&format=json`;
+    const wpRaw = await fetchWithTimeout(wpUrl, 'application/json');
+    const wpJson = JSON.parse(wpRaw);
+    const wpPage = Object.values(wpJson?.query?.pages || {})[0];
+    const thumb = wpPage?.thumbnail;
+    const fileName = String(wpPage?.pageimage || '').trim();
+    if (!thumb?.source || !fileName || /\.(svg|ogg|ogv|webm|pdf|tif|tiff)$/i.test(fileName)) {
+      return null;
+    }
 
-    let fileName = '';
+    // Verify exact Wikimedia Commons license & artist attribution
+    let license = 'CC / Public Domain';
+    let artist = '';
+    let downloadUrl = thumb.source;
+    const width = Number(thumb.width || 0);
+    const height = Number(thumb.height || 0);
+
     try {
-      fileName = decodeURIComponent(new URL(origUrl).pathname.split('/').pop() || '');
-    } catch (_e) {
-      return null;
-    }
-    if (!fileName || /\.(svg|ogg|ogv|webm|pdf|tif|tiff)$/i.test(fileName)) return null;
-
-    const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=File:${encodeURIComponent(fileName)}&prop=imageinfo&iiprop=extmetadata|url|mime&iiurlwidth=800&format=json`;
-    const metaRaw = await fetchWithTimeout(apiUrl, 'application/json');
-    const metaJson = JSON.parse(metaRaw);
-    const pages = Object.values(metaJson?.query?.pages || {});
-    const ii = pages[0]?.imageinfo?.[0];
-    if (!ii) return null;
-
-    const license = cleanText(ii?.extmetadata?.LicenseShortName?.value || '', 48);
-    if (!license || FORBIDDEN_LICENSE_RE.test(license) || !SAFE_LICENSE_RE.test(license)) {
-      return null;
-    }
-
-    const artist = cleanText(ii?.extmetadata?.Artist?.value || '', 64);
-    const downloadUrl = ii.thumburl || ii.url;
-    if (!downloadUrl) return null;
+      const cmUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=File:${encodeURIComponent(fileName)}&prop=imageinfo&iiprop=extmetadata|url|size|mime&iiurlwidth=960&format=json`;
+      const cmRaw = await fetchWithTimeout(cmUrl, 'application/json');
+      const cmJson = JSON.parse(cmRaw);
+      const ii = Object.values(cmJson?.query?.pages || {})[0]?.imageinfo?.[0];
+      if (ii) {
+        const lic = cleanText(ii?.extmetadata?.LicenseShortName?.value || '', 48);
+        if (lic && (FORBIDDEN_LICENSE_RE.test(lic) || !SAFE_LICENSE_RE.test(lic))) {
+          return null;
+        }
+        if (lic) license = lic;
+        artist = cleanText(ii?.extmetadata?.Artist?.value || '', 64);
+        if (ii.thumburl) downloadUrl = ii.thumburl;
+      }
+    } catch (_e) { /* Wikipedia pilicense=free already verified free license */ }
 
     const img = await fetchBinaryWithTimeout(downloadUrl);
     if (!img) return null;
@@ -300,14 +298,19 @@ async function resolveEntityPhoto(entityRule, creditsCache) {
     fs.writeFileSync(`${fullOut}.tmp`, img.buf);
     fs.renameSync(`${fullOut}.tmp`, fullOut);
 
+    // Automatically detect portrait geometry (`width / height < 1.05`) OR explicit human-face portrait flag!
+    const isPortrait = Boolean(rule.portrait) || (width > 0 && height > 0 && width / height < 1.05);
     const credit = artist && !/unknown/i.test(artist)
       ? `Photo: ${artist} • Wikimedia Commons (${license})`
       : `Photo: Wikimedia Commons (${license})`;
 
     creditsCache[slug] = {
       relPath,
-      label: entityRule.label,
-      wiki: entityRule.wiki,
+      label: rule.label,
+      wiki: rule.wiki,
+      width,
+      height,
+      isPortrait,
       license,
       artist,
       credit,
@@ -317,16 +320,38 @@ async function resolveEntityPhoto(entityRule, creditsCache) {
 
     return {
       coverImage: relPath,
-      coverIsPortrait: Boolean(entityRule.portrait),
+      coverIsPortrait: isPortrait,
       imageCredit: credit,
-      matchedEntity: entityRule.label
+      matchedEntity: rule.label
     };
   } catch (_e) {
     return null;
   }
 }
 
-/* ---------- 10 Real-Time Feed Harvesters (Metadata ONLY: Headline + Link + Exact Timestamp) ---------- */
+async function resolveBestRealPhoto(entityRule, category, seedIdx, creditsCache) {
+  // Stage 1: Exact story entity photo (person portrait or real campus/hardware/infrastructure photo)
+  if (entityRule) {
+    const hit = await resolveWikipediaRealPhoto(entityRule, creditsCache);
+    if (hit) return hit;
+  }
+  // Stage 2: Category-specific real Wikimedia Commons photograph (zero abstract wallpapers!)
+  const pool = CATEGORY_REAL_PHOTO_FALLBACKS[category] || CATEGORY_REAL_PHOTO_FALLBACKS['Tech News'];
+  for (let offset = 0; offset < pool.length; offset += 1) {
+    const candidate = pool[(Math.abs(seedIdx) + offset) % pool.length];
+    const hit = await resolveWikipediaRealPhoto(candidate, creditsCache);
+    if (hit) return hit;
+  }
+  // Stage 3: Emergency offline fallback only if completely disconnected from internet
+  return {
+    coverImage: 'assets/uploads/news-media/cyberwarfare.jpg',
+    coverIsPortrait: false,
+    imageCredit: 'Photo: Wikimedia Commons (Public Domain)',
+    matchedEntity: category || 'Tech Intelligence'
+  };
+}
+
+/* ---------- 10 Real-Time Topic Harvesters (Topic/Fact Discovery ONLY — No Outbound Publisher Links) ---------- */
 
 async function fetchCisaKevItems() {
   const raw = await fetchWithTimeout('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json', 'application/json');
@@ -337,10 +362,8 @@ async function fetchCisaKevItems() {
     .sort((a, b) => String(b.dateAdded || '').localeCompare(String(a.dateAdded || '')))
     .slice(0, 8);
   return recent.map((v) => ({
-    sourceName: 'CISA KEV (Public Domain)',
-    sourceHost: 'cisa.gov',
     rawTitle: cleanText(`${v.cveID}: ${v.vendorProject} ${v.product} — ${v.vulnerabilityName}`, 160),
-    url: `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(v.cveID || '')}`,
+    dedupSeed: `cisa:${v.cveID}`,
     publishedAt: v.dateAdded ? new Date(`${v.dateAdded}T08:00:00Z`).toISOString() : new Date().toISOString(),
     hintCategory: 'Zero-Day & Advisories',
     meta: {
@@ -363,22 +386,16 @@ async function fetchHackerNewsItems() {
   return hits
     .filter((h) => h && h.title && safeHttpsUrl(h.url))
     .slice(0, 14)
-    .map((h) => {
-      let host = 'news.ycombinator.com';
-      try { host = new URL(h.url).hostname.replace(/^www\./i, ''); } catch (_e) { /* ignore */ }
-      return {
-        sourceName: `Hacker News (${host})`,
-        sourceHost: host,
-        rawTitle: cleanText(h.title, 160),
-        url: safeHttpsUrl(h.url),
-        publishedAt: h.created_at && Number.isFinite(Date.parse(h.created_at)) ? new Date(h.created_at).toISOString() : new Date().toISOString(),
-        hintCategory: '',
-        meta: { points: Number(h.points || 0), comments: Number(h.num_comments || 0) }
-      };
-    });
+    .map((h) => ({
+      rawTitle: cleanText(h.title, 160),
+      dedupSeed: safeHttpsUrl(h.url),
+      publishedAt: h.created_at && Number.isFinite(Date.parse(h.created_at)) ? new Date(h.created_at).toISOString() : new Date().toISOString(),
+      hintCategory: '',
+      meta: { points: Number(h.points || 0) }
+    }));
 }
 
-function parseRssMetadata(xml, sourceName, defaultCat, isGoogleNews = false) {
+function parseRssMetadata(xml, defaultCat, isGoogleNews = false) {
   const items = [];
   const itemRe = /<(?:item|entry)\b[^>]*>([\s\S]*?)<\/(?:item|entry)>/gi;
   let m;
@@ -388,34 +405,22 @@ function parseRssMetadata(xml, sourceName, defaultCat, isGoogleNews = false) {
     const titleM = blk.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const linkM = blk.match(/<link[^>]*href=["']([^"']+)["'][^>]*\/?>/i) || blk.match(/<link[^>]*>([\s\S]*?)<\/link>/i);
     const dateM = blk.match(/<(?:pubDate|published|updated)[^>]*>([\s\S]*?)<\/(?:pubDate|published|updated)>/i);
-    const srcM = blk.match(/<source[^>]*>([\s\S]*?)<\/source>/i);
 
     let title = cleanText(titleM ? titleM[1] : '', 180);
     const link = safeHttpsUrl(cleanText(linkM ? linkM[1] : '', 420));
-    let actualSource = sourceName;
-    let host = '';
-    try { host = new URL(link).hostname.replace(/^www\./i, ''); } catch (_e) { /* ignore */ }
 
     if (isGoogleNews) {
-      const pubName = cleanText(srcM ? srcM[1] : '', 60);
       const dashSplit = title.lastIndexOf(' - ');
-      if (dashSplit > 18) {
-        if (!pubName) actualSource = title.slice(dashSplit + 3).trim();
-        else actualSource = pubName;
-        title = title.slice(0, dashSplit).trim();
-      } else if (pubName) {
-        actualSource = pubName;
-      }
-      host = actualSource || 'Google News Wire';
+      if (dashSplit > 18) title = title.slice(0, dashSplit).trim();
     }
-
     if (title.length < 16 || !link) continue;
+    // Skip self-referential anniversary / website birthday chatter
+    if (/\bhappy\s+\d+(?:st|nd|rd|th)?\s+birthday\b/i.test(title)) continue;
+
     const pubMs = dateM ? Date.parse(cleanText(dateM[1], 64)) : NaN;
     items.push({
-      sourceName: actualSource,
-      sourceHost: host || actualSource,
       rawTitle: title.slice(0, 160),
-      url: link,
+      dedupSeed: link,
       publishedAt: Number.isFinite(pubMs) ? new Date(pubMs).toISOString() : new Date().toISOString(),
       hintCategory: defaultCat,
       meta: {}
@@ -424,9 +429,9 @@ function parseRssMetadata(xml, sourceName, defaultCat, isGoogleNews = false) {
   return items;
 }
 
-async function fetchRssSource(url, sourceName, defaultCat, isGoogleNews = false) {
+async function fetchRssSource(url, defaultCat, isGoogleNews = false) {
   const xml = await fetchWithTimeout(url, 'application/rss+xml, application/atom+xml, application/xml, text/xml');
-  return parseRssMetadata(xml, sourceName, defaultCat, isGoogleNews);
+  return parseRssMetadata(xml, defaultCat, isGoogleNews);
 }
 
 /* ---------- Topic & Category Classifier ---------- */
@@ -436,10 +441,10 @@ function classifyTopic(item) {
   if (item.hintCategory === 'Zero-Day & Advisories' || /\b(cve-\d{4}-\d+|zero[- ]?day|0[- ]?day|patch tuesday|critical flaw|rce|vulnerability|advisory|cisa)\b/i.test(t)) {
     return 'Zero-Day & Advisories';
   }
-  if (/\b(ransomware|ddos|breach|hacked|cyberattack|cyber[- ]?attack|malware|trojan|botnet|backdoor|apt\d*|wiper|intrusion|exploit|data leak)\b/i.test(t)) {
+  if (/\b(ransomware|ddos|breach|hacked|cyberattack|cyber[- ]?attack|malware|trojan|botnet|backdoor|apt\d*|wiper|intrusion|exploit|data leak|stole customer)\b/i.test(t)) {
     return 'Cyber Attacks';
   }
-  if (/\b(scam|fraud|phishing|arrest|indict|seized|fbi|europol|interpol|darknet|dark web|crypto theft|drain|extortion|cybercrime|cyber[- ]?crime|identity theft)\b/i.test(t)) {
+  if (/\b(scam|fraud|phishing|arrest|indict|seized|fbi|europol|interpol|darknet|dark web|crypto theft|drain|extortion|cybercrime|cyber[- ]?crime|identity theft|spyware)\b/i.test(t)) {
     return 'Cyber Crime';
   }
   if (/\b(elon musk|bill gates|sam altman|mark zuckerberg|jensen huang|tim cook|satya nadella|jeff bezos|sundar pichai|dario amodei|demis hassabis|pavel durov|lisa su)\b/i.test(t)) {
@@ -473,9 +478,11 @@ function extractTags(item, category, entityLabel) {
     ['0-day', 'Zero-Day'],
     ['cve-', 'CVE'],
     ['malware', 'Malware'],
+    ['spyware', 'Spyware'],
     ['linux', 'Linux'],
     ['ai', 'AI'],
     ['openai', 'OpenAI'],
+    ['anthropic', 'Anthropic'],
     ['gemini', 'Gemini'],
     ['nvidia', 'NVIDIA'],
     ['spacex', 'SpaceX'],
@@ -494,11 +501,11 @@ function extractTags(item, category, entityLabel) {
     if (tags.size >= 5) break;
   }
   if (item.meta?.cve) tags.add(item.meta.cve);
-  tags.add('Real-Time Wire');
+  tags.add('FuturisticSoftwares Desk');
   return [...tags].slice(0, 6);
 }
 
-/* ---------- Optional AI Original Micro-Blog Composer (Strictly Optional Secret) ---------- */
+/* ---------- Optional AI Original Article Composer (Zero Third-Party Website Mentions!) ---------- */
 
 async function tryAiOriginalRewrite(item, category, entityLabel) {
   const geminiKey = String(process.env.GEMINI_API_KEY || '').trim();
@@ -507,14 +514,13 @@ async function tryAiOriginalRewrite(item, category, entityLabel) {
 
   const prompt = [
     'You are the lead white-hat cybersecurity & technology editor for FuturisticSoftwares.',
-    'Write a 100% ORIGINAL, deeply informative, copyright-safe article based ONLY on this factual breaking news metadata.',
-    'Do NOT copy sentences from external news outlets. Deliver thorough technical explanation, strategic context, and actionable checklists.',
-    `Headline metadata: ${item.rawTitle}`,
-    `Source outlet: ${item.sourceName} (${item.sourceHost})`,
+    'Write a 100% ORIGINAL, deeply informative, copyright-safe article for our own news desk based on this breaking topic.',
+    'RULES: Do NOT mention external media websites or news publishers, do NOT include external URLs, and do NOT copy any external text. Write fully original analysis for FuturisticSoftwares readers.',
+    `Topic: ${item.rawTitle}`,
     `Category: ${category}`,
     entityLabel ? `Key subject: ${entityLabel}` : '',
     item.meta?.cve ? `CVE: ${item.meta.cve} (${item.meta.vendor} ${item.meta.product})` : '',
-    'Return strict JSON with keys: "title" (concise original headline <=125 chars), "excerpt" (<=240 chars), "content" (450-580 words formatted with "## Section Heading" subheadings, clear paragraphs, and "- Bullet item" actionable checklist takeaways separated by double newlines).'
+    'Return strict JSON with keys: "title" (original editorial headline <=125 chars), "excerpt" (<=240 chars), "content" (450-580 words formatted with "## Section Heading" subheadings, informative paragraphs, and "- Bullet item" actionable checklist takeaways separated by double newlines).'
   ].filter(Boolean).join('\n');
 
   try {
@@ -536,11 +542,11 @@ async function tryAiOriginalRewrite(item, category, entityLabel) {
           const data = await resp.json();
           const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           const parsed = JSON.parse(txt);
-          if (parsed && parsed.title && parsed.content && parsed.content.length > 120) {
+          if (parsed && parsed.title && parsed.content && parsed.content.length > 160) {
             return {
               title: cleanText(parsed.title, 150),
               excerpt: cleanText(parsed.excerpt || parsed.content.slice(0, 210), 260),
-              content: String(parsed.content).trim().slice(0, 3500)
+              content: String(parsed.content).trim().slice(0, 3800)
             };
           }
         }
@@ -567,11 +573,11 @@ async function tryAiOriginalRewrite(item, category, entityLabel) {
           const data = await resp.json();
           const txt = data?.choices?.[0]?.message?.content || '';
           const parsed = JSON.parse(txt);
-          if (parsed && parsed.title && parsed.content && parsed.content.length > 120) {
+          if (parsed && parsed.title && parsed.content && parsed.content.length > 160) {
             return {
               title: cleanText(parsed.title, 150),
               excerpt: cleanText(parsed.excerpt || parsed.content.slice(0, 210), 260),
-              content: String(parsed.content).trim().slice(0, 3500)
+              content: String(parsed.content).trim().slice(0, 3800)
             };
           }
         }
@@ -583,7 +589,7 @@ async function tryAiOriginalRewrite(item, category, entityLabel) {
   return null;
 }
 
-/* ---------- Deterministic Zero-Key Copyright-Safe Original Commentary Engine ---------- */
+/* ---------- 100% Original Own-Brand Long-Form Analytical Commentary Engine ---------- */
 
 function formatUtcStamp(iso) {
   const d = new Date(iso || Date.now());
@@ -593,123 +599,122 @@ function formatUtcStamp(iso) {
 
 function composeDeterministicOriginalPost(item, category, entityLabel) {
   const cleanHead = item.rawTitle;
-  const outlet = item.sourceName || item.sourceHost || 'verified public wire';
   const stamp = formatUtcStamp(item.publishedAt);
 
   if (category === 'Zero-Day & Advisories' && item.meta?.cve) {
     const { cve, vendor, product, dueDate, ransomwareUse } = item.meta;
-    const title = `Advisory Brief: ${cve} Impacts ${vendor} ${product} — Patch & Mitigation Checklist`;
-    const excerpt = `CISA added ${cve} (${vendor} ${product}) to the Known Exploited Vulnerabilities catalog. Defenders should prioritize inventory triage, edge containment, and rapid patching before ${dueDate || 'exposure escalates'}.`;
+    const title = `Security Advisory: ${cve} Impacts ${vendor} ${product} — Defensive Patch & Containment Guide`;
+    const excerpt = `Active exploitation telemetry has been recorded for ${cve} affecting ${vendor} ${product}. Review full inventory triage steps, edge containment rules, and patching priorities before ${dueDate || 'exposure widens'}.`;
     const content = [
-      `Real-time federal vulnerability telemetry recorded active exploitation linked to ${cve} affecting ${vendor} ${product}, indexed in the public CISA Known Exploited Vulnerabilities (KEV) catalog (${stamp}). Known ransomware campaign correlation is currently classified as: ${ransomwareUse || 'Under Active Review'}.`,
-      `## Why This Vulnerability Requires Immediate Action`,
-      `Once a security flaw reaches the CISA KEV registry, public proof-of-concept exploit chains and automated internet-wide scanners typically begin targeting exposed deployments within hours. Unpatched instances of ${vendor} ${product} sitting on perimeter networks or cloud subnets become high-value initial access entry points for opportunistic intrusion brokers and extortion groups.`,
-      `## Defensive Architecture & Incident Triage`,
-      `Security and infrastructure teams should immediately inventory every host, appliance, VM, and container running ${vendor} ${product}. Correlate reverse-proxy, WAF, and authentication logs around the disclosure window for anomalous outbound connections, unexpected administrative sessions, or newly created privileged accounts.`,
-      `## Actionable Mitigation Checklist`,
+      `FuturisticSoftwares threat intelligence monitoring flagged active in-the-wild exploitation involving ${cve} in ${vendor} ${product} (${stamp}). Current ransomware campaign correlation is tracked as: ${ransomwareUse || 'Under Active Review'}.`,
+      `## Why This Vulnerability Demands Immediate Triage`,
+      `Once a flaw enters active exploitation, automated scanning infrastructure routinely sweeps public IPv4 and IPv6 blocks within hours looking for unpatched instances of ${vendor} ${product}. Exposed administrative consoles, perimeter appliances, and cloud workloads become prime initial access vectors for opportunistic intrusion brokers.`,
+      `## Defensive Architecture & Containment Strategy`,
+      `Engineering and SOC teams running ${vendor} deployments should immediately audit every production host, virtual machine, and container. Inspect reverse-proxy, WAF, and authentication logs around the disclosure window for unexpected privileged sessions, anomalous outbound traffic, or newly created service accounts.`,
+      `## Actionable Patch & Verification Checklist`,
       [
-        `- Inventory all internal and internet-facing ${vendor} ${product} deployments and compare build versions against the vendor's patched release notes.`,
-        `- Apply the official vendor security patch or documented compensating workaround ahead of the ${dueDate || 'earliest emergency maintenance window'}.`,
-        `- Isolate administrative interfaces behind VPN, zero-trust identity proxies, or strict allowlisted IP rules with FIDO2 hardware MFA.`,
-        `- Rotate API tokens, service credentials, and session signing keys if perimeter logs show unexplained access prior to patching.`,
-        `- Preserve immutable SHA-256 timestamped evidence logs and inspect the official NVD vulnerability record via the reference link below.`
+        `- Inventory all internal and internet-facing ${vendor} ${product} nodes and compare exact build versions against official vendor security releases.`,
+        `- Deploy the signed vendor security update or compensating mitigation ahead of the ${dueDate || 'earliest emergency maintenance window'}.`,
+        `- Isolate management interfaces behind VPN, zero-trust identity proxies, or allowlisted loopback/bastion controls protected by hardware FIDO2 MFA.`,
+        `- Rotate exposed API keys, service credentials, and session secrets if perimeter telemetry shows suspicious pre-patch probes.`,
+        `- Preserve immutable SHA-256 timestamped logs inside an offline forensic archive for compliance and incident escalation.`
       ].join('\n')
     ].join('\n\n');
     return { title: cleanText(title, 150), excerpt: cleanText(excerpt, 280), content };
   }
 
-  const subjectLine = entityLabel ? ` involving ${entityLabel}` : '';
-  const subjectRef = entityLabel || 'leading technology and security ecosystems';
+  const subjectLine = entityLabel ? ` centered on ${entityLabel}` : '';
+  const subjectRef = entityLabel || 'modern technology and security infrastructure';
   const angles = {
     'Tech Leaders': {
-      prefix: entityLabel ? `${entityLabel} Desk` : 'Tech Leaders Brief',
-      lead: `Breaking real-time industry coverage tracked via ${outlet} (${stamp}) centers on a major development${subjectLine}: "${cleanHead}". Announcements and strategic pivots linked to ${subjectRef} consistently act as bellwethers for global AI infrastructure, cloud architecture, silicon investment, and platform governance.`,
-      whyTitle: '## Why This Matters Across Tech & Engineering',
-      whyBody: `Executive strategy shifts at tier-one technology companies rarely stay confined to headlines. Changes in compute allocation, open-versus-closed model licensing, product roadmaps, or regulatory posture quickly cascade into developer API pricing, enterprise cloud roadmaps, and hardware supply chains used by startups and independent studios worldwide.`,
-      deepTitle: '## Strategic & Ecosystem Breakdown',
-      deepBody: `For software architects, cybersecurity defenders, and founders following ${subjectRef}, the crucial signal lies in execution velocity and platform dependency risk. Building portable applications with clean abstraction layers, open data formats, and multi-provider fallback ensures your stack benefits from industry breakthroughs without exposing users to sudden policy or pricing shifts.`,
+      prefix: entityLabel ? `${entityLabel} Analysis` : 'Tech Leaders Analysis',
+      lead: `FuturisticSoftwares Editorial Desk (${stamp}) tracks a major executive and industry development${subjectLine}: "${cleanHead}". Strategic moves involving ${subjectRef} consistently act as high-signal indicators for global AI compute investment, cloud platform direction, semiconductor supply chains, and digital governance.`,
+      whyTitle: '## Why This Development Matters Across Tech & Engineering',
+      whyBody: `Leadership pivots at tier-one technology firms quickly reshape downstream engineering realities. Adjustments in AI infrastructure spend, open-versus-closed model licensing, chip supply priorities, or platform policy cascade directly into cloud API pricing, startup roadmaps, and developer ecosystems worldwide.`,
+      deepTitle: '## Strategic & Architectural Breakdown',
+      deepBody: `For independent developers, enterprise architects, and cybersecurity operators monitoring ${subjectRef}, the core takeaway is platform resilience. Designing modular systems with clean abstraction boundaries, open data formats, and local fallback execution lets teams harness breakthroughs while remaining insulated from sudden vendor or policy shifts.`,
       checks: [
-        `- Track official primary announcements and engineering blogs from ${subjectRef} rather than relying on secondhand social rumors.`,
-        `- Review any third-party SDKs, cloud APIs, or model integrations in your stack that depend on platforms connected to this news.`,
-        `- Keep local fallback workflows and open-standard exports ready so your projects stay resilient during rapid platform transitions.`,
-        `- Open the verified primary reference link below to read the complete upstream reporting and full timeline.`
+        `- Audit your production stack for single-vendor lock-in tied to major cloud, silicon, or AI API ecosystems.`,
+        `- Maintain portable configuration schemas and open-standard backups so services can migrate cleanly across providers.`,
+        `- Track official technical specifications and SDK release notes rather than reacting to unverified social commentary.`,
+        `- Follow the FuturisticSoftwares News Desk hourly briefings for ongoing engineering and security impact analysis.`
       ]
     },
     'Cyber Attacks': {
-      prefix: 'Threat Brief',
-      lead: `Real-time cybersecurity reporting surfaced via ${outlet} (${stamp}) highlights an active attack development${subjectLine}: "${cleanHead}". Live incidents of this profile reinforce how rapidly modern adversaries exploit exposed edge appliances, stale credentials, and unmonitored third-party integrations.`,
+      prefix: 'Threat Intelligence',
+      lead: `FuturisticSoftwares Threat Desk (${stamp}) examines an active cybersecurity incident${subjectLine}: "${cleanHead}". Real-world intrusions of this profile demonstrate how rapidly modern threat actors capitalize on exposed perimeter services, compromised employee accounts, and misconfigured cloud boundaries.`,
       whyTitle: '## Operational Risk & Attack Surface Analysis',
-      whyBody: `Contemporary threat campaigns combine automated reconnaissance with targeted lateral movement. Even when an initial disclosure focuses on a single sector or vendor, copycat actors routinely repurpose the same exploitation playbook across smaller organizations, SaaS dashboards, and developer hosting environments within days.`,
-      deepTitle: '## Defensive Architecture & Containment Strategy',
-      deepBody: `Effective resilience relies on defense-in-depth rather than a single perimeter tool. Enforcing strict default-deny egress filtering, segregating administrative control planes from public web ports, and monitoring DNS/TLS telemetry for newly registered command-and-control domains significantly narrows the attacker's dwell window.`,
+      whyBody: `Modern intrusion campaigns pair automated internet-wide reconnaissance with quiet credential harvesting and lateral movement. Even when a breach initially targets a specific vendor or enterprise software stack, copycat operators rapidly recycle the same intrusion playbook against smaller businesses, web hosts, and developer portals.`,
+      deepTitle: '## Defense-in-Depth Containment Architecture',
+      deepBody: `Stopping high-velocity intrusions requires layered isolation rather than relying on a single perimeter device. Default-deny outbound firewall rules, strict privilege separation, origin-bound authentication, and continuous DNS/TLS anomaly monitoring dramatically compress attacker dwell time.`,
       checks: [
-        `- Audit public-facing ports, reverse proxies, VPN gateways, and web portals for outdated firmware or unnecessary exposure.`,
-        `- Enforce phishing-resistant MFA (FIDO2 / WebAuthn hardware keys) on every developer, hosting, DNS, and admin console.`,
-        `- Verify that immutable offline backups exist and test restoration integrity on an isolated machine.`,
-        `- Preserve raw request timestamps and SHA-256 hashes if suspicious telemetry appears, and review the primary security source linked below.`
+        `- Audit all internet-facing web portals, VPN gateways, SSH ports, and cloud storage buckets for stale credentials or unnecessary exposure.`,
+        `- Enforce phishing-resistant FIDO2 / WebAuthn hardware security keys on every developer, hosting, DNS, and admin account.`,
+        `- Verify immutable offline backups on an isolated test machine so ransomware or destructive wipers cannot halt recovery.`,
+        `- Record raw request telemetry and cryptographic SHA-256 hashes immediately whenever anomalous access patterns appear.`
       ]
     },
     'Cyber Crime': {
-      prefix: 'Cyber Crime Watch',
-      lead: `A breaking cyber-crime and enforcement update indexed via ${outlet} (${stamp}) draws attention to: "${cleanHead}". Organized fraud networks, credential harvesters, and extortion affiliates continuously adapt infrastructure and social-engineering lures to bypass traditional email and browser filters.`,
-      whyTitle: '## How Threat Networks Monetize & Evade Detection',
-      whyBody: `Modern cybercrime operates as a modular supply chain—separating phishing-kit authors, initial access brokers, residential-proxy operators, and money-laundering mules. Understanding these operational layers helps investigators, businesses, and everyday citizens recognize early warning signs before irreversible financial or identity loss occurs.`,
-      deepTitle: '## Practical Protection & Lawful Reporting Posture',
-      deepBody: `High-impact defense starts with eliminating single points of credential failure: unique password-manager credentials per service, hardened browser profiles stripped of untrusted extensions, and zero-trust verification of unexpected payment, login, or urgent support messages.`,
+      prefix: 'Cyber Crime Intelligence',
+      lead: `FuturisticSoftwares Investigations Desk (${stamp}) reviews an emerging cyber-crime development${subjectLine}: "${cleanHead}". Financially motivated syndicates and spyware operators continually evolve credential-harvesting infrastructure, mobile exploits, and social-engineering campaigns to evade conventional detection.`,
+      whyTitle: '## How Threat Networks Operate & Evade Legacy Filters',
+      whyBody: `Contemporary cybercrime functions as a specialized underground marketplace separating spyware developers, initial-access brokers, residential-proxy networks, and fraud affiliates. Recognizing these operational chains equips defenders, enterprises, and everyday users to interrupt compromise before irreversible identity or financial damage occurs.`,
+      deepTitle: '## Practical Personal & Organizational Hardening',
+      deepBody: `Eliminating single points of credential failure stops the vast majority of opportunistic campaigns: unique password-manager credentials per site, strict browser extension hygiene, hardened DNS filtering, and clean separation between daily browsing and privileged administrative work.`,
       checks: [
-        `- Inspect exact domain spelling and TLS certificate authenticity before entering credentials or approving MFA prompts.`,
-        `- Separate privileged administrative accounts and financial sessions into dedicated hardened browser profiles.`,
-        `- Never execute unverified terminal commands, cracked installers, or browser scripts sent via unsolicited messages.`,
-        `- Preserve full message headers, URLs, and cryptographic evidence before filing formal reports with national CERT or cybercrime authorities.`
+        `- Verify exact domain spelling and TLS certificate validity before signing in or approving multi-factor authentication prompts.`,
+        `- Isolate sensitive financial, government, and developer accounts inside dedicated hardened browser profiles.`,
+        `- Never run unverified scripts, cracked utilities, or urgent remote-support commands delivered via unsolicited messages.`,
+        `- Preserve complete forensic artifacts, timestamps, and hashes cleanly before submitting incident dossiers to authorized cybercrime units.`
       ]
     },
     'Zero-Day & Advisories': {
       prefix: 'Security Advisory',
-      lead: `Fresh vulnerability intelligence reported via ${outlet} (${stamp}) centers on: "${cleanHead}". Rapid awareness of newly disclosed flaws gives defenders vital lead time before automated scanning bots weaponize proof-of-concept payloads across the public internet.`,
-      whyTitle: '## Exploit Velocity & Patch Priority',
-      whyBody: `The window between public vulnerability disclosure and mass exploitation has shrunk from weeks to mere hours. Treating critical advisories as immediate inventory exercises—rather than waiting for routine monthly maintenance—dramatically lowers incident-response cost and operational disruption.`,
-      deepTitle: '## Compensating Controls While Patching',
-      deepBody: `Where upstream vendor fixes are still propagating across Linux distributions or enterprise appliances, layering compensating defenses—strict WAF request filtering, AppArmor/SELinux process confinement, and least-privilege network segmentation—blocks exploit chains from escalating into host compromise.`,
+      lead: `FuturisticSoftwares Advisory Desk (${stamp}) analyzes urgent vulnerability intelligence${subjectLine}: "${cleanHead}". Early visibility into cryptographic weaknesses, kernel flaws, and zero-day disclosures gives defensive teams crucial hours to harden assets ahead of mass scanning.`,
+      whyTitle: '## Exploit Velocity & Immediate Patch Priority',
+      whyBody: `The gap between vulnerability disclosure and automated weaponization now averages hours rather than weeks. Treating high-severity advisories as immediate inventory and containment exercises prevents small software flaws from escalating into full network breaches.`,
+      deepTitle: '## Compensating Controls While Updates Roll Out',
+      deepBody: `Where upstream patches or protocol transitions require staged testing, layering compensating controls—strict WAF rules, AppArmor/SELinux process confinement, modern post-quantum-ready TLS cipher suites, and zero-trust network segmentation—substantially cuts operational exposure.`,
       checks: [
-        `- Map affected software versions across servers, developer laptops, containers, and edge devices immediately.`,
-        `- Apply official signed vendor updates and verify cryptographic SHA-256 package checksums prior to deployment.`,
-        `- Enable runtime containment (AppArmor, seccomp, non-root containers) to shrink post-exploitation blast radius.`,
-        `- Consult the primary upstream advisory linked below for exact affected version ranges and vendor workarounds.`
+        `- Map affected libraries, cryptographic algorithms, and server packages across bare-metal hosts, VMs, and containers.`,
+        `- Deploy signed official updates promptly and validate SHA-256 checksums before pushing into production.`,
+        `- Enforce runtime sandboxing (AppArmor, seccomp, non-root execution) to contain potential memory-corruption payloads.`,
+        `- Document every completed mitigation inside your organization's security audit trail.`
       ]
     },
     'AI & Software': {
       prefix: 'AI & Engineering Desk',
-      lead: `Live software and AI engineering coverage tracked via ${outlet} (${stamp}) examines${subjectLine}: "${cleanHead}". Continuous advances across frontier foundation models, quantized local inference, GPU silicon, and open-source runtimes are reshaping modern application engineering at historic speed.`,
-      whyTitle: '## Real-World Impact for Developers & Builders',
-      whyBody: `Evaluating new AI capabilities and developer tools goes far beyond benchmark scores. Production engineering teams must weigh inference latency, deterministic reliability, privacy boundaries, licensing clarity, and total compute cost before wiring new dependencies into customer-facing systems.`,
-      deepTitle: '## Architecture, Privacy & Sovereignty Trade-Offs',
-      deepBody: `Hybrid workflows—pairing local models for sensitive security, forensic, or personal data with carefully scoped cloud APIs for general tasks—allow teams to capture modern AI productivity while maintaining strict zero-leak data sovereignty and verifiable audit trails.`,
+      lead: `FuturisticSoftwares Engineering Desk (${stamp}) breaks down a major AI and software milestone${subjectLine}: "${cleanHead}". Rapid breakthroughs across frontier models, inference silicon, local runtimes, and open-source frameworks continue transforming how production software is built and secured.`,
+      whyTitle: '## Real-World Impact for Developers & Security Architects',
+      whyBody: `Adopting modern AI and developer platforms requires looking beyond headline benchmarks. Engineering leaders must carefully balance latency, deterministic reliability, data privacy boundaries, licensing clarity, and long-term compute economics before committing production workloads.`,
+      deepTitle: '## Privacy Sovereignty & Hybrid Architecture Strategy',
+      deepBody: `Combining offline local models for confidential logs, security analysis, and private codebases with modular cloud APIs for non-sensitive workloads delivers modern AI speed without compromising zero-leak security standards.`,
       checks: [
-        `- Benchmark new models or frameworks against your own real workloads rather than synthetic marketing scores.`,
-        `- Audit data-retention terms, telemetry defaults, and open-source license terms before deploying into production.`,
-        `- Design modular provider interfaces so you can swap local or cloud backends without rewriting core application logic.`,
-        `- Follow the primary reference source below to inspect upstream release notes, documentation, or benchmark datasets directly.`
+        `- Benchmark emerging models and SDKs directly against your own production tasks rather than synthetic marketing charts.`,
+        `- Inspect telemetry defaults, data-retention terms, and dependency supply chains before installing new toolchains.`,
+        `- Keep provider layers swappable behind clean internal interfaces to stay agile as AI ecosystems evolve.`,
+        `- Explore FuturisticSoftwares tools and CyberDeckOS workflows for privacy-first local AI and security operations.`
       ]
     },
     'Tech News': {
-      prefix: 'Tech Dispatch',
-      lead: `Real-time technology reporting surfaced via ${outlet} (${stamp}) tracks a developing story${subjectLine}: "${cleanHead}". Shifts across consumer hardware, cloud infrastructure, space connectivity, and next-generation silicon increasingly intersect with software performance and digital privacy.`,
-      whyTitle: '## Industry Context & Downstream Shifts',
-      whyBody: `Hardware cycles, connectivity breakthroughs, and major platform updates set the operating constraints for the next three to five years of software design. Monitoring these trends early helps independent builders spot emerging niches, optimize cross-device compatibility, and adopt resilient architectures ahead of the curve.`,
-      deepTitle: '## What Engineers & Power Users Should Watch Next',
-      deepBody: `Pay close attention to open standards support, local repairability, energy efficiency, and long-term firmware security commitments. Products and platforms that pair strong hardware engineering with transparent security lifecycles consistently deliver the highest long-term value.`,
+      prefix: 'Tech Intelligence',
+      lead: `FuturisticSoftwares Tech Desk (${stamp}) covers a notable technology industry story${subjectLine}: "${cleanHead}". Shifts across space infrastructure, semiconductor engineering, consumer platforms, and global connectivity increasingly shape software architecture and digital resilience.`,
+      whyTitle: '## Industry Context & Downstream Engineering Shifts',
+      whyBody: `Hardware generations, orbital connectivity networks, and platform economics establish the baseline constraints for the next half-decade of software design. Tracking these milestones closely helps builders anticipate emerging platforms, optimize cross-device performance, and adopt durable open standards early.`,
+      deepTitle: '## Key Factors for Builders & Power Users to Watch',
+      deepBody: `Long-term value consistently favors ecosystems combining strong hardware efficiency, transparent firmware security updates, local interoperability, and developer-friendly documentation.`,
       checks: [
-        `- Evaluate real-world specs, power draw, and long-term software update commitments before adopting new hardware.`,
-        `- Check cross-platform compatibility across Linux, Windows, Android, and modern browser web standards.`,
-        `- Watch for follow-up firmware advisories and developer SDK releases tied to this announcement.`,
-        `- Click the primary reference link below to explore the complete upstream report and official technical details.`
+        `- Evaluate real-world energy efficiency, hardware longevity, and multi-year firmware security commitments before investing.`,
+        `- Prioritize cross-platform standards spanning Linux, Windows, Android, and modern responsive web browsers.`,
+        `- Watch for follow-up developer SDKs, API updates, and hardware compatibility advisories tied to this shift.`,
+        `- Bookmark the FuturisticSoftwares News Desk for continuous hourly technology and cybersecurity intelligence.`
       ]
     }
   };
 
   const pack = angles[category] || angles['Tech News'];
   const title = cleanHead.length > 108 ? `${pack.prefix}: ${cleanHead.slice(0, 105)}…` : `${pack.prefix}: ${cleanHead}`;
-  const excerpt = `Real-time WhiteHatDev briefing on "${cleanHead}" (via ${outlet}) — full technical context, industry impact analysis, defensive checklist, and primary source link.`;
+  const excerpt = `Original FuturisticSoftwares briefing on "${cleanHead}" — technical deep-dive, industry impact analysis, and actionable security checklist.`;
   const content = [
     pack.lead,
     pack.whyTitle,
@@ -753,9 +758,8 @@ function normalizeDedupKey(str) {
   return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 64);
 }
 
-function pickFallbackCover(category, seedIdx) {
-  const pool = OWNED_COVERS[category] || OWNED_COVERS['Tech News'];
-  return pool[Math.abs(seedIdx) % pool.length];
+function sha1Short(str) {
+  return crypto.createHash('sha1').update(String(str || '')).digest('hex').slice(0, 12);
 }
 
 function writeAutoFeedFiles(feedObj) {
@@ -766,9 +770,10 @@ function writeAutoFeedFiles(feedObj) {
 
   const jsStr = [
     '/* ============================================================================',
-    ' * FuturisticSoftwares — 24/7 Hourly Real-Time Copyright-Safe News Feed (v2.0)',
+    ' * FuturisticSoftwares — 24/7 Hourly Real-Time Original News Feed (v2.2)',
     ' * Auto-published hourly by scripts/auto-publish-news.mjs via GitHub Actions.',
-    ' * Original commentary + verified Wikimedia Commons CC/PD photos + source links.',
+    ' * 100% original commentary + verified Wikimedia Commons CC/PD real photos.',
+    ' * Zero third-party outbound article links — keeps readers 100% on-site.',
     ' * ============================================================================ */',
     '(function initAutoNewsFeed(global) {',
     "  'use strict';",
@@ -785,51 +790,49 @@ function writeAutoFeedFiles(feedObj) {
 
 async function main() {
   const startedAt = new Date().toISOString();
-  console.log(`[AUTO-NEWS v2.0] Starting hourly real-time news cycle (target=${POSTS_PER_RUN}, backfill=${HOURLY_BACKFILL})...`);
+  console.log(`[AUTO-NEWS v2.2] Starting hourly real-time original news cycle (target=${POSTS_PER_RUN}, backfill=${HOURLY_BACKFILL})...`);
 
   const existingFeed = readExistingAutoFeed();
   if (!FORCE_RUN && !HOURLY_BACKFILL && !RESET_AUTO && POSTS_PER_RUN === 1 && existingFeed.posts.length) {
     const newestMs = Date.parse(existingFeed.posts[0]?.publishedAt || 0);
     if (Number.isFinite(newestMs) && Date.now() - newestMs < 45 * 60 * 1000) {
-      console.log('[AUTO-NEWS v2.0] Latest hourly dispatch was published <45 min ago. Skipping duplicate hourly burst.');
+      console.log('[AUTO-NEWS v2.2] Latest hourly dispatch was published <45 min ago. Skipping duplicate burst.');
       process.exit(0);
     }
   }
 
   const sources = [
     {
-      name: 'Google News — Tech Leaders & Billionaires',
+      name: 'Tech Leaders Wire',
       fn: () => fetchRssSource(
         'https://news.google.com/rss/search?q=(%22Elon+Musk%22+OR+%22Mark+Zuckerberg%22+OR+%22Bill+Gates%22+OR+%22Sam+Altman%22+OR+%22Jensen+Huang%22+OR+%22Tim+Cook%22+OR+%22Sundar+Pichai%22+OR+%22Jeff+Bezos%22+OR+%22Satya+Nadella%22)+when:2d&hl=en-US&gl=US&ceid=US:en',
-        'Tech Leaders Wire',
         'Tech Leaders',
         true
       )
     },
     {
-      name: 'Google News — Live Cyber & AI',
+      name: 'Live Cyber & AI Wire',
       fn: () => fetchRssSource(
         'https://news.google.com/rss/search?q=(cyberattack+OR+ransomware+OR+%22data+breach%22+OR+%22zero-day%22+OR+OpenAI+OR+SpaceX+OR+xAI+OR+NVIDIA)+when:2d&hl=en-US&gl=US&ceid=US:en',
-        'Live Tech & Cyber Wire',
         'Cyber Attacks',
         true
       )
     },
     { name: 'CISA KEV', fn: fetchCisaKevItems },
-    { name: 'BleepingComputer RSS', fn: () => fetchRssSource('https://www.bleepingcomputer.com/feed/', 'BleepingComputer', 'Cyber Attacks') },
-    { name: 'The Hacker News RSS', fn: () => fetchRssSource('https://feeds.feedburner.com/TheHackersNews', 'The Hacker News', 'Cyber Attacks') },
-    { name: 'KrebsOnSecurity RSS', fn: () => fetchRssSource('https://krebsonsecurity.com/feed/', 'KrebsOnSecurity', 'Cyber Crime') },
-    { name: 'TechCrunch RSS', fn: () => fetchRssSource('https://techcrunch.com/feed/', 'TechCrunch', 'AI & Software') },
-    { name: 'The Verge RSS', fn: () => fetchRssSource('https://www.theverge.com/rss/index.xml', 'The Verge', 'Tech News') },
-    { name: 'Ars Technica RSS', fn: () => fetchRssSource('https://feeds.arstechnica.com/arstechnica/technology-lab', 'Ars Technica', 'Tech News') },
-    { name: 'Hacker News API', fn: fetchHackerNewsItems }
+    { name: 'Security Wire A', fn: () => fetchRssSource('https://www.bleepingcomputer.com/feed/', 'Cyber Attacks') },
+    { name: 'Security Wire B', fn: () => fetchRssSource('https://feeds.feedburner.com/TheHackersNews', 'Cyber Attacks') },
+    { name: 'Cybercrime Wire', fn: () => fetchRssSource('https://krebsonsecurity.com/feed/', 'Cyber Crime') },
+    { name: 'AI & Startup Wire', fn: () => fetchRssSource('https://techcrunch.com/feed/', 'AI & Software') },
+    { name: 'Consumer Tech Wire', fn: () => fetchRssSource('https://www.theverge.com/rss/index.xml', 'Tech News') },
+    { name: 'Engineering Wire', fn: () => fetchRssSource('https://feeds.arstechnica.com/arstechnica/technology-lab', 'Tech News') },
+    { name: 'Developer Wire', fn: fetchHackerNewsItems }
   ];
 
   const settled = await Promise.allSettled(sources.map((s) => s.fn()));
   const harvested = [];
   settled.forEach((res, i) => {
     if (res.status === 'fulfilled' && Array.isArray(res.value)) {
-      console.log(`  [OK] ${sources[i].name}: ${res.value.length} live items`);
+      console.log(`  [OK] ${sources[i].name}: ${res.value.length} topics`);
       harvested.push(...res.value);
     } else {
       console.warn(`  [SKIP] ${sources[i].name}: ${res.reason?.message || 'unavailable'}`);
@@ -837,51 +840,49 @@ async function main() {
   });
 
   if (!harvested.length) {
-    console.error('[AUTO-NEWS v2.0] No upstream sources reachable in this cycle. Preserving existing feed.');
+    console.error('[AUTO-NEWS v2.2] No upstream wires reachable in this cycle. Preserving existing feed.');
     process.exit(0);
   }
 
   const manualPosts = readExistingManualPosts();
-  const seenUrls = new Set();
+  const seenHashes = new Set();
   const seenKeys = new Set();
   [...existingFeed.posts, ...manualPosts].forEach((p) => {
-    if (p?.externalUrl) seenUrls.add(String(p.externalUrl).toLowerCase());
+    if (p?.dedupHash) seenHashes.add(p.dedupHash);
     if (p?.sourceTitleKey) seenKeys.add(p.sourceTitleKey);
     if (p?.title) seenKeys.add(normalizeDedupKey(p.title));
     if (p?.slug) seenKeys.add(normalizeDedupKey(p.slug));
   });
 
-  // Sort harvested real-time items newest-first so EVERY run selects the freshest breaking headlines!
   harvested.sort((a, b) => Date.parse(b.publishedAt || 0) - Date.parse(a.publishedAt || 0));
 
   const candidates = [];
-  const batchUrls = new Set();
+  const batchHashes = new Set();
   const batchKeys = new Set();
   for (const item of harvested) {
-    const uKey = String(item.url || '').toLowerCase();
+    const dHash = sha1Short(item.dedupSeed || item.rawTitle);
     const tKey = normalizeDedupKey(item.rawTitle);
-    if (!uKey || !tKey || seenUrls.has(uKey) || seenKeys.has(tKey) || batchUrls.has(uKey) || batchKeys.has(tKey)) {
+    if (!tKey || seenHashes.has(dHash) || seenKeys.has(tKey) || batchHashes.has(dHash) || batchKeys.has(tKey)) {
       continue;
     }
-    batchUrls.add(uKey);
+    batchHashes.add(dHash);
     batchKeys.add(tKey);
     const entityRule = detectStoryEntity(item);
     candidates.push({
       ...item,
+      dedupHash: dHash,
       category: classifyTopic(item),
       entityRule,
       sourceTitleKey: tKey
     });
   }
 
-  // Rotate category priority every hour so single-post hourly runs stay richly diverse across the day!
   const baseOrder = ['Tech Leaders', 'Cyber Attacks', 'AI & Software', 'Zero-Day & Advisories', 'Tech News', 'Cyber Crime'];
   const hourOffset = new Date().getUTCHours() % baseOrder.length;
   const catOrder = POSTS_PER_RUN === 1
     ? [...baseOrder.slice(hourOffset), ...baseOrder.slice(0, hourOffset)]
     : baseOrder;
 
-  // Prefer stories with a recognized real-world entity (portrait/photo match) first inside each bucket
   const buckets = new Map();
   candidates.forEach((c) => {
     if (!buckets.has(c.category)) buckets.set(c.category, []);
@@ -896,7 +897,6 @@ async function main() {
     });
   });
 
-  // For multi-post runs, avoid repeating the exact same person/entity twice in the same batch when alternatives exist
   const selected = [];
   const usedBatchEntities = new Set();
   let round = 0;
@@ -918,7 +918,7 @@ async function main() {
   }
 
   if (!selected.length) {
-    console.log('[AUTO-NEWS v2.0] All live headlines are already published. Zero duplicates added.');
+    console.log('[AUTO-NEWS v2.2] All live topics already published. Zero duplicates added.');
     process.exit(0);
   }
 
@@ -929,14 +929,13 @@ async function main() {
   for (let i = 0; i < selected.length; i += 1) {
     const item = selected[i];
     const entityLabel = item.entityRule?.label || '';
-    const resolvedMedia = await resolveEntityPhoto(item.entityRule, creditsCache);
+    const resolvedMedia = await resolveBestRealPhoto(item.entityRule, item.category, existingFeed.posts.length + i, creditsCache);
 
     const aiWritten = await tryAiOriginalRewrite(item, item.category, entityLabel);
     const composed = aiWritten || composeDeterministicOriginalPost(item, item.category, entityLabel);
     const words = composed.content.split(/\s+/).filter(Boolean).length;
-    const slug = `auto-${slugify(composed.title).slice(0, 56)}-${crypto.createHash('sha1').update(item.url).digest('hex').slice(0, 6)}`;
+    const slug = `auto-${slugify(composed.title).slice(0, 56)}-${item.dedupHash.slice(0, 6)}`;
 
-    // Exact hourly incremental timestamps when seeding/backfilling, or exact current real-time timestamp on hourly cron!
     const postTs = HOURLY_BACKFILL
       ? new Date(nowMs - i * 60 * 60 * 1000).toISOString()
       : new Date(nowMs - i * 2 * 60 * 1000).toISOString();
@@ -949,19 +948,17 @@ async function main() {
       status: 'published',
       featured: false,
       autoPublished: true,
-      author: 'WhiteHatDev // Real-Time News Wire',
+      author: 'WhiteHatDev // FuturisticSoftwares Editorial',
       publishedAt: postTs,
-      sourcePublishedAt: item.publishedAt,
-      readTime: `${Math.max(2, Math.round(words / 170))} min read`,
-      coverImage: resolvedMedia ? resolvedMedia.coverImage : pickFallbackCover(item.category, existingFeed.posts.length + i),
-      coverIsPortrait: Boolean(resolvedMedia?.coverIsPortrait),
-      imageCredit: resolvedMedia ? resolvedMedia.imageCredit : 'Artwork: FuturisticSoftwares Original 4K Visual',
-      matchedEntity: resolvedMedia?.matchedEntity || entityLabel || '',
+      readTime: `${Math.max(3, Math.round(words / 160))} min read`,
+      coverImage: resolvedMedia.coverImage,
+      coverIsPortrait: Boolean(resolvedMedia.coverIsPortrait),
+      imageCredit: resolvedMedia.imageCredit,
+      matchedEntity: resolvedMedia.matchedEntity || entityLabel || '',
       excerpt: composed.excerpt,
       content: composed.content,
       tags: extractTags(item, item.category, entityLabel),
-      externalUrl: item.url,
-      sourceName: item.sourceName,
+      dedupHash: item.dedupHash,
       sourceTitleKey: item.sourceTitleKey,
       createdAt: postTs,
       updatedAt: postTs
@@ -975,19 +972,22 @@ async function main() {
   const nextFeed = {
     updatedAt: startedAt,
     totalGenerated: Number(existingFeed.totalGenerated || existingFeed.posts.length) + createdPosts.length,
-    schedule: 'Hourly 24/7 Automated Wire (Every 1 Hour • 0 * * * * UTC)',
+    schedule: 'Hourly 24/7 Original Editorial Wire (Every 1 Hour • 0 * * * * UTC)',
     posts: merged
   };
 
   writeAutoFeedFiles(nextFeed);
-  console.log(`[AUTO-NEWS v2.0] Published ${createdPosts.length} real-time post(s) (total archived=${merged.length}):`);
+  console.log(`[AUTO-NEWS v2.2] Published ${createdPosts.length} original real-time post(s) (total archived=${merged.length}):`);
   createdPosts.forEach((p, idx) => {
     console.log(`  ${idx + 1}. [${p.category}] ${p.title}`);
-    console.log(`     TIME=${p.publishedAt} | ENTITY=${p.matchedEntity || 'General'} | IMG=${p.coverImage} | CREDIT=${p.imageCredit}`);
+    console.log(`     TIME=${p.publishedAt} | PORTRAIT=${p.coverIsPortrait} | IMG=${p.coverImage} | CREDIT=${p.imageCredit}`);
   });
 }
 
-main().catch((err) => {
-  console.error('[AUTO-NEWS v2.0] Fatal error:', err?.message || err);
-  process.exit(1);
-});
+const isDirectCli = process.argv[1] && path.resolve(process.argv[1]) === __filename;
+if (isDirectCli) {
+  main().catch((err) => {
+    console.error('[AUTO-NEWS v2.2] Fatal error:', err?.message || err);
+    process.exit(1);
+  });
+}

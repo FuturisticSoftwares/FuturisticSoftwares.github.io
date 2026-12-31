@@ -5,6 +5,22 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.25] — 2026-12-31 13:52:00 +08:00
+
+**Headline:** **100% Own-Brand Original News (Zero Outbound Publisher Links), Full-Face Studio Portrait Framing & 16/16 Real Topic Photographs**
+
+### Added, Upgraded & Verified
+- **100% Own-Brand Originality — Zero External News Links (`scripts/auto-publish-news.mjs` v2.2, `assets/js/news-app.js` `?v=13189`):**
+  - Completely removed `"Open Primary Source"` outbound redirect buttons, external publisher names (`The New York Times`, `The Verge`, `The Hill`, etc.), and third-party article URLs from `/news.html`, `news-auto-feed.json`, and `news-auto-feed.js` so visitors remain 100% on FuturisticSoftwares reading original own-brand editorial briefings.
+  - Replaced external source buttons inside the article reader with on-site navigation actions (`Copy Article Link`, `Explore CyberDeckOS →`, `Official Store →`) alongside **Continue Reading** related dispatches and **Randomized Partner Offers**.
+- **Full-Face Studio Portrait Framing — Zero Half-Face Cropping (`assets/css/news.css` `?v=13189`, `assets/js/news-app.js`):**
+  - Implemented dual-layer `.wp-media--portrait` studio framing (soft blurred ambient backdrop `.wp-portrait-bg` + full-face `object-fit: contain; object-position: center top;` `.wp-portrait-fg`) and auto-measured image aspect ratios so human portraits (Elon Musk, Jensen Huang, Jeff Bezos, Satya Nadella, Dario Amodei, Mark Zuckerberg, Bill Gates, etc.) ALWAYS display the complete face clearly across Hero, Grid Cards, Stream, and the opened Article Reader.
+- **16/16 Real Verified Wikimedia Commons Topic Photographs (`assets/uploads/news-media/`, `backend/data/cms-database.json`, `backend/cms-store.mjs`):**
+  - Upgraded the photo engine to Wikipedia's `pilicense=free` + Wikimedia Commons license verification API (`CC0` / `Public domain` / `CC BY` / `CC BY-SA` only) with real category photo fallbacks, replacing **all** generic CyberDeck wallpapers across both the 10 hourly real-time articles and all 6 built-in editorial articles (`0` wallpapers remaining on `/news.html`).
+  - Normalized manual editorial timestamps so the freshest hourly real-time breaking dispatch always leads at the #1 Hero slot.
+
+---
+
 ## [13.16.24] — 2026-12-31 11:30:00 +08:00
 
 **Headline:** **Hourly 24/7 Real-Time News Wire (`0 * * * *`) + Wikimedia Commons Entity Portraits + Long-Form Structured Reader & Randomized Suggested Partner Ads**

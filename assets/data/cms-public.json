@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T03:29:36.968Z",
+  "updatedAt": "2026-12-31T03:51:55.120Z",
   "settings": {
     "theme": "crimson",
     "fxMode": "holo",
@@ -9,9 +9,9 @@
     "telemetryCollectorUrl": "https://asylum-causing-understood-novel.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 726,
+    "totalVisits": 733,
     "uniqueVisitors": 22,
-    "syncedAt": "2026-12-31T03:29:36.990Z"
+    "syncedAt": "2026-12-31T05:48:27.836Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (PinoyUnknown)",
@@ -1315,9 +1315,9 @@
         "status": "published",
         "featured": false,
         "author": "WhiteHatDev // FuturisticSoftwares",
-        "publishedAt": "2026-12-31T10:15:00Z",
+        "publishedAt": "2026-12-30T16:15:00Z",
         "readTime": "5 min read",
-        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-obsidian-gold.jpg",
+        "coverImage": "assets/uploads/news-media/def-con.jpg",
         "excerpt": "Think you can earn operator clearance in FS-OS TerminalDeck? We removed static credential hints and introduced randomized cybersecurity challenges covering decoding, CIDR math, WAF log triage & Linux permissions.",
         "content": "When building interactive security portals, publishing static login hints on-screen defeats the spirit of real cybersecurity skill testing. In FuturisticSoftwares FS-OS TerminalDeck, we replaced public credential hints with an interactive 8-challenge Cybersecurity Professional CTF Gate backed by live defensive method telemetry.\n\n## Inside the 8-Challenge Randomized CTF Pool\n\nEvery visitor launching challenge receives a randomized real-world security problem drawn from practical blue-team and engineering domains: Base64 payload decoding, hexadecimal packet extraction, ROT13 cryptanalysis, IPv4 CIDR subnet calculations, OWASP WAF attack classification, TLS/TCP protocol analysis, Linux octal chmod auditing, and passive DNS SPF origin-leak forensics.\n\n## Live Defensive Telemetry Without Exposing Databases\n\nWhenever an actor probes TerminalDeck with SQL injection payloads, XSS scripts, command-injection chains, path traversal attempts, or credential brute-force guesses, our hardened write-only endpoint classifies the exact attack tactic and logs full network/device forensics exclusively inside our local loopback-only FS-VAULT Studio console—while keeping every public response strictly zero-leak and blocking all remote access to backend databases with HTTP 404.\n\n## How to Test Your Skills Ethically\n\n- Press Ctrl+K (or click CMD DECK) anywhere on FuturisticSoftwares to launch TerminalDeck.\n- Run challenge to draw a randomized cybersecurity question, hint if you want a tactical clue, and \u000berify <answer> to unlock Visitor WORLD Mode.\n- Explore live public threat feeds, 3D orbital telemetry, and interactive maps cleanly—with zero intrusion against third-party systems.",
         "tags": [
@@ -1328,7 +1328,10 @@
         ],
         "externalUrl": "",
         "createdAt": "2026-12-31T10:15:00Z",
-        "updatedAt": "2026-12-31T10:15:00Z"
+        "updatedAt": "2026-12-31T10:15:00Z",
+        "coverIsPortrait": false,
+        "imageCredit": "Photo: Samsonswiki • Wikimedia Commons (CC BY-SA 4.0)",
+        "matchedEntity": "Cybersecurity CTF"
       },
       {
         "id": "news-ransomware-double-extortion-2026",
@@ -1338,9 +1341,9 @@
         "status": "published",
         "featured": true,
         "author": "WhiteHatDev // FuturisticSoftwares",
-        "publishedAt": "2026-12-31T08:30:00Z",
+        "publishedAt": "2026-12-30T15:30:00Z",
         "readTime": "6 min read",
-        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-cyber-crimson.jpg",
+        "coverImage": "assets/uploads/news-media/cyberwarfare.jpg",
         "excerpt": "Unpatched VPN gateways, stale edge proxies, and flat internal VLANs remain the #1 initial access vector for organized ransomware operators. Here is the defensive hardening blueprint every sysadmin should deploy today.",
         "content": "Across enterprise, municipal, and critical-infrastructure incident-response telemetry, initial access brokers continue targeting exposed edge appliances—SSL-VPN concentrators, legacy web firewalls, and remote management portals—within hours of CVE disclosure. Once an entry point is obtained, operators deploy quiet credential dumpers, map Active Directory trust paths, and stage terabytes of confidential records over legitimate cloud sync channels before detonating file encryptors.\n\n## How Double-Extortion Campaigns Unfold\n\nModern ransomware groups rarely rely on encryption alone. First, affiliates establish redundant persistence using signed remote monitoring tools (RMMs) and compromised domain service accounts. Next, automated exfiltration scripts compress financial, HR, and legal archives and upload them over HTTPS to anonymous storage endpoints so victims face public leak pressure even if backups survive.\n\n## The 4-Layer Defensive Architecture That Stops Them\n\nResilient organizations eliminate single points of compromise by separating perimeter exposure, identity verification, internal east-west movement, and recovery storage into independent security zones.\n\n## Practical Hardening & Recovery Checklist\n\n- Layer 1 — Edge Minimization: Place every management portal and VPN gateway behind zero-trust identity proxies, enforce rapid 24-hour critical CVE patching, and disable legacy SSL/TLS ciphers.\n- Layer 2 — Phishing-Resistant Identity: Mandate FIDO2 / WebAuthn hardware keys for all domain, cloud, DNS, and hypervisor administrators and revoke standing Domain Admin privileges.\n- Layer 3 — Default-Deny Egress & Microsegmentation: Block unauthorized outbound SMB, RDP, and unknown cloud-storage uploads at the firewall so lateral movement and mass data staging trigger immediate alerts.\n- Layer 4 — Immutable Air-Gapped Backups & Forensics: Keep write-once offline snapshots tested weekly, and preserve raw SHA-256 evidence logs for lawful CERT and law-enforcement escalation.",
         "tags": [
@@ -1351,7 +1354,10 @@
         ],
         "externalUrl": "",
         "createdAt": "2026-12-31T08:30:00Z",
-        "updatedAt": "2026-12-31T08:30:00Z"
+        "updatedAt": "2026-12-31T08:30:00Z",
+        "coverIsPortrait": false,
+        "imageCredit": "Photo: U.S. Army Cyber Command • Wikimedia Commons (Public domain)",
+        "matchedEntity": "Cyber Defense Ops"
       },
       {
         "id": "news-cyber-crime-phishing-kits-2026",
@@ -1361,9 +1367,9 @@
         "status": "published",
         "featured": false,
         "author": "WhiteHatDev // FuturisticSoftwares",
-        "publishedAt": "2026-12-30T14:15:00Z",
+        "publishedAt": "2026-12-30T13:15:00Z",
         "readTime": "6 min read",
-        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-crimson-ultraviolet.jpg",
+        "coverImage": "assets/uploads/news-media/j-edgar-hoover-building.jpg",
         "excerpt": "Adversary-in-the-Middle reverse-proxy phishing kits now pair session-cookie theft with compromised residential routers. Moving to phishing-resistant FIDO2/WebAuthn passkeys closes the gap permanently.",
         "content": "Adversary-in-the-Middle (AiTM) reverse-proxy phishing kits have industrialized credential theft. Instead of displaying static fake login pages that fail against one-time codes, modern toolkits sit transparently between the victim browser and the genuine cloud identity provider—relaying the real login flow in real time while quietly capturing both credentials and the post-MFA session cookie.\n\n## Why Residential Proxy Laundering Evades Legacy Geo-Blocking\n\nTo defeat impossible-travel and datacenter-ASN detections, cybercrime syndicates route stolen session cookies through compromised residential routers and malware-infected consumer devices located inside the victim’s exact city and ISP subnet. To legacy SIEM rules, the hijacked session blends into routine residential broadband traffic.\n\n## Architectural Defenses Against Session Hijacking\n\nSMS OTP codes and push-approval apps cannot protect against reverse-proxy relays because the victim willingly forwards the code to the attacker’s proxy domain. Only cryptographic origin-bound authentication breaks the AiTM relay mathematically.\n\n## High-Priority Mitigation Checklist\n\n- Migrate high-privilege and employee logins to origin-bound FIDO2 Passkeys or hardware security keys—browsers refuse to sign challenges for lookalike proxy domains.\n- Enable Continuous Access Evaluation (CAE) and token-binding / device-compliance policies so stolen session cookies cannot be replayed from unmanaged browsers.\n- Deploy strict DMARC (p=reject), DKIM, and SPF records alongside real-time lookalike domain monitoring to catch spoofed brand portals early.\n- Audit browser extensions, isolate administrative work into clean hardened profiles, and preserve full email headers and proxy IPs when reporting phishing campaigns.",
         "tags": [
@@ -1374,7 +1380,10 @@
         ],
         "externalUrl": "",
         "createdAt": "2026-12-30T14:15:00Z",
-        "updatedAt": "2026-12-30T14:15:00Z"
+        "updatedAt": "2026-12-30T14:15:00Z",
+        "coverIsPortrait": false,
+        "imageCredit": "Photo: File:FBI Headquarters - J. Edgar Hoover Building (53840035941).j • Wikimedia Commons (CC BY 2.0)",
+        "matchedEntity": "Cyber Crime Investigation"
       },
       {
         "id": "news-local-ai-agentic-security-2026",
@@ -1386,7 +1395,7 @@
         "author": "WhiteHatDev // FuturisticSoftwares",
         "publishedAt": "2026-12-29T11:00:00Z",
         "readTime": "5 min read",
-        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-cryo-earth.jpg",
+        "coverImage": "assets/uploads/news-media/network-operations-center.jpg",
         "excerpt": "Pasting confidential incident logs, internal IP maps, or legal evidence into third-party cloud chatbots creates massive compliance risk. Local quantized models on Debian workstations solve privacy without sacrificing speed.",
         "content": "Digital forensics and incident-response (DFIR) teams routinely sift through gigabytes of firewall logs, proxy captures, memory strings, and email headers containing sensitive citizen PII, API tokens, and active investigation metadata. Uploading raw evidence to third-party cloud chatbots creates unacceptable data-leakage, chain-of-custody, and legal compliance risks.\n\n## Why Local Quantized Models Fit Private Security Workflows\n\nModern 4-bit and 8-bit quantized open-weight language models running locally via Ollama or llama.cpp now deliver fast log correlation, YARA/Sigma rule drafting, and timeline summarization on standard developer laptops and air-gapped forensic workstations—with zero packets leaving the local loopback interface.\n\n## Integrating Local AI Into Zero-Leak Incident Triage\n\nBy pairing deterministic parsers (jq, ripgrep, tshark, Volatility) with local LLM reasoning, analysts let scripts extract exact timestamps, IPs, hashes, and HTTP anomalies first, then use the offline model strictly for structured narrative reporting, indicator clustering, and hypothesis generation.\n\n## Zero-Leak Local AI Deployment Checklist\n\n- Bind local inference daemons strictly to 127.0.0.1 and verify no outbound telemetry or model-sync sockets are open during live evidence triage.\n- Keep deterministic forensic tools as the source of truth—always cross-check AI-summarized IOCs, timestamps, and hashes against raw SHA-256 verified artifacts.\n- Pin exact model digests (GGUF / OCI hashes) so investigative outputs remain reproducible across team workstations.\n- Separate prompt templates for sanitized public advisories versus confidential incident dossiers.",
         "tags": [
@@ -1397,7 +1406,10 @@
         ],
         "externalUrl": "",
         "createdAt": "2026-12-29T11:00:00Z",
-        "updatedAt": "2026-12-29T11:00:00Z"
+        "updatedAt": "2026-12-29T11:00:00Z",
+        "coverIsPortrait": false,
+        "imageCredit": "Photo: Alan Levine from United States • Wikimedia Commons (CC BY 2.0)",
+        "matchedEntity": "Security Operations"
       },
       {
         "id": "news-zero-day-kernel-hardening-2026",
@@ -1409,7 +1421,7 @@
         "author": "WhiteHatDev // FuturisticSoftwares",
         "publishedAt": "2026-12-28T16:40:00Z",
         "readTime": "6 min read",
-        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-emerald-matrix.jpg",
+        "coverImage": "assets/uploads/news-media/utah-data-center.jpg",
         "excerpt": "Even before a vendor patch ships, strict kernel pointer restrictions, ptrace scoping, mandatory access control, and TCP SYN cookies dramatically shrink post-exploitation blast radius.",
         "content": "Zero-day vulnerabilities in browsers, PDF parsers, media codecs, and Linux kernel subsystems are routinely weaponized before upstream patches reach every endpoint. Hardening the underlying operating system ensures that even if an attacker triggers memory corruption inside a user-facing application, the exploit stalls before achieving root escalation or persistent disk access.\n\n## Kernel Self-Protection Project (KSPP) & Sysctl Baseline\n\nEnabling strict kernel pointer hiding (kernel.kptr_restrict=2), restricting unprivileged dmesg (kernel.dmesg_restrict=1), scoping ptrace process attachment (kernel.yama.ptrace_scope=2), disabling unprivileged eBPF (kernel.unprivileged_bpf_disabled=1), and activating TCP SYN cookies drastically reduce the information and primitives available to local privilege-escalation payloads.\n\n## Mandatory Access Control & Network Isolation\n\nAppArmor and SELinux confine high-risk applications—web browsers, document viewers, media decoders, and network daemons—to explicit filesystem and capability allowlists. Combined with a default-deny firewall (nftables / UFW) and DNS-over-HTTPS/TLS validation, unauthorized reverse shells and lateral scans are stopped at the host kernel boundary.\n\n## Workstation Hardening Verification Checklist\n\n- Apply KSPP sysctl drops in /etc/sysctl.d/99-hardening.conf and confirm persistence across reboots via sysctl --system.\n- Enforce AppArmor profiles (\u0007a-status) for browsers, PDF viewers, and network services rather than leaving profiles in complain mode.\n- Configure default-deny inbound firewall rules, rate-limit SSH/management ports, and disable unused background daemons (Bluetooth, mDNS, CUPS) on security workstations.\n- Enable automated unattended security updates and verify signed package repositories continuously.",
         "tags": [
@@ -1420,7 +1432,10 @@
         ],
         "externalUrl": "",
         "createdAt": "2026-12-28T16:40:00Z",
-        "updatedAt": "2026-12-28T16:40:00Z"
+        "updatedAt": "2026-12-28T16:40:00Z",
+        "coverIsPortrait": false,
+        "imageCredit": "Photo: User:ParkerHiggins ( Electronic Frontier Foundation ) • Wikimedia Commons (CC0)",
+        "matchedEntity": "Infrastructure Hardening"
       },
       {
         "id": "news-tech-edge-hardware-iot-2026",
@@ -1432,7 +1447,7 @@
         "author": "WhiteHatDev // FuturisticSoftwares",
         "publishedAt": "2026-12-27T09:20:00Z",
         "readTime": "5 min read",
-        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-cobalt-orbital.jpg",
+        "coverImage": "assets/uploads/news-media/raspberry-pi.jpg",
         "excerpt": "From solar-powered LoRa Meshtastic communicators to 8 GB ARM64 single-board computers, decentralized hardware is enabling resilient field telemetry when cellular and fiber infrastructure go dark.",
         "content": "Hardware engineers, disaster-response teams, and independent developers are rapidly combining license-free Sub-GHz LoRa mesh transceivers (such as Meshtastic handhelds and ESP32-S3 touch modules) with quad-core ARM64 single-board computers like the Raspberry Pi 5 8GB. Together, they deliver resilient peer-to-peer communications, GPS telemetry, and local compute even when cellular towers, fiber backbones, and power grids fail.\n\n## How LoRa Meshtastic Solves Off-Grid Communications\n\nUnlike Wi-Fi or cellular radios that collapse beyond a few hundred meters or depend on centralized carrier towers, LoRa spread-spectrum radios transmit AES-256 encrypted text messages and GPS coordinates across multi-kilometer hops using milliwatts of battery power. Each pocket node automatically relays packets for neighboring nodes, creating a self-healing regional mesh network with zero monthly subscription fees.\n\n## Pairing Pocket Radios With 8 GB ARM64 Edge Compute\n\nConnecting a LoRa node or ESP32-S3 display module to a compact Raspberry Pi 5 8GB unlocks an entire portable command station running under 12 watts: offline OpenStreetMap tiles, local encrypted DNS resolution, MQTT/telemetry dashboards, passive Wi-Fi/BLE auditing, and even lightweight local AI inference via NVMe/PCIe storage—all powered from a standard USB-C PD battery bank or compact solar panel.\n\n## Practical Field-Kit Engineering Checklist\n\n- Match LoRa antenna frequency precisely to your regional ISM band (e.g., 915 MHz US/PH/AU or 868 MHz EU) and never transmit without a connected antenna.\n- Configure strong 256-bit custom PSK channel encryption keys inside Meshtastic before transmitting team GPS coordinates or operational messages.\n- Pair ARM64 SBCs with active cooling, a reliable 27W USB-C PD supply, and fast industrial-grade microSD or NVMe boot media to prevent filesystem corruption during sudden power loss.\n- Pre-cache offline maps, documentation, and firmware binaries so the entire kit stays 100% operational without internet access.",
         "tags": [
@@ -1443,7 +1458,10 @@
         ],
         "externalUrl": "",
         "createdAt": "2026-12-27T09:20:00Z",
-        "updatedAt": "2026-12-27T09:20:00Z"
+        "updatedAt": "2026-12-27T09:20:00Z",
+        "coverIsPortrait": false,
+        "imageCredit": "Photo: SimonWaldherr • Wikimedia Commons (CC BY-SA 4.0)",
+        "matchedEntity": "Edge Hardware / SBC"
       }
     ]
   },
