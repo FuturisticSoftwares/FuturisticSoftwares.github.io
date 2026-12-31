@@ -5,6 +5,24 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.24] — 2026-12-31 11:30:00 +08:00
+
+**Headline:** **Hourly 24/7 Real-Time News Wire (`0 * * * *`) + Wikimedia Commons Entity Portraits + Long-Form Structured Reader & Randomized Suggested Partner Ads**
+
+### Added, Upgraded & Verified
+- **Hourly 24/7 Real-Time Unattended Publisher (`scripts/auto-publish-news.mjs` v2.0, `.github/workflows/auto-news-publisher.yml`):**
+  - Upgraded GitHub Actions schedule to **every 1 hour (`0 * * * *`)** — automatically publishing fresh real-time breaking technology, AI, tech-leader/billionaire, and cybersecurity dispatches 24/7 with zero manual clicks required (even while sleeping or PC powered off).
+  - Expanded live metadata harvesting to **10 real-time authoritative feeds**: Google News Real-Time Tech Leaders & Billionaires (Elon Musk, Mark Zuckerberg, Bill Gates, Sam Altman, Jensen Huang, Tim Cook, Sundar Pichai, Jeff Bezos, Satya Nadella), Google News Real-Time Cyber & AI, CISA KEV, BleepingComputer, The Hacker News, KrebsOnSecurity, TechCrunch, The Verge, Ars Technica, and Hacker News API.
+  - Added an **Entity-Matched Copyright-Safe Wikimedia Commons Photo Engine** (`assets/uploads/news-media/`): automatically resolves prominent tech leaders, companies, and topics via Wikipedia REST & Wikimedia Commons Imageinfo APIs, strictly verifies Creative Commons / Public Domain licenses (`CC0` / `PD` / `CC BY` / `CC BY-SA` only), validates raster magic bytes, caches images locally (100% CSP `img-src 'self'` safe), centers portraits (`object-position: center 18%`), and displays full photo credits.
+- **Informative Long-Form Articles, Exact Date-Time & Randomized Article-Footer Partner Ads (`assets/js/news-app.js`, `assets/css/news.css`, `news.html` `?v=13188`, `backend/data/cms-database.json`):**
+  - Expanded both auto-published real-time dispatches and all 6 built-in manual CMS articles into rich, structured long-form briefings with section headings (`##`), executive context, strategic/technical breakdowns, and actionable verification checklists.
+  - Added **Full Date + Exact Time + Relative Age** (`Dec 31, 2026 • 11:28 AM • 5m ago`) across every card, breaking ticker, sidebar headline, and article reader, plus silent 5-minute background live feed polling.
+  - Added a **Quick Intel Summary Strip**, **Continue Reading** related dispatches, and a **Randomized Suggested Partner Offers** 2-card strip at the bottom of every opened article—dynamically shuffling active Seeed Studio & Hostinger official referral campaigns with tracked click telemetry.
+- **Local Mirror Auto-Sync Enhancement (`backend/server.mjs`):**
+  - Upgraded the background GitHub Pages sync interval to every 15 minutes and extended it to automatically mirror newly cached `assets/uploads/news-media/*` entity photos so `https://asylum-causing-understood-novel.trycloudflare.com/news.html`, `https://futuristicsoftwares.github.io/news.html`, and `https://futuristicsoftwares.dev/news.html` remain 100% synchronized.
+
+---
+
 ## [13.16.23] — 2026-12-31 11:12:00 +08:00
 
 **Headline:** **24/7 Automated Copyright-Safe Cyber & Tech News Publisher (GitHub Actions 8–10 Daily Posts + Zero-Cache Auto-Sync Across All Sites)**

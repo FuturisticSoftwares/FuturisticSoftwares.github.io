@@ -1,0 +1,38 @@
+{
+  "jensen-huang": {
+    "relPath": "assets/uploads/news-media/jensen-huang.jpg",
+    "label": "Jensen Huang",
+    "wiki": "Jensen_Huang",
+    "license": "CC BY-SA 4.0",
+    "artist": "Anderseidesvik",
+    "credit": "Photo: Anderseidesvik • Wikimedia Commons (CC BY-SA 4.0)",
+    "cachedAt": "2026-12-31T03:28:40.584Z"
+  },
+  "elon-musk": {
+    "relPath": "assets/uploads/news-media/elon-musk.jpg",
+    "label": "Elon Musk",
+    "wiki": "Elon_Musk",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gage Skidmore",
+    "credit": "Photo: Gage Skidmore • Wikimedia Commons (CC BY-SA 4.0)",
+    "cachedAt": "2026-12-31T03:28:41.095Z"
+  },
+  "spacex-starship": {
+    "relPath": "assets/uploads/news-media/spacex-starship.jpg",
+    "label": "SpaceX",
+    "wiki": "SpaceX_Starship",
+    "license": "CC BY 2.0",
+    "artist": "Steve Jurvetson",
+    "credit": "Photo: Steve Jurvetson • Wikimedia Commons (CC BY 2.0)",
+    "cachedAt": "2026-12-31T03:28:42.261Z"
+  },
+  "jeff-bezos": {
+    "relPath": "assets/uploads/news-media/jeff-bezos.jpg",
+    "label": "Jeff Bezos",
+    "wiki": "Jeff_Bezos",
+    "license": "Public domain",
+    "artist": "SECWAR",
+    "credit": "Photo: SECWAR • Wikimedia Commons (Public domain)",
+    "cachedAt": "2026-12-31T03:28:43.202Z"
+  }
+}

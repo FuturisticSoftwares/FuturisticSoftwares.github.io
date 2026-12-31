@@ -1,15 +1,17 @@
-name: FuturisticSoftwares 24/7 Automated News Publisher
+name: FuturisticSoftwares 24/7 Hourly Real-Time News Publisher
 
 on:
   schedule:
-    # Runs twice daily (01:00 UTC = 09:00 PH & 13:00 UTC = 21:00 PH) -> 8 to 10 fresh original posts/day even while sleeping!
-    - cron: '0 1,13 * * *'
+    # Runs automatically EVERY 1 HOUR, 24/7 (even while sleeping or PC powered off!)
+    # Publishes 1 fresh real-time breaking tech, AI, billionaire, or cybersecurity dispatch per hour
+    # with exact time-and-date timestamp and license-verified Wikimedia Commons subject photo.
+    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       count:
-        description: 'Number of original tech & cyber news posts to generate (1-10)'
+        description: 'Number of real-time news posts to publish now (1-10)'
         required: false
-        default: '5'
+        default: '1'
 
 permissions:
   contents: write
@@ -20,7 +22,7 @@ concurrency:
 
 jobs:
   publish-copyright-safe-news:
-    name: Generate & Publish Original Tech & Cyber Micro-Blogs
+    name: Hourly Real-Time News & Verified Entity Photo Publisher
     runs-on: ubuntu-latest
     steps:
       - name: Checkout FuturisticSoftwares.github.io
@@ -33,29 +35,36 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Generate Copyright-Safe Original Tech & Cyber News Posts
+      - name: Fetch Real-Time Breaking News & Verified Entity Photos
         env:
-          AUTO_NEWS_COUNT: ${{ inputs.count || '5' }}
+          AUTO_NEWS_COUNT: ${{ inputs.count || '1' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          node scripts/auto-publish-news.mjs
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            node scripts/auto-publish-news.mjs --force
+          else
+            node scripts/auto-publish-news.mjs
+          fi
 
-      - name: Validate Generated JS & JSON Integrity
+      - name: Validate Generated Feed & JSON Integrity
         run: |
           node --check assets/data/news-auto-feed.js
-          node -e "const fs=require('fs'); const j=JSON.parse(fs.readFileSync('assets/data/news-auto-feed.json','utf8')); if(!Array.isArray(j.posts)||!j.posts.length) process.exit(1); console.log('VALIDATED_AUTO_POSTS=' + j.posts.length);"
+          node -e "const fs=require('fs'); const j=JSON.parse(fs.readFileSync('assets/data/news-auto-feed.json','utf8')); if(!Array.isArray(j.posts)||!j.posts.length) process.exit(1); console.log('VALIDATED_AUTO_POSTS=' + j.posts.length + ' LATEST=' + j.posts[0].publishedAt);"
 
-      - name: Commit & Push Fresh News Feed to GitHub Pages
+      - name: Commit & Push Fresh Hourly News + Cached CC/PD Media to GitHub Pages
         run: |
           git config user.name "FuturisticSoftwares NewsBot"
           git config user.email "actions@users.noreply.github.com"
           git add assets/data/news-auto-feed.js assets/data/news-auto-feed.json
+          if [ -d assets/uploads/news-media ]; then
+            git add assets/uploads/news-media
+          fi
           if git diff --cached --quiet; then
-            echo "No new posts to commit in this cycle."
+            echo "No new hourly dispatch to commit in this cycle."
             exit 0
           fi
           COUNT=$(node -e "const j=JSON.parse(require('fs').readFileSync('assets/data/news-auto-feed.json','utf8')); console.log(j.posts.length);")
           STAMP=$(date -u +"%Y-%m-%d %H:%M UTC")
-          git commit -m "chore(auto-news): publish fresh copyright-safe tech & cyber dispatches (${STAMP}, archive=${COUNT})"
+          git commit -m "chore(auto-news): hourly real-time dispatch (${STAMP}, archive=${COUNT})"
           git push origin main
