@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T01:58:07.111Z",
+  "updatedAt": "2026-12-31T02:41:21.751Z",
   "settings": {
     "theme": "crimson",
     "fxMode": "holo",
@@ -9,9 +9,9 @@
     "telemetryCollectorUrl": "https://asylum-causing-understood-novel.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 668,
-    "uniqueVisitors": 17,
-    "syncedAt": "2026-12-31T01:58:07.164Z"
+    "totalVisits": 692,
+    "uniqueVisitors": 22,
+    "syncedAt": "2026-12-31T02:45:12.121Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (PinoyUnknown)",
@@ -1285,6 +1285,164 @@
         "isHouseSlot": true,
         "weight": 5,
         "createdAt": "2026-01-01T00:00:00.000Z"
+      }
+    ]
+  },
+  "newsBlog": {
+    "settings": {
+      "headline": "Cyber Crime, Cyber Attacks & Tech Intelligence",
+      "subheadline": "Independent security briefings, live cyber-crime analysis, defensive software engineering notes, and developer micro-blog updates.",
+      "template": "magazine",
+      "showBreakingTicker": true,
+      "authorName": "WhiteHatDev | FuturisticSoftwares",
+      "authorBio": "White-hat security developer, systems architect & digital forensics engineer publishing timely advisories on cyber crime, threat defense, AI, and modern software."
+    },
+    "categories": [
+      "Cyber Crime",
+      "Cyber Attacks",
+      "Tech News",
+      "AI & Software",
+      "Zero-Day & Advisories",
+      "Micro-Blog"
+    ],
+    "posts": [
+      {
+        "id": "news-microblog-terminal-ctf-launch-2026",
+        "slug": "microblog-introducing-terminaldeck-ctf-challenge-gate",
+        "title": "Micro-Blog // Launching the Interactive TerminalDeck CTF Challenge & Live Method Telemetry",
+        "category": "Micro-Blog",
+        "status": "published",
+        "featured": false,
+        "author": "WhiteHatDev // FuturisticSoftwares",
+        "publishedAt": "2026-12-31T10:15:00Z",
+        "readTime": "2 min read",
+        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-obsidian-gold.jpg",
+        "excerpt": "Think you can earn operator clearance in FS-OS TerminalDeck? We removed static credential hints and introduced randomized cybersecurity challenges covering decoding, CIDR math, WAF log triage & Linux permissions.",
+        "content": "We just upgraded the interactive Command Deck (Ctrl+K) with a randomized Cybersecurity Professional Challenge Gate.\n\nInstead of handing out login hints on screen, curious visitors and security researchers can now test their practical skills across live Base64/Hex decoding, ROT13 analysis, CIDR subnetting, OWASP attack classification, DNS SPF origin leaks, and Linux permission auditing directly inside TTY0.\n\nEvery probe and challenge attempt is analyzed defensively to help us study real-world security methodologies while keeping sensitive developer controls strictly isolated. Open the Command Deck, type \"challenge\", and test your instincts.",
+        "tags": [
+          "Micro-Blog",
+          "CTF",
+          "TerminalDeck",
+          "Cybersecurity"
+        ],
+        "externalUrl": "",
+        "createdAt": "2026-12-31T10:15:00Z",
+        "updatedAt": "2026-12-31T10:15:00Z"
+      },
+      {
+        "id": "news-ransomware-double-extortion-2026",
+        "slug": "ransomware-double-extortion-defense-architecture-2026",
+        "title": "How Modern Ransomware Syndicates Exploit Exposed Edge Appliances — And the 4-Layer Defense That Stops Them",
+        "category": "Cyber Attacks",
+        "status": "published",
+        "featured": true,
+        "author": "WhiteHatDev // FuturisticSoftwares",
+        "publishedAt": "2026-12-31T08:30:00Z",
+        "readTime": "5 min read",
+        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-cyber-crimson.jpg",
+        "excerpt": "Unpatched VPN gateways, stale edge proxies, and flat internal VLANs remain the #1 initial access vector for organized ransomware operators. Here is the defensive hardening blueprint every sysadmin should deploy today.",
+        "content": "Across enterprise and public-sector incident-response telemetry this quarter, initial access brokers continue to target exposed remote-access portals, misconfigured reverse proxies, and legacy edge VPN appliances within hours of CVE publication.\n\nOnce an intrusion lands, modern extortion groups prioritize credential harvesting, disabling volume shadow copies, and staging silent HTTPS exfiltration long before deploying encryption payloads. Relying solely on endpoint antivirus is no longer sufficient.\n\nEffective resilience requires four coordinated defensive controls: (1) strict egress filtering and default-deny firewall policies so compromised hosts cannot reach unknown command-and-control relays, (2) immutable offline backups isolated from domain credentials, (3) continuous passive exposure monitoring across TLS certificates, DNS records, and public edge headers, and (4) rapid SHA-256 chain-of-custody log preservation for timely CERT and law-enforcement escalation.",
+        "tags": [
+          "Ransomware",
+          "Incident Response",
+          "Edge Security",
+          "Blue Team"
+        ],
+        "externalUrl": "",
+        "createdAt": "2026-12-31T08:30:00Z",
+        "updatedAt": "2026-12-31T08:30:00Z"
+      },
+      {
+        "id": "news-cyber-crime-phishing-kits-2026",
+        "slug": "ai-assisted-phishing-kits-and-residential-proxy-laundering",
+        "title": "Inside AiTM Phishing Kits: How Cyber Crime Groups Abuse Residential Proxies to Bypass MFA",
+        "category": "Cyber Crime",
+        "status": "published",
+        "featured": false,
+        "author": "WhiteHatDev // FuturisticSoftwares",
+        "publishedAt": "2026-12-30T14:15:00Z",
+        "readTime": "4 min read",
+        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-crimson-ultraviolet.jpg",
+        "excerpt": "Adversary-in-the-Middle reverse-proxy phishing kits now pair session-cookie theft with compromised residential routers. Moving to phishing-resistant FIDO2/WebAuthn passkeys closes the gap permanently.",
+        "content": "Traditional SMS and TOTP one-time passcodes are increasingly bypassed by Adversary-in-the-Middle (AiTM) phishing infrastructure that sits live between the victim and the authentic login portal, capturing both credentials and post-authentication session tokens in real time.\n\nTo evade automated ASN and datacenter IP blocklists, cyber-crime operators route replay sessions through compromised consumer routers and residential proxy networks. Defenders inspecting raw access logs should correlate sudden TLS fingerprint shifts, impossible geographic velocity, and mismatched User-Agent / device traits alongside ASN reputation.\n\nThe single strongest mitigation remains hardware-bound FIDO2 / WebAuthn passkeys, which cryptographically bind authentication to the authentic domain origin and render AiTM reverse-proxy replay ineffective.",
+        "tags": [
+          "Cyber Crime",
+          "Phishing",
+          "Passkeys",
+          "Session Security"
+        ],
+        "externalUrl": "",
+        "createdAt": "2026-12-30T14:15:00Z",
+        "updatedAt": "2026-12-30T14:15:00Z"
+      },
+      {
+        "id": "news-local-ai-agentic-security-2026",
+        "slug": "offline-local-llms-for-private-dfir-log-triage",
+        "title": "Why Security Analysts Are Moving Sensitive DFIR Triage to Offline Local LLMs",
+        "category": "AI & Software",
+        "status": "published",
+        "featured": false,
+        "author": "WhiteHatDev // FuturisticSoftwares",
+        "publishedAt": "2026-12-29T11:00:00Z",
+        "readTime": "4 min read",
+        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-cryo-earth.jpg",
+        "excerpt": "Pasting confidential incident logs, internal IP maps, or legal evidence into third-party cloud chatbots creates massive compliance risk. Local quantized models on Debian workstations solve privacy without sacrificing speed.",
+        "content": "During an active incident investigation, raw firewall captures, email headers, and internal hostnames cannot be uploaded to external third-party AI APIs without risking severe confidentiality and chain-of-custody breaches.\n\nModern quantized local models running on loopback-only runtimes (such as Ollama bound strictly to 127.0.0.1:11434) let analysts summarize massive Apache/Nginx logs, extract indicators of compromise, and draft structured CERT reports completely air-gapped from the internet.\n\nCombined with LZ4/ZSTD ZRAM compression and fast NVMe I/O scheduling, even modest 8 GB RAM laptops can run dependable offline forensic summarization while maintaining strict zero-leak operational discipline.",
+        "tags": [
+          "Local AI",
+          "Ollama",
+          "DFIR",
+          "Privacy"
+        ],
+        "externalUrl": "",
+        "createdAt": "2026-12-29T11:00:00Z",
+        "updatedAt": "2026-12-29T11:00:00Z"
+      },
+      {
+        "id": "news-zero-day-kernel-hardening-2026",
+        "slug": "linux-kernel-sysctl-and-apparmor-baseline-checklist",
+        "title": "Zero-Day Mitigation: Hardening Linux Workstations With KSPP Sysctl, AppArmor & Default-Deny Firewalls",
+        "category": "Zero-Day & Advisories",
+        "status": "published",
+        "featured": false,
+        "author": "WhiteHatDev // FuturisticSoftwares",
+        "publishedAt": "2026-12-28T16:40:00Z",
+        "readTime": "6 min read",
+        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-emerald-matrix.jpg",
+        "excerpt": "Even before a vendor patch ships, strict kernel pointer restrictions, ptrace scoping, mandatory access control, and TCP SYN cookies dramatically shrink post-exploitation blast radius.",
+        "content": "Waiting exclusively for upstream CVE patches leaves security teams exposed during the critical window between active zero-day exploitation and patch deployment. Defense-in-depth at the operating-system kernel layer buys defenders decisive time.\n\nEnforcing Kernel Self Protection Project (KSPP) sysctl flags — including kernel.kptr_restrict, kernel.yama.ptrace_scope, kernel.dmesg_restrict, fs.protected_symlinks, and strict reverse-path filtering — frustrates automated privilege escalation and memory-disclosure chains.\n\nPairing those kernel controls with enforced AppArmor profiles, default-deny inbound UFW/nf_tables rules, and Firejail browser isolation transforms an everyday Linux workstation into a resilient security platform.",
+        "tags": [
+          "Linux Kernel",
+          "AppArmor",
+          "Zero-Day",
+          "Hardening"
+        ],
+        "externalUrl": "",
+        "createdAt": "2026-12-28T16:40:00Z",
+        "updatedAt": "2026-12-28T16:40:00Z"
+      },
+      {
+        "id": "news-tech-edge-hardware-iot-2026",
+        "slug": "low-power-arm-and-mesh-radio-hardware-for-resilient-comms",
+        "title": "Off-Grid Mesh Comms & Edge SBCs: How LoRa Meshtastic & ARM64 Boards Reshape Field Engineering",
+        "category": "Tech News",
+        "status": "published",
+        "featured": false,
+        "author": "WhiteHatDev // FuturisticSoftwares",
+        "publishedAt": "2026-12-27T09:20:00Z",
+        "readTime": "3 min read",
+        "coverImage": "assets/image-assets/cyberdeck-wallpapers/cyberdeck-cobalt-orbital.jpg",
+        "excerpt": "From solar-powered LoRa Meshtastic communicators to 8 GB ARM64 single-board computers, decentralized hardware is enabling resilient field telemetry when cellular and fiber infrastructure go dark.",
+        "content": "Hardware builders and emergency-response technologists are rapidly adopting compact LoRa mesh transceivers alongside quad-core ARM64 single-board computers to maintain resilient communications and local compute in disaster-prone or infrastructure-constrained zones.\n\nStandalone pocket LoRa devices eliminate dependency on cell towers for encrypted peer-to-peer text and GPS relay, while compact 8 GB SBCs can host offline maps, local DNS resolvers, and lightweight network monitoring dashboards at under 12 watts of power.\n\nExpect tighter integration between open-source Linux security distributions, embedded microcontrollers, and off-grid telemetry hardware throughout 2027.",
+        "tags": [
+          "Tech News",
+          "IoT",
+          "Meshtastic",
+          "ARM64"
+        ],
+        "externalUrl": "",
+        "createdAt": "2026-12-27T09:20:00Z",
+        "updatedAt": "2026-12-27T09:20:00Z"
       }
     ]
   },

@@ -5,6 +5,28 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.22] — 2026-12-31 10:42:00 +08:00
+
+**Headline:** **TerminalDeck Zero-Hint CTF Challenge Gate + Automated Attack-Method & Forensic Actor Logging + WordPress-Style Cyber & Tech News Micro-Blog CMS**
+
+### Added, Upgraded & Verified
+- **TerminalDeck Zero-Hint Auth + Randomized Cybersecurity Professional CTF Gate (`assets/js/hud-shell.js`, `assets/js/world-ops.js` bumped to `?v=13186`):**
+  - Removed all public references and hints to Visitor and Admin login commands across TerminalDeck boot prompts, placeholders, help text, `[PAM DENIED]` messages, and WORLD tooltips/toasts — while preserving full SHA-256 verification for both Visitor and exclusive Developer/Admin clearances.
+  - Added an **8-Challenge Randomized Cybersecurity Professional CTF Pool** (`challenge`, `challenge next`, `hint`, `verify <answer>`) spanning Base64 token forensics, Hex packet payload extraction, ROT13 cryptanalysis, IPv4 CIDR subnet engineering, OWASP WAF attack classification, TCP/TLS protocol analysis, Linux chmod octal auditing, and passive DNS SPF origin-leak forensics. Solving grants Restricted Visitor Mode without ever exposing Admin privileges.
+  - Added silent real-time **Attack-Method & Actor Telemetry** reporting every TerminalDeck command, probe, credential guess, or attack payload to `POST /api/public/terminal-probe` (same-origin on localhost/tunnel + automatic remote collector sync from `futuristicsoftwares.github.io`), with strict admin-credential masking so verified admin secrets are never logged in plaintext.
+- **FS-VAULT STUDIO v7.5 — Dedicated `Terminal Attack Logs` Forensics & Zero-Database-Leak Hardening (`backend/server.mjs`, `backend/admin-ui/admin.html`, `admin.js`, `admin.css`):**
+  - Added authoritative server-side attack-method classification (`SQL Injection (SQLi)`, `XSS / Script Injection`, `OS Command Injection / RCE`, `Path Traversal / LFI`, `Privilege Escalation`, `Credential Brute-Force`, `Reconnaissance / Enumeration`, `CTF Challenge`, and `General Probe`) stored persistently in local `backend/data/terminal-attack-logs.json`.
+  - Captures complete actor forensics per event: IPv4/IPv6, Geo location & approximate GPS coordinates, ISP/ASN, VPN/Proxy/Datacenter/Tor classification, Device/OS/Browser/Hardware traits, full User-Agent, Digital Fingerprint, Session Footprint (`pagesVisited` + correlated visits), attempted username/email hints, raw payload (strictly text-escaped with zero `innerHTML`), severity, tactics, and 1-click Firewall `Ban IP` + JSON Dossier export.
+  - Enforced strict rate limiting (`60/min/IP`), `8 KB` payload cap, write-only zero-leak public response (`{ ok: true, recorded: true }`), and loopback-only Admin Vault isolation (`404` remotely) so no backend database can ever be exposed or stolen.
+- **WordPress-Style `NEWS` Tab & Full Micro-Blog CMS (`news.html`, `assets/css/news.css`, `assets/js/news-app.js`, `backend/cms-store.mjs`, `sitemap.xml`, all site pages updated with `07 News` nav link):**
+  - Built a dedicated WordPress-style **Cyber Crime, Cyber Attacks & Tech News Micro-Blog** (`news.html`) featuring a live Breaking News Ticker, 3 switchable WordPress editorial templates (**Magazine Classic**, **Editorial Grid**, **Micro-Blog Stream**), category & tag filtering, right WordPress sidebar (Search, Categories, Latest Headlines, Tag Cloud, Editorial Desk), and an accessible native `<dialog>` Full Article Reader with deep-linkable `#post=<slug>` sharing and full Light/Dark theme support.
+  - Added a complete **`News & Micro-Blog` CMS Manager** inside FS-VAULT STUDIO v7.5 supporting template switching, creating/editing/duplicating/deleting posts, uploading cover photos, pinning Featured Hero articles, and 1-click **Publish Live / Unpublish (Draft)** toggles (strictly stripping drafts from public bundles so unpublished posts never leak).
+  - Automatically synchronized across both `https://futuristicsoftwares.github.io/` and `https://asylum-causing-understood-novel.trycloudflare.com/`.
+- **Seeed Studio 4-in-1 Banner Fit Polish (`assets/css/components.css` bumped to `?v=13186`):**
+  - Matched `.fs-ad-square-shelf--row-4 .fs-ad-square__media` cleanly to the native `4:3` ratio (`aspect-ratio: 4 / 3; height: auto; object-fit: cover;`) of all 4 Seeed Studio referral banners (`640×480` / `640×452`), eliminating dark sidebars so every Seeed Studio product image fills its frame edge-to-edge cleanly alongside the Hostinger referral strip.
+
+---
+
 ## [13.16.21] — 2026-12-31 10:00:00 +08:00
 
 **Headline:** **Confidential In-OS CyberDeckOS Field Manual Preview Gate + All 3 Official Hostinger Referral Photos Always Shown Across Partner Ads**

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Cyber Crime, Cyber Attacks &amp; Tech News Micro-Blog | FuturisticSoftwares</title>
+  <meta name="description" content="Read breaking Cyber Crime briefings, Cyber Attacks analysis, Zero-Day defensive advisories, AI & Software Tech News, and WhiteHatDev Micro-Blog updates on FuturisticSoftwares.">
+  <meta name="author" content="Cabin Castle — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/news.html">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="News &amp; Tech Micro-Blog — Cyber Crime, Cyber Attacks &amp; Security | FuturisticSoftwares">
+  <meta property="og:description" content="Editorial news hub & micro-blog covering cyber crime, active cyber attacks, defensive software engineering, AI, and global tech news.">
+  <meta property="og:url" content="https://futuristicsoftwares.github.io/news.html">
+  <meta property="og:image" content="https://futuristicsoftwares.github.io/assets/store-assets/cyberdeckos-store-card.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="assets/css/hud.css?v=13186">
+  <link rel="stylesheet" href="assets/css/components.css?v=13186">
+  <link rel="stylesheet" href="assets/css/pages.css?v=13184">
+  <link rel="stylesheet" href="assets/css/news.css?v=13186">
+  <link rel="stylesheet" href="assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="assets/css/hud-widgets.css?v=13174">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to News &amp; Tech Micro-Blog</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">NEWS DESK // CYBER CRIME • CYBER ATTACKS • TECH MICRO-BLOG</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="index.html">
+        <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <a class="hud-nav__link" href="news.html" aria-current="page"><span class="hud-nav__code">07</span> News</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">08</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main wp-news-main">
+    <section class="section" aria-labelledby="wp-masthead-title">
+      <div class="container">
+        <!-- Breaking News Ticker -->
+        <div id="wp-ticker-wrap" class="wp-ticker-wrap" role="region" aria-label="Breaking Cyber & Tech Headlines">
+          <span class="wp-ticker__badge"><span class="wp-ticker__dot" aria-hidden="true"></span>BREAKING WIRE</span>
+          <button id="wp-ticker-headline" type="button" class="wp-ticker__btn">Loading live cyber &amp; tech dispatches...</button>
+          <div class="wp-ticker__nav">
+            <button id="wp-ticker-prev" type="button" class="wp-ticker__arrow" aria-label="Previous headline">‹</button>
+            <button id="wp-ticker-next" type="button" class="wp-ticker__arrow" aria-label="Next headline">›</button>
+          </div>
+        </div>
+
+        <!-- WordPress Editorial Masthead -->
+        <header class="wp-masthead">
+          <div class="wp-masthead__top">
+            <span id="wp-masthead-date">EDITION // CYBER &amp; TECH WIRE</span>
+            <span id="wp-masthead-count">PUBLISHED DISPATCHES</span>
+          </div>
+          <h1 id="wp-masthead-title" class="wp-masthead__title">Cyber Crime, Cyber Attacks &amp; Tech Intelligence</h1>
+          <p id="wp-masthead-sub" class="wp-masthead__sub">
+            Independent security briefings, live cyber-crime analysis, defensive software engineering notes, and developer micro-blog updates.
+          </p>
+
+          <div class="wp-controls-bar">
+            <div id="wp-cat-tabs" class="wp-cat-tabs" role="tablist" aria-label="News categories"></div>
+            <div class="wp-tpl-switcher" role="group" aria-label="WordPress layout template">
+              <button type="button" class="wp-tpl-btn is-active" data-wp-template="magazine">Magazine</button>
+              <button type="button" class="wp-tpl-btn" data-wp-template="grid">Editorial Grid</button>
+              <button type="button" class="wp-tpl-btn" data-wp-template="stream">Micro-Blog</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- WordPress 2-Column Editorial Shell -->
+        <div id="wp-layout" class="wp-layout">
+          <div id="wp-main-col" class="wp-main-col" aria-live="polite"></div>
+
+          <aside id="wp-sidebar" class="wp-sidebar" aria-label="News editorial sidebar">
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Search News &amp; Micro-Blog</h2>
+              <input id="wp-search-input" type="search" class="wp-search-input" placeholder="Search cyber crime, attacks, AI, tech..." aria-label="Search articles">
+            </section>
+
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Categories &amp; Niches</h2>
+              <div id="wp-side-categories" class="wp-cat-list"></div>
+            </section>
+
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Latest Headlines</h2>
+              <div id="wp-side-latest" class="wp-latest-list"></div>
+            </section>
+
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Topics &amp; Tags</h2>
+              <div id="wp-side-tags" class="wp-tags-row"></div>
+            </section>
+
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Editorial Desk</h2>
+              <div class="wp-author-box">
+                <strong id="wp-author-name">WhiteHatDev | FuturisticSoftwares</strong>
+                <p id="wp-author-bio" class="mb-0">White-hat security developer, systems architect &amp; digital forensics engineer publishing timely advisories on cyber crime, threat defense, AI, and modern software.</p>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native <dialog> Article Reader -->
+  <dialog id="wp-reader-dialog" class="wp-reader-dialog" aria-label="Full article reader">
+    <div class="wp-reader__head">
+      <span id="wp-reader-cat" class="hud-tag hud-tag--accent">ARTICLE READER</span>
+      <button id="wp-reader-close" type="button" class="hud-btn hud-btn--ghost hud-btn--sm">Close ×</button>
+    </div>
+    <div id="wp-reader-body" class="wp-reader__scroll"></div>
+  </dialog>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="index.html">
+            <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp; Security Tools — Dev: Team White Hat (Founder &amp; Owner: Cabin Castle (PinoyUnknown)).
+          </p>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation</div>
+          <ul class="hud-footer__list">
+            <li><a href="index.html">01 // Command Deck</a></li>
+            <li><a href="gallery.html">02 // Crafts &amp; Gallery</a></li>
+            <li><a href="store.html">03 // Store</a></li>
+            <li><a href="security.html">04 // Security</a></li>
+            <li><a href="about.html">05 // About</a></li>
+            <li><a href="cyberdeckos.html">06 // CyberDeckOS</a></li>
+            <li><a href="news.html">07 // News &amp; Micro-Blog</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="security.html">Security Posture &amp; Audit</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="about.html#contact-sector">Contact &amp; Disclosure</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">System Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="cyberdeckos.html#changelog">CyberDeckOS Changelog</a></li>
+            <li><a href="cyberdeckos-release.html">Release Status (Soon)</a></li>
+            <li><a href=".well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span data-kinetic>© 2026 FuturisticSoftwares • Owned by Cabin Castle (PinoyUnknown) • Engineered by Team White Hat.</span>
+        <span data-kinetic>NEWS DESK // WORDPRESS EDITORIAL EDITION • ZERO-LEAK VERIFIED</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/data/site-config.js" defer></script>
+  <script src="assets/data/projects.js" defer></script>
+  <script src="assets/data/store.js" defer></script>
+  <script src="assets/data/cms-published.js?v=13186" defer></script>
+  <script src="assets/js/security-core.js?v=13164" defer></script>
+  <script src="assets/js/source-guard.js" defer></script>
+  <script src="assets/js/holo-engine.js" defer></script>
+  <script src="assets/js/kinetic-text.js" defer></script>
+  <script src="assets/js/hud-shell.js?v=13186" defer></script>
+  <script src="assets/js/brand-ads.js?v=13184" defer></script>
+  <script src="assets/js/network-telemetry.js?v=13175" defer></script>
+  <script src="assets/data/world-transit-rail.js" defer></script>
+  <script src="assets/js/world-ops.js?v=13186" defer></script>
+  <script src="assets/js/news-app.js?v=13186" defer></script>
+</body>
+</html>

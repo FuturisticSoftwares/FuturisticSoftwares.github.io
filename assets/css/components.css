@@ -4950,9 +4950,21 @@ body[data-theme*="light"] .fs-ad-drawer__chip,
 }
 
 .fs-ad-square-shelf--row-4 .fs-ad-square__media {
-  height: 108px;
-  margin-bottom: 0.3rem;
-  border-color: rgba(255, 255, 255, 0.08);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0.36rem;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: #0a1426;
+  overflow: hidden;
+}
+
+.fs-ad-square-shelf--row-4 .fs-ad-square__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .fs-ad-square-shelf--row-4 .fs-ad__head {

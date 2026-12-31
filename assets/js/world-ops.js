@@ -16140,13 +16140,13 @@
         ? 'Open WORLD God\'s Eye Real 3D Earth & Full Cyber Warfare OSINT (Admin Clearance Active)'
         : (viewerOk
           ? 'Open WORLD God\'s Eye Real 3D Earth (Visitor Restricted View Active)'
-          : 'WORLD 3D Earth — Login in Terminal Deck [Ctrl+K]: "login users fs" (Visitor View) or Developer/Admin clearance.')
+          : 'WORLD 3D Earth — Locked. Open Terminal Deck [Ctrl+K] to pass the Cyber Challenge or authenticate.')
     );
     tab.title = adminOk
       ? 'WORLD // God\'s Eye 3D Earth & Full Cyber OSINT (Admin Clearance Active)'
       : (viewerOk
         ? 'WORLD // God\'s Eye 3D Earth (Visitor Restricted View Active)'
-        : 'WORLD // Login via Terminal Deck [Ctrl+K]: type "login users fs" for Visitor View');
+        : 'WORLD // Sealed Gate — Open Terminal Deck [Ctrl+K] & pass the Cybersecurity Challenge');
   }
 
   let virtualMountHost = null;
@@ -16350,14 +16350,14 @@
       return;
     }
 
-    // Two-Tier Role Gate: "login users fs" opens GOD'S EYE in Restricted Visitor Mode; Developer/Admin unlocks FULL OSINT!
+    // Two-Tier Role Gate: Sealed Challenge Gate for Visitor View; Developer/Admin clearance unlocks FULL OSINT!
     const adminClearance = isWorldAdminUnlocked();
     const viewerClearance = isWorldViewerUnlocked();
     if (!viewerClearance) {
       if (tab) tab.classList.remove('is-active');
       if (global.FS_HUD) {
         global.FS_HUD.playHudSfx('tty-deny');
-        global.FS_HUD.showToast('FS-SHIELD // Login via Terminal Deck [Ctrl+K]: type "login users fs" for Visitor 3D Earth View (or use NAV & SHARE free!).');
+        global.FS_HUD.showToast('FS-SHIELD // WORLD Gate Sealed — Open Terminal Deck [Ctrl+K] & solve the Cybersecurity Challenge (or use NAV & SHARE free!).');
         if (typeof global.FS_HUD.openCommandDeck === 'function') {
           global.FS_HUD.openCommandDeck({ reason: 'world-gate' });
         }

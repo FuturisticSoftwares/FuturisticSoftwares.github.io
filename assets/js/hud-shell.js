@@ -1328,7 +1328,7 @@
       bottomDockGrid
     ]);
 
-    const LOCKED_QUICK_CMDS = ['help', 'status', 'clear'];
+    const LOCKED_QUICK_CMDS = ['challenge', 'hint', 'help', 'status', 'clear'];
     const UNLOCKED_QUICK_CMDS = ['help', 'vdisplay', 'update', 'powershell', 'cmd', 'programs', 'files', 'ip', 'satellites', 'threats', 'settings', 'world', 'clear', 'logout'];
 
     const UNLOCKED_AUTOCOMPLETE = [
@@ -1838,7 +1838,7 @@
         diodeEl.className = role === 'user' ? 'hud-diode hud-diode--cyan' : 'hud-diode hud-diode--amber';
         inputEl.placeholder = role === 'user'
           ? 'Visitor mode active — type "vdisplay", "cctv", "anon", "browser", "world", "nav", or "logout"...'
-          : 'Enter command (type "login users fs" for Visitor V-Display & 3D Earth or "help")...';
+          : 'TTY0 SEALED — type "challenge" to test your cybersecurity skills, or enter access directive...';
         shellModeBar.setAttribute('hidden', '');
         deckToggleBtn.setAttribute('hidden', '');
       } else {
@@ -3596,15 +3596,204 @@
       }
     }
 
+    const TERMINAL_CTF_POOL = [
+      {
+        id: 'CTF-B64-01',
+        topic: 'Base64 Token Forensics',
+        prompt: 'Intercepted HTTP Header -> X-FS-Auth: Q1lCRVJERUZFTlNF — Decode this Base64 token.',
+        hint: 'Standard Base64 ASCII decoding (uppercase result, 12 characters).',
+        answers: ['cyberdefense']
+      },
+      {
+        id: 'CTF-HEX-02',
+        topic: 'Hex Packet Payload Extraction',
+        prompt: 'Captured TCP Payload (Hex) -> 5a 45 52 4f 54 52 55 53 54 — Convert to plaintext ASCII.',
+        hint: 'Each 2-digit hex byte maps directly to an uppercase ASCII letter (0x5A = Z).',
+        answers: ['zerotrust']
+      },
+      {
+        id: 'CTF-ROT-03',
+        topic: 'ROT13 Cipher Cryptanalysis',
+        prompt: 'Intercepted Beacon Cipher (ROT13) -> JUVGRUNG — Decrypt the operator codename.',
+        hint: 'Shift every letter by 13 positions in the English alphabet (J -> W).',
+        answers: ['whitehat']
+      },
+      {
+        id: 'CTF-CIDR-04',
+        topic: 'IPv4 CIDR Subnet Engineering',
+        prompt: 'Firewall Segmentation Check -> How many usable host IPv4 addresses exist inside a /26 subnet?',
+        hint: 'A /26 leaves 6 host bits (2^6 total addresses minus network & broadcast).',
+        answers: ['62']
+      },
+      {
+        id: 'CTF-WAF-05',
+        topic: 'OWASP Attack Vector Triage',
+        prompt: 'WAF Alert Capture -> GET /auth?user=admin\' OR 1=1-- — Name this OWASP attack class (short acronym).',
+        hint: '3 or 4 letter security acronym for database query injection (e.g., SQLi).',
+        answers: ['sqli', 'sql injection', 'sql-injection']
+      },
+      {
+        id: 'CTF-PORT-06',
+        topic: 'Network Socket & Protocol Audit',
+        prompt: 'Packet Capture -> Destination TCP/443 with TLS 1.3 ALPN h2 — Which application protocol is active?',
+        hint: 'Encrypted web transport protocol (5 letters).',
+        answers: ['https']
+      },
+      {
+        id: 'CTF-CHMOD-07',
+        topic: 'Linux Privilege & Permission Audit',
+        prompt: 'Hardening Check -> What 3-digit chmod octal mode grants rwx to owner, r-x to group, and --- to others?',
+        hint: 'r=4, w=2, x=1 per triad (owner / group / others).',
+        answers: ['750', '0750']
+      },
+      {
+        id: 'CTF-DNS-08',
+        topic: 'Passive DNS Origin-Leak Forensics',
+        prompt: 'CDN Audit -> Which 3-letter DNS TXT mail-policy record often exposes an origin IPv4 via "ip4:" directives?',
+        hint: 'Sender Policy Framework (3 letters).',
+        answers: ['spf']
+      }
+    ];
+
+    let activeCtfIdx = Math.floor(Math.random() * TERMINAL_CTF_POOL.length);
+    function getActiveCtfChallenge() {
+      return TERMINAL_CTF_POOL[activeCtfIdx % TERMINAL_CTF_POOL.length];
+    }
+
+    function rotateCtfChallenge() {
+      if (TERMINAL_CTF_POOL.length <= 1) return getActiveCtfChallenge();
+      let next = activeCtfIdx;
+      while (next === activeCtfIdx) {
+        next = Math.floor(Math.random() * TERMINAL_CTF_POOL.length);
+      }
+      activeCtfIdx = next;
+      return getActiveCtfChallenge();
+    }
+
+    function getTerminalProbeFp() {
+      try {
+        const traits = [
+          navigator.userAgent || '',
+          `${screen.width}x${screen.height}x${screen.colorDepth || 24}`,
+          Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+          navigator.language || '',
+          String(navigator.hardwareConcurrency || 0)
+        ].join('|');
+        let h = 2166136261;
+        for (let i = 0; i < traits.length; i += 1) {
+          h ^= traits.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return `FP-${(h >>> 0).toString(16).toUpperCase().padStart(8, '0')}`;
+      } catch (_e) {
+        return 'FP-00000000';
+      }
+    }
+
+    function resolveTerminalProbeEndpoint() {
+      const host = (global.location && global.location.hostname) || '';
+      const isLocal = host === '127.0.0.1' || host === 'localhost';
+      const isStaticGh = host.endsWith('.github.io');
+      if (isLocal || (!isStaticGh && (global.location.protocol === 'http:' || global.location.protocol === 'https:'))) {
+        return '/api/public/terminal-probe';
+      }
+      try {
+        const rawCol = (global.FS_CMS_PUBLISHED && global.FS_CMS_PUBLISHED.settings && global.FS_CMS_PUBLISHED.settings.telemetryCollectorUrl) || '';
+        if (rawCol && /^https:\/\//i.test(rawCol)) {
+          const u = new URL(rawCol);
+          return `${u.origin}/api/public/terminal-probe`;
+        }
+      } catch (_e) { /* ignore */ }
+      return '';
+    }
+
+    function collectSessionFootprintPages() {
+      try {
+        const k = 'fs_session_pages_v1';
+        const cur = (global.location && global.location.pathname) || '/';
+        const list = JSON.parse(global.sessionStorage.getItem(k) || '[]');
+        const arr = Array.isArray(list) ? list : [];
+        if (!arr.includes(cur)) arr.push(cur);
+        global.sessionStorage.setItem(k, JSON.stringify(arr.slice(-15)));
+        return arr.slice(-15);
+      } catch (_e) {
+        return [(global.location && global.location.pathname) || '/'];
+      }
+    }
+
+    function reportTerminalProbe(rawCmd, outcome, extra) {
+      try {
+        const endpoint = resolveTerminalProbeEndpoint();
+        if (!endpoint) return;
+        const ch = getActiveCtfChallenge();
+        const scr = `${global.screen?.width || 0}x${global.screen?.height || 0}x${global.screen?.colorDepth || 24}`;
+        const vp = `${global.innerWidth || 0}x${global.innerHeight || 0}`;
+        const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_e) { return ''; } })();
+        const payload = {
+          command: String(rawCmd || '').slice(0, 260),
+          outcome: String(outcome || 'BLOCKED'),
+          roleBefore: getTerminalRole() || 'locked',
+          challengeId: extra?.challengeId || ch?.id || '',
+          challengeTopic: extra?.challengeTopic || ch?.topic || '',
+          page: (global.location && global.location.pathname) || '/',
+          ref: String(document.referrer || '').slice(0, 180),
+          host: (global.location && global.location.hostname) || '',
+          fp: getTerminalProbeFp(),
+          scr,
+          vp,
+          tz,
+          lang: String(navigator.language || '').slice(0, 32),
+          cores: Number(navigator.hardwareConcurrency || 0),
+          mem: Number(navigator.deviceMemory || 0),
+          touch: Number(navigator.maxTouchPoints || 0),
+          plat: String(navigator.userAgentData?.platform || navigator.platform || '').slice(0, 48),
+          pagesVisited: collectSessionFootprintPages()
+        };
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          keepalive: true,
+          cache: 'no-store'
+        }).catch(() => { /* silent zero-disruption telemetry */ });
+      } catch (_e) { /* silent */ }
+    }
+
+    function printActiveCtfChallenge() {
+      const ch = getActiveCtfChallenge();
+      printLine('====================================================================', 'dim');
+      printLine(`[CYBER CHALLENGE // ${ch.id}] ${ch.topic}`, 'ok');
+      printLine(`TASK   : ${ch.prompt}`, 'sys');
+      printLine('SOLVE  : Type "verify <answer>" • Need help? Type "hint" • New task: "challenge next"', 'dim');
+      printLine('GATE   : Or deduce the hidden operator login protocol on your own.', 'warn');
+      printLine('====================================================================', 'dim');
+    }
+
+    function grantVisitorClearance(sourceLabel) {
+      playHudSfx('tty-auth-ok');
+      setTerminalRole('user');
+      syncTerminalLockUi();
+      streamLines([
+        [`[PAM] ${sourceLabel} .... [ OK ]`, 'sys'],
+        ['[V-DISPLAY] Virtual Display (Visitor Mode) ............ [ UNLOCKED ]', 'ok'],
+        ['[WORLD] GOD\'S EYE 3D Earth (Visitor Restricted View) .. [ UNLOCKED ]', 'ok'],
+        ['[POLICY] Allowed: CyberBrowser v3.5, Cyber Anonymous Mode (Identity Switcher), My Leak Check, Cyber CCTV (6 Live Public Cams), 3D Earth & Public Nav.', 'sys'],
+        ['[POLICY] Restricted: Full Global CCTV Wall, Deep OSINT Scanners, Forensics, DFIR & Host Shell require Administrator Clearance.', 'warn'],
+        ['[TIP] Launching V-DISPLAY Visitor Mode now — or use chips: "vdisplay", "cctv", "anon", "browser", "world", "logout"...', 'ok']
+      ], 40, () => {
+        toggleVirtualDisplay(true, true, false);
+      });
+    }
+
     function playBootBanner() {
       if (bootPlayed) return;
       bootPlayed = true;
       playHudSfx('tty-boot');
       streamLines([
         ['FuturisticSoftwares :: FS-OS // TERMINAL REV 3.0 initialized.', 'ok'],
-        ['Operator: Team White Hat', 'sys'],
-        ['> Terminal Access..', 'access'],
-        ['Type "help" or select a quick directive below.', 'dim']
+        ['Operator: Team White Hat // Zero-Trust Interactive Gate', 'sys'],
+        ['> Terminal Access Sealed — Cybersecurity Skill Verification Active..', 'access'],
+        ['Type "challenge" to earn Visitor clearance via randomized CTF, or "help".', 'dim']
       ], 95);
     }
 
@@ -3681,36 +3870,29 @@
 
       const normalized = cleaned.toLowerCase().replace(/\s+/g, ' ').trim();
 
-      // Two-Tier Role Gate: "login users fs" (Restricted Visitor View) vs Developer/Admin Full Clearance (SHA-256 verified!)
+      // Two-Tier Role Gate: Sealed Credential Gate (SHA-256 verified — ZERO public hints!) + Automated Attack Telemetry
       if (normalized === 'login' || normalized.startsWith('login ')) {
         printLine(`${promptPrefixEl.textContent} ********`, 'user');
         const matchedRole = await verifyTerminalRole(normalized);
         if (!matchedRole) {
+          reportTerminalProbe(cleaned, 'FAILED_AUTH');
           playHudSfx('tty-deny');
-          printLine('[PAM DENIED] Invalid credentials. Use "login users fs" for Visitor 3D Earth View, or Developer/Admin clearance.', 'warn');
+          printLine('[PAM DENIED] Invalid credentials. Unauthorized auth probe logged by FS-SHIELD.', 'warn');
+          printLine('[CHALLENGE] Think you have cybersecurity skills? Type "challenge" to earn Visitor clearance, or deduce the real protocol.', 'sys');
           return;
         }
         if (matchedRole === 'user') {
+          reportTerminalProbe(cleaned, 'VISITOR_UNLOCKED');
           if (terminalUnlocked) {
             playHudSfx('tty-exec');
             printLine('[TTY0] Developer/Admin full session is already active (higher clearance than Visitor role).', 'ok');
             return;
           }
-          playHudSfx('tty-auth-ok');
-          setTerminalRole('user');
-          syncTerminalLockUi();
-          streamLines([
-            ['[PAM] Verified Visitor / User session (users@fs-os) .... [ OK ]', 'sys'],
-            ['[V-DISPLAY] Virtual Display (Visitor Mode) ............ [ UNLOCKED ]', 'ok'],
-            ['[WORLD] GOD\'S EYE 3D Earth (Visitor Restricted View) .. [ UNLOCKED ]', 'ok'],
-            ['[POLICY] Allowed: CyberBrowser v3.3, Cyber Anonymous Mode (Identity Switcher), My Leak Check, Cyber CCTV (6 Live Public Cams), 3D Earth & Public Nav.', 'sys'],
-            ['[POLICY] Restricted: Full Global CCTV Wall, Deep OSINT Scanners, Forensics, DFIR & Host Shell require Administrator Clearance.', 'warn'],
-            ['[TIP] Launching V-DISPLAY Visitor Mode now — or use chips: "vdisplay", "cctv", "anon", "browser", "world", "logout"...', 'ok']
-          ], 40, () => {
-            toggleVirtualDisplay(true, true, false);
-          });
+          grantVisitorClearance('Verified Visitor / User session (users@fs-os)');
           return;
         }
+        // Admin match: NEVER log plaintext admin credential!
+        reportTerminalProbe('[ADMIN CLEARANCE VERIFIED — MASKED]', 'ADMIN_UNLOCKED');
         if (terminalUnlocked) {
           playHudSfx('tty-exec');
           setCompanionOpen(true);
@@ -3753,6 +3935,50 @@
       const arg = parts[1] || '';
       const restArgs = cleaned.slice(cmd.length).trim();
 
+      // Randomized Cybersecurity Professional CTF Challenge Directives (Available before unlocking!)
+      if (!terminalUnlocked && (cmd === 'challenge' || cmd === 'ctf')) {
+        playHudSfx('tty-exec');
+        if (arg === 'next' || arg === 'new' || arg === 'random') {
+          rotateCtfChallenge();
+        }
+        reportTerminalProbe(cleaned, 'CHALLENGE_VIEWED');
+        printActiveCtfChallenge();
+        return;
+      }
+
+      if (!terminalUnlocked && cmd === 'hint') {
+        playHudSfx('tty-exec');
+        const ch = getActiveCtfChallenge();
+        reportTerminalProbe(cleaned, 'CHALLENGE_HINT');
+        printLine(`[HINT // ${ch.id}] ${ch.hint}`, 'sys');
+        printLine('Submit your solution using: verify <answer>', 'dim');
+        return;
+      }
+
+      if (!terminalUnlocked && (cmd === 'verify' || cmd === 'solve' || cmd === 'answer')) {
+        const ch = getActiveCtfChallenge();
+        const attempt = restArgs.toLowerCase().replace(/\s+/g, ' ').trim();
+        if (!attempt) {
+          playHudSfx('tty-deny');
+          printLine(`[USAGE] Type "verify <your-answer>" to solve ${ch.id} (${ch.topic}).`, 'warn');
+          return;
+        }
+        if (ch.answers.includes(attempt)) {
+          reportTerminalProbe(cleaned, 'CHALLENGE_SOLVED');
+          printLine(`[CTF VERIFIED // ${ch.id}] Correct solution! Cybersecurity proficiency confirmed.`, 'ok');
+          if (getTerminalRole() === 'user') {
+            printLine('[TTY0] Visitor session is already active. Rotate to another challenge with "challenge next".', 'sys');
+            return;
+          }
+          grantVisitorClearance(`CTF ${ch.id} Verified — Visitor Session Granted`);
+          return;
+        }
+        reportTerminalProbe(cleaned, 'CHALLENGE_FAILED');
+        playHudSfx('tty-deny');
+        printLine(`[CTF DENIED // ${ch.id}] Incorrect solution "${attempt}". Try again, type "hint", or "challenge next".`, 'warn');
+        return;
+      }
+
       if (cmd === 'clear' || cmd === 'cls') {
         playHudSfx('tty-exec');
         outputEl.textContent = '';
@@ -3792,24 +4018,28 @@
       if (cmd === 'help' && !terminalUnlocked) {
         const isVisitor = getTerminalRole() === 'user';
         playHudSfx('tty-exec');
-        printLine(isVisitor ? 'VISITOR SESSION DIRECTIVES (users@fs-os — RESTRICTED ROLE):' : 'PUBLIC TERMINAL DIRECTIVES (TTY0):', 'ok');
+        printLine(isVisitor ? 'VISITOR SESSION DIRECTIVES (users@fs-os — RESTRICTED ROLE):' : 'PUBLIC TERMINAL DIRECTIVES (TTY0 // CHALLENGE GATE):', 'ok');
         if (!isVisitor) {
-          printLine('  login users fs — Visitor login to access V-Display (Visitor Mode), Cyber CCTV (6 cams), Anon Mode & 3D Earth', 'ok');
+          printLine('  challenge      — Display your randomized Cybersecurity Professional CTF challenge', 'ok');
+          printLine('  challenge next — Rotate to a different randomized cybersecurity challenge', 'sys');
+          printLine('  verify <ans>   — Submit challenge answer to earn Visitor V-Display & 3D Earth access', 'ok');
+          printLine('  hint           — Reveal a technical hint for the active challenge', 'sys');
+          printLine('  login <...>    — Sealed operator authentication (credentials not disclosed)', 'warn');
         } else {
           printLine('  vdisplay       — Open CyberDeckOS Virtual Display (Visitor Mode)', 'ok');
           printLine('  cctv           — Launch Cyber CCTV (Visitor: 6 Live Public Cameras)', 'ok');
           printLine('  anon           — Launch Cyber Anonymous Mode (Live Identity Switcher)', 'ok');
-          printLine('  browser        — Launch CyberBrowser v3.3 (Live Web Search & Reader)', 'ok');
+          printLine('  browser        — Launch CyberBrowser v3.5 (Live Web Search & Reader)', 'ok');
           printLine('  leak           — Launch 1-Click My Leak Check Inspector', 'ok');
           printLine('  world          — Launch GOD\'S EYE 3D Earth (Visitor Restricted View)', 'ok');
           printLine('  whoami         — Show current visitor clearance & restrictions', 'sys');
           printLine('  logout         — Lock current Visitor session', 'sys');
         }
-        printLine('  nav            — Open Free Public GPS Voice Navigator, PH/Global Rail & Live Share', 'sys');
+        printLine('  nav            — Open Free Public GPS Voice Navigator, Global Rail & Live Share', 'sys');
         printLine('  status         — Show FS-OS terminal & security status', 'sys');
         printLine('  clear          — Clear console output buffer', 'sys');
         printLine('  exit           — Close FS-OS Command Deck drawer', 'sys');
-        printLine('[SEPARATION POLICY] Full Global CCTV Matrix, Deep OSINT Scanners, Forensics, DFIR & Host Shell require Administrator Clearance.', 'warn');
+        printLine('[FS-SHIELD] All authentication attempts & terminal probing methods are monitored defensively.', 'warn');
         return;
       }
 
@@ -3864,11 +4094,12 @@
           printLine('[PAM] Visitor session closed & V-Display session cleared cleanly.', 'warn');
           return;
         }
+        reportTerminalProbe(cleaned, isVisitor ? 'ADMIN_RESTRICTED_PROBE' : 'BLOCKED');
         playHudSfx('tty-deny');
         printLine(
           isVisitor
-            ? `[RESTRICTED // VISITOR ROLE] Command "${cmd}" requires Administrator Clearance.`
-            : `[ACCESS RESTRICTED] Command "${cmd}" requires login. Type "login users fs" for Visitor Access or "help".`,
+            ? `[RESTRICTED // VISITOR ROLE] Command "${cmd}" requires Administrator Clearance. Event logged.`
+            : `[ACCESS SEALED] Unrecognized or restricted directive "${cmd}". Probe logged — type "challenge" to earn clearance or deduce the real protocol.`,
           'warn'
         );
         return;
@@ -5925,7 +6156,7 @@
     const vTrayVolPctLbl = SEC.el('span', { text: `${Math.round((uiState.sfxVolume || 0.72) * 100)}%` });
     const vTrayNetLbl = SEC.el('span', { text: navigator.onLine ? 'WI-FI LIVE' : 'OFFLINE' });
 
-    // Shared Live Working Cyber Anonymous Mode Session Identity Engine (Works for BOTH Visitor "login users fs" & Admin!)
+    // Shared Live Working Cyber Anonymous Mode Session Identity Engine (Works for BOTH Visitor & Admin Clearance!)
     const ANON_PROFILES = [
       { id: 'ID-01 CH', code: 'CH', city: 'Zurich', country: 'Switzerland', tz: 'Europe/Zurich', lang: 'de-CH', ipPrefix: '185.220.101', ua: 'Linux x86_64 • CyberBrowser/3.3 (Tor-ESR/128)' },
       { id: 'ID-02 NL', code: 'NL', city: 'Amsterdam', country: 'Netherlands', tz: 'Europe/Amsterdam', lang: 'en-GB', ipPrefix: '185.220.102', ua: 'Linux x86_64 • CyberBrowser/3.3 (Privacy-ZeroTrace)' },
@@ -9770,6 +10001,7 @@
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) closeOverlay(overlay);
     });
+    overlay._printChallenge = printActiveCtfChallenge;
     overlay._playBoot = playBootBanner;
     overlay._printNotice = (msg, kind) => printLine(msg, kind || 'warn');
     overlay._onClose = () => {
@@ -9925,7 +10157,8 @@
     }
     if (opts && opts.reason === 'world-gate' && !isWorldViewerAuthorized() && typeof overlay._printNotice === 'function') {
       setTimeout(() => {
-        overlay._printNotice('[FS-SHIELD] Type "login users fs" for GOD\'S EYE 3D Earth (Visitor Restricted View), or Developer/Admin clearance for full Cyber Warfare OSINT.', 'warn');
+        overlay._printNotice('[FS-SHIELD // CHALLENGE GATE] WORLD & V-DISPLAY access is sealed. Solve the randomized Cybersecurity Professional Challenge below — or crack the hidden operator login protocol.', 'warn');
+        if (typeof overlay._printChallenge === 'function') overlay._printChallenge();
       }, 480);
     }
     if (typeof overlay._onOpen === 'function') overlay._onOpen(opts);
