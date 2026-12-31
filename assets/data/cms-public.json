@@ -9,9 +9,9 @@
     "telemetryCollectorUrl": "https://asylum-causing-understood-novel.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 634,
-    "uniqueVisitors": 15,
-    "syncedAt": "2026-12-30T16:06:53.738Z"
+    "totalVisits": 661,
+    "uniqueVisitors": 17,
+    "syncedAt": "2026-12-31T01:46:16.591Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (PinoyUnknown)",
@@ -259,7 +259,7 @@
         "eyebrow": "Sector 06 // WhiteHatDev | FuturisticSoftwares — Security, Digital Forensics & Threat Intelligence OS",
         "headline": "CyberDeckOS",
         "headlineAccent": "PROFESSIONAL v3.4.1",
-        "description": "CyberDeckOS is a security-focused operating system built for cybersecurity professionals, digital-forensics teams, and investigative analysts by WhiteHatDev | FuturisticSoftwares. It delivers all 36 pre-installed tools for evidence acquisition, forensic examination, real-time global & Philippines (.gov.ph) / ASEAN cyber warfare monitoring (SOC v3.6.0 with 60+ country flags), simultaneous 400+ public CCTV & satellite surveillance, incident reporting, and lawful attribution — safeguarding citizens, critical national systems, and government institutions."
+        "description": "CyberDeckOS is a hardened Debian 13 (KDE Plasma 6) Linux distribution engineered by WhiteHatDev | FuturisticSoftwares for cybersecurity professionals, SOC/CERT responders, digital-forensics teams, and threat-intelligence analysts. Built for real-world defensive operations, it integrates 36+ security, DFIR, and infrastructure-defense utilities — including multi-feed global cyber-incident and public-sector threat monitoring (SOC v3.6.0 covering 60+ countries), passive OSINT attribution (RDAP, RIR/BGP, Reverse PTR, Shodan InternetDB, Tor Onionoo & Certificate Transparency), 4-layer L7 Anti-DDoS mitigation, web vulnerability auditing (Nmap, Nikto, OWASP ZAP, Burp Suite), disk/packet/artifact forensics (SleuthKit, TShark, YARA, Binwalk, ExifTool, Mat2), multi-stream public CCTV & satellite monitoring (400+ feeds), fail-closed nf_tables Tor & WireGuard OPSEC isolation, and SHA-256 chain-of-custody evidence reporting."
       }
     }
   },
@@ -269,7 +269,7 @@
       "eyebrow": "Sector 06 // WhiteHatDev | FuturisticSoftwares — Security, Digital Forensics & Threat Intelligence OS",
       "headline": "CyberDeckOS",
       "headlineAccent": "PROFESSIONAL v3.4.1",
-      "description": "CyberDeckOS is a security-focused operating system built for cybersecurity professionals, digital-forensics teams, and investigative analysts by WhiteHatDev | FuturisticSoftwares. It delivers all 36 pre-installed tools for evidence acquisition, forensic examination, real-time global & Philippines (.gov.ph) / ASEAN cyber warfare monitoring (SOC v3.6.0 with 60+ country flags), simultaneous 400+ public CCTV & satellite surveillance, incident reporting, and lawful attribution — safeguarding citizens, critical national systems, and government institutions.",
+      "description": "CyberDeckOS is a hardened Debian 13 (KDE Plasma 6) Linux distribution engineered by WhiteHatDev | FuturisticSoftwares for cybersecurity professionals, SOC/CERT responders, digital-forensics teams, and threat-intelligence analysts. Built for real-world defensive operations, it integrates 36+ security, DFIR, and infrastructure-defense utilities — including multi-feed global cyber-incident and public-sector threat monitoring (SOC v3.6.0 covering 60+ countries), passive OSINT attribution (RDAP, RIR/BGP, Reverse PTR, Shodan InternetDB, Tor Onionoo & Certificate Transparency), 4-layer L7 Anti-DDoS mitigation, web vulnerability auditing (Nmap, Nikto, OWASP ZAP, Burp Suite), disk/packet/artifact forensics (SleuthKit, TShark, YARA, Binwalk, ExifTool, Mat2), multi-stream public CCTV & satellite monitoring (400+ feeds), fail-closed nf_tables Tor & WireGuard OPSEC isolation, and SHA-256 chain-of-custody evidence reporting.",
       "downloadUrl": "cyberdeckos-release.html",
       "downloadLabel": "Download CyberDeckOS (Soon To Release)",
       "repoUrl": "cyberdeckos-release.html",
@@ -281,7 +281,7 @@
       "codename": "WhiteHatDev Tactical Edition (Soon To Release)",
       "sizeLabel": "4.07 GiB (4,365,352,960 bytes) • Hybrid BIOS + UEFI (amd64)",
       "sha256": "3d34edfb8228f933676932974e26a9bf8ec8f96f4bcea0fc787eab18912a50c0",
-      "summary": "WhiteHatDev | FuturisticSoftwares v3.4.1 (ALL 36 APPS UP-TO-DATE): 36 Live Cyber Attacks & Incidents v3.5 (170+ real-time incidents, 36 live cyber news feeds, CISA Gov Advisories, Live Philippines .gov.ph & ASEAN Gov Portal Defacement/Status Monitor + 1-Click PNP-ACG/NBI-CCD/DICT-CERT Preservation Report Generator), 05 Public CCTV Live v2.5 (Simultaneous 25-30 FPS Native Video + WebWorker HLS + 12-20 FPS Low-Latency MJPEG + 18-Thread Refresh across 400+ official public traffic & NASA/Himawari-9 satellite feeds with live Public IPv4/GPS/ASN Telemetry), 35 Mission Briefing & 16 Sound Cues, CyberBrowser v3.5, VirtualDisplay v3.8.2 (Cyber CCTV v3.6), Master Safe Optimizer & 21 Minimal-Watermark 4K Wallpapers.",
+      "summary": "Hardened Debian 13 + KDE Plasma 6 Security, DFIR & Threat Intelligence OS (36+ Defensive Tools Integrated): 36 Live Cyber Attacks & Incidents SOC v3.6.0 (200+ live threat-feed records, 60+ vector country flags, category separation & sorting, dual-pane International & Regional Public-Sector Portal Monitor, 4-tab passive attribution & target-exposure drawer, and 1-click SHA-256 CERT/law-enforcement preservation dossier export), 05 Public CCTV Live v2.5.0 (400+ multi-stream 25–30 FPS native video & 12–20 FPS low-latency MJPEG public traffic and NASA/Himawari-9 satellite feeds), 35 Incident Command Briefing, 34 My Leak Check, 33 DFIR Case Builder, 32 CyberAudit Studio, 30 CyberShield 4-Layer Anti-DDoS, CyberBrowser v3.5, VirtualDisplay v3.8.2, CyberConky v3.5.2, Master/Ultra Safe Kernel Optimizers, Steam Gaming, and 21 Minimal-Watermark 4K Themes.",
       "downloadUrl": "cyberdeckos-release.html",
       "downloadLabel": "Download CyberDeckOS (Soon To Release)",
       "verifyUrl": "cyberdeckos-guide.html",
@@ -464,12 +464,12 @@
         "Test live or double-click 12 Install CyberDeckOS on the left desktop column to install permanently with optional LUKS2 disk encryption."
       ],
       "commands": [
-        "cyberdeck-update all — 1-click update of all CyberDeckOS apps, CyberConky v2.3, audio, 16 themes & packages from GitHub",
-        "cyberdeck-audio-init — Re-probe audio hardware drivers & start PipeWire/WirePlumber at 85% unmuted",
-        "cyberdeck-theme — Switch across all 16 themes, 15 color schemes & 10 wallpapers (CyberDeck-HUD icons & transparent CyberConky stay locked)",
-        "cyberbrowser / chromium / cyberkeyboard — Launch CyberBrowser v2.2, Chromium (WebRadio), or Standalone Floating RGB CyberKeyboard",
-        "anonsurf start / burpsuite / nmap / sqlmap — Launch Tor Anonsurf routing, Burp Suite Community & full White-Hat SecOps tools",
-        "libreoffice / arduino / steam / cyberdeck-minecraft — Launch Office Suite, Arduino IoT IDE, Steam Gaming or Luanti/Minecraft"
+        "cyberdeck-update all — Update all CyberDeckOS applications, CyberConky v3.5.2, audio drivers, 21 themes & defensive packages",
+        "cyberdeck-audio-init — Re-probe audio hardware drivers & initialize PipeWire/WirePlumber at 85% unmuted",
+        "cyberdeck-theme — Switch across 21 tactical themes & minimal-watermark 4K wallpapers (CyberDeck-HUD icons stay locked)",
+        "cyberbrowser / chromium — Launch CyberBrowser v3.5 Real-Time Engine or built-in Chromium with WebRadio extension",
+        "cyberdeck-attacks / cyberdeck-briefing — Launch 36 Live Cyber Attacks SOC v3.6.0 or 35 Incident Command Briefing",
+        "cyber-anonymous / cyberdeck-leakcheck — Toggle fail-closed nf_tables Tor shield or run 1-click IP/DNS/WebRTC leak audit"
       ]
     },
     "ecosystem": {
