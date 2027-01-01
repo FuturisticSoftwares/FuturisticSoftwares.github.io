@@ -1,8 +1,36 @@
 {
-  "updatedAt": "2027-01-01T09:06:54.548Z",
-  "totalGenerated": 14,
+  "updatedAt": "2027-01-01T17:51:40.988Z",
+  "totalGenerated": 15,
   "schedule": "Hourly 24/7 Original Editorial Wire (Every 1 Hour • 0 * * * * UTC)",
   "posts": [
+    {
+      "id": "auto-mydahwsj-0-679a",
+      "slug": "auto-cyber-crime-intelligence-anthropic-admits-sharing-claude-0897ee",
+      "title": "Cyber Crime Intelligence: Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years",
+      "category": "Cyber Crime",
+      "status": "published",
+      "featured": false,
+      "autoPublished": true,
+      "author": "WhiteHatDev // FuturisticSoftwares Editorial",
+      "publishedAt": "2027-01-01T17:51:41.634Z",
+      "readTime": "3 min read",
+      "coverImage": "assets/uploads/news-media/dario-amodei.jpg",
+      "coverIsPortrait": true,
+      "imageCredit": "Photo: TechCrunch • Wikimedia Commons (CC BY 2.0)",
+      "matchedEntity": "Dario Amodei",
+      "excerpt": "Original FuturisticSoftwares briefing on \"Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years\" — technical deep-dive, industry impact analysis, and actionable security checklist.",
+      "content": "FuturisticSoftwares Investigations Desk (2027-01-01 10:32 UTC) reviews an emerging cyber-crime development centered on Dario Amodei: \"Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years\". Financially motivated syndicates and spyware operators continually evolve credential-harvesting infrastructure, mobile exploits, and social-engineering campaigns to evade conventional detection.\n\n## How Threat Networks Operate & Evade Legacy Filters\n\nContemporary cybercrime functions as a specialized underground marketplace separating spyware developers, initial-access brokers, residential-proxy networks, and fraud affiliates. Recognizing these operational chains equips defenders, enterprises, and everyday users to interrupt compromise before irreversible identity or financial damage occurs.\n\n## Practical Personal & Organizational Hardening\n\nEliminating single points of credential failure stops the vast majority of opportunistic campaigns: unique password-manager credentials per site, strict browser extension hygiene, hardened DNS filtering, and clean separation between daily browsing and privileged administrative work.\n\n## Key Takeaways & Verification Checklist\n\n- Verify exact domain spelling and TLS certificate validity before signing in or approving multi-factor authentication prompts.\n- Isolate sensitive financial, government, and developer accounts inside dedicated hardened browser profiles.\n- Never run unverified scripts, cracked utilities, or urgent remote-support commands delivered via unsolicited messages.\n- Preserve complete forensic artifacts, timestamps, and hashes cleanly before submitting incident dossiers to authorized cybercrime units.",
+      "tags": [
+        "Cyber Crime",
+        "Dario Amodei",
+        "Anthropic",
+        "FuturisticSoftwares Desk"
+      ],
+      "dedupHash": "0897eed15c39",
+      "sourceTitleKey": "anthropicadmitssharingclaudechattitleswithfrauddetectionfirmfor2",
+      "createdAt": "2027-01-01T17:51:41.634Z",
+      "updatedAt": "2027-01-01T17:51:41.634Z"
+    },
     {
       "id": "auto-mycrr1p6-0-6e26",
       "slug": "auto-security-advisory-gunra-ransomware-joint-advisory-cves-a-9caa04",
