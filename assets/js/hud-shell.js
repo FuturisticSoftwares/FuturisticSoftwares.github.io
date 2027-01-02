@@ -86,30 +86,34 @@
 
   function getMasterGain() {
     if (uiState.sfxProfile === 'muted') return 0;
-    const base = uiState.sfxProfile === 'loud' ? 0.34 : 0.14;
-    return Math.max(0.04, Math.min(0.55, base * (uiState.sfxVolume || 0.72) * 1.4));
+    const p = uiState.sfxProfile || 'loud';
+    const base = p === 'loud' || p === 'glitch-heavy' ? 0.36
+      : (p === 'glitch-static' || p === 'glitch-matrix' || p === 'glitch-quantum' || p === 'arcade-synth') ? 0.3
+      : p === 'dark-ops' ? 0.22
+      : 0.14;
+    return Math.max(0.04, Math.min(0.58, base * (uiState.sfxVolume || 0.72) * 1.4));
   }
 
-  function playNoiseBurst(ctx, gainScale, filterFreq, durationSec) {
+  function playNoiseBurst(ctx, gainScale, filterFreq, durationSec, delaySec) {
     if (!uiState.noiseBuffer) return;
-    const now = ctx.currentTime;
+    const now = ctx.currentTime + (delaySec || 0);
     const src = ctx.createBufferSource();
     src.buffer = uiState.noiseBuffer;
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.setValueAtTime(filterFreq || 2600, now);
-    filter.Q.setValueAtTime(1.8, now);
+    filter.Q.setValueAtTime(2.2, now);
 
     const g = ctx.createGain();
-    g.gain.setValueAtTime(gainScale, now);
-    g.gain.exponentialRampToValueAtTime(0.0005, now + durationSec);
+    g.gain.setValueAtTime(Math.max(0.001, gainScale), now);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + Math.max(0.012, durationSec));
 
     src.connect(filter);
     filter.connect(g);
     g.connect(ctx.destination);
     src.start(now);
-    src.stop(now + durationSec);
+    src.stop(now + Math.max(0.015, durationSec));
   }
 
   function playTone(ctx, type, startFreq, endFreq, peakGain, durationSec, delaySec) {
@@ -117,12 +121,12 @@
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.setValueAtTime(Math.max(30, startFreq), now);
     if (endFreq && endFreq !== startFreq) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, now + durationSec);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + durationSec);
     }
     g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(peakGain, now + 0.008);
+    g.gain.linearRampToValueAtTime(Math.max(0.002, peakGain), now + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0005, now + durationSec);
 
     osc.connect(g);
@@ -131,12 +135,155 @@
     osc.stop(now + durationSec + 0.01);
   }
 
+  /* Synthesizes jagged digital stutter / databend glitch bursts for Cyber-Glitch profiles */
+  function playGlitchBurst(ctx, vol, slices, baseFreq) {
+    const n = Math.max(2, Math.min(7, slices || 4));
+    for (let i = 0; i < n; i += 1) {
+      const d = i * (0.018 + Math.random() * 0.014);
+      const dur = 0.016 + Math.random() * 0.022;
+      const f1 = (baseFreq || 900) * (0.45 + Math.random() * 2.1);
+      const f2 = (baseFreq || 900) * (0.3 + Math.random() * 1.9);
+      playNoiseBurst(ctx, vol * (0.42 + Math.random() * 0.35), 1400 + Math.random() * 5200, dur, d);
+      playTone(ctx, i % 2 === 0 ? 'square' : 'sawtooth', f1, f2, vol * 0.32, dur, d);
+    }
+  }
+
   function playHudSfx(kind) {
     if (uiState.sfxProfile === 'muted') return;
     const ctx = ensureAudioContext();
     if (!ctx) return;
 
     const vol = getMasterGain();
+    const prof = uiState.sfxProfile || 'loud';
+
+    // Dedicated Glitch Cue Overrides (works on any profile)
+    if (kind === 'glitch' || kind === 'glitch-burst') {
+      playGlitchBurst(ctx, vol, 5, 1180);
+      return;
+    }
+    if (kind === 'glitch-tear') {
+      playGlitchBurst(ctx, vol * 1.08, 6, 620);
+      playTone(ctx, 'sawtooth', 160, 72, vol * 0.42, 0.14, 0.04);
+      return;
+    }
+    if (kind === 'glitch-alarm') {
+      playGlitchBurst(ctx, vol, 4, 1520);
+      playTone(ctx, 'sawtooth', 880, 320, vol * 0.42, 0.11, 0.03);
+      playTone(ctx, 'square', 640, 210, vol * 0.38, 0.12, 0.12);
+      return;
+    }
+
+    // Profile-driven Glitch & Cybernetic Sound Shaping
+    if (prof === 'glitch-heavy') {
+      if (kind === 'hover') {
+        const nowMs = performance.now();
+        if (nowMs - uiState.lastHoverSoundAt < 75) return;
+        uiState.lastHoverSoundAt = nowMs;
+        playGlitchBurst(ctx, vol * 0.46, 2, 1800);
+        return;
+      }
+      if (kind === 'type' || kind === 'tty-key') {
+        playNoiseBurst(ctx, vol * 0.42, 3600 + Math.random() * 2400, 0.02);
+        playTone(ctx, 'square', 1300 + Math.random() * 900, 420, vol * 0.22, 0.024, 0);
+        return;
+      }
+      if (kind === 'open' || kind === 'tty-boot') {
+        playGlitchBurst(ctx, vol * 0.9, 5, 760);
+        playTone(ctx, 'sawtooth', 260, 1480, vol * 0.38, 0.13, 0.04);
+        return;
+      }
+      if (kind === 'close') {
+        playGlitchBurst(ctx, vol * 0.8, 4, 1200);
+        playTone(ctx, 'sawtooth', 1240, 180, vol * 0.4, 0.12, 0.02);
+        return;
+      }
+      if (kind === 'tty-deny') {
+        playGlitchBurst(ctx, vol, 6, 380);
+        playTone(ctx, 'sawtooth', 210, 95, vol * 0.44, 0.16, 0.04);
+        return;
+      }
+      if (kind === 'tty-auth-ok') {
+        playGlitchBurst(ctx, vol * 0.65, 3, 1340);
+        playTone(ctx, 'triangle', 660, 1320, vol * 0.36, 0.09, 0.05);
+        playTone(ctx, 'sine', 1320, 1980, vol * 0.38, 0.14, 0.13);
+        return;
+      }
+      playGlitchBurst(ctx, vol * 0.85, 4, 1080);
+      return;
+    }
+
+    if (prof === 'glitch-static') {
+      if (kind === 'hover') {
+        const nowMs = performance.now();
+        if (nowMs - uiState.lastHoverSoundAt < 80) return;
+        uiState.lastHoverSoundAt = nowMs;
+        playNoiseBurst(ctx, vol * 0.52, 4800, 0.032);
+        return;
+      }
+      playNoiseBurst(ctx, vol * 0.78, 2200 + Math.random() * 3400, 0.065);
+      playNoiseBurst(ctx, vol * 0.55, 5200, 0.035, 0.042);
+      playTone(ctx, 'sawtooth', kind === 'tty-deny' ? 240 : 940, kind === 'close' ? 320 : 1580, vol * 0.24, 0.075, 0.01);
+      return;
+    }
+
+    if (prof === 'glitch-matrix') {
+      if (kind === 'hover') {
+        const nowMs = performance.now();
+        if (nowMs - uiState.lastHoverSoundAt < 75) return;
+        uiState.lastHoverSoundAt = nowMs;
+        playTone(ctx, 'square', 1760, 2200, vol * 0.18, 0.025, 0);
+        return;
+      }
+      const notes = kind === 'tty-deny' ? [340, 260, 180] : kind === 'tty-auth-ok' ? [660, 990, 1320, 1760] : [880, 1320, 1100];
+      notes.forEach((n, idx) => {
+        playTone(ctx, 'square', n, n * (idx % 2 ? 1.15 : 0.88), vol * 0.26, 0.036, idx * 0.028);
+        playNoiseBurst(ctx, vol * 0.3, 4200, 0.018, idx * 0.028);
+      });
+      return;
+    }
+
+    if (prof === 'glitch-quantum') {
+      if (kind === 'hover') {
+        const nowMs = performance.now();
+        if (nowMs - uiState.lastHoverSoundAt < 80) return;
+        uiState.lastHoverSoundAt = nowMs;
+        playTone(ctx, 'sine', 1240, 1860, vol * 0.2, 0.055, 0);
+        return;
+      }
+      playTone(ctx, 'sine', 110, 58, vol * 0.42, 0.14, 0);
+      playGlitchBurst(ctx, vol * 0.52, 3, 1920);
+      playTone(ctx, 'triangle', 920, 1840, vol * 0.28, 0.11, 0.045);
+      return;
+    }
+
+    if (prof === 'dark-ops') {
+      if (kind === 'hover') {
+        const nowMs = performance.now();
+        if (nowMs - uiState.lastHoverSoundAt < 90) return;
+        uiState.lastHoverSoundAt = nowMs;
+        playNoiseBurst(ctx, vol * 0.28, 1200, 0.022);
+        return;
+      }
+      playTone(ctx, 'triangle', 165, 78, vol * 0.44, 0.07, 0);
+      playNoiseBurst(ctx, vol * 0.42, 1600, 0.032, 0.01);
+      if (kind === 'tty-deny') playTone(ctx, 'sawtooth', 140, 82, vol * 0.38, 0.12, 0.06);
+      return;
+    }
+
+    if (prof === 'arcade-synth') {
+      if (kind === 'hover') {
+        const nowMs = performance.now();
+        if (nowMs - uiState.lastHoverSoundAt < 75) return;
+        uiState.lastHoverSoundAt = nowMs;
+        playTone(ctx, 'square', 1046, 1318, vol * 0.18, 0.035, 0);
+        return;
+      }
+      const seq = kind === 'tty-deny' ? [330, 220] : kind === 'tty-auth-ok' ? [523, 659, 784, 1046] : [587, 880];
+      seq.forEach((f, idx) => playTone(ctx, 'square', f, f * 1.04, vol * 0.28, 0.055, idx * 0.042));
+      playNoiseBurst(ctx, vol * 0.32, 3400, 0.028, 0.02);
+      return;
+    }
+
     if (kind === 'hover') {
       const nowMs = performance.now();
       if (nowMs - uiState.lastHoverSoundAt < 75) return;
@@ -171,7 +318,6 @@
       playNoiseBurst(ctx, vol * 0.35, 3600, 0.038);
       playTone(ctx, 'triangle', 880, 1280, vol * 0.26, 0.055, 0);
     } else {
-      // Loud cybernetic mechanical HUD lock click + static burst
       playNoiseBurst(ctx, vol * 0.8, 2900, 0.075);
       playTone(ctx, 'sawtooth', 620, 1340, vol * 0.52, 0.085, 0);
       playTone(ctx, 'triangle', 1440, 880, vol * 0.36, 0.075, 0.035);
@@ -2232,7 +2378,7 @@
       '/home/whitehat': [
         { name: 'Desktop', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/home/whitehat/Desktop' },
         { name: 'Documents', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/home/whitehat/Documents' },
-        { name: 'CyberDeckOS-Info.txt', isDir: false, size: 612, mtime: '2026-12-29', fullPath: '/home/whitehat/CyberDeckOS-Info.txt', preview: 'CyberDeckOS PROFESSIONAL v2.4.4 — White Hat Cyber-Defense, OSINT & Anti-DDoS OS\nBuilt by FuturisticSoftwares (Cabin Castle / PinoyUnknown)\nLive Localhost Real-Drive Bridge: http://127.0.0.1:8765/?open=cyberdeck&tab=files&auth=1' },
+        { name: 'CyberDeckOS-Info.txt', isDir: false, size: 612, mtime: '2026-12-29', fullPath: '/home/whitehat/CyberDeckOS-Info.txt', preview: 'CyberDeckOS PROFESSIONAL v2.4.4 — White Hat Cyber-Defense, OSINT & Anti-DDoS OS\nBuilt by FuturisticSoftwares (Cabin Castle / WhiteHatDev)\nLive Localhost Real-Drive Bridge: http://127.0.0.1:8765/?open=cyberdeck&tab=files&auth=1' },
         { name: 'opt-cyberdeck', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/opt/cyberdeck' },
         { name: 'etc-cyberdeckos', isDir: true, size: 0, mtime: '2026-12-29', fullPath: '/etc/cyberdeckos' }
       ],
@@ -2290,7 +2436,7 @@
         }
         stdout = `Working Directory -> ${virtualFsCwd}`;
       } else if (/^whoami$/i.test(cmdClean)) {
-        stdout = 'cyberdeckos\\whitehat (Role: Admin Operator — Team White Hat / PinoyUnknown)';
+        stdout = 'cyberdeckos\\whitehat (Role: Admin Operator — Team White Hat / WhiteHatDev)';
       } else if (/^(get-date|date|time)$/i.test(cmdClean)) {
         stdout = new Date().toString();
       } else if (/^(get-process|ps|tasklist)$/i.test(cmdClean)) {
@@ -2846,7 +2992,7 @@
             '██║███╗██║██╔══██║██║   ██║   ██╔══╝  ██╔══██║██╔══██║   ██║   ██║  ██║██╔══╝  ╚██╗ ██╔╝',
             '╚███╔███╔╝██║  ██║██║   ██║   ███████╗██║  ██║██║  ██║   ██║   ██████╔╝███████╗ ╚████╔╝ ',
             ' ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═════╝ ╚══════╝  ╚═══╝  ',
-            'instagram.com/pinoyunknown',
+            'x.com/TeamWhiteHatDev',
             '[ USER   ] whitehat',
             '[ SYSTEM ] CYBERDECKOS',
             '[ SHELL  ] PowerShell 7.4 // CyberDeckOS',
@@ -3967,11 +4113,29 @@
     };
 
     const CTF_STATE_KEY = 'fs_ctf_100_state_v2';
-    function computeCtfRank(solvedCount, xp) {
+    function countSolvedByTier(solvedList) {
+      const counts = { easy: 0, normal: 0, hard: 0, elite: 0 };
+      const set = new Set(solvedList || []);
+      CTF_QUEST_CHAIN.forEach((q) => {
+        if (set.has(q.id) && counts[q.tier] != null) counts[q.tier] += 1;
+      });
+      return counts;
+    }
+
+    function computeCtfRank(solvedListOrCount, xp) {
+      const solvedCount = Array.isArray(solvedListOrCount) ? solvedListOrCount.length : Number(solvedListOrCount || 0);
+      const tc = Array.isArray(solvedListOrCount)
+        ? countSolvedByTier(solvedListOrCount)
+        : (typeof ctfQuestState !== 'undefined' ? countSolvedByTier(ctfQuestState.solvedQuests) : { easy: 0, normal: 0, hard: 0, elite: 0 });
       let best = 0;
       for (let i = 0; i < CTF_RANK_DEFS.length; i += 1) {
         const r = CTF_RANK_DEFS[i];
-        if (solvedCount >= r.minSolved && xp >= r.minXp) best = r.rank;
+        const meetsCounts = solvedCount >= r.minSolved && xp >= r.minXp;
+        const meetsTiers = tc.easy >= (r.reqEasy || 0)
+          && tc.normal >= (r.reqNormal || 0)
+          && tc.hard >= (r.reqHard || 0)
+          && tc.elite >= (r.reqElite || 0);
+        if (meetsCounts && meetsTiers) best = r.rank;
       }
       return best;
     }
@@ -3985,10 +4149,7 @@
         const solvedQuests = Array.isArray(parsed.solvedQuests) ? parsed.solvedQuests : [];
         const xp = Number(parsed.xp || 0) || 0;
         const activeQuestNum = Math.max(1, Math.min(CTF_QUEST_CHAIN.length, Number(parsed.activeQuestNum || 1) || 1));
-        const rank = Math.max(
-          Math.min(9, Number(parsed.rank || 0) || 0),
-          computeCtfRank(solvedQuests.length, xp)
-        );
+        const rank = computeCtfRank(solvedQuests, xp);
         return { solvedQuests, xp, rank, activeQuestNum };
       } catch (_e) {
         return { solvedQuests: [], xp: 0, rank: 0, activeQuestNum: 1 };
@@ -4502,7 +4663,7 @@
     const VIRTUAL_FILES = {
       'README.md': [
         '# FUTURISTICSOFTWARES // FS-OS AGENTIC CYBERDECK REV 3.0',
-        'Operator : Team White Hat | Founder & Owner : Cabin Castle (PinoyUnknown)',
+        'Operator : Team White Hat | Founder & Owner : Cabin Castle (WhiteHatDev)',
         'Security : Zero-Trust Localhost Bridge, Strict CSP, AES-256-GCM Guard',
         'Modules  : Dual-Pane Telemetry Deck, Host PowerShell/CMD Bridge, Real Directory Explorer'
       ],
@@ -4690,7 +4851,7 @@
           if (!alreadyDone) {
             ctfQuestState.solvedQuests.push(activeQuest.id);
             ctfQuestState.xp += activeQuest.xp;
-            ctfQuestState.rank = Math.max(ctfQuestState.rank, computeCtfRank(ctfQuestState.solvedQuests.length, ctfQuestState.xp));
+            ctfQuestState.rank = computeCtfRank(ctfQuestState.solvedQuests, ctfQuestState.xp);
           }
           const rankedUp = ctfQuestState.rank > prevRank;
           const nextQ = findNextUnsolvedQuest(activeQuest.tier, activeQuest.num) || findNextUnsolvedQuest('', activeQuest.num);
@@ -4733,7 +4894,7 @@
         if (ch.answers.includes(attempt)) {
           if (getTerminalRole() === 'user') {
             ctfQuestState.xp += 50;
-            ctfQuestState.rank = Math.max(ctfQuestState.rank, computeCtfRank(ctfQuestState.solvedQuests.length, ctfQuestState.xp));
+            ctfQuestState.rank = computeCtfRank(ctfQuestState.solvedQuests, ctfQuestState.xp);
             saveCtfQuestState();
             reportTerminalProbe(cleaned, 'CHALLENGE_SOLVED');
             printLine(`[BONUS DRILL CLEARED // ${ch.id}] +50 Bonus XP! Rotate via "challenge next" or continue 100-Quest Campaign via "hop next".`, 'ok');
@@ -5150,7 +5311,7 @@
         const si = hostAuthState.sysinfo;
         printLine(si ? `${si.osType} ${si.hostname} ${si.osRelease} ${si.arch}` : 'Linux fs-os 6.8.12-whitehat #1 SMP x86_64 FuturisticSoftwares', 'ok');
       } else if (cmd === 'whoami') {
-        printLine(hostAuthState.sysinfo ? `${hostAuthState.sysinfo.hostname}\\${hostAuthState.sysinfo.username} (Operator: Team White Hat)` : 'root (Operator: Team White Hat // Owner: Cabin Castle (PinoyUnknown))', 'ok');
+        printLine(hostAuthState.sysinfo ? `${hostAuthState.sysinfo.hostname}\\${hostAuthState.sysinfo.username} (Operator: Team White Hat)` : 'root (Operator: Team White Hat // Owner: Cabin Castle (WhiteHatDev))', 'ok');
       } else if (cmd === 'id') {
         printLine('uid=0(root) gid=0(whitehat) groups=0(whitehat),27(osint),44(orbital),108(secops)', 'ok');
       } else if (cmd === 'pwd') {
@@ -5279,7 +5440,7 @@
         closeOverlay(overlay);
         if (global.FS_TELEMETRY) global.FS_TELEMETRY.toggleDefenseDrawer(true);
       } else if (cmd === 'biodata') {
-        const bio = (CMS && CMS.bioData) || { fullName: 'Cabin Castle (PinoyUnknown)', alias: 'White Hat Developer', unit: 'Team White Hat', role: 'Full-Stack Web, Software & Mobile Architect' };
+        const bio = (CMS && CMS.bioData) || { fullName: 'Cabin Castle (WhiteHatDev)', alias: 'White Hat Developer', unit: 'Team White Hat', role: 'Full-Stack Web, Software & Mobile Architect' };
         printLine(`BIO SUBJECT: ${bio.fullName} (${bio.alias}) • ${bio.unit}`, 'ok');
         printLine(`ROLE:        ${bio.role}`, 'sys');
       } else if (cmd === 'device') {
@@ -5367,7 +5528,7 @@
       'Futuristic Softwares',
       'Team White Hat Dev',
       'White Hat Dev',
-      'PinoyUnknown',
+      'WhiteHatDev',
       '127.0.0.1'
     ];
 
@@ -5451,10 +5612,10 @@
               }),
               SEC.el('a', {
                 className: 'cmd-boot-link',
-                href: 'https://www.instagram.com/pinoyunknown',
+                href: 'https://x.com/TeamWhiteHatDev',
                 target: '_blank',
                 rel: 'noopener noreferrer',
-                text: 'https://www.instagram.com/pinoyunknown'
+                text: 'https://x.com/TeamWhiteHatDev'
               })
             ])
           ]),
@@ -5581,7 +5742,7 @@
           ctx.restore();
         }
 
-        // 4. HIGH-SPEED VERTICAL MATRIX FALLING WHITE WORDS ("Futuristic Softwares", "Team White Hat Dev", "White Hat Dev", "PinoyUnknown", "127.0.0.1")
+        // 4. HIGH-SPEED VERTICAL MATRIX FALLING WHITE WORDS ("Futuristic Softwares", "Team White Hat Dev", "White Hat Dev", "WhiteHatDev", "127.0.0.1")
         ctx.save();
         ctx.font = '700 14px "JetBrains Mono", Consolas, monospace';
         ctx.textAlign = 'center';
@@ -7253,7 +7414,7 @@
     // Authentic Right-Side Transparent Conky Telemetry HUD Panel (Live System, CPU, RAM, Wi-Fi/IP/ISP, Satellites & Threats!)
     const vConkyClock = SEC.el('div', { className: 'cmd-vconky__clock', text: '--:--:--' });
     const vConkyDate = SEC.el('div', { className: 'cmd-vconky__date', text: 'CYBERDECK OS // SYNCING...' });
-    const vConkyHostVal = SEC.el('span', { className: 'cmd-vconky__v', text: 'PINOYUNKNOWN' });
+    const vConkyHostVal = SEC.el('span', { className: 'cmd-vconky__v', text: 'WHITEHATDEV' });
     const vConkyKernelVal = SEC.el('span', { className: 'cmd-vconky__v', text: 'FS-OS CyberDeckOS 6.12' });
     const vConkyUpVal = SEC.el('span', { className: 'cmd-vconky__v', text: 'ONLINE' });
     const vConkyCpuVal = SEC.el('span', { className: 'cmd-vconky__v', text: '--%' });
@@ -8329,7 +8490,7 @@
           { title: 'Hacker News', url: 'https://news.ycombinator.com/' },
           { title: 'BBC News', url: 'https://www.bbc.com/news' },
           { title: 'OpenStreetMap', url: 'https://www.openstreetmap.org/export/embed.html?bbox=120.85,14.35,121.20,14.78&layer=mapnik' },
-          { title: 'PinoyUnknown', url: 'https://pinoyunknown.github.io/' }
+          { title: 'WhiteHatDev', url: 'https://x.com/TeamWhiteHatDev' }
         ];
         const EMBED_FRIENDLY_HOSTS = /(^|\.)(en\.m\.wikipedia\.org|wikipedia\.org|openstreetmap\.org|github\.io|example\.com|example\.org|archive\.org|youtube-nocookie\.com|spoofingbrowser\.vercel\.app)$/i;
         const resolveReaderBase = () => {
@@ -9703,7 +9864,7 @@
             '██║███╗██║██╔══██║██║   ██║   ██╔══╝  ██╔══██║██╔══██║   ██║   ██║  ██║██╔══╝  ╚██╗ ██╔╝',
             '╚███╔███╔╝██║  ██║██║   ██║   ███████╗██║  ██║██║  ██║   ██║   ██████╔╝███████╗ ╚████╔╝ ',
             ' ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═════╝ ╚══════╝  ╚═══╝  ',
-            'instagram.com/pinoyunknown',
+            'x.com/TeamWhiteHatDev',
             '[ USER   ] whitehat',
             '[ SYSTEM ] CYBERDECKOS',
             '[ SHELL  ] PowerShell 7.4 // CyberDeckOS',
@@ -11052,15 +11213,11 @@
         const holoNet = global.FS_HOLO && typeof global.FS_HOLO.getNetworkState === 'function'
           ? global.FS_HOLO.getNetworkState()
           : null;
-        const ipTxt = (holoNet && holoNet.viewerIp && holoNet.viewerIp !== 'Protected')
-          ? holoNet.viewerIp
-          : ctfVisitorNet.ip;
-        const locTxt = (holoNet && holoNet.viewerLocation)
-          ? holoNet.viewerLocation
-          : ctfVisitorNet.loc;
-        const ispTxt = (holoNet && holoNet.viewerIsp)
-          ? holoNet.viewerIsp
-          : ctfVisitorNet.isp;
+        const holoIp = holoNet && holoNet.viewerIp ? String(holoNet.viewerIp).trim() : '';
+        const holoIpIsReal = /^\d{1,3}(\.\d{1,3}){3}$|^[0-9a-f:]{6,}$/i.test(holoIp);
+        const ipTxt = holoIpIsReal ? holoIp : ctfVisitorNet.ip;
+        const locTxt = (holoIpIsReal && holoNet.viewerLocation) ? holoNet.viewerLocation : ctfVisitorNet.loc;
+        const ispTxt = (holoIpIsReal && holoNet.viewerIsp) ? holoNet.viewerIsp : ctfVisitorNet.isp;
         ctfStatIpVal.textContent = `IP: ${ipTxt}`;
         ctfStatIpSub.textContent = `${locTxt} • ${ispTxt} • ${getVisitorDeviceLabel()}`;
       }
@@ -11452,15 +11609,15 @@
         dossierFrames[ctfDossierIdx]().forEach(([t, c], i, arr) => appendMiniLine(ctfTty5Body, t, c, i === arr.length - 1));
       }, 4200);
 
-      // TTY6: 10-Rank Career Upskill Progression Roadmap (ZERO admin/backend hints!)
+      // TTY6: 10-Rank Career Upskill Progression Roadmap (Strict Tier Completion — ZERO admin/backend hints!)
       streamMiniTerm(ctfTty6Body, [
         ['fs-os@tty6:~$ cat /labyrinth/.career_roadmap', 'cmd'],
-        ['[R0->R2] Solve 3 EASY   -> Unlock NORMAL Tier (026-055)', 'sys'],
-        ['[RANK 3] Solve 5 Quests -> Unlock SECTOR MIRAGE (V-Display/3D)', 'ok'],
-        ['[RANK 4] Solve 12 Quests-> Unlock HARD Tier (056-080)', 'sys'],
-        ['[RANK 6] Solve 40 Quests-> Unlock ELITE Tier (081-100)', 'warn'],
-        ['[RANK 9] Solve 100/100  -> GRANDMASTER WHITE-HAT (27,250 XP)', 'crit'],
-        ['> Every solved task teaches a real cybersecurity career skill!', 'ok']
+        ['[R0->R2] Finish ALL 25/25 EASY   -> Unlock NORMAL (026-055)', 'sys'],
+        ['[RANK 3] 25 Easy + 15 Normal     -> Unlock SECTOR MIRAGE', 'ok'],
+        ['[RANK 4] Finish ALL 30/30 NORMAL -> Unlock HARD (056-080)', 'sys'],
+        ['[RANK 6] Finish ALL 25/25 HARD   -> Unlock ELITE (081-100)', 'warn'],
+        ['[RANK 9] Finish ALL 100/100      -> CISO GRANDMASTER (27,250 XP)', 'crit'],
+        ['> Complete every tier to level up your real cybersecurity career!', 'ok']
       ], 850, 95);
     }
 

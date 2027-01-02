@@ -1,6 +1,6 @@
 /* ============================================================================
  * FuturisticSoftwares — Client-Side Security Core & Zero-Leak Sentinel
- * Owner: Cabin Castle | Developer: Team White Hat x PinoyUnknown
+ * Owner: Cabin Castle | Developer: Team White Hat (WhiteHatDev)
  *
  * DEFENSE-IN-DEPTH CONTROLS:
  * 1. Deep-freeze runtime data catalogs (anti-prototype/config tampering)
@@ -21,9 +21,17 @@
     'light',
     'solar-light',
     'mint-light',
+    'violet-light',
+    'slate-light',
     'amber',
     'emerald',
-    'crimson'
+    'crimson',
+    'cyber-neon',
+    'hacker-matrix',
+    'ultraviolet',
+    'synthwave',
+    'stealth-obsidian',
+    'plasma-cobalt'
   ]);
   const ALLOWED_CONSENT = Object.freeze(['essential', 'all']);
   const STORAGE_KEYS = Object.freeze({

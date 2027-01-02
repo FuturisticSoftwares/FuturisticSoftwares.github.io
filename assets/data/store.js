@@ -1,6 +1,6 @@
 /* ============================================================================
  * FuturisticSoftwares — Official Storefronts & Digital Catalog
- * Owner: Cabin Castle | Developer: Team White Hat x PinoyUnknown
+ * Owner: Cabin Castle | Developer: Team White Hat (WhiteHatDev)
  * ============================================================================ */
 
 (function initStoreCatalog(global) {
@@ -63,7 +63,7 @@
         subtitle: 'Interactive Prototypes, HUD Demos & Utilities',
         status: 'INDIE LAB CHANNEL',
         description:
-          'Explore interactive sci-fi UI sandboxes, experimental developer tools, and portable desktop utilities released by Team White Hat x PinoyUnknown.',
+          'Explore interactive sci-fi UI sandboxes, experimental developer tools, and portable desktop utilities released by Team White Hat (WhiteHatDev).',
         url: 'https://itch.io/',
         ctaLabel: 'Explore itch.io Lab',
         category: 'software'
@@ -75,7 +75,7 @@
         subtitle: 'Sponsor Open Security Research & Free Tools',
         status: 'COMMUNITY BACKING',
         description:
-          'Support independent software craftsmanship, white-hat security tooling, and free educational releases maintained by Cabin Castle and Team White Hat x PinoyUnknown.',
+          'Support independent software craftsmanship, white-hat security tooling, and free educational releases maintained by Cabin Castle and Team White Hat (WhiteHatDev).',
         url: 'https://ko-fi.com/',
         ctaLabel: 'Support on Ko-fi',
         category: 'support'
@@ -173,7 +173,7 @@
         priceLabel: 'Open / Pro',
         delivery: 'Verified Release Package + SHA-256',
         summary:
-          'Hardened web header, CSP, and static-site security verification toolkit built by Team White Hat x PinoyUnknown for engineers hardening production deployments.',
+          'Hardened web header, CSP, and static-site security verification toolkit built by Team White Hat (WhiteHatDev) for engineers hardening production deployments.',
         features: [
           'Automated secret-leak & credential exposure checks',
           'Apache, Nginx, Cloudflare & Vercel hardening templates',
@@ -253,7 +253,7 @@
         priceLabel: 'Custom Quote',
         delivery: 'Scoped Blueprint + Full Source Handover',
         summary:
-          'Commission FuturisticSoftwares (Team White Hat x PinoyUnknown) to design custom futuristic HUD interfaces, hardened deployments, or security-first web applications.',
+          'Commission FuturisticSoftwares (Team White Hat (WhiteHatDev)) to design custom futuristic HUD interfaces, hardened deployments, or security-first web applications.',
         features: [
           'Bespoke holographic HUD & high-speed architecture',
           'Security-first review (CSP, zero-leak, server headers)',

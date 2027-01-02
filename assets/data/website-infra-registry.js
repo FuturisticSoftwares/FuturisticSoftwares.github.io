@@ -224,10 +224,10 @@
     },
     'futuristicsoftwares.github.io': {
       org: 'FuturisticSoftwares — White Hat Developer (Cabin Castle / Team White Hat)',
-      aliases: ['futuristicsoftwares.github.io', 'pinoyunknown.github.io'],
+      aliases: ['futuristicsoftwares.github.io', 'WhiteHatDev.github.io'],
       asn: 'AS36459',
       sites: [
-        { role: 'MAIN HEADQUARTERS', name: 'FuturisticSoftwares Engineering Unit (Philippines)', address: 'Metro Manila / Philippines • https://futuristicsoftwares.github.io', city: 'Manila', state: 'Metro Manila', country: 'Philippines', lat: 14.599512, lon: 120.984222, info: 'Independent White Hat Developer Studio — Cabin Castle (PinoyUnknown) / Team White Hat' },
+        { role: 'MAIN HEADQUARTERS', name: 'FuturisticSoftwares Engineering Unit (Philippines)', address: 'Metro Manila / Philippines • https://futuristicsoftwares.github.io', city: 'Manila', state: 'Metro Manila', country: 'Philippines', lat: 14.599512, lon: 120.984222, info: 'Independent White Hat Developer Studio — Cabin Castle (WhiteHatDev) / Team White Hat' },
         { role: 'DATA CENTER', name: 'GitHub Pages Global Anycast CDN Origin', address: 'San Francisco & Ashburn Global Edge Network, USA', city: 'San Francisco', state: 'California', country: 'United States', lat: 37.782267, lon: -122.391248, info: 'HTTPS Static Edge Hosting & Zero-Leak Production Delivery' }
       ]
     }

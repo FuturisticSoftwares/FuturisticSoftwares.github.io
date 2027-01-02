@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Securing OpenSSH on Linux: Ed25519 Keys, Zero Passwords &amp; Fail2ban Automated Bans | FuturisticSoftwares</title>
+  <meta name="description" content="Within minutes of booting a public Linux VPS, automated bots begin brute-forcing port 22. Eliminate password guessing permanently with Ed25519 hardware-ready ke">
+  <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/news/securing-ssh-with-ed25519-keys-and-fail2ban.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Cyber &amp; Tech Feed" href="../rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FuturisticSoftwares">
+  <meta property="og:title" content="Securing OpenSSH on Linux: Ed25519 Keys, Zero Passwords &amp; Fail2ban Automated Bans">
+  <meta property="og:description" content="Within minutes of booting a public Linux VPS, automated bots begin brute-forcing port 22. Eliminate password guessing permanently with Ed25519 hardware-ready keys, hardened sshd_config drop-ins, and F">
+  <meta property="og:url" content="https://futuristicsoftwares.github.io/news/securing-ssh-with-ed25519-keys-and-fail2ban.html">
+  <meta property="og:image" content="https://futuristicsoftwares.github.io/assets/uploads/news-media/fort-meade.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Securing OpenSSH on Linux: Ed25519 Keys, Zero Passwords & Fail2ban Automated Bans","description":"Within minutes of booting a public Linux VPS, automated bots begin brute-forcing port 22. Eliminate password guessing permanently with Ed25519 hardware-ready keys, hardened sshd_config drop-ins, and Fail2ban.","image":"https://futuristicsoftwares.github.io/assets/uploads/news-media/fort-meade.jpg","datePublished":"2027-01-01T10:00:00Z","dateModified":"2027-01-01T10:00:00Z","author":{"@type":"Person","name":"WhiteHatDev (Cabin Castle)","url":"https://futuristicsoftwares.github.io/about.html"},"publisher":{"@type":"Organization","name":"FuturisticSoftwares","logo":{"@type":"ImageObject","url":"https://futuristicsoftwares.github.io/assets/img/logo-mark.svg"}},"mainEntityOfPage":"https://futuristicsoftwares.github.io/news/securing-ssh-with-ed25519-keys-and-fail2ban.html"}</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13186">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13174">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to article content</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">FUTURISTICSOFTWARES // ORIGINAL CYBER DEFENSE PUBLICATION</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="../index.html">
+        <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="../index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="../gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="../store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="../security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="../about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="../cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <a class="hud-nav__link" href="../news.html" aria-current="page"><span class="hud-nav__code">07</span> News</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">08</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main wp-news-main">
+    <section class="section">
+      <div class="container">
+        <div class="wp-article-shell">
+          <article class="wp-article-card">
+            <nav class="wp-article-breadcrumb" aria-label="Breadcrumb">
+              <a href="../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <a href="../news.html">News &amp; Tutorials</a>
+              <span aria-hidden="true">/</span>
+              <span>Linux Tutorials</span>
+            </nav>
+
+            <div class="wp-post-meta">
+              <span class="wp-post-cat">Linux Tutorials</span>
+              <span class="wp-entity-chip">OpenSSH Hardening</span>
+              <span>By WhiteHatDev (Cabin Castle) — FuturisticSoftwares</span>
+              <span>• <time datetime="2027-01-01T10:00:00Z">January 1, 2027</time></span>
+              <span>• 6 min read</span>
+            </div>
+
+            <h1 class="wp-article-h1">Securing OpenSSH on Linux: Ed25519 Keys, Zero Passwords &amp; Fail2ban Automated Bans</h1>
+            <p class="wp-article-lead">Within minutes of booting a public Linux VPS, automated bots begin brute-forcing port 22. Eliminate password guessing permanently with Ed25519 hardware-ready keys, hardened sshd_config drop-ins, and Fail2ban.</p>
+
+            <figure class="wp-article-hero">
+              <div class="wp-article-hero__frame">
+                <img src="../assets/uploads/news-media/fort-meade.jpg" alt="Securing OpenSSH on Linux: Ed25519 Keys, Zero Passwords &amp; Fail2ban Automated Bans" width="960" height="540" fetchpriority="high">
+              </div>
+              <figcaption class="wp-reader__credit">Photo: Wikimedia Commons (Public Domain) — Cryptographic Infrastructure</figcaption>
+            </figure>
+
+            <div class="wp-article-body">
+              <p>Stand up any fresh cloud VPS on the public internet and watch <code>journalctl -u ssh</code>: within five minutes, automated credential-stuffing bots from compromised residential proxies will hammer port 22 with thousands of username and password guesses. Fortunately, hardening OpenSSH takes less than ten minutes and renders automated password guessing mathematically useless.</p>
+          <h2>Step 1: Generate a Modern Ed25519 SSH Keypair with Passphrase</h2>
+          <p>Legacy 2048-bit RSA keys are slower and carry weaker security margins than modern elliptic-curve Ed25519 keys. Generate a dedicated keypair on your workstation with an explicit comment and strong passphrase (protected via <code>-a 100</code> KDF rounds against offline cracking).</p>
+          <pre class="wp-article-code" role="region" aria-label="bash code example" tabindex="0"><code>ssh-keygen -t ed25519 -a 100 -C &quot;operator@workstation-2027&quot; -f ~/.ssh/id_ed25519_prod
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/id_ed25519_prod
+ssh-copy-id -i ~/.ssh/id_ed25519_prod.pub operator@your-server-ip</code></pre>
+          <p>Before modifying any server settings, open a second terminal and verify you can authenticate cleanly with your new keypair. Never close your first working SSH session until your new configuration is confirmed!</p>
+          <h2>Step 2: Apply a Clean sshd_config.d Hardening Drop-In</h2>
+          <p>Modern Debian and Ubuntu systems read drop-in snippets from <code>/etc/ssh/sshd_config.d/</code>, preventing package upgrade conflicts on the main config file. Disable root password login, turn off keyboard-interactive passwords, restrict allowed users, and disable unnecessary port/X11 forwarding.</p>
+          <pre class="wp-article-code" role="region" aria-label="bash code example" tabindex="0"><code>sudo tee /etc/ssh/sshd_config.d/99-hardened.conf &gt;/dev/null &lt;&lt;&#39;EOF&#39;
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+MaxAuthTries 3
+LoginGraceTime 25
+X11Forwarding no
+AllowAgentForwarding no
+ClientAliveInterval 300
+ClientAliveCountMax 2
+AllowUsers operator
+EOF
+sudo sshd -t &amp;&amp; sudo systemctl reload ssh</code></pre>
+          <p>Running <code>sudo sshd -t</code> validates syntax strictly before reloading so a typo cannot leave SSH unstartable.</p>
+          <h2>Step 3: Layer Fail2ban for Automated Scanner Bans</h2>
+          <p>Even with password logins disabled, noisy scanners waste log storage and file descriptors. Configure Fail2ban using the systemd journal backend so repeated invalid probes trigger automatic nftables/UFW bans.</p>
+          <pre class="wp-article-code" role="region" aria-label="bash code example" tabindex="0"><code>sudo apt install -y fail2ban
+sudo tee /etc/fail2ban/jail.local &gt;/dev/null &lt;&lt;&#39;EOF&#39;
+[sshd]
+enabled = true
+backend = systemd
+maxretry = 3
+findtime = 10m
+bantime = 24h
+EOF
+sudo systemctl enable --now fail2ban
+sudo fail2ban-client status sshd</code></pre>
+          <h2>Step 4: Verify Active Cryptographic Posture</h2>
+          <p>Inspect which cipher suites and authentication methods your server advertises remotely using <code>ssh -vvv</code> or <code>ssh-audit</code>. Ensure only modern AEAD ciphers (<code>chacha20-poly1305</code>, <code>aes256-gcm</code>) and modern key exchanges (including hybrid post-quantum <code>mlkem768x25519-sha256</code> on OpenSSH 9.9+) remain enabled.</p>
+          <h2>SSH Lockdown Checklist</h2>
+          <ul>
+<li>Confirm <code>PasswordAuthentication no</code> and <code>PermitRootLogin no</code> via <code>sudo sshd -T</code>.</li>
+<li>Test logging in from a separate terminal using your Ed25519 key before closing your active session.</li>
+<li>Confirm <code>sudo fail2ban-client status sshd</code> shows the jail active and monitoring.</li>
+<li>Store an encrypted backup of your key recovery method offline.</li>
+</ul>
+          <h2>Real-World Production Lessons &amp; Troubleshooting Notes</h2>
+          <p>When applying this linux tutorials workflow across live Debian, Ubuntu, and cloud-hosted deployments at FuturisticSoftwares, we consistently notice three operational habits that separate resilient setups from fragile ones. First, always test configuration changes in a non-production staging environment or VirtualBox snapshot before modifying a live remote machine — keeping a second active terminal open until verification completes prevents accidental lockouts. Second, document every custom rule, checksum, and timestamp in a local plain-text operations log so future audits or team handoffs remain effortless even months later. Third, combine preventative hardening with periodic verification: rerun your audit commands after major kernel, library, or CDN updates to confirm defensive defaults never drifted silently back to permissive values.</p>
+            </div>
+
+            <div class="wp-tags-row mt-md" aria-label="Article topics">
+              <a class="wp-tag-pill" href="../news.html">#SSH</a>
+              <a class="wp-tag-pill" href="../news.html">#Linux Security</a>
+              <a class="wp-tag-pill" href="../news.html">#Ed25519</a>
+              <a class="wp-tag-pill" href="../news.html">#Fail2ban</a>
+              <a class="wp-tag-pill" href="../news.html">#Hardening</a>
+            </div>
+
+            <aside class="wp-author-card" aria-label="Author biography">
+              <span class="wp-author-card__kicker">ABOUT THE AUTHOR // INDEPENDENT WHITE-HAT DEVELOPER</span>
+              <strong>Written by WhiteHatDev (Cabin Castle) — Lead Developer of CyberDeckOS, CYBERNOTES &amp; FuturisticSoftwares</strong>
+              <p>
+                WhiteHatDev is an independent software developer, Linux systems engineer, and defensive cybersecurity
+                builder leading <strong>Team White Hat</strong> at FuturisticSoftwares since 2013. Every tutorial and
+                threat briefing published here focuses strictly on practical defensive hardening, incident triage, and
+                reproducible engineering. Have a technical correction or question? Reach out on our
+                <a href="../contact.html">Contact &amp; Disclosure Page</a>.
+              </p>
+            </aside>
+
+            <div class="hud-btn-row mt-md">
+              <a href="../news.html" class="hud-btn hud-btn--primary hud-btn--sm">← Back to All News &amp; Tutorials</a>
+              <a href="../crafts/index.html" class="hud-btn hud-btn--ghost hud-btn--sm">Explore 8 Craft Blueprints</a>
+              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 100-Quest CTF Lab</a>
+            </div>
+          </article>
+
+          <aside class="wp-sidebar" aria-label="Article sidebar">
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Daily Cyber Defense Digest</h2>
+              <div class="wp-digest-box">
+                <p>Get every new Linux hardening guide, AI security briefing, and breaking cyber attack analysis via RSS 2.0 or our editorial desk.</p>
+                <a href="../rss.xml" class="hud-btn hud-btn--primary hud-btn--sm">Subscribe via RSS 2.0 →</a>
+                <a href="../contact.html" class="hud-btn hud-btn--ghost hud-btn--sm">Request Email Digest</a>
+              </div>
+            </section>
+
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Continue Reading</h2>
+              <div class="wp-latest-list">
+                <div class="wp-latest-item">
+                  <span class="wp-latest-item__num">01</span>
+                  <div class="wp-latest-item__body">
+                    <a class="wp-latest-item__link" href="how-to-harden-ubuntu-debian-workstation-after-install.html">How to Harden an Ubuntu or Debian Workstation Immediately After Install (2027 Guide)</a>
+                    <span class="wp-latest-item__time">Linux Tutorials • January 2, 2027</span>
+                  </div>
+                </div>
+                <div class="wp-latest-item">
+                  <span class="wp-latest-item__num">02</span>
+                  <div class="wp-latest-item__body">
+                    <a class="wp-latest-item__link" href="how-to-detect-ransomware-activity-on-linux-servers.html">How to Detect Ransomware Activity Early on Linux Servers Using auditd &amp; File Forensics</a>
+                    <span class="wp-latest-item__time">Linux Tutorials • January 1, 2027</span>
+                  </div>
+                </div>
+                <div class="wp-latest-item">
+                  <span class="wp-latest-item__num">03</span>
+                  <div class="wp-latest-item__body">
+                    <a class="wp-latest-item__link" href="linux-ufw-nftables-firewall-hardening-guide.html">Linux Firewall Hardening: Building Default-Deny Egress Rules with UFW &amp; nftables</a>
+                    <span class="wp-latest-item__time">Linux Tutorials • January 1, 2027</span>
+                  </div>
+                </div>
+                <div class="wp-latest-item">
+                  <span class="wp-latest-item__num">04</span>
+                  <div class="wp-latest-item__body">
+                    <a class="wp-latest-item__link" href="kernel-sysctl-kspp-hardening-for-security-analysts.html">Kernel Self-Protection (KSPP) sysctl Tuning for Security Analysts &amp; CyberDeckOS</a>
+                    <span class="wp-latest-item__time">Linux Tutorials • December 31, 2026</span>
+                  </div>
+                </div>
+                <div class="wp-latest-item">
+                  <span class="wp-latest-item__num">05</span>
+                  <div class="wp-latest-item__body">
+                    <a class="wp-latest-item__link" href="wireguard-dns-leak-prevention-and-kill-switch-linux.html">WireGuard on Linux: Preventing DNS Leaks, IPv6 Leaks &amp; Tunnel Loops</a>
+                    <span class="wp-latest-item__time">Linux Tutorials • December 31, 2026</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Explore Architecture</h2>
+              <div class="wp-cat-list">
+                <a class="wp-cat-row" href="../defense.html"><span>Zero-Leak Defense Guide</span><span class="wp-cat-row__cnt">CSP</span></a>
+                <a class="wp-cat-row" href="../stats.html"><span>60 FPS Telemetry &amp; CWV</span><span class="wp-cat-row__cnt">PERF</span></a>
+                <a class="wp-cat-row" href="../terminal.html"><span>100-Quest CTF Lab</span><span class="wp-cat-row__cnt">LAB</span></a>
+                <a class="wp-cat-row" href="../cyberdeckos.html"><span>CyberDeckOS Workstation</span><span class="wp-cat-row__cnt">OS</span></a>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="../index.html">
+            <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp;
+            Defensive Security Guides — <strong>Team White Hat (WhiteHatDev)</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="../index.html">01 // Command Deck</a></li>
+            <li><a href="../crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
+            <li><a href="../news.html">03 // News &amp; Linux Tutorials</a></li>
+            <li><a href="../stats.html">04 // Telemetry &amp; Stats</a></li>
+            <li><a href="../defense.html">05 // Zero-Leak Defense</a></li>
+            <li><a href="../terminal.html">06 // TerminalDeck CTF Lab</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="../about.html">About FuturisticSoftwares</a></li>
+            <li><a href="../contact.html">Contact &amp; Disclosure</a></li>
+            <li><a href="../privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="../terms.html">Terms of Service</a></li>
+            <li><a href="../security.html">Security Posture &amp; Audit</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Feeds &amp; Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="../rss.xml">RSS 2.0 Cyber &amp; Tutorials Feed</a></li>
+            <li><a href="../sitemap.xml">XML Sitemap Index</a></li>
+            <li><a href="../.well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span>© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.</span>
+        <span>BUILD FS-OS REV 5.1 // STANDALONE STATIC EDITION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/data/site-config.js" defer></script>
+  <script src="../assets/data/cms-published.js?v=13186" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13193" defer></script>
+  <script src="../assets/js/security-core.js?v=13193" defer></script>
+  <script src="../assets/js/holo-engine.js" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13193" defer></script>
+  <script src="../assets/js/source-guard.js" defer></script>
+</body>
+</html>

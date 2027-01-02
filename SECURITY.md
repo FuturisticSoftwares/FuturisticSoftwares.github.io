@@ -1,7 +1,7 @@
 # Security Policy — FuturisticSoftwares
 
 **Owner:** Cabin Castle  
-**Security & Engineering Team:** Team White Hat x PinoyUnknown  
+**Security & Engineering Team:** Team White Hat (WhiteHatDev)  
 **Canonical Policy:** `https://futuristicsoftwares.github.io/.well-known/security.txt`
 
 ---

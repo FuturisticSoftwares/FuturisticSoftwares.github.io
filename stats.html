@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>System Stats, Telemetry &amp; Web Performance Architecture — FuturisticSoftwares</title>
+  <meta name="description" content="Technical breakdown of FuturisticSoftwares live system telemetry, 60 FPS Canvas2D holographic rendering, Core Web Vitals optimization, and zero-dependency static edge architecture.">
+  <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/stats.html">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Cyber &amp; Tech Feed" href="rss.xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="assets/css/tokens.css?v=13193">
+  <link rel="stylesheet" href="assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="assets/css/hud.css?v=13193">
+  <link rel="stylesheet" href="assets/css/components.css?v=13186">
+  <link rel="stylesheet" href="assets/css/pages.css?v=13193">
+  <link rel="stylesheet" href="assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="assets/css/hud-widgets.css?v=13174">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to System Telemetry &amp; Performance</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">SECTOR // SYSTEM STATS &amp; PERFORMANCE TELEMETRY</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="index.html">
+        <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <a class="hud-nav__link" href="news.html"><span class="hud-nav__code">07</span> News</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">08</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-banner__box">
+          <div class="hud-eyebrow">Telemetry Architecture // Core Web Vitals • Canvas2D • Edge Caching</div>
+          <h1>System Stats &amp; <span class="text-prism">Performance Architecture</span></h1>
+          <p class="hud-section-desc">
+            How <strong>FuturisticSoftwares</strong> maintains fluid 60 FPS holographic HUD visuals, fast Largest
+            Contentful Paint (LCP), zero layout shift (CLS), and minimal memory consumption across budget Android phones,
+            Linux workstations, and 4K desktop displays.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <article class="hud-panel prose-hud">
+          <div class="hud-panel__bar">
+            <span>ENGINEERING DOSSIER // TELEMETRY &amp; CWV</span>
+            <span class="hud-tag hud-tag--emerald">ZERO-FRAMEWORK VANILLA ES6+</span>
+          </div>
+
+          <h2>1. Why We Measure Real-Time Rendering &amp; Core Web Vitals</h2>
+          <p>
+            Many visually rich developer portfolios sacrifice everyday usability for decorative WebGL shaders that drain
+            laptop batteries and stall mobile browsers. At <strong>FuturisticSoftwares</strong>, every interface starts
+            from measurable performance budgets rather than aesthetic guesswork. The live <strong>STATS</strong> edge
+            panel exposes real browser telemetry — frame rate, viewport dimensions, hardware concurrency, connection
+            round-trip posture, and active protection state — directly to the user so performance claims can be verified
+            in real time on any device.
+          </p>
+          <p>
+            Modern search engines and advertising networks evaluate Core Web Vitals as core quality signals:
+            <strong>Largest Contentful Paint (LCP)</strong> measures how quickly the primary heading and visual stage
+            become readable; <strong>Interaction to Next Paint (INP)</strong> tracks button, filter, and modal
+            responsiveness; and <strong>Cumulative Layout Shift (CLS)</strong> penalizes unexpected content jumps caused
+            by unsized images or late-injected banners. By engineering our HUD from pure semantic HTML5, modular CSS
+            custom properties, and deferred vanilla JavaScript, we eliminate heavy runtime hydration delays completely.
+          </p>
+
+          <h2>2. Adaptive 60 FPS Canvas2D &amp; Visibility Throttling</h2>
+          <p>
+            Instead of shipping megabytes of external 3D game libraries for background atmosphere, our holographic
+            backdrop engine (<code>assets/js/holo-engine.js</code>) renders vector orbital arcs, grid telemetry, and
+            live satellite markers directly on a single hardware-composited Canvas2D surface. Three engineering guards
+            keep CPU and GPU overhead tiny:
+          </p>
+          <ul>
+            <li><strong>Tab Visibility Suspension:</strong> Whenever <code>document.hidden</code> becomes true (such as switching browser tabs or locking a phone), animation loops pause immediately so zero CPU cycles are wasted in the background.</li>
+            <li><strong>Mobile Device-Pixel-Ratio (DPR) Capping:</strong> High-DPI phones report <code>devicePixelRatio</code> values up to 3.0 or 4.0. Capping canvas backing buffers at <code>1.5</code> on narrow viewports cuts fill-rate work by up to 75% while preserving crisp text and vector edges.</li>
+            <li><strong>Cached Layout Geometry:</strong> Interactive map and HUD overlays cache bounding-box dimensions and recalculate only on <code>resize</code>, <code>orientationchange</code>, or <code>visualViewport</code> events — eliminating forced synchronous reflows during 60 FPS pointer tracking.</li>
+            <li><strong>Reduced Motion Respect:</strong> Visitors who enable <code>prefers-reduced-motion: reduce</code> in Windows, macOS, Linux, Android, or iOS automatically receive calm static surfaces with smooth readability.</li>
+          </ul>
+
+          <h2>3. Static Edge Delivery &amp; Cloudflare Acceleration</h2>
+          <p>
+            Every article, tutorial, and software blueprint across FuturisticSoftwares compiles into clean, pre-rendered
+            static HTML served over HTTP/2 and HTTP/3 with TLS 1.3 encryption. Because pages require zero database query
+            round-trips per visitor, Time to First Byte (TTFB) stays consistently low worldwide — whether served directly
+            from GitHub Pages or proxied behind Cloudflare's global edge CDN on <code>futuristicsoftwares.dev</code>.
+          </p>
+
+          <figure>
+            <figcaption id="stats-cmd-caption">Audit local page latency and HTTP headers from any Linux or Windows terminal:</figcaption>
+            <pre role="region" aria-labelledby="stats-cmd-caption" tabindex="0"><code>curl -s -o /dev/null -w "DNS: %{time_namelookup}s | TLS: %{time_appconnect}s | TTFB: %{time_starttransfer}s | Total: %{time_total}s\n" https://futuristicsoftwares.github.io/</code></pre>
+          </figure>
+
+          <h2>4. Privacy-First Client Diagnostics (Zero Tracking Bloat)</h2>
+          <p>
+            Traditional analytics scripts often load dozens of third-party tracking pixels that slow down mobile page
+            loads and raise privacy concerns. Our public telemetry readouts compute FPS, screen class, and browser
+            feature support strictly inside your local browser session. No keystroke loggers, invasive session-replay
+            recorders, or covert fingerprinting beacons run on FuturisticSoftwares pages.
+          </p>
+
+          <div class="hud-btn-row mt-md">
+            <a href="defense.html" class="hud-btn hud-btn--primary">Inspect Zero-Leak Defense →</a>
+            <a href="terminal.html" class="hud-btn hud-btn--ghost">Explore TerminalDeck CTF Lab</a>
+            <a href="news.html" class="hud-btn hud-btn--ghost">Read Linux Security Tutorials</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="index.html">
+            <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp;
+            Defensive Security Guides — <strong>Team White Hat (WhiteHatDev)</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="index.html">01 // Command Deck</a></li>
+            <li><a href="crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
+            <li><a href="news.html">03 // News &amp; Linux Tutorials</a></li>
+            <li><a href="stats.html">04 // Telemetry &amp; Stats</a></li>
+            <li><a href="defense.html">05 // Zero-Leak Defense</a></li>
+            <li><a href="terminal.html">06 // TerminalDeck CTF Lab</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="about.html">About FuturisticSoftwares</a></li>
+            <li><a href="contact.html">Contact &amp; Disclosure</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="security.html">Security Posture &amp; Audit</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Feeds &amp; Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="rss.xml">RSS 2.0 Cyber &amp; Tutorials Feed</a></li>
+            <li><a href="sitemap.xml">XML Sitemap Index</a></li>
+            <li><a href=".well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span>© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.</span>
+        <span>BUILD FS-OS REV 5.1 // TELEMETRY ARCHITECTURE</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/data/site-config.js" defer></script>
+  <script src="assets/data/cms-published.js?v=13186" defer></script>
+  <script src="assets/js/security-core.js?v=13193" defer></script>
+  <script src="assets/js/holo-engine.js" defer></script>
+  <script src="assets/data/ctf-curriculum-100.js?v=13193" defer></script>
+  <script src="assets/js/hud-shell.js?v=13193" defer></script>
+  <script src="assets/js/network-telemetry.js?v=13175" defer></script>
+  <script src="assets/js/source-guard.js" defer></script>
+</body>
+</html>

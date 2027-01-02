@@ -47,16 +47,20 @@ jobs:
             node scripts/auto-publish-news.mjs
           fi
 
+      - name: Rebuild Standalone /news/*.html Pages, Sitemap & RSS 2.0 Feed
+        run: |
+          node scripts/build-static-pages.mjs
+
       - name: Validate Generated Feed & JSON Integrity
         run: |
           node --check assets/data/news-auto-feed.js
           node -e "const fs=require('fs'); const j=JSON.parse(fs.readFileSync('assets/data/news-auto-feed.json','utf8')); if(!Array.isArray(j.posts)||!j.posts.length) process.exit(1); console.log('VALIDATED_AUTO_POSTS=' + j.posts.length + ' LATEST=' + j.posts[0].publishedAt);"
 
-      - name: Commit & Push Fresh Hourly News + Cached CC/PD Media to GitHub Pages
+      - name: Commit & Push Fresh Hourly News + Standalone HTML + Sitemap + RSS to GitHub Pages
         run: |
           git config user.name "FuturisticSoftwares NewsBot"
           git config user.email "actions@users.noreply.github.com"
-          git add assets/data/news-auto-feed.js assets/data/news-auto-feed.json
+          git add assets/data/news-auto-feed.js assets/data/news-auto-feed.json news.html sitemap.xml rss.xml news/
           if [ -d assets/uploads/news-media ]; then
             git add assets/uploads/news-media
           fi

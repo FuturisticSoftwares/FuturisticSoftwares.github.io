@@ -145,16 +145,40 @@
     <priority>0.82</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/news/how-to-harden-ubuntu-debian-workstation-after-install.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-lawmakers-probe-data-security-a-90ac76.html</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/news/how-to-detect-ransomware-activity-on-linux-servers.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-anthropic-admits-sharing-claude-0897ee.html</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/linux-ufw-nftables-firewall-hardening-guide.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/securing-ssh-with-ed25519-keys-and-fail2ban.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/news/auto-security-advisory-gunra-ransomware-joint-advisory-cves-a-9caa04.html</loc>
@@ -169,10 +193,22 @@
     <priority>0.82</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/news/kernel-sysctl-kspp-hardening-for-security-analysts.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-anthropic-confirms-failed-cyberattac-8270ff.html</loc>
     <lastmod>2026-12-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/wireguard-dns-leak-prevention-and-kill-switch-linux.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-princess-cruises-phishing-email-78977c.html</loc>
@@ -223,6 +259,12 @@
     <priority>0.82</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/news/linux-log-forensics-with-journalctl-auditd-and-rkhunter.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-after-2026-year-marked-by-growing-di-9f61bc.html</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
@@ -253,10 +295,28 @@
     <priority>0.82</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/news/cybernotes-vs-obsidian-for-soc-and-dfir-analysts.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news/ai-assisted-phishing-kits-and-residential-proxy-laundering.html</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/aegis-web-vulnerability-scanner-csp-header-audit-guide.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/spectrenet-vpn-firewall-egress-control-workflow.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/news/offline-local-llms-for-private-dfir-log-triage.html</loc>
@@ -265,15 +325,45 @@
     <priority>0.82</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/news/offline-local-llm-triage-for-incident-response-teams.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news/linux-kernel-sysctl-and-apparmor-baseline-checklist.html</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/news/how-to-prevent-prompt-injection-in-ai-saas-apps.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/strict-content-security-policy-zero-xss-static-sites.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/cloudflare-free-waf-ddos-protection-for-github-pages.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news/low-power-arm-and-mesh-radio-hardware-for-resilient-comms.html</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/securing-nodejs-apis-against-ssrf-and-credential-leaks.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
   </url>
 </urlset>

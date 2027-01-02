@@ -369,3 +369,281 @@
   --ink-secondary: #dbb3bc;
   --ink-muted: #9e6d79;
 }
+
+
+/* ============================================================================
+ * Theme 9: AERO VIOLET LIGHT (Pearlescent White + Electric Violet Light HUD)
+ * ============================================================================ */
+[data-hud-theme="violet-light"] {
+  color-scheme: light;
+  --bg-void: #f3effe;
+  --bg-deep: #faf8ff;
+  --bg-topbar: rgba(240, 234, 254, 0.96);
+  --bg-header: rgba(250, 247, 255, 0.92);
+  --bg-footer: rgba(238, 231, 253, 0.96);
+  --bg-drawer: rgba(249, 246, 255, 0.98);
+  --bg-panel: rgba(255, 255, 255, 0.88);
+  --bg-panel-solid: #ffffff;
+  --bg-panel-elevated: #ffffff;
+  --bg-stat: rgba(245, 240, 255, 0.94);
+  --bg-terminal: #120926;
+  --bg-card-visual: radial-gradient(circle at 50% 45%, rgba(124, 58, 237, 0.14), rgba(240, 234, 254, 0.96) 72%);
+  --bg-input: #faf8ff;
+  --bg-overlay: rgba(22, 10, 44, 0.5);
+  --bg-consent: rgba(255, 255, 255, 0.98);
+
+  --accent-primary: #7c3aed;
+  --accent-primary-rgb: 124, 58, 237;
+  --accent-secondary: #0284c7;
+  --accent-secondary-rgb: 2, 132, 199;
+  --accent-tertiary: #059669;
+  --accent-tertiary-rgb: 5, 150, 105;
+  --accent-amber: #d97706;
+  --accent-amber-rgb: 217, 119, 6;
+  --accent-danger: #dc2626;
+  --accent-danger-rgb: 220, 38, 38;
+
+  --holo-prism: linear-gradient(130deg, #7c3aed 0%, #db2777 52%, #0284c7 100%);
+  --ink-primary: #1a1033;
+  --ink-secondary: #433466;
+  --ink-muted: #6c5b8e;
+  --ink-dim: #9282b2;
+  --ink-on-accent: #ffffff;
+  --border-subtle: rgba(124, 58, 237, 0.18);
+  --border-active: rgba(124, 58, 237, 0.52);
+  --border-bright: rgba(124, 58, 237, 0.85);
+  --glow-soft: 0 8px 24px rgba(76, 29, 149, 0.1);
+  --glow-strong: 0 14px 34px rgba(124, 58, 237, 0.18);
+  --shadow-window: 0 24px 64px rgba(30, 12, 66, 0.2);
+  --scanline-opacity: 0.1;
+  --grid-line-alpha: 0.06;
+}
+
+/* ============================================================================
+ * Theme 10: STEALTH TITANIUM LIGHT (Precision Monochrome Steel Light HUD)
+ * ============================================================================ */
+[data-hud-theme="slate-light"] {
+  color-scheme: light;
+  --bg-void: #eef1f5;
+  --bg-deep: #f8f9fb;
+  --bg-topbar: rgba(235, 239, 245, 0.96);
+  --bg-header: rgba(248, 250, 252, 0.92);
+  --bg-footer: rgba(233, 238, 244, 0.97);
+  --bg-drawer: rgba(248, 250, 252, 0.98);
+  --bg-panel: rgba(255, 255, 255, 0.9);
+  --bg-panel-solid: #ffffff;
+  --bg-panel-elevated: #ffffff;
+  --bg-stat: rgba(241, 245, 249, 0.95);
+  --bg-terminal: #0b111c;
+  --bg-card-visual: radial-gradient(circle at 50% 45%, rgba(51, 65, 85, 0.12), rgba(232, 237, 243, 0.97) 72%);
+  --bg-input: #f8fafc;
+  --bg-overlay: rgba(15, 23, 42, 0.5);
+  --bg-consent: rgba(255, 255, 255, 0.98);
+
+  --accent-primary: #1e293b;
+  --accent-primary-rgb: 30, 41, 59;
+  --accent-secondary: #0369a1;
+  --accent-secondary-rgb: 3, 105, 161;
+  --accent-tertiary: #0f766e;
+  --accent-tertiary-rgb: 15, 118, 110;
+  --accent-amber: #b45309;
+  --accent-amber-rgb: 180, 83, 9;
+  --accent-danger: #b91c1c;
+  --accent-danger-rgb: 185, 28, 28;
+
+  --holo-prism: linear-gradient(130deg, #0f172a 0%, #334155 50%, #0369a1 100%);
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --ink-dim: #94a3b8;
+  --ink-on-accent: #ffffff;
+  --border-subtle: rgba(15, 23, 42, 0.16);
+  --border-active: rgba(15, 23, 42, 0.55);
+  --border-bright: rgba(15, 23, 42, 0.88);
+  --glow-soft: 0 8px 22px rgba(15, 23, 42, 0.08);
+  --glow-strong: 0 14px 32px rgba(15, 23, 42, 0.16);
+  --shadow-window: 0 24px 64px rgba(15, 23, 42, 0.2);
+  --scanline-opacity: 0.06;
+  --grid-line-alpha: 0.055;
+}
+
+/* ============================================================================
+ * Theme 11: CYBERNEON TOKYO (Electric Magenta + Hyper-Cyan Cyberpunk Dark)
+ * ============================================================================ */
+[data-hud-theme="cyber-neon"] {
+  --bg-void: #070312;
+  --bg-deep: #100624;
+  --bg-topbar: rgba(12, 4, 26, 0.95);
+  --bg-header: rgba(16, 6, 34, 0.88);
+  --bg-footer: rgba(10, 4, 22, 0.96);
+  --bg-drawer: rgba(14, 5, 30, 0.98);
+  --bg-panel: rgba(20, 8, 42, 0.8);
+  --bg-panel-solid: #14082a;
+  --bg-panel-elevated: rgba(28, 12, 56, 0.92);
+  --bg-stat: rgba(18, 7, 36, 0.85);
+  --bg-card-visual: radial-gradient(circle at 50% 45%, rgba(255, 43, 214, 0.18), rgba(10, 4, 22, 0.96) 72%);
+  --bg-input: rgba(14, 5, 30, 0.94);
+  --bg-consent: rgba(16, 6, 34, 0.97);
+
+  --accent-primary: #ff2bd6;
+  --accent-primary-rgb: 255, 43, 214;
+  --accent-secondary: #00f5ff;
+  --accent-secondary-rgb: 0, 245, 255;
+  --accent-tertiary: #39ff9c;
+  --accent-tertiary-rgb: 57, 255, 156;
+  --holo-prism: linear-gradient(130deg, #ff2bd6 0%, #00f5ff 52%, #39ff9c 100%);
+  --ink-primary: #fdf2ff;
+  --ink-secondary: #d8b4e2;
+  --ink-muted: #9874a8;
+}
+
+/* ============================================================================
+ * Theme 12: HACKER TERMINAL MATRIX (Obsidian Phosphor Green Dark)
+ * ============================================================================ */
+[data-hud-theme="hacker-matrix"] {
+  --bg-void: #010603;
+  --bg-deep: #030e07;
+  --bg-topbar: rgba(2, 10, 5, 0.96);
+  --bg-header: rgba(3, 14, 7, 0.9);
+  --bg-footer: rgba(2, 9, 4, 0.97);
+  --bg-drawer: rgba(3, 12, 6, 0.98);
+  --bg-panel: rgba(4, 18, 9, 0.82);
+  --bg-panel-solid: #041209;
+  --bg-panel-elevated: rgba(6, 26, 13, 0.94);
+  --bg-stat: rgba(4, 15, 8, 0.86);
+  --bg-card-visual: radial-gradient(circle at 50% 45%, rgba(0, 255, 102, 0.16), rgba(2, 8, 4, 0.97) 72%);
+  --bg-input: rgba(2, 10, 5, 0.95);
+  --bg-consent: rgba(3, 14, 7, 0.97);
+
+  --accent-primary: #00ff66;
+  --accent-primary-rgb: 0, 255, 102;
+  --accent-secondary: #22d3ee;
+  --accent-secondary-rgb: 34, 211, 238;
+  --accent-tertiary: #a3e635;
+  --accent-tertiary-rgb: 163, 230, 53;
+  --holo-prism: linear-gradient(130deg, #00ff66 0%, #22d3ee 55%, #a3e635 100%);
+  --ink-primary: #e8ffef;
+  --ink-secondary: #98d8ae;
+  --ink-muted: #5a946e;
+}
+
+/* ============================================================================
+ * Theme 13: ULTRAVIOLET NEURAL CORE (Deep Cosmos Electric Purple Dark)
+ * ============================================================================ */
+[data-hud-theme="ultraviolet"] {
+  --bg-void: #060312;
+  --bg-deep: #0e0724;
+  --bg-topbar: rgba(10, 5, 26, 0.95);
+  --bg-header: rgba(14, 7, 34, 0.88);
+  --bg-footer: rgba(8, 4, 22, 0.96);
+  --bg-drawer: rgba(12, 6, 30, 0.98);
+  --bg-panel: rgba(19, 10, 44, 0.8);
+  --bg-panel-solid: #130a2c;
+  --bg-panel-elevated: rgba(26, 14, 58, 0.92);
+  --bg-stat: rgba(16, 8, 38, 0.85);
+  --bg-card-visual: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.18), rgba(9, 4, 22, 0.96) 72%);
+  --bg-input: rgba(12, 6, 30, 0.94);
+  --bg-consent: rgba(14, 7, 34, 0.97);
+
+  --accent-primary: #a855f7;
+  --accent-primary-rgb: 168, 85, 247;
+  --accent-secondary: #38ecff;
+  --accent-secondary-rgb: 56, 236, 255;
+  --accent-tertiary: #f472b6;
+  --accent-tertiary-rgb: 244, 114, 182;
+  --holo-prism: linear-gradient(130deg, #a855f7 0%, #f472b6 48%, #38ecff 100%);
+  --ink-primary: #f5f0ff;
+  --ink-secondary: #cabbe8;
+  --ink-muted: #8b76b2;
+}
+
+/* ============================================================================
+ * Theme 14: SYNTHWAVE 2099 (Outrun Sunset Pink + Laser Gold Dark)
+ * ============================================================================ */
+[data-hud-theme="synthwave"] {
+  --bg-void: #090416;
+  --bg-deep: #140826;
+  --bg-topbar: rgba(16, 6, 30, 0.95);
+  --bg-header: rgba(22, 8, 38, 0.88);
+  --bg-footer: rgba(14, 5, 26, 0.96);
+  --bg-drawer: rgba(18, 7, 34, 0.98);
+  --bg-panel: rgba(28, 10, 48, 0.8);
+  --bg-panel-solid: #1c0a30;
+  --bg-panel-elevated: rgba(38, 14, 62, 0.92);
+  --bg-stat: rgba(24, 9, 42, 0.85);
+  --bg-card-visual: radial-gradient(circle at 50% 45%, rgba(255, 46, 147, 0.18), rgba(14, 5, 26, 0.96) 72%);
+  --bg-input: rgba(18, 7, 34, 0.94);
+  --bg-consent: rgba(22, 8, 38, 0.97);
+
+  --accent-primary: #ff2e93;
+  --accent-primary-rgb: 255, 46, 147;
+  --accent-secondary: #ffcf33;
+  --accent-secondary-rgb: 255, 207, 51;
+  --accent-tertiary: #00e5ff;
+  --accent-tertiary-rgb: 0, 229, 255;
+  --holo-prism: linear-gradient(130deg, #ff2e93 0%, #ffcf33 50%, #00e5ff 100%);
+  --ink-primary: #fff2f8;
+  --ink-secondary: #e2b8cf;
+  --ink-muted: #a67892;
+}
+
+/* ============================================================================
+ * Theme 15: STEALTH DARK-OPS MONOCHROME (Tactical Graphite + Surgical Silver)
+ * ============================================================================ */
+[data-hud-theme="stealth-obsidian"] {
+  --bg-void: #05070a;
+  --bg-deep: #0b0f15;
+  --bg-topbar: rgba(8, 11, 16, 0.96);
+  --bg-header: rgba(12, 16, 22, 0.9);
+  --bg-footer: rgba(7, 10, 14, 0.97);
+  --bg-drawer: rgba(10, 14, 20, 0.98);
+  --bg-panel: rgba(16, 21, 29, 0.84);
+  --bg-panel-solid: #10151d;
+  --bg-panel-elevated: rgba(22, 29, 40, 0.94);
+  --bg-stat: rgba(14, 18, 25, 0.88);
+  --bg-card-visual: radial-gradient(circle at 50% 45%, rgba(226, 232, 240, 0.12), rgba(7, 10, 14, 0.97) 72%);
+  --bg-input: rgba(10, 14, 20, 0.95);
+  --bg-consent: rgba(12, 16, 22, 0.97);
+
+  --accent-primary: #e2e8f0;
+  --accent-primary-rgb: 226, 232, 240;
+  --accent-secondary: #94a3b8;
+  --accent-secondary-rgb: 148, 163, 184;
+  --accent-tertiary: #34d399;
+  --accent-tertiary-rgb: 52, 211, 153;
+  --holo-prism: linear-gradient(130deg, #f8fafc 0%, #94a3b8 55%, #34d399 100%);
+  --ink-primary: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #7c8ca1;
+  --ink-on-accent: #05070a;
+}
+
+/* ============================================================================
+ * Theme 16: PLASMA COBALT QUANTUM (Deep Electric Navy + High-Voltage Blue)
+ * ============================================================================ */
+[data-hud-theme="plasma-cobalt"] {
+  --bg-void: #020617;
+  --bg-deep: #07102c;
+  --bg-topbar: rgba(4, 10, 28, 0.95);
+  --bg-header: rgba(6, 15, 40, 0.88);
+  --bg-footer: rgba(4, 9, 24, 0.96);
+  --bg-drawer: rgba(5, 13, 34, 0.98);
+  --bg-panel: rgba(9, 21, 52, 0.82);
+  --bg-panel-solid: #091534;
+  --bg-panel-elevated: rgba(14, 30, 70, 0.92);
+  --bg-stat: rgba(7, 17, 44, 0.86);
+  --bg-card-visual: radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.2), rgba(4, 9, 24, 0.97) 72%);
+  --bg-input: rgba(5, 13, 34, 0.95);
+  --bg-consent: rgba(6, 15, 40, 0.97);
+
+  --accent-primary: #60a5fa;
+  --accent-primary-rgb: 96, 165, 250;
+  --accent-secondary: #22d3ee;
+  --accent-secondary-rgb: 34, 211, 238;
+  --accent-tertiary: #818cf8;
+  --accent-tertiary-rgb: 129, 140, 248;
+  --holo-prism: linear-gradient(130deg, #60a5fa 0%, #22d3ee 50%, #818cf8 100%);
+  --ink-primary: #eff6ff;
+  --ink-secondary: #bfdbfe;
+  --ink-muted: #7ba0cf;
+}

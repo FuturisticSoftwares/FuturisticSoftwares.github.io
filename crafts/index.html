@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Software Crafts &amp; Engineering Blueprints Directory (8 Builds) — FuturisticSoftwares</title>
+  <meta name="description" content="Explore all 8 standalone FuturisticSoftwares engineering blueprints: Aegis Web Scanner, ChronoHUD Engine, SpectreNet VPN Firewall, PrismChrome Suite, OrbitAtlas, GhostOS, MailForge QA, and CyberCloud9.">
+  <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/crafts/index.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Cyber &amp; Tech Feed" href="../rss.xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13186">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13174">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Crafts Directory</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">FUTURISTICSOFTWARES // ORIGINAL CYBER DEFENSE PUBLICATION</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="../index.html">
+        <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="../index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="../gallery.html" aria-current="page"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="../store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="../security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="../about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="../cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <a class="hud-nav__link" href="../news.html"><span class="hud-nav__code">07</span> News</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">08</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-banner__box">
+          <div class="hud-eyebrow">Engineering Catalog // 8 Standalone Software &amp; Security Blueprints</div>
+          <h1>Software Crafts &amp; <span class="text-prism">Blueprints Directory</span></h1>
+          <p class="hud-section-desc">
+            Every flagship build engineered by <strong>WhiteHatDev (Cabin Castle)</strong> and
+            <strong>Team White Hat</strong> has its own dedicated architectural dossier detailing system design,
+            security model, release version, and defensive engineering principles.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="grid-2">
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>CRAFT-01 // Security Suite</span>
+              <span class="hud-tag hud-tag--emerald">STABLE v2.4</span>
+            </div>
+            <h2><a href="aegis-vuln-scanner.html">Aegis Web Vulnerability Scanner</a></h2>
+            <p class="holo-card__subtitle">Automated HTTP Security Header, Surface &amp; Recon Analyzer</p>
+            <p>Precision white-hat web inspection utility designed to audit CSP directives, TLS posture, exposed dotfiles, CORS misconfigurations, and injection surfaces with structured compliance telemetry.</p>
+            <div class="holo-card__tags mb-sm">
+              <span class="hud-tag">Python</span> <span class="hud-tag">JavaScript</span> <span class="hud-tag">Security Headers</span> <span class="hud-tag">OWASP</span>
+            </div>
+            <div class="hud-btn-row">
+              <a href="aegis-vuln-scanner.html" class="hud-btn hud-btn--primary hud-btn--sm">Read Full Blueprint →</a>
+              <a href="../gallery.html?focus=aegis-vuln-scanner" class="hud-btn hud-btn--ghost hud-btn--sm">CAD Inspector</a>
+            </div>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>CRAFT-02 // HUD Systems</span>
+              <span class="hud-tag hud-tag--emerald">RELEASE v3.0</span>
+            </div>
+            <h2><a href="chrono-hud-engine.html">ChronoHUD Layout Engine</a></h2>
+            <p class="holo-card__subtitle">Next-Generation Responsive Holographic Interface Architecture</p>
+            <p>Zero-dependency sci-fi HUD UI toolkit engineered for 60fps desktop and mobile dashboards. Features chamfered frames, floating command windows, optical refraction cards, and adaptive telemetry layouts.</p>
+            <div class="holo-card__tags mb-sm">
+              <span class="hud-tag">HTML5</span> <span class="hud-tag">CSS3 Grid</span> <span class="hud-tag">Vanilla ES6+</span> <span class="hud-tag">Canvas2D</span>
+            </div>
+            <div class="hud-btn-row">
+              <a href="chrono-hud-engine.html" class="hud-btn hud-btn--primary hud-btn--sm">Read Full Blueprint →</a>
+              <a href="../gallery.html?focus=chrono-hud-engine" class="hud-btn hud-btn--ghost hud-btn--sm">CAD Inspector</a>
+            </div>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>CRAFT-03 // Desktop Software</span>
+              <span class="hud-tag hud-tag--emerald">STABLE v1.9</span>
+            </div>
+            <h2><a href="spectrenet-vpn-firewall.html">SpectreNet VPN &amp; Firewall GUI</a></h2>
+            <p class="holo-card__subtitle">Hardened Network Tunnel Control Deck &amp; Kill-Switch Controller</p>
+            <p>Tactile desktop security control panel combining encrypted tunnel routing, strict iptables firewall profiles, DNS leak shielding, and live packet-state indicators inside an operator-grade interface.</p>
+            <div class="holo-card__tags mb-sm">
+              <span class="hud-tag">Python</span> <span class="hud-tag">iptables</span> <span class="hud-tag">Network Security</span> <span class="hud-tag">Desktop GUI</span>
+            </div>
+            <div class="hud-btn-row">
+              <a href="spectrenet-vpn-firewall.html" class="hud-btn hud-btn--primary hud-btn--sm">Read Full Blueprint →</a>
+              <a href="../gallery.html?focus=spectrenet-vpn-firewall" class="hud-btn hud-btn--ghost hud-btn--sm">CAD Inspector</a>
+            </div>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>CRAFT-04 // Browser Extensions</span>
+              <span class="hud-tag hud-tag--emerald">PUBLISHED v2.1</span>
+            </div>
+            <h2><a href="prism-chrome-suite.html">PrismChrome Theme &amp; Extension Suite</a></h2>
+            <p class="holo-card__subtitle">Holographic Browser Themes &amp; Developer Productivity Overlays</p>
+            <p>Curated lineup of Manifest V3 browser themes and developer utilities crafted for distraction-free coding, high-contrast visual telemetry, and zero-permission privacy hygiene.</p>
+            <div class="holo-card__tags mb-sm">
+              <span class="hud-tag">Manifest V3</span> <span class="hud-tag">Chrome API</span> <span class="hud-tag">CSS3</span> <span class="hud-tag">JavaScript</span>
+            </div>
+            <div class="hud-btn-row">
+              <a href="prism-chrome-suite.html" class="hud-btn hud-btn--primary hud-btn--sm">Read Full Blueprint →</a>
+              <a href="../gallery.html?focus=prism-chrome-suite" class="hud-btn hud-btn--ghost hud-btn--sm">CAD Inspector</a>
+            </div>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>CRAFT-05 // Web Application</span>
+              <span class="hud-tag hud-tag--emerald">ACTIVE v1.6</span>
+            </div>
+            <h2><a href="orbitatlas-worldmaps.html">OrbitAtlas Spatial World Telemetry</a></h2>
+            <p class="holo-card__subtitle">Interactive Global Node Mapping &amp; Geospatial HUD Visualizer</p>
+            <p>High-speed geospatial web application projecting live network regions, cyber-defense relay telemetry, and interactive sector overlays onto a responsive tactical map.</p>
+            <div class="holo-card__tags mb-sm">
+              <span class="hud-tag">JavaScript</span> <span class="hud-tag">SVG/Canvas</span> <span class="hud-tag">Geospatial</span> <span class="hud-tag">HUD UI</span>
+            </div>
+            <div class="hud-btn-row">
+              <a href="orbitatlas-worldmaps.html" class="hud-btn hud-btn--primary hud-btn--sm">Read Full Blueprint →</a>
+              <a href="../gallery.html?focus=orbitatlas-worldmaps" class="hud-btn hud-btn--ghost hud-btn--sm">CAD Inspector</a>
+            </div>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>CRAFT-06 // Embedded &amp; Firmware</span>
+              <span class="hud-tag hud-tag--emerald">BUILD v1.4</span>
+            </div>
+            <h2><a href="ghost-telemetry-firmware.html">GhostOS Micro-Display Firmware</a></h2>
+            <p class="holo-card__subtitle">Embedded Telemetry Animations &amp; Pocket Diagnostics</p>
+            <p>Compact embedded firmware delivering fluid vector HUD animations, hardware sensor readouts, and portable white-hat diagnostic utilities tailored for ultra-low-power micro-controllers.</p>
+            <div class="holo-card__tags mb-sm">
+              <span class="hud-tag">C/C++</span> <span class="hud-tag">ESP32</span> <span class="hud-tag">Embedded UI</span> <span class="hud-tag">Display Drivers</span>
+            </div>
+            <div class="hud-btn-row">
+              <a href="ghost-telemetry-firmware.html" class="hud-btn hud-btn--primary hud-btn--sm">Read Full Blueprint →</a>
+              <a href="../gallery.html?focus=ghost-telemetry-firmware" class="hud-btn hud-btn--ghost hud-btn--sm">CAD Inspector</a>
+            </div>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>CRAFT-07 // Desktop Software</span>
+              <span class="hud-tag hud-tag--emerald">STABLE v1.8</span>
+            </div>
+            <h2><a href="mailforge-qa-automation.html">MailForge QA Test Automation</a></h2>
+            <p class="holo-card__subtitle">Deterministic App-Testing &amp; Sandbox Verification Workflow</p>
+            <p>Developer QA utility built to accelerate registration-flow verification, isolated sandbox testing, and repeatable end-to-end validation suites for modern web and mobile applications.</p>
+            <div class="holo-card__tags mb-sm">
+              <span class="hud-tag">Python</span> <span class="hud-tag">Web UI</span> <span class="hud-tag">QA Automation</span> <span class="hud-tag">REST</span>
+            </div>
+            <div class="hud-btn-row">
+              <a href="mailforge-qa-automation.html" class="hud-btn hud-btn--primary hud-btn--sm">Read Full Blueprint →</a>
+              <a href="../gallery.html?focus=mailforge-qa-automation" class="hud-btn hud-btn--ghost hud-btn--sm">CAD Inspector</a>
+            </div>
+          </article>
+          <article class="hud-panel">
+            <div class="hud-panel__bar">
+              <span>CRAFT-08 // Web Application</span>
+              <span class="hud-tag hud-tag--emerald">RELEASE v2.0</span>
+            </div>
+            <h2><a href="cybercloud-workspace.html">CyberCloud9 Static Ops Deck</a></h2>
+            <p class="holo-card__subtitle">Zero-Trust Static Deployment &amp; Web Integrity Toolkit</p>
+            <p>Developer operations portal uniting security-header templates, CSP generators, cryptographic SHA-256 release verifiers, and one-folder web-domain migration workflows.</p>
+            <div class="holo-card__tags mb-sm">
+              <span class="hud-tag">Web Crypto API</span> <span class="hud-tag">Static Security</span> <span class="hud-tag">DevSecOps</span> <span class="hud-tag">CSP</span>
+            </div>
+            <div class="hud-btn-row">
+              <a href="cybercloud-workspace.html" class="hud-btn hud-btn--primary hud-btn--sm">Read Full Blueprint →</a>
+              <a href="../gallery.html?focus=cybercloud-workspace" class="hud-btn hud-btn--ghost hud-btn--sm">CAD Inspector</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="../index.html">
+            <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp;
+            Defensive Security Guides — <strong>Team White Hat (WhiteHatDev)</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="../index.html">01 // Command Deck</a></li>
+            <li><a href="../crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
+            <li><a href="../news.html">03 // News &amp; Linux Tutorials</a></li>
+            <li><a href="../stats.html">04 // Telemetry &amp; Stats</a></li>
+            <li><a href="../defense.html">05 // Zero-Leak Defense</a></li>
+            <li><a href="../terminal.html">06 // TerminalDeck CTF Lab</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="../about.html">About FuturisticSoftwares</a></li>
+            <li><a href="../contact.html">Contact &amp; Disclosure</a></li>
+            <li><a href="../privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="../terms.html">Terms of Service</a></li>
+            <li><a href="../security.html">Security Posture &amp; Audit</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Feeds &amp; Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="../rss.xml">RSS 2.0 Cyber &amp; Tutorials Feed</a></li>
+            <li><a href="../sitemap.xml">XML Sitemap Index</a></li>
+            <li><a href="../.well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span>© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.</span>
+        <span>BUILD FS-OS REV 5.1 // STANDALONE STATIC EDITION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/data/site-config.js" defer></script>
+  <script src="../assets/data/cms-published.js?v=13186" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13193" defer></script>
+  <script src="../assets/js/security-core.js?v=13193" defer></script>
+  <script src="../assets/js/holo-engine.js" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13193" defer></script>
+  <script src="../assets/js/source-guard.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>PrismChrome Theme &amp; Extension Suite (CRAFT-04) — Engineering Blueprint | FuturisticSoftwares</title>
+  <meta name="description" content="Curated lineup of Manifest V3 browser themes and developer utilities crafted for distraction-free coding, high-contrast visual telemetry, and zero-permission pr">
+  <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/crafts/prism-chrome-suite.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Cyber &amp; Tech Feed" href="../rss.xml">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PrismChrome Theme & Extension Suite","applicationCategory":"Browser Extensions","operatingSystem":"Chromium / Chrome Web Store","description":"Curated lineup of Manifest V3 browser themes and developer utilities crafted for distraction-free coding, high-contrast visual telemetry, and zero-permission privacy hygiene.","softwareVersion":"PUBLISHED v2.1","author":{"@type":"Person","name":"WhiteHatDev (Cabin Castle)"},"url":"https://futuristicsoftwares.github.io/crafts/prism-chrome-suite.html"}</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13186">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13193">
+  <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13174">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to software blueprint</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">FUTURISTICSOFTWARES // ORIGINAL CYBER DEFENSE PUBLICATION</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="../index.html">
+        <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="../index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="../gallery.html" aria-current="page"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="../store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="../security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="../about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="../cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <a class="hud-nav__link" href="../news.html"><span class="hud-nav__code">07</span> News</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">08</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-banner__box">
+          <nav class="wp-article-breadcrumb" aria-label="Breadcrumb">
+            <a href="../index.html">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="index.html">Crafts Directory</a>
+            <span aria-hidden="true">/</span>
+            <span>CRAFT-04</span>
+          </nav>
+          <div class="hud-eyebrow">CRAFT-04 // Browser Extensions • Chromium / Chrome Web Store • PUBLISHED v2.1</div>
+          <h1>PrismChrome Theme &amp; Extension Suite</h1>
+          <p class="hud-section-desc">Holographic Browser Themes &amp; Developer Productivity Overlays</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <article class="hud-panel prose-hud">
+          <div class="hud-panel__bar">
+            <span>SOFTWARE BLUEPRINT &amp; ARCHITECTURE SPEC // RELEASE 2026</span>
+            <span class="hud-tag hud-tag--emerald">SPEED 100% • SECURITY 99% • STABILITY 98%</span>
+          </div>
+
+          <h2>1. Engineering Purpose &amp; Problem Solved</h2>
+          <p>Curated lineup of Manifest V3 browser themes and developer utilities crafted for distraction-free coding, high-contrast visual telemetry, and zero-permission privacy hygiene.</p>
+          <p>
+            Modern engineering teams and independent operators frequently struggle with heavy, telemetry-bloated utilities
+            that demand cloud logins just to inspect local system posture or ship clean interfaces.
+            <strong>PrismChrome Theme &amp; Extension Suite</strong> was designed by <strong>WhiteHatDev (Cabin Castle)</strong> under
+            <strong>Team White Hat</strong> to provide deterministic, offline-capable performance with transparent,
+            auditable engineering defaults across <strong>Chromium / Chrome Web Store</strong> environments.
+          </p>
+
+          <h2>2. System Architecture &amp; Security Posture</h2>
+          <p>Engineered under strict Manifest V3 policies with minimal host permissions, zero remote script execution, zero tracking beacons, and pixel-balanced color ergonomics for long coding sessions.</p>
+          <p>
+            Every release under the FuturisticSoftwares catalog enforces strict zero-leak engineering: zero hardcoded
+            production secrets, minimal external dependencies, clean separation between untrusted input parsing and
+            privileged execution layers, and reproducible SHA-256 verification before distribution. Operators can verify
+            any downloaded release hash locally inside our <a href="../security.html">Web Crypto Security Portal</a>.
+          </p>
+
+          <h2>3. Key Verified Engineering Capabilities</h2>
+          <ul>
+            <li>Manifest V3 compliant with zero invasive tracking permissions</li>
+            <li>Balanced low-glare obsidian &amp; cryo-cyan optical palettes</li>
+            <li>Lightweight footprint under 150 KB with instant tab rendering</li>
+            <li>Available across official Chromium &amp; Chrome Web Store channels</li>
+          </ul>
+
+          <h2>4. Technology Stack &amp; Operational Readiness</h2>
+          <div class="holo-card__tags mb-md">
+            <span class="hud-tag hud-tag--accent">Manifest V3</span>
+              <span class="hud-tag hud-tag--accent">Chrome API</span>
+              <span class="hud-tag hud-tag--accent">CSS3</span>
+              <span class="hud-tag hud-tag--accent">JavaScript</span>
+              <span class="hud-tag hud-tag--accent">UI Design</span>
+          </div>
+          <p>
+            <strong>PrismChrome Theme &amp; Extension Suite</strong> (status: <strong>PUBLISHED v2.1</strong>,
+            release cycle: <strong>2026</strong>) integrates naturally with our broader
+            defensive Linux tutorials and <a href="../cyberdeckos.html">CyberDeckOS</a> workstation workflows. Whether
+            deploying on a solo Linux laptop, a static Cloudflare-protected web host, or a small team staging box, the
+            architecture keeps memory usage minimal and configuration completely under your control.
+          </p>
+
+          <aside class="wp-author-card" aria-label="Developer note">
+            <span class="wp-author-card__kicker">ENGINEERED BY FUTURISTICSOFTWARES // TEAM WHITE HAT</span>
+            <strong>Author &amp; Maintainer: WhiteHatDev (Cabin Castle)</strong>
+            <p>
+              Questions about licensing, custom enterprise builds, or defensive integration for
+              <strong>PrismChrome Theme &amp; Extension Suite</strong>? Explore our <a href="../store.html">Official Store</a> or
+              contact our engineering desk directly at <a href="../contact.html">contact.html</a>.
+            </p>
+          </aside>
+
+          <div class="hud-btn-row mt-md">
+            <a href="index.html" class="hud-btn hud-btn--primary hud-btn--sm">← All 8 Craft Blueprints</a>
+            <a href="../gallery.html?focus=prism-chrome-suite" class="hud-btn hud-btn--ghost hud-btn--sm">Open Interactive CAD Inspector</a>
+            <a href="../store.html" class="hud-btn hud-btn--ghost hud-btn--sm">Official Distribution Store</a>
+          </div>
+        </article>
+
+        <section class="hud-panel mt-lg" aria-label="More Software Crafts">
+          <div class="hud-panel__bar">
+            <span>MORE SOFTWARE CRAFTS // EXPLORE BLUEPRINTS</span>
+            <a href="index.html" class="hud-tag hud-tag--accent">VIEW ALL 8</a>
+          </div>
+          <div class="editorial-link-grid mt-sm">
+            <a class="editorial-link-tile" href="aegis-vuln-scanner.html">
+              <strong>CRAFT-01 // Aegis Web Vulnerability Scanner</strong>
+              <span>Automated HTTP Security Header, Surface &amp; Recon Analyzer</span>
+            </a>
+            <a class="editorial-link-tile" href="chrono-hud-engine.html">
+              <strong>CRAFT-02 // ChronoHUD Layout Engine</strong>
+              <span>Next-Generation Responsive Holographic Interface Architecture</span>
+            </a>
+            <a class="editorial-link-tile" href="spectrenet-vpn-firewall.html">
+              <strong>CRAFT-03 // SpectreNet VPN &amp; Firewall GUI</strong>
+              <span>Hardened Network Tunnel Control Deck &amp; Kill-Switch Controller</span>
+            </a>
+            <a class="editorial-link-tile" href="orbitatlas-worldmaps.html">
+              <strong>CRAFT-05 // OrbitAtlas Spatial World Telemetry</strong>
+              <span>Interactive Global Node Mapping &amp; Geospatial HUD Visualizer</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="../index.html">
+            <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp;
+            Defensive Security Guides — <strong>Team White Hat (WhiteHatDev)</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="../index.html">01 // Command Deck</a></li>
+            <li><a href="../crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
+            <li><a href="../news.html">03 // News &amp; Linux Tutorials</a></li>
+            <li><a href="../stats.html">04 // Telemetry &amp; Stats</a></li>
+            <li><a href="../defense.html">05 // Zero-Leak Defense</a></li>
+            <li><a href="../terminal.html">06 // TerminalDeck CTF Lab</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="../about.html">About FuturisticSoftwares</a></li>
+            <li><a href="../contact.html">Contact &amp; Disclosure</a></li>
+            <li><a href="../privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="../terms.html">Terms of Service</a></li>
+            <li><a href="../security.html">Security Posture &amp; Audit</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Feeds &amp; Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="../rss.xml">RSS 2.0 Cyber &amp; Tutorials Feed</a></li>
+            <li><a href="../sitemap.xml">XML Sitemap Index</a></li>
+            <li><a href="../.well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span>© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.</span>
+        <span>BUILD FS-OS REV 5.1 // STANDALONE STATIC EDITION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/data/site-config.js" defer></script>
+  <script src="../assets/data/cms-published.js?v=13186" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13193" defer></script>
+  <script src="../assets/js/security-core.js?v=13193" defer></script>
+  <script src="../assets/js/holo-engine.js" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13193" defer></script>
+  <script src="../assets/js/source-guard.js" defer></script>
+</body>
+</html>

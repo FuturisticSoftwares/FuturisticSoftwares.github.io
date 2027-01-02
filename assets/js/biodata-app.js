@@ -38,7 +38,7 @@
   function renderBioSection(mount) {
     const cms = global.FS_CMS_PUBLISHED || {};
     const bio = cms.bioData || {
-      fullName: 'Cabin Castle (PinoyUnknown)',
+      fullName: 'Cabin Castle (WhiteHatDev)',
       alias: 'White Hat Developer',
       unit: 'Team White Hat',
       brand: 'FuturisticSoftwares',
@@ -84,7 +84,7 @@
     mount.removeAttribute('hidden');
 
     const media = bio.media || {};
-    const fullName = bio.fullName || 'Cabin Castle (PinoyUnknown)';
+    const fullName = bio.fullName || 'Cabin Castle (WhiteHatDev)';
     const alias = bio.alias || 'White Hat Developer';
     const unit = bio.unit || 'Team White Hat';
     const nodeLoc = bio.location || 'Global Remote // Node PH-01';

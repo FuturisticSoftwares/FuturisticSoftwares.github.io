@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>FuturisticSoftwares — Defensive Linux Tutorials &amp; Cyber Attack Intelligence</title>
+    <link>https://futuristicsoftwares.github.io/news.html</link>
+    <atom:link href="https://futuristicsoftwares.github.io/rss.xml" rel="self" type="application/rss+xml" />
+    <description>Original hands-on defensive Linux security tutorials, ethical tool reviews, AI security engineering, and real-time cyber threat briefings by WhiteHatDev (Team White Hat).</description>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 02 Jan 2027 06:30:39 GMT</lastBuildDate>
+    <item>
+      <title>Tech Intelligence: Microsoft Fixes Nearly 1,100 Security Vulnerabilities</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-tech-intelligence-microsoft-fixes-nearly-1-100-security-9364f9.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-tech-intelligence-microsoft-fixes-nearly-1-100-security-9364f9.html</guid>
+      <pubDate>Sat, 02 Jan 2027 04:22:11 GMT</pubDate>
+      <category>Tech News</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Microsoft Fixes Nearly 1,100 Security Vulnerabilities&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>How to Harden an Ubuntu or Debian Workstation Immediately After Install (2027 Guide)</title>
+      <link>https://futuristicsoftwares.github.io/news/how-to-harden-ubuntu-debian-workstation-after-install.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/how-to-harden-ubuntu-debian-workstation-after-install.html</guid>
+      <pubDate>Sat, 02 Jan 2027 04:00:00 GMT</pubDate>
+      <category>Linux Tutorials</category>
+      <description>A fresh Linux desktop ships for convenience, not defense. Walk through 6 practical post-install hardening steps tested on Debian 13 and Ubuntu 24.04 LTS — from default-deny UFW rules and AppArmor enforcement to unattended security patches.</description>
+    </item>
+    <item>
+      <title>Cyber Crime Intelligence: Lawmakers Probe Data Security at ID Verification Firms</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-lawmakers-probe-data-security-a-90ac76.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-lawmakers-probe-data-security-a-90ac76.html</guid>
+      <pubDate>Fri, 01 Jan 2027 23:05:43 GMT</pubDate>
+      <category>Cyber Crime</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Lawmakers Probe Data Security at ID Verification Firms&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>How to Detect Ransomware Activity Early on Linux Servers Using auditd &amp; File Forensics</title>
+      <link>https://futuristicsoftwares.github.io/news/how-to-detect-ransomware-activity-on-linux-servers.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/how-to-detect-ransomware-activity-on-linux-servers.html</guid>
+      <pubDate>Fri, 01 Jan 2027 22:00:00 GMT</pubDate>
+      <category>Linux Tutorials</category>
+      <description>Modern extortion groups target Linux virtualization hosts, web servers, and backup mounts just as aggressively as Windows endpoints. Learn how to spot mass file-modification bursts, rogue cron jobs, and anomalous processes before encryption completes.</description>
+    </item>
+    <item>
+      <title>Cyber Crime Intelligence: Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-anthropic-admits-sharing-claude-0897ee.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-anthropic-admits-sharing-claude-0897ee.html</guid>
+      <pubDate>Fri, 01 Jan 2027 17:51:41 GMT</pubDate>
+      <category>Cyber Crime</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Linux Firewall Hardening: Building Default-Deny Egress Rules with UFW &amp; nftables</title>
+      <link>https://futuristicsoftwares.github.io/news/linux-ufw-nftables-firewall-hardening-guide.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/linux-ufw-nftables-firewall-hardening-guide.html</guid>
+      <pubDate>Fri, 01 Jan 2027 16:00:00 GMT</pubDate>
+      <category>Linux Tutorials</category>
+      <description>Blocking inbound ports is only half of host firewall defense. Learn how outbound egress filtering in UFW and nftables stops reverse shells, blocks unauthorized data exfiltration, and prevents accidental DNS leaks.</description>
+    </item>
+    <item>
+      <title>Securing OpenSSH on Linux: Ed25519 Keys, Zero Passwords &amp; Fail2ban Automated Bans</title>
+      <link>https://futuristicsoftwares.github.io/news/securing-ssh-with-ed25519-keys-and-fail2ban.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/securing-ssh-with-ed25519-keys-and-fail2ban.html</guid>
+      <pubDate>Fri, 01 Jan 2027 10:00:00 GMT</pubDate>
+      <category>Linux Tutorials</category>
+      <description>Within minutes of booting a public Linux VPS, automated bots begin brute-forcing port 22. Eliminate password guessing permanently with Ed25519 hardware-ready keys, hardened sshd_config drop-ins, and Fail2ban.</description>
+    </item>
+    <item>
+      <title>Security Advisory: Gunra Ransomware: Joint Advisory, CVEs and Defense</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-security-advisory-gunra-ransomware-joint-advisory-cves-a-9caa04.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-security-advisory-gunra-ransomware-joint-advisory-cves-a-9caa04.html</guid>
+      <pubDate>Fri, 01 Jan 2027 09:06:55 GMT</pubDate>
+      <category>Zero-Day &amp; Advisories</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Gunra Ransomware: Joint Advisory, CVEs and Defense&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Threat Intelligence: Anthropic Also Faced Cyberattack Similar to One That Led to Google’s Gemini 4 Code Theft</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-anthropic-also-faced-cyberattack-sim-e18599.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-threat-intelligence-anthropic-also-faced-cyberattack-sim-e18599.html</guid>
+      <pubDate>Fri, 01 Jan 2027 01:05:36 GMT</pubDate>
+      <category>Cyber Attacks</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Anthropic Also Faced Cyberattack Similar to One That Led to Google’s Gemini 4 Code Theft&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Kernel Self-Protection (KSPP) sysctl Tuning for Security Analysts &amp; CyberDeckOS</title>
+      <link>https://futuristicsoftwares.github.io/news/kernel-sysctl-kspp-hardening-for-security-analysts.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/kernel-sysctl-kspp-hardening-for-security-analysts.html</guid>
+      <pubDate>Thu, 31 Dec 2026 20:00:00 GMT</pubDate>
+      <category>Linux Tutorials</category>
+      <description>Hardening your Linux kernel does not have to ruin desktop responsiveness. Explore the exact KSPP sysctl settings and ZRAM/BFQ tuning we use to make security workstations both harder to exploit and noticeably faster.</description>
+    </item>
+    <item>
+      <title>Threat Intelligence: Anthropic confirms failed cyberattacks amid Google AI breach</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-anthropic-confirms-failed-cyberattac-8270ff.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-threat-intelligence-anthropic-confirms-failed-cyberattac-8270ff.html</guid>
+      <pubDate>Thu, 31 Dec 2026 19:20:59 GMT</pubDate>
+      <category>Cyber Attacks</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Anthropic confirms failed cyberattacks amid Google AI breach&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>WireGuard on Linux: Preventing DNS Leaks, IPv6 Leaks &amp; Tunnel Loops</title>
+      <link>https://futuristicsoftwares.github.io/news/wireguard-dns-leak-prevention-and-kill-switch-linux.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/wireguard-dns-leak-prevention-and-kill-switch-linux.html</guid>
+      <pubDate>Thu, 31 Dec 2026 14:00:00 GMT</pubDate>
+      <category>Linux Tutorials</category>
+      <description>Activating a WireGuard tunnel does not automatically stop DNS queries or IPv6 sockets from bypassing the VPN. Learn how to fix permissions safely, add a real firewall kill switch, and avoid broken multi-tunnel loops.</description>
+    </item>
+    <item>
+      <title>Cyber Crime Intelligence: Princess Cruises phishing emails use real customer booking data</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-princess-cruises-phishing-email-78977c.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-princess-cruises-phishing-email-78977c.html</guid>
+      <pubDate>Thu, 31 Dec 2026 11:48:43 GMT</pubDate>
+      <category>Cyber Crime</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Princess Cruises phishing emails use real customer booking data&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Elon Musk Analysis: Billionaire Elon Musk Says Tesla Reached a Long-Term AI Deal With Anthropic</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-elon-musk-analysis-billionaire-elon-musk-says-tesla-reac-3cbeb1.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-elon-musk-analysis-billionaire-elon-musk-says-tesla-reac-3cbeb1.html</guid>
+      <pubDate>Thu, 31 Dec 2026 03:50:49 GMT</pubDate>
+      <category>Tech Leaders</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Billionaire Elon Musk Says Tesla Reached a Long-Term AI Deal With Anthropic&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Threat Intelligence: Zoho Confirms Hackers Stole Customer Data After Compromising Two Employee Accounts</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-zoho-confirms-hackers-stole-customer-f4e48a.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-threat-intelligence-zoho-confirms-hackers-stole-customer-f4e48a.html</guid>
+      <pubDate>Thu, 31 Dec 2026 02:50:49 GMT</pubDate>
+      <category>Cyber Attacks</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Zoho Confirms Hackers Stole Customer Data After Compromising Two Employee Accounts&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>AI &amp; Engineering Desk: I&apos;m Calling It: Nvidia Will Be a Very Different Stock After Jan. 3, 2027 for 1 Reason</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-ai-engineering-desk-i-m-calling-it-nvidia-will-be-a-very-f39555.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-ai-engineering-desk-i-m-calling-it-nvidia-will-be-a-very-f39555.html</guid>
+      <pubDate>Thu, 31 Dec 2026 01:50:49 GMT</pubDate>
+      <category>AI &amp; Software</category>
+      <description>Original FuturisticSoftwares briefing on &quot;I&apos;m Calling It: Nvidia Will Be a Very Different Stock After Jan. 3, 2027 for 1 Reason&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Security Advisory: Microsoft Patches 1,300+ Flaws, Warns of Exchange Zero-Day</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-security-advisory-microsoft-patches-1-300-flaws-warns-of-a1a225.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-security-advisory-microsoft-patches-1-300-flaws-warns-of-a1a225.html</guid>
+      <pubDate>Thu, 31 Dec 2026 00:50:49 GMT</pubDate>
+      <category>Zero-Day &amp; Advisories</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Microsoft Patches 1,300+ Flaws, Warns of Exchange Zero-Day&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Tech Intelligence: USG Follow-Up Joint Statement on Post Quantum Cryptography</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-tech-intelligence-usg-follow-up-joint-statement-on-post-ca3d14.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-tech-intelligence-usg-follow-up-joint-statement-on-post-ca3d14.html</guid>
+      <pubDate>Wed, 30 Dec 2026 23:50:49 GMT</pubDate>
+      <category>Tech News</category>
+      <description>Original FuturisticSoftwares briefing on &quot;USG Follow-Up Joint Statement on Post Quantum Cryptography&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Cyber Crime Intelligence: Anthropic replaced the spyware Umber Finch with another: Glistening Summit</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-anthropic-replaced-the-spyware-30b54b.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-anthropic-replaced-the-spyware-30b54b.html</guid>
+      <pubDate>Wed, 30 Dec 2026 22:50:49 GMT</pubDate>
+      <category>Cyber Crime</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Anthropic replaced the spyware Umber Finch with another: Glistening Summit&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Jeff Bezos Analysis: Jeff Bezos-backed Tesla rival gives buyers a July 2027 problem</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-jeff-bezos-analysis-jeff-bezos-backed-tesla-rival-gives-6f46f6.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-jeff-bezos-analysis-jeff-bezos-backed-tesla-rival-gives-6f46f6.html</guid>
+      <pubDate>Wed, 30 Dec 2026 21:50:49 GMT</pubDate>
+      <category>Tech Leaders</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Jeff Bezos-backed Tesla rival gives buyers a July 2027 problem&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Linux Log Forensics Playbook: Investigating Suspicious Activity with journalctl &amp; auditd</title>
+      <link>https://futuristicsoftwares.github.io/news/linux-log-forensics-with-journalctl-auditd-and-rkhunter.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/linux-log-forensics-with-journalctl-auditd-and-rkhunter.html</guid>
+      <pubDate>Wed, 30 Dec 2026 21:00:00 GMT</pubDate>
+      <category>Linux Tutorials</category>
+      <description>When something feels wrong on a Linux box, knowing exactly which logs to query first saves hours. Follow this structured read-only triage playbook using journalctl, ausearch, last, and package integrity checks.</description>
+    </item>
+    <item>
+      <title>Threat Intelligence: After 2026, year marked by growing digital security threats from AI, cyberattack threats expected to inte…</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-after-2026-year-marked-by-growing-di-9f61bc.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-threat-intelligence-after-2026-year-marked-by-growing-di-9f61bc.html</guid>
+      <pubDate>Wed, 30 Dec 2026 20:50:49 GMT</pubDate>
+      <category>Cyber Attacks</category>
+      <description>Original FuturisticSoftwares briefing on &quot;After 2026, year marked by growing digital security threats from AI, cyberattack threats expected to intensify in 2027: expert&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>AI &amp; Engineering Desk: How to get the AI pop-ups in your Google Docs to go away</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-ai-engineering-desk-how-to-get-the-ai-pop-ups-in-your-go-d790ec.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-ai-engineering-desk-how-to-get-the-ai-pop-ups-in-your-go-d790ec.html</guid>
+      <pubDate>Wed, 30 Dec 2026 19:50:49 GMT</pubDate>
+      <category>AI &amp; Software</category>
+      <description>Original FuturisticSoftwares briefing on &quot;How to get the AI pop-ups in your Google Docs to go away&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Security Advisory: NSA, CISA Urge Immediate Action on 3 Cryptographic Systems After AI Discoveries</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-security-advisory-nsa-cisa-urge-immediate-action-on-3-cr-d5dcff.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-security-advisory-nsa-cisa-urge-immediate-action-on-3-cr-d5dcff.html</guid>
+      <pubDate>Wed, 30 Dec 2026 18:50:49 GMT</pubDate>
+      <category>Zero-Day &amp; Advisories</category>
+      <description>Original FuturisticSoftwares briefing on &quot;NSA, CISA Urge Immediate Action on 3 Cryptographic Systems After AI Discoveries&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
+      <title>Micro-Blog // Launching the Interactive TerminalDeck CTF Challenge &amp; Live Method Telemetry</title>
+      <link>https://futuristicsoftwares.github.io/news/microblog-introducing-terminaldeck-ctf-challenge-gate.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/microblog-introducing-terminaldeck-ctf-challenge-gate.html</guid>
+      <pubDate>Wed, 30 Dec 2026 16:15:00 GMT</pubDate>
+      <category>Micro-Blog</category>
+      <description>Think you can earn operator clearance in FS-OS TerminalDeck? We removed static credential hints and introduced randomized cybersecurity challenges covering decoding, CIDR math, WAF log triage &amp; Linux permissions.</description>
+    </item>
+    <item>
+      <title>How Modern Ransomware Syndicates Exploit Exposed Edge Appliances — And the 4-Layer Defense That Stops Them</title>
+      <link>https://futuristicsoftwares.github.io/news/ransomware-double-extortion-defense-architecture-2026.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/ransomware-double-extortion-defense-architecture-2026.html</guid>
+      <pubDate>Wed, 30 Dec 2026 15:30:00 GMT</pubDate>
+      <category>Cyber Attacks</category>
+      <description>Unpatched VPN gateways, stale edge proxies, and flat internal VLANs remain the #1 initial access vector for organized ransomware operators. Here is the defensive hardening blueprint every sysadmin should deploy today.</description>
+    </item>
+    <item>
+      <title>CYBERNOTES vs. Obsidian for SOC Analysts &amp; DFIR Investigators: Choosing Your Local Vault</title>
+      <link>https://futuristicsoftwares.github.io/news/cybernotes-vs-obsidian-for-soc-and-dfir-analysts.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/cybernotes-vs-obsidian-for-soc-and-dfir-analysts.html</guid>
+      <pubDate>Wed, 30 Dec 2026 15:00:00 GMT</pubDate>
+      <category>Tool Guides</category>
+      <description>During an active incident investigation, your note-taking vault becomes your legal timeline. Compare local-first Markdown knowledge graphs like Obsidian against security-focused workspaces like CYBERNOTES for speed, privacy, and evidence hygiene.</description>
+    </item>
+    <item>
+      <title>Inside AiTM Phishing Kits: How Cyber Crime Groups Abuse Residential Proxies to Bypass MFA</title>
+      <link>https://futuristicsoftwares.github.io/news/ai-assisted-phishing-kits-and-residential-proxy-laundering.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/ai-assisted-phishing-kits-and-residential-proxy-laundering.html</guid>
+      <pubDate>Wed, 30 Dec 2026 13:15:00 GMT</pubDate>
+      <category>Cyber Crime</category>
+      <description>Adversary-in-the-Middle reverse-proxy phishing kits now pair session-cookie theft with compromised residential routers. Moving to phishing-resistant FIDO2/WebAuthn passkeys closes the gap permanently.</description>
+    </item>
+    <item>
+      <title>Auditing HTTP Security Headers &amp; Exposure Surfaces with Aegis Passive Recon Methodology</title>
+      <link>https://futuristicsoftwares.github.io/news/aegis-web-vulnerability-scanner-csp-header-audit-guide.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/aegis-web-vulnerability-scanner-csp-header-audit-guide.html</guid>
+      <pubDate>Tue, 29 Dec 2026 18:00:00 GMT</pubDate>
+      <category>Tool Guides</category>
+      <description>Before launching any production website or SaaS app, run a passive-first HTTP header and configuration audit. Learn the exact 7 checks built into Aegis Web Vulnerability Scanner that catch misconfigurations safely.</description>
+    </item>
+    <item>
+      <title>Inside SpectreNet VPN &amp; Firewall GUI: Designing Safe Linux Network Controls Without Cloud Lock-In</title>
+      <link>https://futuristicsoftwares.github.io/news/spectrenet-vpn-firewall-egress-control-workflow.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/spectrenet-vpn-firewall-egress-control-workflow.html</guid>
+      <pubDate>Tue, 29 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Tool Guides</category>
+      <description>Why we built SpectreNet to separate unprivileged desktop UI telemetry from strictly scoped Linux firewall rule execution — and how local-first network tools outperform cloud-tethered security agents.</description>
+    </item>
+  </channel>
+</rss>

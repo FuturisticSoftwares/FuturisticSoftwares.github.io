@@ -1,6 +1,6 @@
 /* ============================================================================
  * FuturisticSoftwares — Global Public Site Configuration
- * Owner: Cabin Castle | Developer: Team White Hat x PinoyUnknown
+ * Owner: Cabin Castle | Developer: Team White Hat (WhiteHatDev)
  *
  * SECURITY RULE:
  * Store ONLY public, non-sensitive metadata in this file.
@@ -17,7 +17,7 @@
       subtitle: 'White Hat Developer',
       tagline: 'Websites, Desktop Software, Mobile Applications & White Hat Engineering',
       developer: 'Team White Hat',
-      owner: 'Cabin Castle (PinoyUnknown)',
+      owner: 'Cabin Castle (WhiteHatDev)',
       buildId: 'FS-OS // REV 3.0',
       version: '3.0.0',
       releaseDate: '2026-12-08',

@@ -9,12 +9,12 @@
     "telemetryCollectorUrl": "https://isbn-depends-motors-solo.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 751,
-    "uniqueVisitors": 22,
-    "syncedAt": "2027-01-02T06:23:43.624Z"
+    "totalVisits": 758,
+    "uniqueVisitors": 23,
+    "syncedAt": "2027-01-02T06:31:06.094Z"
   },
   "bioData": {
-    "fullName": "Cabin Castle (PinoyUnknown)",
+    "fullName": "Cabin Castle (WhiteHatDev)",
     "alias": "White Hat Developer",
     "unit": "Team White Hat",
     "brand": "FuturisticSoftwares",
@@ -138,7 +138,7 @@
       "nodeTag": ""
     },
     "footer": {
-      "description": "Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps & Security Tools — Dev: Team White Hat (Founder & Owner: Cabin Castle (PinoyUnknown)).",
+      "description": "Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps & Security Tools — Dev: Team White Hat (Founder & Owner: Cabin Castle (WhiteHatDev)).",
       "copyright": "© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.",
       "buildTag": "BUILD FS-OS REV 7.8 // AES-256-GCM VERIFIED"
     },
@@ -209,7 +209,7 @@
         "eyebrow": "FUTURISTICSOFTWARES // WHITE HAT DEVELOPER :: CABIN CASTLE",
         "headline": "Websites, Software & Mobile Apps",
         "headlineAccent": "Built by FuturisticSoftwares.",
-        "description": "As a FuturisticSoftwares developer and White Hat Dev (Team White Hat x PinoyUnknown, owned by Cabin Castle), I bring a complete, full-package programming skill set spanning custom Websites, Desktop Software Applications, Mobile Applications, security utilities, browser extensions, and embedded systems. While I offer direct development services for clients, this hub is built first and foremost to showcase my completed Crafts, Arts, Builds, Websites, Software & Mobile Apps so every visitor can explore real finished engineering work.",
+        "description": "As a FuturisticSoftwares developer and White Hat Dev (Team White Hat (WhiteHatDev), owned by Cabin Castle), I bring a complete, full-package programming skill set spanning custom Websites, Desktop Software Applications, Mobile Applications, security utilities, browser extensions, and embedded systems. While I offer direct development services for clients, this hub is built first and foremost to showcase my completed Crafts, Arts, Builds, Websites, Software & Mobile Apps so every visitor can explore real finished engineering work.",
         "ctaHeadline": "Official Store, Bio Data & Client Services",
         "ctaText": "Explore verified software builds, mobile releases, Chrome Web Store extensions, and custom HUD kits, or inspect the animated Developer Bio Data & submit a client brief directly."
       },
@@ -223,31 +223,31 @@
         "eyebrow": "Sector 03 // Official Distribution & Commercial Licensing",
         "headline": "FuturisticSoftwares",
         "headlineAccent": "Store Hub",
-        "description": "Central directory of every official website storefront, Chrome Web Store channel, verified GitHub Release archive, and commercial software toolkit owned by Cabin Castle and engineered by Team White Hat x PinoyUnknown."
+        "description": "Central directory of every official website storefront, Chrome Web Store channel, verified GitHub Release archive, and commercial software toolkit owned by Cabin Castle and engineered by Team White Hat (WhiteHatDev)."
       },
       "about": {
         "eyebrow": "Sector 05 // Studio Dossier & Engineering Identity",
         "headline": "About",
         "headlineAccent": "FuturisticSoftwares",
-        "description": "Independent software craftsmanship, ethical white-hat security engineering, and tactile holographic HUD design led by Founder & Owner Cabin Castle (PinoyUnknown) and the Dev unit Team White Hat."
+        "description": "Independent software craftsmanship, ethical white-hat security engineering, and tactile holographic HUD design led by Founder & Owner Cabin Castle (WhiteHatDev) and the Dev unit Team White Hat."
       },
       "security": {
         "eyebrow": "Sector 04 // Zero-Secret Defense-in-Depth",
         "headline": "Security &",
         "headlineAccent": "Trust Architecture",
-        "description": "Transparent security overview for FuturisticSoftwares.github.io, engineered by Team White Hat x PinoyUnknown under Owner Cabin Castle. Verify live browser protections, compute offline SHA-256 checksums, and review our responsible disclosure protocol."
+        "description": "Transparent security overview for FuturisticSoftwares.github.io, engineered by Team White Hat (WhiteHatDev) under Owner Cabin Castle. Verify live browser protections, compute offline SHA-256 checksums, and review our responsible disclosure protocol."
       },
       "contact": {
         "eyebrow": "Sector 06 // Animated Bio Data Dossier & Direct Communications",
         "headline": "Developer Bio Data &",
         "headlineAccent": "Contact Portal",
-        "description": "Inspect the live animated biometric dossier of Owner Cabin Castle (Team White Hat x PinoyUnknown) and reach out for custom websites, softwares, mobile applications, graphics HUD designs, or responsible security advisories."
+        "description": "Inspect the live animated biometric dossier of Owner Cabin Castle (Team White Hat (WhiteHatDev)) and reach out for custom websites, softwares, mobile applications, graphics HUD designs, or responsible security advisories."
       },
       "privacy": {
         "eyebrow": "Legal Compliance // GDPR • CCPA • Google AdSense Ready",
         "headline": "Privacy",
         "headlineAccent": "Policy",
-        "description": "Effective Date: December 8, 2026 • Operator: FuturisticSoftwares (Owner: Cabin Castle, Developer: Team White Hat x PinoyUnknown)."
+        "description": "Effective Date: December 8, 2026 • Operator: FuturisticSoftwares (Owner: Cabin Castle, Developer: Team White Hat (WhiteHatDev))."
       },
       "terms": {
         "eyebrow": "Legal Governance // Software & Platform Terms",
@@ -1220,7 +1220,7 @@
       {
         "id": "adhere-partner-leaderboard",
         "brandName": "Futuristicsoftwares",
-        "headline": "About FuturisticSoftwares — Cabin Castle (PinoyUnknown) & Team White Hat",
+        "headline": "About FuturisticSoftwares — Cabin Castle (WhiteHatDev) & Team White Hat",
         "description": "Software craftsmanship, defensive cybersecurity engineering, and holographic HUD interface design.",
         "ctaLabel": "Book This Ad Slot ↗",
         "destinationUrl": "https://futuristicsoftwares.github.io/about.html#contact",
@@ -1246,7 +1246,7 @@
       {
         "id": "adhere-partner-carousel",
         "brandName": "Futuristicsoftwares",
-        "headline": "About FuturisticSoftwares — Cabin Castle (PinoyUnknown) & Team White Hat",
+        "headline": "About FuturisticSoftwares — Cabin Castle (WhiteHatDev) & Team White Hat",
         "description": "Software craftsmanship, defensive cybersecurity engineering, and holographic HUD interface design.",
         "ctaLabel": "Advertise With Us ↗",
         "destinationUrl": "https://futuristicsoftwares.github.io/about.html#contact",

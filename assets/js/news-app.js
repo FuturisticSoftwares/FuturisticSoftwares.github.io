@@ -187,7 +187,7 @@
         subheadline: 'Original hands-on Linux hardening tutorials, ethical tool comparisons, AI security engineering, and hourly real-time cyber threat briefings.',
         template: 'magazine',
         showBreakingTicker: true,
-        authorName: 'PinoyUnknown (Cabin Castle) | FuturisticSoftwares',
+        authorName: 'WhiteHatDev (Cabin Castle) | FuturisticSoftwares',
         authorBio: 'Lead white-hat security developer, Linux systems architect & digital forensics engineer behind CyberDeckOS and CYBERNOTES.'
       },
       categories: [...catSet],
@@ -646,7 +646,7 @@
             ))
           : null,
         el('div', { className: 'wp-hero-post__foot' }, [
-          el('span', { className: 'wp-post-meta', text: `PinoyUnknown Editorial • ${post.readTime || '5 min read'}` }),
+          el('span', { className: 'wp-post-meta', text: `WhiteHatDev Editorial • ${post.readTime || '5 min read'}` }),
           el('div', { className: 'hud-btn-row' }, [
             el('a', { href: post.pageUrl || `news/${post.slug}.html`, className: 'wp-read-btn', text: 'Full Page →' }),
             el('button', { type: 'button', className: 'wp-read-btn', text: 'Quick Read', onClick: () => openArticleReader(post) })

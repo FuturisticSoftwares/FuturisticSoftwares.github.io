@@ -45,73 +45,113 @@
   "ranks": [
     {
       "rank": 0,
-      "title": "RANK 0 // RECRUIT",
+      "title": "RANK 0 // SECURITY TRAINEE",
       "minSolved": 0,
       "minXp": 0,
-      "unlock": "EASY Tier (CTF-001..025) + 14 Sandboxed CLI Tools"
+      "reqEasy": 0,
+      "reqNormal": 0,
+      "reqHard": 0,
+      "reqElite": 0,
+      "unlock": "PHASE 1: EASY Tier (All 25/25 tasks CTF-001..025) + 14 CLI Tools"
     },
     {
       "rank": 1,
-      "title": "RANK 1 // JUNIOR SOC ANALYST",
-      "minSolved": 1,
-      "minXp": 100,
-      "unlock": "SOC Triage Badge + Evidence Lab"
+      "title": "RANK 1 // TIER-1 SOC ANALYST",
+      "minSolved": 10,
+      "minXp": 1000,
+      "reqEasy": 10,
+      "reqNormal": 0,
+      "reqHard": 0,
+      "reqElite": 0,
+      "unlock": "SOC Analyst Badge + Sandbox Evidence Lab"
     },
     {
       "rank": 2,
-      "title": "RANK 2 // CIPHER & LOG INVESTIGATOR",
-      "minSolved": 3,
-      "minXp": 300,
-      "unlock": "NORMAL Tier (CTF-026..055) + auth_jwt.tok"
+      "title": "RANK 2 // CYBER FOUNDATIONS SPECIALIST",
+      "minSolved": 25,
+      "minXp": 2500,
+      "reqEasy": 25,
+      "reqNormal": 0,
+      "reqHard": 0,
+      "reqElite": 0,
+      "unlock": "PHASE 2 UNLOCKED: NORMAL Tier (CTF-026..055) + auth_jwt.tok"
     },
     {
       "rank": 3,
-      "title": "RANK 3 // SECTOR MIRAGE OPERATIVE",
-      "minSolved": 5,
-      "minXp": 600,
+      "title": "RANK 3 // NETWORK & WEB DEFENDER (MIRAGE)",
+      "minSolved": 40,
+      "minXp": 5500,
+      "reqEasy": 25,
+      "reqNormal": 15,
+      "reqHard": 0,
+      "reqElite": 0,
       "unlock": "SECTOR MIRAGE (V-Display, CyberBrowser, Anon, 6 CCTV, 3D Earth) + apex_shard.enc"
     },
     {
       "rank": 4,
-      "title": "RANK 4 // NETWORK & CLOUD DEFENDER",
-      "minSolved": 12,
-      "minXp": 1800,
-      "unlock": "HARD Tier (CTF-056..080)"
+      "title": "RANK 4 // BLUE-TEAM SECURITY ENGINEER",
+      "minSolved": 55,
+      "minXp": 8500,
+      "reqEasy": 25,
+      "reqNormal": 30,
+      "reqHard": 0,
+      "reqElite": 0,
+      "unlock": "PHASE 3 UNLOCKED: HARD Tier (CTF-056..080)"
     },
     {
       "rank": 5,
-      "title": "RANK 5 // INCIDENT RESPONDER (DFIR)",
-      "minSolved": 25,
-      "minXp": 4500,
-      "unlock": "DFIR Forensics Mastery Seal"
+      "title": "RANK 5 // DFIR INCIDENT RESPONDER",
+      "minSolved": 67,
+      "minXp": 12700,
+      "reqEasy": 25,
+      "reqNormal": 30,
+      "reqHard": 12,
+      "reqElite": 0,
+      "unlock": "DFIR Forensics & Kernel Hardening Seal"
     },
     {
       "rank": 6,
-      "title": "RANK 6 // THREAT HUNTER",
-      "minSolved": 40,
-      "minXp": 8000,
-      "unlock": "ELITE Tier (CTF-081..100)"
+      "title": "RANK 6 // SENIOR THREAT HUNTER",
+      "minSolved": 80,
+      "minXp": 17250,
+      "reqEasy": 25,
+      "reqNormal": 30,
+      "reqHard": 25,
+      "reqElite": 0,
+      "unlock": "PHASE 4 UNLOCKED: ELITE Tier (CTF-081..100)"
     },
     {
       "rank": 7,
-      "title": "RANK 7 // RED/BLUE TEAM SPECIALIST",
-      "minSolved": 60,
-      "minXp": 13500,
-      "unlock": "Adversary Emulation Seal"
+      "title": "RANK 7 // ADVERSARY EMULATION SPECIALIST",
+      "minSolved": 87,
+      "minXp": 20750,
+      "reqEasy": 25,
+      "reqNormal": 30,
+      "reqHard": 25,
+      "reqElite": 7,
+      "unlock": "Red/Blue Adversary Defense Seal"
     },
     {
       "rank": 8,
       "title": "RANK 8 // PRINCIPAL SECURITY ARCHITECT",
-      "minSolved": 80,
-      "minXp": 20000,
-      "unlock": "Zero-Trust Architect Seal"
+      "minSolved": 94,
+      "minXp": 24250,
+      "reqEasy": 25,
+      "reqNormal": 30,
+      "reqHard": 25,
+      "reqElite": 14,
+      "unlock": "Zero-Trust Enterprise Architect Seal"
     },
     {
       "rank": 9,
-      "title": "RANK 9 // GRANDMASTER WHITE-HAT",
+      "title": "RANK 9 // CISO GRANDMASTER WHITE-HAT",
       "minSolved": 100,
       "minXp": 27250,
-      "unlock": "All 100/100 Real-World Challenges Conquered!"
+      "reqEasy": 25,
+      "reqNormal": 30,
+      "reqHard": 25,
+      "reqElite": 20,
+      "unlock": "ALL 100/100 REAL-WORLD CHALLENGES MASTERED!"
     }
   ],
   "quests": [

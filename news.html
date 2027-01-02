@@ -22,12 +22,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
-  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=13193">
   <link rel="stylesheet" href="assets/css/base.css?v=13174">
-  <link rel="stylesheet" href="assets/css/hud.css?v=13190">
+  <link rel="stylesheet" href="assets/css/hud.css?v=13193">
   <link rel="stylesheet" href="assets/css/components.css?v=13186">
-  <link rel="stylesheet" href="assets/css/pages.css?v=13184">
-  <link rel="stylesheet" href="assets/css/news.css?v=13189">
+  <link rel="stylesheet" href="assets/css/pages.css?v=13193">
+  <link rel="stylesheet" href="assets/css/news.css?v=13193">
   <link rel="stylesheet" href="assets/css/universal-devices.css?v=13174">
   <link rel="stylesheet" href="assets/css/hud-widgets.css?v=13174">
 </head>
@@ -139,6 +139,15 @@
             </section>
 
             <section class="wp-widget">
+              <h2 class="wp-widget__title">Daily Cyber Defense Digest</h2>
+              <div class="wp-digest-box">
+                <p>Get every new Linux hardening guide, AI security briefing, and active cyber attack analysis via RSS 2.0 or our editorial desk.</p>
+                <a href="rss.xml" class="hud-btn hud-btn--primary hud-btn--sm">Subscribe via RSS 2.0 →</a>
+                <a href="contact.html" class="hud-btn hud-btn--ghost hud-btn--sm">Contact Editorial Desk</a>
+              </div>
+            </section>
+
+            <section class="wp-widget">
               <h2 class="wp-widget__title">Editorial Desk</h2>
               <div class="wp-author-box">
                 <strong id="wp-author-name">WhiteHatDev | FuturisticSoftwares</strong>
@@ -151,7 +160,7 @@
         <!-- STATIC_SEO_ARCHIVE_START -->
         <section id="wp-static-archive" class="wp-static-archive" aria-labelledby="wp-static-archive-heading">
           <div class="hud-panel__bar">
-            <span id="wp-static-archive-heading">COMPLETE STANDALONE ARTICLE &amp; TUTORIAL DIRECTORY (23 INDEXABLE URLS)</span>
+            <span id="wp-static-archive-heading">COMPLETE STANDALONE ARTICLE &amp; TUTORIAL DIRECTORY (38 INDEXABLE URLS)</span>
             <a href="rss.xml" class="hud-tag hud-tag--emerald">RSS 2.0 FEED</a>
           </div>
           <p class="mt-xs mb-0">
@@ -164,12 +173,28 @@
               <span class="wp-static-archive__meta">Tech News • January 2, 2027 • 3 min read</span>
             </li>
             <li class="wp-static-archive__item">
+              <a href="news/how-to-harden-ubuntu-debian-workstation-after-install.html">How to Harden an Ubuntu or Debian Workstation Immediately After Install (2027 Guide)</a>
+              <span class="wp-static-archive__meta">Linux Tutorials • January 2, 2027 • 7 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
               <a href="news/auto-cyber-crime-intelligence-lawmakers-probe-data-security-a-90ac76.html">Cyber Crime Intelligence: Lawmakers Probe Data Security at ID Verification Firms</a>
               <span class="wp-static-archive__meta">Cyber Crime • January 1, 2027 • 3 min read</span>
             </li>
             <li class="wp-static-archive__item">
+              <a href="news/how-to-detect-ransomware-activity-on-linux-servers.html">How to Detect Ransomware Activity Early on Linux Servers Using auditd &amp; File Forensics</a>
+              <span class="wp-static-archive__meta">Linux Tutorials • January 1, 2027 • 7 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
               <a href="news/auto-cyber-crime-intelligence-anthropic-admits-sharing-claude-0897ee.html">Cyber Crime Intelligence: Anthropic Admits Sharing Claude Chat Titles With Fraud Detection Firm for 2.5 Years</a>
               <span class="wp-static-archive__meta">Cyber Crime • January 1, 2027 • 3 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
+              <a href="news/linux-ufw-nftables-firewall-hardening-guide.html">Linux Firewall Hardening: Building Default-Deny Egress Rules with UFW &amp; nftables</a>
+              <span class="wp-static-archive__meta">Linux Tutorials • January 1, 2027 • 6 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
+              <a href="news/securing-ssh-with-ed25519-keys-and-fail2ban.html">Securing OpenSSH on Linux: Ed25519 Keys, Zero Passwords &amp; Fail2ban Automated Bans</a>
+              <span class="wp-static-archive__meta">Linux Tutorials • January 1, 2027 • 6 min read</span>
             </li>
             <li class="wp-static-archive__item">
               <a href="news/auto-security-advisory-gunra-ransomware-joint-advisory-cves-a-9caa04.html">Security Advisory: Gunra Ransomware: Joint Advisory, CVEs and Defense</a>
@@ -180,8 +205,16 @@
               <span class="wp-static-archive__meta">Cyber Attacks • January 1, 2027 • 3 min read</span>
             </li>
             <li class="wp-static-archive__item">
+              <a href="news/kernel-sysctl-kspp-hardening-for-security-analysts.html">Kernel Self-Protection (KSPP) sysctl Tuning for Security Analysts &amp; CyberDeckOS</a>
+              <span class="wp-static-archive__meta">Linux Tutorials • December 31, 2026 • 6 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
               <a href="news/auto-threat-intelligence-anthropic-confirms-failed-cyberattac-8270ff.html">Threat Intelligence: Anthropic confirms failed cyberattacks amid Google AI breach</a>
               <span class="wp-static-archive__meta">Cyber Attacks • December 31, 2026 • 3 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
+              <a href="news/wireguard-dns-leak-prevention-and-kill-switch-linux.html">WireGuard on Linux: Preventing DNS Leaks, IPv6 Leaks &amp; Tunnel Loops</a>
+              <span class="wp-static-archive__meta">Linux Tutorials • December 31, 2026 • 6 min read</span>
             </li>
             <li class="wp-static-archive__item">
               <a href="news/auto-cyber-crime-intelligence-princess-cruises-phishing-email-78977c.html">Cyber Crime Intelligence: Princess Cruises phishing emails use real customer booking data</a>
@@ -216,6 +249,10 @@
               <span class="wp-static-archive__meta">Tech Leaders • December 30, 2026 • 3 min read</span>
             </li>
             <li class="wp-static-archive__item">
+              <a href="news/linux-log-forensics-with-journalctl-auditd-and-rkhunter.html">Linux Log Forensics Playbook: Investigating Suspicious Activity with journalctl &amp; auditd</a>
+              <span class="wp-static-archive__meta">Linux Tutorials • December 30, 2026 • 7 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
               <a href="news/auto-threat-intelligence-after-2026-year-marked-by-growing-di-9f61bc.html">Threat Intelligence: After 2026, year marked by growing digital security threats from AI, cyberattack threats expected to inte…</a>
               <span class="wp-static-archive__meta">Cyber Attacks • December 30, 2026 • 3 min read</span>
             </li>
@@ -236,20 +273,52 @@
               <span class="wp-static-archive__meta">Cyber Attacks • December 30, 2026 • 6 min read</span>
             </li>
             <li class="wp-static-archive__item">
+              <a href="news/cybernotes-vs-obsidian-for-soc-and-dfir-analysts.html">CYBERNOTES vs. Obsidian for SOC Analysts &amp; DFIR Investigators: Choosing Your Local Vault</a>
+              <span class="wp-static-archive__meta">Tool Guides • December 30, 2026 • 6 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
               <a href="news/ai-assisted-phishing-kits-and-residential-proxy-laundering.html">Inside AiTM Phishing Kits: How Cyber Crime Groups Abuse Residential Proxies to Bypass MFA</a>
               <span class="wp-static-archive__meta">Cyber Crime • December 30, 2026 • 6 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
+              <a href="news/aegis-web-vulnerability-scanner-csp-header-audit-guide.html">Auditing HTTP Security Headers &amp; Exposure Surfaces with Aegis Passive Recon Methodology</a>
+              <span class="wp-static-archive__meta">Tool Guides • December 29, 2026 • 6 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
+              <a href="news/spectrenet-vpn-firewall-egress-control-workflow.html">Inside SpectreNet VPN &amp; Firewall GUI: Designing Safe Linux Network Controls Without Cloud Lock-In</a>
+              <span class="wp-static-archive__meta">Tool Guides • December 29, 2026 • 6 min read</span>
             </li>
             <li class="wp-static-archive__item">
               <a href="news/offline-local-llms-for-private-dfir-log-triage.html">Why Security Analysts Are Moving Sensitive DFIR Triage to Offline Local LLMs</a>
               <span class="wp-static-archive__meta">AI &amp; Software • December 29, 2026 • 5 min read</span>
             </li>
             <li class="wp-static-archive__item">
+              <a href="news/offline-local-llm-triage-for-incident-response-teams.html">Running Offline Local LLMs with Ollama for Confidential DFIR &amp; Log Triage</a>
+              <span class="wp-static-archive__meta">Tool Guides • December 28, 2026 • 6 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
               <a href="news/linux-kernel-sysctl-and-apparmor-baseline-checklist.html">Zero-Day Mitigation: Hardening Linux Workstations With KSPP Sysctl, AppArmor &amp; Default-Deny Firewalls</a>
               <span class="wp-static-archive__meta">Zero-Day &amp; Advisories • December 28, 2026 • 6 min read</span>
             </li>
             <li class="wp-static-archive__item">
+              <a href="news/how-to-prevent-prompt-injection-in-ai-saas-apps.html">How to Prevent Prompt Injection &amp; Tool Abuse in AI SaaS Applications (Developer Guide)</a>
+              <span class="wp-static-archive__meta">AI Security • December 28, 2026 • 7 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
+              <a href="news/strict-content-security-policy-zero-xss-static-sites.html">Strict Content Security Policy (CSP) Without Breaking Your Site: Zero-XSS Blueprint</a>
+              <span class="wp-static-archive__meta">AI Security • December 27, 2026 • 6 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
+              <a href="news/cloudflare-free-waf-ddos-protection-for-github-pages.html">Connecting a Hostinger .dev Domain + Cloudflare Free WAF to GitHub Pages (Step-by-Step)</a>
+              <span class="wp-static-archive__meta">AI Security • December 27, 2026 • 7 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
               <a href="news/low-power-arm-and-mesh-radio-hardware-for-resilient-comms.html">Off-Grid Mesh Comms &amp; Edge SBCs: How LoRa Meshtastic &amp; ARM64 Boards Reshape Field Engineering</a>
               <span class="wp-static-archive__meta">Tech News • December 27, 2026 • 5 min read</span>
+            </li>
+            <li class="wp-static-archive__item">
+              <a href="news/securing-nodejs-apis-against-ssrf-and-credential-leaks.html">Securing Node.js APIs Against SSRF, Path Traversal &amp; Accidental Credential Leaks</a>
+              <span class="wp-static-archive__meta">AI Security • December 26, 2026 • 7 min read</span>
             </li>
           </ul>
         </section>
@@ -279,7 +348,7 @@
             </span>
           </a>
           <p class="mt-sm mb-0">
-            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp; Security Tools — Dev: Team White Hat (Founder &amp; Owner: Cabin Castle (PinoyUnknown)).
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp; Security Tools — Dev: Team White Hat (Founder &amp; Owner: Cabin Castle (WhiteHatDev)).
           </p>
         </div>
         <div>
@@ -300,7 +369,7 @@
             <li><a href="security.html">Security Posture &amp; Audit</a></li>
             <li><a href="privacy-policy.html">Privacy Policy</a></li>
             <li><a href="terms.html">Terms of Service</a></li>
-            <li><a href="about.html#contact-sector">Contact &amp; Disclosure</a></li>
+            <li><a href="contact.html">Contact &amp; Disclosure</a></li>
           </ul>
         </div>
         <div>
@@ -326,15 +395,17 @@
   <script src="assets/data/store.js" defer></script>
   <script src="assets/data/cms-published.js?v=13186" defer></script>
   <script src="assets/data/news-auto-feed.js?v=13189" defer></script>
-  <script src="assets/js/security-core.js?v=13164" defer></script>
+  <script src="assets/js/security-core.js?v=13193" defer></script>
   <script src="assets/js/source-guard.js" defer></script>
   <script src="assets/js/holo-engine.js" defer></script>
   <script src="assets/js/kinetic-text.js" defer></script>
-  <script src="assets/js/hud-shell.js?v=13191" defer></script>
+  <script src="assets/data/ctf-curriculum-100.js?v=13193" defer></script>
+  <script src="assets/js/hud-shell.js?v=13193" defer></script>
   <script src="assets/js/brand-ads.js?v=13184" defer></script>
   <script src="assets/js/network-telemetry.js?v=13175" defer></script>
   <script src="assets/data/world-transit-rail.js" defer></script>
   <script src="assets/js/world-ops.js?v=13190" defer></script>
-  <script src="assets/js/news-app.js?v=13189" defer></script>
+  <script src="assets/data/evergreen-tutorials.js?v=13193" defer></script>
+  <script src="assets/js/news-app.js?v=13193" defer></script>
 </body>
 </html>

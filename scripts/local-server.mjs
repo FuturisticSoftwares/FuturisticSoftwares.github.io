@@ -1,6 +1,6 @@
 /**
  * FuturisticSoftwares — Zero-Dependency Hardened Localhost Preview Server
- * Owner: Cabin Castle | Developer: Team White Hat x PinoyUnknown
+ * Owner: Cabin Castle | Developer: Team White Hat (WhiteHatDev)
  *
  * Usage: node scripts/local-server.mjs [port]
  * Default URL: http://127.0.0.1:8765 (also accessible at http://localhost:8765)
