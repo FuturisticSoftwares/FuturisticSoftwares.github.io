@@ -5,6 +5,20 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.27] — 2027-01-02 14:04:00 +08:00
+
+**Headline:** **5-Quest Progressive CTF Campaign (`OP-01` → `OP-05`), 14 Sandboxed In-Browser CTF Decoders/Tools & Zero Back-End/Admin/Credential Disclosure in Public Multi-HUD**
+
+### Added, Upgraded & Verified
+- **Zero Back-End / Admin / Credential Disclosure in Public TerminalDeck & Multi-HUD (`assets/js/hud-shell.js?v=13191`):**
+  - Scrubbed all references to `"backend"`, `"admin"`, `"Administrator"`, `"credentials"`, `"login protocol"`, `"Host Shell"`, and `"Zero SQL backend"` from locked/visitor TerminalDeck output, `help` listings, and all 6 animated Multi-HUD panels (`TTY1`–`TTY6`), keeping hidden owner logins strictly undisclosed while presenting a pure in-world CTF Rank progression experience.
+- **5-Quest Progressive CTF Campaign & Rank Elevation (`OP-01` → `OP-05`, `0` → `1500 XP`, Rank 0 → Rank 5):**
+  - Added 5 chained interactive CTF missions (`OP-01 Signal Intercept`, `OP-02 Proxy Breach & Subnet Triage`, `OP-03 Shadow Persistence Audit` → unlocks **Sector Mirage** at Rank 3, `OP-04 Phantom JWT & XOR Extraction` → Rank 4, and `OP-05 Labyrinth Apex 4-Stage Cipher Mastery` → Rank 5 **Labyrinth Master**) backed by 8 virtual sandboxed CTF artifact files (`briefing.txt`, `signal_01.hex`, `waf_alert.log`, `crontab.bak`, `auth_jwt.tok`, `apex_shard.enc`, `dns_zone.txt`, `firewall.rules`) and session-persistent rank/XP tracking.
+- **14 Built-In Sandboxed CTF Toolkit Commands (`TTY0` & Multi-HUD `TTY2` / `TTY4`):**
+  - Challengers can now solve quests right inside TerminalDeck using real pure-client decoders & forensic calculators: `quests`, `rank`, `tools`, `ls`, `cat`, `grep`, `strings`, `b64dec`, `b64enc`, `hex2txt`, `txt2hex`, `xor`, `rot13`, `caesar`, `atbash`, `rev`, `urldec`, `bin2txt`, `jwtdec`, `cidr`, `chmod`, `hash`, and `flag`/`verify`—upgrading the 6-Panel Multi-HUD into a live 5-Rank Progress Ribbon (`R1`–`R5`), clickable Virtual Evidence Lab, and live Quest Ladder.
+
+---
+
 ## [13.16.26] — 2026-12-31 14:02:00 +08:00
 
 **Headline:** **TerminalDeck 3-Layer 18-Challenge CTF Labyrinth + Enigmatic Hacker Decoy Telemetry + Deep MITRE ATT&CK Forensic Analyzer in FS-VAULT Studio + Multi-Segment `.z1.trycloudflare.com` Tunnel Auto-Sync**
