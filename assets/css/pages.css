@@ -2101,3 +2101,301 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==================== PUBLIC CYBERSECURITY WALL OF FAME BULLETIN ==================== */
+.wof-mount {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.wof-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 236, 255, 0.25);
+  background: rgba(6, 16, 30, 0.76);
+}
+
+.wof-toolbar__meta {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.wof-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wof-search {
+  min-width: 220px;
+  padding: 0.48rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 236, 255, 0.3);
+  background: rgba(4, 11, 22, 0.9);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.wof-banner-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-amber, #fbbf24);
+  margin: 0.25rem 0 0.35rem;
+}
+
+.wof-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0.95rem;
+}
+
+.wof-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1rem 1.05rem;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 236, 255, 0.26);
+  background: linear-gradient(155deg, rgba(6, 18, 34, 0.9), rgba(8, 24, 42, 0.86));
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.wof-card:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-2px);
+}
+
+.wof-card--grandmaster {
+  border-color: rgba(251, 191, 36, 0.58);
+  background: linear-gradient(155deg, rgba(28, 20, 6, 0.86), rgba(9, 18, 34, 0.92));
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.12);
+}
+
+.wof-card--featured {
+  border-color: rgba(52, 211, 153, 0.68);
+}
+
+.wof-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.wof-card__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.wof-card__name {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.wof-card__role {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent-amber, #fbbf24);
+}
+
+.wof-card__node {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-secondary);
+}
+
+.wof-card__rank-badge {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.24rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 236, 255, 0.4);
+  background: rgba(56, 236, 255, 0.12);
+  color: var(--accent-primary);
+}
+
+.wof-card--grandmaster .wof-card__rank-badge {
+  border-color: rgba(251, 191, 36, 0.6);
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+
+.wof-card__bio {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.wof-card__narrative {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.wof-card__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.wof-card__pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  padding: 0.16rem 0.46rem;
+  border-radius: 4px;
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+}
+
+.wof-card__foot {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-secondary);
+}
+
+.wof-card__link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.wof-card__link:hover {
+  text-decoration: underline;
+}
+
+.wof-quests-drawer {
+  margin-top: 0.35rem;
+  padding: 0.6rem;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 236, 255, 0.2);
+  background: rgba(2, 8, 18, 0.72);
+  display: grid;
+  gap: 0.4rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.wof-quests-drawer.is-hidden {
+  display: none;
+}
+
+.wof-quest-row {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  line-height: 1.4;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+}
+
+.wof-quest-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.wof-empty {
+  padding: 1.25rem;
+  border-radius: 10px;
+  border: 1px dashed rgba(56, 236, 255, 0.35);
+  background: rgba(6, 18, 34, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.wof-empty strong {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  color: var(--ink-primary);
+}
+
+.wof-empty p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  max-width: 68ch;
+}
+
+[data-hud-theme="light"] .wof-toolbar,
+[data-hud-theme$="-light"] .wof-toolbar,
+[data-hud-theme="light"] .wof-card,
+[data-hud-theme$="-light"] .wof-card,
+[data-hud-theme="light"] .wof-empty,
+[data-hud-theme$="-light"] .wof-empty {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(15, 23, 42, 0.15);
+  color: #0f172a;
+}
+
+[data-hud-theme="light"] .wof-card--grandmaster,
+[data-hud-theme$="-light"] .wof-card--grandmaster {
+  background: linear-gradient(155deg, rgba(255, 251, 235, 0.98), rgba(255, 255, 255, 0.96));
+  border-color: rgba(217, 119, 6, 0.5);
+}
+
+[data-hud-theme="light"] .wof-search,
+[data-hud-theme$="-light"] .wof-search,
+[data-hud-theme="light"] .wof-quests-drawer,
+[data-hud-theme$="-light"] .wof-quests-drawer {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+[data-hud-theme="light"] .wof-card__pill,
+[data-hud-theme$="-light"] .wof-card__pill {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+[data-hud-theme="light"] .wof-card--grandmaster .wof-card__rank-badge,
+[data-hud-theme$="-light"] .wof-card--grandmaster .wof-card__rank-badge {
+  color: #92400e;
+}
+
+[data-hud-theme="light"] .wof-card__role,
+[data-hud-theme$="-light"] .wof-card__role,
+[data-hud-theme="light"] .wof-banner-title,
+[data-hud-theme$="-light"] .wof-banner-title {
+  color: #b45309;
+}
+
+@media (max-width: 640px) {
+  .wof-grid {
+    grid-template-columns: 1fr;
+  }
+  .wof-search {
+    min-width: 0;
+    width: 100%;
+  }
+}

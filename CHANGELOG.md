@@ -5,6 +5,27 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.19.0] — 2027-01-02 15:56:00 +08:00
+
+**Headline:** **Public Cybersecurity Professionals Wall of Fame Bulletin (`index.html`, `terminal.html`, TerminalDeck & NEW V-Display `Wall of Fame v1.0` Biography App with Zero Real-IP Leak) + Compact Minimal Search Bar Fix + Admin 1-Click Hide / Unhide / Feature Moderation in Localhost FS-VAULT Studio + `CyberDeckOS.iso v3.6.0` (NEW App `#38 38 CyberWeb Server Studio`)**
+
+### Added, Upgraded & Verified
+- **Public Cybersecurity Professionals Wall of Fame Bulletin (`index.html`, `terminal.html`, `assets/js/hud-shell.js?v=13198`, `assets/css/pages.css?v=13198`, `assets/css/hud.css?v=13198`, `assets/data/wall-of-fame.json`):**
+  - Added an automatically hydrated **Official Cybersecurity Professionals Wall of Fame & Live Challengers Ranking Bulletin** directly on `index.html`, `terminal.html`, and inside TerminalDeck (`🏆 WALL OF FAME & RANKS`).
+  - Challengers who conquer all **150/150 Big Arena missions (Rank 9 CISO Grandmaster • 41,500 XP)** unlock the **Official Wall of Fame Submission Form** inside `👤 MY PROFILE & FINISHED` (Display Name/Callsign, Cybersecurity Role/Specialty, Public Biography / Skills Obtained statement, optional `https://` Portfolio Link, and explicit Privacy Consent) with authoritative server-side verification (`POST /api/public/ctf-leaderboard`).
+  - Strictly privacy-safe: never exposes any challenger's raw real IP address (displays `🔒 IP Privacy Protected` + Region/Country on Wall of Fame biographies and subnet-masked prefixes only on active challenger rows).
+- **NEW Built-In V-Display App — `Wall of Fame v1.0` (`vwof` Desktop Icon + Top Toolbar `🏆 WALL OF FAME` Button):**
+  - Added a dedicated **Wall of Fame & Challenger Biographies** application inside **FS-OS V-Display / Virtual Display** accessible to both Visitors and Admins (`VISITOR_ALLOWED_VAPPS`).
+  - Features sleek filter tabs (`🌟 ALL PROFILES`, `🏆 150/150 GRANDMASTERS`, `⚡ ACTIVE RANKS`), compact live search, rich biography cards, mastered cybersecurity skills badges, and collapsible **`📖 BIO & MISSIONS`** drawers with **zero real IP leak**.
+- **Global Challengers Search Input Size Fix (`assets/css/hud.css?v=13198`, `assets/js/hud-shell.js?v=13198`):**
+  - Fixed the oversized vertical search input inside `GLOBAL CHALLENGERS RANKS` (caused by `flex: 1 1 180px` inside a vertical flex container) by introducing a compact `.cmd-ctf-search-bar` horizontal strip and sleek `28px`-tall `.cmd-ctf-search-input`.
+- **Admin 1-Click Hide / Unhide / Feature / Delete Wall of Fame Moderation (`backend/server.mjs`, `backend/admin-ui/admin.html`, `backend/admin-ui/admin.js` — Localhost-Only):**
+  - Added localhost-authenticated endpoints (`GET /api/admin/ctf-wall-of-fame`, `PATCH /api/admin/ctf-wall-of-fame/:clientId`, `DELETE /api/admin/ctf-wall-of-fame/:clientId`, returning `401` unauthenticated on localhost and `404` on Cloudflare tunnel) and the **`🏆 WALL OF FAME & CHALLENGERS BULLETIN MODERATOR`** panel inside FS-VAULT Studio so the admin can Hide, Unhide, Feature, or Delete any challenger profile with 1 click (admin `hidden` flags are preserved permanently on re-sync so hidden profiles can never self-unhide).
+- **CyberDeckOS.iso `v3.6.0` (NEW App `#38 38 CyberWeb Server Studio` + Synced `v13.19.0` Offline Website Bundle):**
+  - Added native **38 CyberWeb Server Studio** (`CyberDeckOS/apps/cyberweb-server/cyberdeck_webserver.py` + `38-cyberweb-server-studio.desktop` + CLI `webserver`, `hostsite`, `serve-here`, `serve-https`) enabling unlimited local HTTP/HTTPS websites with OpenSSL self-signed TLS certs, PHP/Node runners, 4 site templates, live code editor, real-time access logs, security header auditor, Nginx/Apache VHost generator, and Cloudflare Quick Tunnel.
+
+---
+
 ## [13.18.2] — 2027-01-02 15:42:00 +08:00
 
 **Headline:** **TerminalDeck Personal Challenger Profile & Categorized/Sortable Finished Quests Dashboard (👤 MY PROFILE & FINISHED) + Public Live Challengers Global Ranks Leaderboard (🏆 GLOBAL RANKS via /api/public/ctf-leaderboard) + V-Display WORLD 3D Visitor/Grandmaster Access + CyberBrowser v4.0 Bot-Wall & Live YouTube Auto-Feed Polish**
