@@ -5,6 +5,34 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.22.0] — 2027-01-02 22:55:00 +08:00
+
+**Headline:** **TerminalDeck 250-Mission Un-Googleable 9-Category Hands-On CTF Arena (`67,500 XP` • `114` Direct Live-Action Terminal Operations + `136` Multi-Step Virtual Lab CTFs) + Full Interactive Virtual Linux, Network, Forensics, OSINT, Reversing, Binary Defense (Pwn), Stego & Mobile/Hardware Sandbox (`95+` CLI Tools) + Built-In Beginner Path & Investigation Notebook (`path`, `notes`) + 100% Original FS-OS Branding & Live Browser QA Verified (`0` Console Errors, `0` CSP Violations)**
+
+### Added, Upgraded & Live-Verified
+- **Eliminated Easy Googleable Trivia Across the Entire Arena (`scripts/generate-ctf-100.mjs`, `assets/data/ctf-curriculum-100.js?v=13204`, `assets/js/hud-shell.js?v=13204`):**
+  - Expanded and upgraded the entire arena from 210 → **250 mathematically verified, 100% original, un-Googleable hands-on missions (`67,500 XP` • Easy: 65, Normal/Medium: 75, Hard: 60, Elite: 50)** plus upgraded the 18 randomized 3-layer drills (`TERMINAL_CTF_LAYERS`) to real virtual-lab investigations instead of trivia Q&A.
+  - **All 9 Official CTF Disciplines Covered (100% Original FS-OS Puzzles & `FS{...}` Flags — Zero External Platform Copying):**
+    - **Web (73):** Live virtual HTTP header/cookie/API/robots/GraphQL/SSRF/CORS/cache recon (`nmap`, `dirb`, `curl`) and live hardening (`patch`).
+    - **Crypto (50):** Multi-layer encodings, XOR 256-key brute-force, Vigenère, RC4, ROT13/18/47, Base32/58/85, Cisco Type-7, JWT, HMAC-SHA256 & AES-256-GCM offline via the 67-tool Codec Lab.
+    - **Forensics (34):** Live virtual Linux log hunting (`/var/log/auth.log`, `/var/log/nginx/access.log`, `/var/log/audit/audit.log`, `/var/log/waf.log`), 6 virtual PCAP dissections (`pcap`), rogue process hunting (`ps aux`, `ss -tulnp`), cron persistence & MITRE/YARA/Sigma rules.
+    - **Misc (52):** Live Linux permission locks (`chmod`), UFW/nftables firewall rules, CIDR subnet math, Docker/K8s hardening, Lab VPN setup (`vpn-gen`, `vpn-connect wg0`), Beginner Path (`path`), and live Notebook (`notes`).
+    - **OSINT (12):** Authorized lab DNS zones (`dig`), TLS Certificate Transparency SANs (`tls-cert`), WHOIS/ASN dossiers (`whois-lab`), and Git commit history diffs (`git-log`).
+    - **Mobile & Hardware (9):** Static Android APK manifest/strings (`apk-inspect`), iOS ATS/Keychain `.plist` (`plist-inspect`), router firmware UART/JTAG/SquashFS (`firmware-inspect`), and IoT BLE GATT audits.
+    - **Stego (8):** EXIF metadata (`exiftool`), PNG/WAV trailer carving (`binwalk`), RGB LSB bit-plane (`stego lsb`), and invisible zero-width Unicode (`stego zwc`).
+    - **Pwn / Binary Defense (7):** Safe ELF compiler-mitigation auditing (`checksec`: RELRO, Stack Canary, NX, PIE), GDB stack-frame & integer-wrap math (`gdb-lab`), and compiler hardening (`patch compiler hardened-elf`).
+    - **Reversing (5):** Static ELF64 disassembly & pseudocode math (`objdump`, `decompile`), Python bytecode slices, static XOR config loops, and WebAssembly cipher inversion.
+- **114 Direct Live-Action Terminal Operations (NOT Always `flag <answer>`!):**
+  - Built `completeActiveCtfQuest()` and `tryAutoVerifyLiveAction()` so trainees solve **114 missions** directly by performing the real operational command in `TTY0` (`chmod 600 ~/.ssh/id_ed25519`, `kill -9 4821`, `rm /etc/cron.d/sys_health_sync`, `ufw deny from 185.220.101.45`, `patch nginx hsts=on`, `vpn-connect wg0`, `isolate lab-soc-10`, `ssh -J ...`, `notes add ...`, `path`) — immediately mutating the virtual workstation state, printing `[⚡ LIVE OPERATION VERIFIED]` + `[✓ FLAG CAPTURED AUTOMATICALLY]`, awarding XP, and auto-hopping cleanly!
+- **Full Interactive Virtual Linux & Network Sandbox (`window.FS_VLAB_SANDBOX` + `vlabState` + 95+ CLI Tools):**
+  - Added stateful virtual filesystem navigation (`pwd`, `cd`, `ls -la`, `find`, `cat`, `head`, `tail`, `grep`, `strings`, `file`, `stat`, `xxd`, `chmod`, `rm`, `crontab`, `reset-lab`), live process/socket/firewall state (`ps aux`, `kill -9 <pid>`, `ss -tulnp`, `ufw`/`nft`), virtual network/web tools (`nmap`, `dirb`/`gobuster`, `curl`, `dig`, `pcap`, `ssh`), and all 9 specialist lab commands.
+- **9-Category Explorer Modal, Difficulty Feel Ratings, Beginner Path & Wall of Fame Auto-Sync (`assets/js/hud-shell.js`, `assets/css/hud.css`, `index.html`, `terminal.html`):**
+  - Added all **9 Category Filter Pills**, **`⚡ LIVE OPS`** smart filter, **`🧭 BEGINNER PATH`** launcher, and Difficulty Feel badges (`Warmup` → `Field Ready` → `Tactical` → `Challenging` → `Hardcore` → `Apex Boss`) inside the Explorer modal and Multi-HUD (`TTY2`) without changing the site's HUD design.
+  - Permanent `#1 WhiteHatDev` & `#2 TeamWhiteHat` Wall of Fame Founders dynamically synced to `250/250` (`67,500 XP`); private admin answer key saved exclusively inside gitignored `backend/.vault/ADMIN-ONLY-CTF-250-MASTER-GUIDE.md`.
+- **Live Verification (`http://127.0.0.1:8765/index.html`):** Verified `path`, `notes add`, `chmod 600 ~/.ssh/id_ed25519`, `ps aux` -> `kill -9 4821` (caught and fixed `-9` flag parser bug!), `ufw deny from 185.220.101.45`, `patch nginx hsts=on`, `nmap`, `dirb`, `curl`, `tls-cert`, `binwalk`, `pcap`, `decompile`, `checksec`, `apk-inspect`, `firmware-inspect`, and 9-Category Explorer smart filter (`0` console errors, `0` CSP violations, `0` leaks).
+
+---
+
 ## [13.21.1] — 2027-01-02 20:59:00 +08:00
 
 **Headline:** **Expanded `/guides/` to 25 Original 800-Word Evergreen Defensive Guides (`98` Sitemap URLs) + 25 Original `1200×630` WebP HUD Covers + Subtle Hostinger Affiliate CTA on Guides + Private Localhost FS-VAULT Studio AdSense-Safe Master Prompts Studio (Zero HUD Changes) + Hybrid BIOS+UEFI `CyberDeckOS.iso v3.7.0` Verified (`SHA-256: 2fc45edd...`)**

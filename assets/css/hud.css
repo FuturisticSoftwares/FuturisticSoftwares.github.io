@@ -1428,7 +1428,8 @@
   transform: translateY(-1px);
 }
 
-.cmd-ctf-chip-btn--primary {
+.cmd-ctf-chip-btn--primary,
+.cmd-ctf-chip-btn.is-on {
   border-color: rgba(46, 242, 164, 0.72);
   background: rgba(46, 242, 164, 0.16);
   color: #a7f3d0;
@@ -1793,6 +1794,16 @@
   font-size: 0.7rem;
   font-weight: 700;
   color: var(--deck-accent);
+}
+
+.cmd-ctf-explorer-cats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.42rem 0.8rem;
+  border-bottom: 1px solid rgba(var(--deck-accent-rgb), 0.2);
+  background: rgba(4, 12, 26, 0.88);
 }
 
 .cmd-ctf-explorer-list {
