@@ -5,6 +5,21 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.21.1] — 2027-01-02 20:59:00 +08:00
+
+**Headline:** **Expanded `/guides/` to 25 Original 800-Word Evergreen Defensive Guides (`98` Sitemap URLs) + 25 Original `1200×630` WebP HUD Covers + Subtle Hostinger Affiliate CTA on Guides + Private Localhost FS-VAULT Studio AdSense-Safe Master Prompts Studio (Zero HUD Changes) + Hybrid BIOS+UEFI `CyberDeckOS.iso v3.7.0` Verified (`SHA-256: 2fc45edd...`)**
+
+### Added, Upgraded & Live-Verified
+- **25 Original Evergreen Defensive Guides (`assets/data/guides-niche-4.mjs`, `guides/*.html`, `assets/img/guides/*-original.webp`):**
+  - Added Niche 01 (**Learn Defensive Security & CYBERNOTES Field Labs — 5 New 800-Word Guides**, bringing `/guides/` from 20 → **25 standalone original guides** and `sitemap.xml` to **98 indexable URLs** without touching the main HUD design): Ubuntu 24.04 `auditd` + CYBERNOTES ransomware detection, zero-downtime UFW+Fail2Ban firewalls, WordPress/PHP backdoor defense, rootless Docker container hardening, and offline AES-256 encrypted CYBERNOTES incident runbooks.
+  - Generated 5 new matching zero-duplicate `1200×630` WebP HUD covers (`25` total) and added a clean, non-spammy official Hostinger referral CTA card (`Host Your Secure Linux Site on Hostinger →`) at the bottom of every `/guides/*.html` page.
+- **Private Localhost FS-VAULT Studio Master Prompts & Content Playbook (`backend/admin-ui/admin.html`, `backend/admin-ui/admin.js` — strictly localhost-only, never pushed to GitHub):**
+  - Added 1-click Copy cards inside Tab 6 (`Publish & Monetization`) for **Prompt 1 (Evergreen 800-Word Defensive Guide)**, **Prompt 2 (500-Word Defensive News Rewrite)**, and **Prompt 3 (Original HUD Thumbnail Concept)** plus the policy-safe 50-guide AdSense & Hostinger cadence checklist.
+- **`CyberDeckOS.iso v3.7.0` Hybrid BIOS + UEFI Repacked & Verified (`4,367,384,576` bytes, Volume ID `CYBERDECKOS_V3_7_0`, SHA-256 `2fc45edda49d76e4597b040fd85bff3c1272e1aa3c423f29eaf00d1632b15258`):**
+  - Verified El Torito BIOS (`isohybrid-suitable`) + UEFI (`/boot/grub/efi.img`) boot catalogs with all `v13.21.0` Training Arena, 67-Tool Codec Lab, Lab VPN + 12 Cyber-Range VMs, Permanent Founders & guides synced offline.
+
+---
+
 ## [13.21.0] — 2027-01-02 20:10:00 +08:00
 
 **Headline:** **`futuristicsoftwares.dev` AdSense & Viral Originality Structure (`/guides/` + 20 Original `1200×630` WebP Covers) + TerminalDeck 210-Quest Real-Time Cybersecurity Training Arena (50 Bug Bounty Cases, 12 Live Plot Twists, Lab VPN Setup & 12 Virtual Cyber-Range VMs + V-Display `CyberRange Lab v1.0`) + 67-Tool Offline Crypto & Codec Lab + Smart Permanent `[✓ SOLVED]` Auto-Skip + Admin Arena & Top Users Access + Permanent `#1 WhiteHatDev` & `#2 TeamWhiteHat` Founders + Time-Spent Biographies & Required Private Email Verification + `CyberDeckOS.iso v3.7.0`**
