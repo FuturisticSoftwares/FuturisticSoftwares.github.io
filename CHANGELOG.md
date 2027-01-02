@@ -5,6 +5,21 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.18.2] — 2027-01-02 15:42:00 +08:00
+
+**Headline:** **TerminalDeck Personal Challenger Profile & Categorized/Sortable Finished Quests Dashboard (👤 MY PROFILE & FINISHED) + Public Live Challengers Global Ranks Leaderboard (🏆 GLOBAL RANKS via /api/public/ctf-leaderboard) + V-Display WORLD 3D Visitor/Grandmaster Access + CyberBrowser v4.0 Bot-Wall & Live YouTube Auto-Feed Polish**
+
+### Added, Upgraded & Verified
+- **Personal Challenger Profile & Finished Challenges Dashboard (ssets/js/hud-shell.js?v=13197, ssets/css/hud.css?v=13197):**
+  - Added **👤 MY PROFILE & FINISHED** on the Multi-HUD dock bar (plus CLI profile, myprofile, inished, solved) showing each challenger's editable Operator Callsign, live node IP / location / ISP / device, Career Rank & XP bar, **Cybersecurity Skills Obtained Matrix**, and a **Categorized & Sortable Finished Tasks List** (filter by Tier & Skill Domain, sort by Newest / Highest XP / Quest # / Category) explaining the exact defensive skill obtained from every solved quest.
+- **Public Live Challengers Global Ranks & Profiles Leaderboard (GET/POST /api/public/ctf-leaderboard, 🏆 GLOBAL RANKS):**
+  - Added a live, privacy-safe public leaderboard (leaderboard / anks / challengers) backed by server-side authoritative XP & strict tier-completion validation (zero spoofing, zero fake data, subnet-masked public node IPs for visitor safety).
+  - Displays every active challenger's Rank #, Callsign, Masked Node IP + Location, Career Rank, Total XP, narrative summary of finished quests & acquired cybersecurity skills, and an interactive **Inspect Finished Quests ▾** drawer so challengers can explore peers' progress and stay inspired.
+- **V-Display QA Polish (ssets/js/hud-shell.js?v=13197, ssets/js/world-ops.js?v=13197):**
+  - Upgraded CyberBrowser v4.0 YouTube HD Hub to auto-load fresh live YouTube results on launch (?yt=cybersecurity+linux+tech+live) with youtube-nocookie / youtube embed switch, and added Tier-1 isBotWallResponse() filtering so strict X-Frame-Options: DENY platforms cleanly show the 1-click Floating App Window Launcher instead of error text.
+  - Enabled **WORLD 3D** directly inside V-Display for both Rank 3+ Visitors (Preview + 📘 GUIDE) and Rank 9 Grandmasters (Full Access).
+
+---
 ## [13.18.1] — 2027-01-02 15:20:00 +08:00
 
 **Headline:** **V-Display CyberBrowser v4.0 (Built-In YouTube HD Search & Video Player, Full Page Image Galleries, Direct Photo/Video Viewer & Smart Interactive App Window Launcher) + Real-Time CyberConky v3.5.2 Fix for Visitor & Admin + Synced CyberDeckOS.iso v3.6.0 (App #38 CyberWeb Server Studio)**

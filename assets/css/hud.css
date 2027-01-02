@@ -1866,6 +1866,222 @@
   color: var(--deck-fg-dim);
 }
 
+/* ==================== CHALLENGER PROFILE, FINISHED QUESTS & GLOBAL RANKS DASHBOARDS ==================== */
+.cmd-ctf-dash-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.72rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cmd-ctf-prof-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.55rem;
+}
+
+.cmd-ctf-prof-card {
+  padding: 0.62rem 0.74rem;
+  border-radius: 7px;
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.3);
+  background: rgba(5, 16, 32, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  font-family: var(--font-mono);
+}
+
+.cmd-ctf-prof-card__k {
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--deck-fg-dim);
+  text-transform: uppercase;
+}
+
+.cmd-ctf-prof-card__v {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--deck-accent);
+  word-break: break-word;
+}
+
+.cmd-ctf-prof-card__sub {
+  font-size: 0.62rem;
+  color: var(--deck-fg);
+}
+
+.cmd-ctf-callsign-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.cmd-ctf-input {
+  flex: 1 1 180px;
+  min-width: 140px;
+  padding: 0.34rem 0.56rem;
+  border-radius: 5px;
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.42);
+  background: rgba(2, 9, 20, 0.94);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.cmd-ctf-select {
+  padding: 0.32rem 0.5rem;
+  border-radius: 5px;
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.38);
+  background: rgba(2, 9, 20, 0.94);
+  color: var(--deck-fg);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+}
+
+.cmd-ctf-skill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+}
+
+.cmd-ctf-skill-pill {
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid rgba(46, 242, 164, 0.45);
+  background: rgba(46, 242, 164, 0.12);
+  color: #6ee7b7;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.cmd-ctf-solved-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 0.52rem;
+}
+
+.cmd-ctf-solved-card {
+  padding: 0.62rem 0.72rem;
+  border-radius: 7px;
+  border: 1px solid rgba(46, 242, 164, 0.36);
+  background: rgba(4, 18, 30, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-family: var(--font-mono);
+}
+
+.cmd-ctf-solved-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #6ee7b7;
+}
+
+.cmd-ctf-solved-card__title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cmd-ctf-solved-card__meta {
+  font-size: 0.6rem;
+  color: #7dd3fc;
+}
+
+.cmd-ctf-solved-card__lesson {
+  font-size: 0.65rem;
+  line-height: 1.48;
+  color: #d8f2ff;
+  padding-top: 0.28rem;
+  border-top: 1px dashed rgba(var(--deck-accent-rgb), 0.25);
+}
+
+.cmd-ctf-lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+}
+
+.cmd-ctf-lb-card {
+  padding: 0.68rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.32);
+  background: rgba(5, 16, 32, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  font-family: var(--font-mono);
+}
+
+.cmd-ctf-lb-card.is-self {
+  border-color: rgba(46, 242, 164, 0.65);
+  box-shadow: 0 0 18px rgba(46, 242, 164, 0.12);
+}
+
+.cmd-ctf-lb-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.cmd-ctf-lb-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cmd-ctf-lb-ranknum {
+  padding: 0.14rem 0.44rem;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fcd34d;
+  font-size: 0.66rem;
+}
+
+.cmd-ctf-lb-ip {
+  padding: 0.12rem 0.42rem;
+  border-radius: 4px;
+  background: rgba(var(--deck-accent-rgb), 0.14);
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.34);
+  color: var(--deck-accent);
+  font-size: 0.62rem;
+}
+
+.cmd-ctf-lb-narrative {
+  font-size: 0.67rem;
+  line-height: 1.48;
+  color: #cfe8f9;
+}
+
+.cmd-ctf-lb-details {
+  margin-top: 0.32rem;
+  padding-top: 0.42rem;
+  border-top: 1px dashed rgba(var(--deck-accent-rgb), 0.24);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.38rem;
+}
+
+.cmd-ctf-lb-details.is-hidden {
+  display: none !important;
+}
+
 @keyframes cmdCtfPopOut {
   from { opacity: 0; transform: scale(0.94) translateY(8px); }
   to { opacity: 1; transform: scale(1) translateY(0); }

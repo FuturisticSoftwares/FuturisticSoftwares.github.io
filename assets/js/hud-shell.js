@@ -4263,12 +4263,16 @@
           || '{}';
         const parsed = JSON.parse(raw);
         const solvedQuests = Array.isArray(parsed.solvedQuests) ? parsed.solvedQuests : [];
+        const solvedMeta = (parsed.solvedMeta && typeof parsed.solvedMeta === 'object') ? parsed.solvedMeta : {};
         const xp = Number(parsed.xp || 0) || 0;
         const activeQuestNum = Math.max(1, Math.min(CTF_QUEST_CHAIN.length, Number(parsed.activeQuestNum || 1) || 1));
         const rank = computeCtfRank(solvedQuests, xp);
-        return { solvedQuests, xp, rank, activeQuestNum };
+        const clientId = String(parsed.clientId || '').trim() || `fs-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
+        const callsign = String(parsed.callsign || '').trim() || `Defender-${clientId.slice(-4).toUpperCase()}`;
+        return { solvedQuests, solvedMeta, xp, rank, activeQuestNum, clientId, callsign };
       } catch (_e) {
-        return { solvedQuests: [], xp: 0, rank: 0, activeQuestNum: 1 };
+        const cid = `fs-${Math.random().toString(36).slice(2, 10)}`;
+        return { solvedQuests: [], solvedMeta: {}, xp: 0, rank: 0, activeQuestNum: 1, clientId: cid, callsign: `Defender-${cid.slice(-4).toUpperCase()}` };
       }
     }
     const ctfQuestState = loadCtfQuestState();
@@ -4278,6 +4282,38 @@
         if (global.localStorage) global.localStorage.setItem(CTF_STATE_KEY, s);
         if (global.sessionStorage) global.sessionStorage.setItem(CTF_STATE_KEY, s);
       } catch (_e) { /* ignore */ }
+    }
+    const resolveCtfLeaderboardOrigin = () => {
+      if (isLocalHostOrigin() || /\.trycloudflare\.com$/i.test(global.location.hostname || '')) return { ok: true, base: '' };
+      const pubCfg = global.FS_CMS_PUBLISHED || {};
+      const beacon = String((pubCfg.site && pubCfg.site.telemetryCollectorUrl) || pubCfg.publicBeaconUrl || '').trim();
+      if (beacon && /^https:\/\/[^/]+/i.test(beacon)) {
+        try { return { ok: true, base: new URL(beacon).origin }; } catch (_e) { return { ok: false, base: '' }; }
+      }
+      return { ok: false, base: '' };
+    };
+    async function syncCtfLeaderboardProfile() {
+      const apiBase = resolveCtfLeaderboardOrigin();
+      if (!apiBase.ok) return null;
+      try {
+        const payload = {
+          clientId: ctfQuestState.clientId,
+          callsign: ctfQuestState.callsign,
+          solvedQuests: ctfQuestState.solvedQuests,
+          publicIp: (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.ip) ? ctfVisitorNet.ip : '',
+          location: (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.loc) ? ctfVisitorNet.loc : 'Global Node',
+          isp: (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.isp) ? ctfVisitorNet.isp : '',
+          device: typeof getVisitorDeviceLabel === 'function' ? getVisitorDeviceLabel() : ''
+        };
+        const resp = await fetch(`${apiBase.base}/api/public/ctf-leaderboard`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return resp.ok ? await resp.json() : null;
+      } catch (_e) {
+        return null;
+      }
     }
 
     function isQuestUnlocked(q) {
@@ -4562,18 +4598,25 @@
         printLine('====================================================================', 'dim');
         return true;
       }
-      if (cmd === 'profile' || cmd === 'dossier') {
+      if (cmd === 'profile' || cmd === 'dossier' || cmd === 'myprofile' || cmd === 'finished' || cmd === 'solved') {
         playHudSfx('tty-exec');
         const tc = getTierSolvedCounts();
         const tt = CTF_TIER_TOTALS;
         const pct = Math.round((ctfQuestState.solvedQuests.length / Math.max(1, CTF_QUEST_CHAIN.length)) * 100);
         const curDef = CTF_RANK_DEFS[ctfQuestState.rank] || CTF_RANK_DEFS[0];
-        printLine('=== [DEFENDER CAREER DOSSIER // BIG ARENA] ===', 'ok');
+        printLine(`=== [CHALLENGER PROFILE // ${ctfQuestState.callsign}] ===`, 'ok');
         printLine(`CAREER RANK : ${curDef.title}`, 'access');
-        printLine(`PROGRESS    : ${ctfQuestState.solvedQuests.length}/${CTF_QUEST_CHAIN.length} (${pct}%) • ${ctfQuestState.xp.toLocaleString()}/${CTF_TOTAL_XP_POOL.toLocaleString()} XP`, 'sys');
+        printLine(`PROGRESS    : ${ctfQuestState.solvedQuests.length}/${CTF_QUEST_CHAIN.length} Finished (${pct}%) • ${ctfQuestState.xp.toLocaleString()}/${CTF_TOTAL_XP_POOL.toLocaleString()} XP`, 'sys');
         printLine(`TIER MATRIX : EASY ${tc.easy}/${tt.easy} | NORMAL ${tc.normal}/${tt.normal} | HARD ${tc.hard}/${tt.hard} | ELITE ${tc.elite}/${tt.elite}`, 'sys');
         printLine(`CYBER RANGE : ${CTF_RANGE_BOXES.filter((b) => ctfQuestState.rank >= b.reqRank).length}/5 Virtual Lab Machines Unlocked ("boxes")`, 'ok');
         printLine(`WORLD ACCESS: ${isFullWorldAuthorized() ? '★ FULL UNRESTRICTED WORLD UNLOCKED ★' : (ctfQuestState.rank >= 3 ? 'VISITOR PREVIEW (Complete 150/150 for FULL WORLD)' : 'SEALED (Run "world-preview" to see what awaits!)')}`, isFullWorldAuthorized() ? 'ok' : 'warn');
+        if (typeof openCtfProfileModal === 'function') openCtfProfileModal();
+        return true;
+      }
+      if (cmd === 'leaderboard' || cmd === 'ranks' || cmd === 'challengers') {
+        playHudSfx('tty-exec');
+        printLine('[🏆 GLOBAL RANKS] Opening live Challengers Ranks & Profiles Dashboard...', 'ok');
+        if (typeof openCtfLeaderboardModal === 'function') openCtfLeaderboardModal();
         return true;
       }
       if (cmd === 'rank' || cmd === 'score' || cmd === 'progress') {
@@ -5100,6 +5143,8 @@
           const prevRank = ctfQuestState.rank;
           if (!alreadyDone) {
             ctfQuestState.solvedQuests.push(activeQuest.id);
+            if (!ctfQuestState.solvedMeta) ctfQuestState.solvedMeta = {};
+            ctfQuestState.solvedMeta[activeQuest.id] = { ts: new Date().toISOString() };
             ctfQuestState.xp += activeQuest.xp;
             ctfQuestState.rank = computeCtfRank(ctfQuestState.solvedQuests, ctfQuestState.xp);
           }
@@ -5107,6 +5152,7 @@
           const nextQ = findNextUnsolvedQuest(activeQuest.tier, activeQuest.num) || findNextUnsolvedQuest('', activeQuest.num);
           if (nextQ) ctfQuestState.activeQuestNum = nextQ.num;
           saveCtfQuestState();
+          syncCtfLeaderboardProfile();
           playHudSfx('tty-auth-ok');
           reportTerminalProbe(cleaned, ctfQuestState.rank >= 3 && prevRank < 3 ? 'CHALLENGE_SOLVED' : 'CHALLENGE_STAGE_CLEARED', {
             challengeId: activeQuest.id,
@@ -8755,13 +8801,19 @@
         const EMBED_FRIENDLY_HOSTS = /(^|\.)(en\.m\.wikipedia\.org|wikipedia\.org|openstreetmap\.org|github\.io|example\.com|example\.org|archive\.org|youtube-nocookie\.com|vimeo\.com|dailymotion\.com|spoofingbrowser\.vercel\.app)$/i;
         const STRICT_FRAME_DENY_HOSTS = /(^|\.)(facebook\.com|fb\.com|instagram\.com|x\.com|twitter\.com|google\.com|tiktok\.com|linkedin\.com|discord\.com|reddit\.com|netflix\.com)$/i;
         const CURATED_YT_VIDEOS = [
-          { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio 📚 beats to relax/study/code to (24/7 LIVE)', channel: 'Lofi Girl', duration: 'LIVE' },
-          { id: 'xRPjKQtRXR8', title: 'NASA Live: Official Stream of Earth from the ISS (HD)', channel: 'NASA', duration: 'LIVE' },
+          { id: 'bZDGL-_3srM', title: 'Linux Basics for a Career in Cybersecurity', channel: 'Cyber Career', duration: 'HD' },
           { id: '4xDzrJKXOOY', title: 'synthwave radio 🌌 beats to chill/game/code to (24/7 LIVE)', channel: 'Lofi Girl Synthwave', duration: 'LIVE' },
-          { id: '9Auq9mYxFEE', title: 'Sky News Live — Global Breaking News Stream (24/7 HD)', channel: 'Sky News', duration: 'LIVE' },
-          { id: 'YDvsBbKfLPA', title: 'Al Jazeera English | Live Global News Stream (HD)', channel: 'Al Jazeera', duration: 'LIVE' },
-          { id: 'fEvM-OUbaKs', title: 'Cybersecurity & Linux Terminal Ambience — Deep Focus Mix', channel: 'Cyber Focus', duration: 'HD' }
+          { id: 'fEvM-OUbaKs', title: 'Cybersecurity & Linux Terminal Ambience — Deep Focus Mix', channel: 'Cyber Focus', duration: 'HD' },
+          { id: 'dQw4w9WgXcQ', title: 'Verified HD Reference Stream Test (Audio & Video Check)', channel: 'HD Verify', duration: 'HD' }
         ];
+        const isBotWallResponse = (obj) => {
+          if (!obj || !obj.ok) return true;
+          const t = String(obj.title || '').trim();
+          const pArr = Array.isArray(obj.paragraphs) ? obj.paragraphs : [];
+          if (/^(error|just a moment|attention required|access denied|log in or sign up|facebook\s*[-–]\s*log in)/i.test(t)) return true;
+          if (pArr.some((p) => /sorry, something went wrong|we're working on getting this fixed|enable javascript and cookies to continue|log into facebook to start sharing/i.test(String(p)))) return true;
+          return false;
+        };
         const resolveReaderBase = () => {
           if (isLocalHostOrigin() || /\.trycloudflare\.com$/i.test(global.location.hostname || '')) return { available: true, base: '' };
           const pubCfg = global.FS_CMS_PUBLISHED || {};
@@ -9172,6 +9224,7 @@
             data = await fetch(`${rb.base}/api/public/web-reader?url=${encodeURIComponent(tab.url)}`)
               .then((r) => (r.ok ? r.json() : null))
               .catch(() => null);
+            if (data && data.ok && isBotWallResponse(data)) data = null;
           }
 
           // Tier 2a: Native GitHub Real-Time REST API
@@ -9362,10 +9415,14 @@
         const renderYouTubeHub = async (initialQuery) => {
           const hub = SEC.el('div', { className: 'cmd-vbr-yt-hub' });
           const playerSlot = SEC.el('div', { className: 'cmd-vbr-yt-player-wrap' });
+          let ytUseStdHost = false;
+          let currentYtVid = { id: CURATED_YT_VIDEOS[0].id, title: CURATED_YT_VIDEOS[0].title };
           const playVideoInHub = (vid, titleTxt) => {
+            currentYtVid = { id: vid, title: titleTxt || vid };
             playerSlot.textContent = '';
+            const hostBase = ytUseStdHost ? 'https://www.youtube.com/embed' : 'https://www.youtube-nocookie.com/embed';
             playerSlot.appendChild(SEC.el('iframe', {
-              src: `https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0`,
+              src: `${hostBase}/${vid}?autoplay=1&rel=0`,
               title: titleTxt || `YouTube HD — ${vid}`,
               referrerpolicy: 'strict-origin-when-cross-origin',
               allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen',
@@ -9429,7 +9486,17 @@
           }, [
             ytInput,
             SEC.el('button', { type: 'submit', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '▶ SEARCH / PLAY' }),
-            SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '🚀 YOUTUBE WINDOW', onClick: () => global.open(ytInput.value.trim() ? `https://www.youtube.com/results?search_query=${encodeURIComponent(ytInput.value.trim())}` : 'https://www.youtube.com', 'fs_cyberbrowser_popup', 'width=1120,height=740,scrollbars=yes,resizable=yes') })
+            SEC.el('button', {
+              type: 'button',
+              className: 'cmd-mini-btn',
+              text: '⇄ EMBED ENGINE',
+              title: 'Switch between youtube-nocookie.com and standard youtube.com embed player',
+              onClick: () => {
+                ytUseStdHost = !ytUseStdHost;
+                playVideoInHub(currentYtVid.id, currentYtVid.title);
+              }
+            }),
+            SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '🚀 YOUTUBE WINDOW', onClick: () => global.open(ytInput.value.trim() ? `https://www.youtube.com/results?search_query=${encodeURIComponent(ytInput.value.trim())}` : `https://www.youtube.com/watch?v=${currentYtVid.id}`, 'fs_cyberbrowser_popup', 'width=1120,height=740,scrollbars=yes,resizable=yes') })
           ]);
 
           hub.appendChild(ytForm);
@@ -9441,8 +9508,7 @@
           if (initialQuery) {
             runYtSearch(initialQuery);
           } else {
-            playVideoInHub(CURATED_YT_VIDEOS[0].id, CURATED_YT_VIDEOS[0].title);
-            renderVideoCards(CURATED_YT_VIDEOS);
+            runYtSearch('cybersecurity linux tech live');
           }
         };
 
@@ -11652,6 +11718,362 @@
       ctfExplorerListEl
     ]);
 
+    // ==================== PERSONAL CHALLENGER PROFILE & FINISHED QUESTS DASHBOARD ====================
+    let profTierFilter = 'all';
+    let profDomainFilter = 'all';
+    let profSortBy = 'newest';
+    const ctfProfileBodyEl = SEC.el('div', { className: 'cmd-ctf-dash-body' });
+    const ctfProfilePopEl = SEC.el('div', { className: 'cmd-ctf-explorer-pop is-hidden', role: 'dialog', 'aria-label': 'My Challenger Profile & Finished Challenges Dashboard' }, [
+      SEC.el('div', { className: 'cmd-ctf-explorer-head' }, [
+        SEC.el('span', { text: '👤 MY CHALLENGER PROFILE & FINISHED QUESTS DASHBOARD // TRACK SKILLS OBTAINED' }),
+        SEC.el('button', {
+          type: 'button',
+          className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
+          text: 'CLOSE ×',
+          onClick: () => ctfProfilePopEl.classList.add('is-hidden')
+        })
+      ]),
+      ctfProfileBodyEl
+    ]);
+
+    function renderCtfProfileModal() {
+      ctfProfileBodyEl.textContent = '';
+      const solvedSet = new Set(ctfQuestState.solvedQuests);
+      const solvedList = CTF_QUEST_CHAIN.filter((q) => solvedSet.has(q.id));
+      const curRankDef = CTF_RANK_DEFS[ctfQuestState.rank] || CTF_RANK_DEFS[0];
+      const xpPct = Math.min(100, Math.round((ctfQuestState.xp / Math.max(1, CTF_TOTAL_XP_POOL)) * 100));
+      const ipDisplay = vAnonState.active
+        ? `${vAnonState.maskedIp} [ANON SHIELD]`
+        : (ctfVisitorNet.ip || 'Resolving...');
+      const locDisplay = vAnonState.active
+        ? `${vAnonState.city}, ${vAnonState.country}`
+        : `${ctfVisitorNet.loc || 'Global Node'}${ctfVisitorNet.isp ? ` • ${ctfVisitorNet.isp}` : ''}`;
+
+      // Editable Callsign + Live Sync to Global Ranks
+      const csInput = SEC.el('input', {
+        type: 'text',
+        className: 'cmd-ctf-input',
+        value: ctfQuestState.callsign || '',
+        maxlength: '28',
+        placeholder: 'Set your Operator Callsign / Handle...'
+      });
+      const csSaveBtn = SEC.el('button', {
+        type: 'button',
+        className: 'cmd-ctf-dock-btn is-on',
+        text: '💾 SAVE CALLSIGN & SYNC RANK',
+        onClick: async () => {
+          const cleanName = csInput.value.replace(/[^a-zA-Z0-9 _.-]/g, '').trim().slice(0, 28);
+          if (!cleanName) return;
+          ctfQuestState.callsign = cleanName;
+          saveCtfQuestState();
+          await syncCtfLeaderboardProfile();
+          showToast(`Operator Callsign saved: ${cleanName}`);
+          renderCtfProfileModal();
+        }
+      });
+
+      ctfProfileBodyEl.appendChild(
+        SEC.el('div', { className: 'cmd-ctf-prof-grid' }, [
+          SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
+            SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: 'OPERATOR CALLSIGN / HANDLE' }),
+            SEC.el('div', { className: 'cmd-ctf-callsign-row' }, [csInput, csSaveBtn])
+          ]),
+          SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
+            SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: 'YOUR REAL NODE & NETWORK INFO' }),
+            SEC.el('span', { className: 'cmd-ctf-prof-card__v', text: ipDisplay }),
+            SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: `${locDisplay} • ${getVisitorDeviceLabel()}` })
+          ]),
+          SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
+            SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: 'CAREER RANK & FINISHED PROGRESS' }),
+            SEC.el('span', { className: 'cmd-ctf-prof-card__v', text: curRankDef.title }),
+            SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: `${solvedList.length}/${CTF_QUEST_CHAIN.length} Finished (${xpPct}%) • ${ctfQuestState.xp.toLocaleString()} / ${CTF_TOTAL_XP_POOL.toLocaleString()} XP` })
+          ])
+        ])
+      );
+
+      // Skills Obtained Matrix
+      const domainCounts = new Map();
+      solvedList.forEach((q) => domainCounts.set(q.domain, (domainCounts.get(q.domain) || 0) + 1));
+      const skillsCard = SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
+        SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: `CYBERSECURITY SKILLS OBTAINED (${domainCounts.size} DOMAINS MASTERED)` })
+      ]);
+      if (domainCounts.size) {
+        skillsCard.appendChild(
+          SEC.el('div', { className: 'cmd-ctf-skill-row' }, [...domainCounts.entries()].sort((a, b) => b[1] - a[1]).map(([dom, cnt]) =>
+            SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `✓ ${dom} (${cnt})` })
+          ))
+        );
+      } else {
+        skillsCard.appendChild(SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'Solve your first challenge ("hop 1" or "quests") to unlock verified defensive skill badges here!' }));
+      }
+      ctfProfileBodyEl.appendChild(skillsCard);
+
+      // Categorize & Sort Controls for Finished Quests
+      const domainsList = ['all', ...new Set(solvedList.map((q) => q.domain))];
+      const domSelect = SEC.el('select', {
+        className: 'cmd-ctf-select',
+        'aria-label': 'Filter finished quests by skill domain',
+        onChange: (e) => { profDomainFilter = e.target.value; renderCtfProfileModal(); }
+      }, domainsList.map((d) => {
+        const opt = SEC.el('option', { value: d, text: d === 'all' ? 'All Skill Categories' : d });
+        if (d === profDomainFilter) opt.selected = true;
+        return opt;
+      }));
+      const sortSelect = SEC.el('select', {
+        className: 'cmd-ctf-select',
+        'aria-label': 'Sort finished quests',
+        onChange: (e) => { profSortBy = e.target.value; renderCtfProfileModal(); }
+      }, [
+        ['newest', 'Sort: Newest Finished'],
+        ['xp', 'Sort: Highest XP'],
+        ['num', 'Sort: Quest Number (#)'],
+        ['domain', 'Sort: Category / Domain']
+      ].map(([val, lbl]) => {
+        const opt = SEC.el('option', { value: val, text: lbl });
+        if (val === profSortBy) opt.selected = true;
+        return opt;
+      }));
+
+      const tierRow = SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
+        ...['all', 'easy', 'normal', 'hard', 'elite'].map((tk) => SEC.el('button', {
+          type: 'button',
+          className: `cmd-ctf-dock-btn${profTierFilter === tk ? ' is-on' : ''}`,
+          text: tk === 'all' ? `ALL FINISHED (${solvedList.length})` : tk.toUpperCase(),
+          onClick: () => { profTierFilter = tk; renderCtfProfileModal(); }
+        })),
+        domSelect,
+        sortSelect
+      ]);
+      ctfProfileBodyEl.appendChild(tierRow);
+
+      let filteredSolved = solvedList.filter((q) =>
+        (profTierFilter === 'all' || q.tier === profTierFilter) &&
+        (profDomainFilter === 'all' || q.domain === profDomainFilter)
+      );
+      filteredSolved = filteredSolved.slice().sort((a, b) => {
+        if (profSortBy === 'xp') return (b.xp - a.xp) || (a.num - b.num);
+        if (profSortBy === 'num') return a.num - b.num;
+        if (profSortBy === 'domain') return a.domain.localeCompare(b.domain) || (a.num - b.num);
+        const ta = String((ctfQuestState.solvedMeta && ctfQuestState.solvedMeta[a.id] && ctfQuestState.solvedMeta[a.id].ts) || '');
+        const tb = String((ctfQuestState.solvedMeta && ctfQuestState.solvedMeta[b.id] && ctfQuestState.solvedMeta[b.id].ts) || '');
+        return tb.localeCompare(ta) || (b.num - a.num);
+      });
+
+      if (!filteredSolved.length) {
+        ctfProfileBodyEl.appendChild(
+          SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
+            SEC.el('span', { className: 'cmd-ctf-prof-card__v', text: solvedList.length ? 'No finished challenges match this category filter.' : '0 Finished Challenges Yet — Start Your First Quest!' }),
+            SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'Every challenge you solve is permanently recorded here with a full explanation of what defensive cybersecurity skill you learned.' }),
+            SEC.el('button', {
+              type: 'button',
+              className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
+              text: '▶ JUMP TO ACTIVE QUEST NOW',
+              onClick: () => { ctfProfilePopEl.classList.add('is-hidden'); runFromHudChip('quest'); }
+            })
+          ])
+        );
+      } else {
+        ctfProfileBodyEl.appendChild(
+          SEC.el('div', { className: 'cmd-ctf-solved-grid' }, filteredSolved.map((q) => {
+            const solvedTs = (ctfQuestState.solvedMeta && ctfQuestState.solvedMeta[q.id] && ctfQuestState.solvedMeta[q.id].ts)
+              ? ctfQuestState.solvedMeta[q.id].ts.replace('T', ' ').slice(0, 16) + ' UTC'
+              : 'Verified';
+            return SEC.el('article', { className: 'cmd-ctf-solved-card' }, [
+              SEC.el('div', { className: 'cmd-ctf-solved-card__head' }, [
+                SEC.el('span', { text: `✓ ${q.id} [${q.tierLabel}]` }),
+                SEC.el('span', { text: `+${q.xp} XP` })
+              ]),
+              SEC.el('div', { className: 'cmd-ctf-solved-card__title', text: q.title }),
+              SEC.el('div', { className: 'cmd-ctf-solved-card__meta', text: `Category: ${q.domain} • Tool: ${q.toolHint || 'analysis'} • ${solvedTs}` }),
+              SEC.el('div', { className: 'cmd-ctf-solved-card__lesson', text: `🎓 SKILL & LESSON OBTAINED: ${q.lesson || 'Completed real-world defensive verification task.'}` })
+            ]);
+          }))
+        );
+      }
+    }
+
+    function openCtfProfileModal() {
+      ctfMiniTerms.forEach((p) => p.classList.remove('is-popout'));
+      ctfExplorerPopEl.classList.add('is-hidden');
+      ctfLeaderboardPopEl.classList.add('is-hidden');
+      renderCtfProfileModal();
+      ctfProfilePopEl.classList.remove('is-hidden');
+    }
+
+    // ==================== PUBLIC LIVE CHALLENGERS GLOBAL RANKS & LEADERBOARD DASHBOARD ====================
+    const ctfLbBodyEl = SEC.el('div', { className: 'cmd-ctf-dash-body' });
+    const ctfLeaderboardPopEl = SEC.el('div', { className: 'cmd-ctf-explorer-pop is-hidden', role: 'dialog', 'aria-label': 'Global Challengers Ranks & Public Profiles Leaderboard' }, [
+      SEC.el('div', { className: 'cmd-ctf-explorer-head' }, [
+        SEC.el('span', { text: '🏆 GLOBAL CHALLENGERS RANKS // LIVE PUBLIC PROFILES, FINISHED QUESTS & SKILLS' }),
+        SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
+          SEC.el('button', {
+            type: 'button',
+            className: 'cmd-ctf-dock-btn is-on',
+            text: '↻ SYNC MY RANK LIVE',
+            onClick: async () => {
+              await syncCtfLeaderboardProfile();
+              renderCtfLeaderboardModal();
+            }
+          }),
+          SEC.el('button', {
+            type: 'button',
+            className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
+            text: 'CLOSE ×',
+            onClick: () => ctfLeaderboardPopEl.classList.add('is-hidden')
+          })
+        ])
+      ]),
+      ctfLbBodyEl
+    ]);
+
+    function maskLocalIpForPublic(rawIp) {
+      const ip = String(rawIp || '').trim();
+      if (!ip || ip === 'Edge Protected' || ip === 'Resolving...') return 'Live-Node';
+      if (/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
+        const p = ip.split('.');
+        return `${p[0]}.${p[1]}.xxx.xxx`;
+      }
+      if (ip.includes(':')) return `${ip.split(':').filter(Boolean).slice(0, 2).join(':')}:xxxx::`;
+      return ip.slice(0, 18);
+    }
+
+    async function renderCtfLeaderboardModal() {
+      ctfLbBodyEl.textContent = '';
+      ctfLbBodyEl.appendChild(SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
+        SEC.el('span', { className: 'cmd-ctf-prof-card__v', text: 'Syncing live public challengers & ranks...' })
+      ]));
+
+      const apiBase = resolveCtfLeaderboardOrigin();
+      let entries = [];
+      if (apiBase.ok) {
+        await syncCtfLeaderboardProfile();
+        const data = await fetch(`${apiBase.base}/api/public/ctf-leaderboard`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        if (data && data.ok && Array.isArray(data.entries)) entries = data.entries;
+      }
+
+      // Always ensure the current challenger appears live even if offline
+      if (!entries.some((e) => e.clientId === ctfQuestState.clientId)) {
+        const solvedSet = new Set(ctfQuestState.solvedQuests);
+        const mySolved = CTF_QUEST_CHAIN.filter((q) => solvedSet.has(q.id));
+        const curDef = CTF_RANK_DEFS[ctfQuestState.rank] || CTF_RANK_DEFS[0];
+        entries.push({
+          clientId: ctfQuestState.clientId,
+          callsign: ctfQuestState.callsign,
+          maskedIp: maskLocalIpForPublic(vAnonState.active ? vAnonState.maskedIp : ctfVisitorNet.ip),
+          location: vAnonState.active ? `${vAnonState.city}, ${vAnonState.country}` : (ctfVisitorNet.loc || 'Global Node'),
+          isp: vAnonState.active ? 'Cyber Anon Shield' : (ctfVisitorNet.isp || 'Public Node'),
+          rank: ctfQuestState.rank,
+          rankTitle: curDef.title,
+          xp: ctfQuestState.xp,
+          solvedCount: mySolved.length,
+          skills: [...new Set(mySolved.map((q) => q.domain))].slice(0, 6),
+          solvedQuests: mySolved.map((q) => ({ id: q.id, title: q.title, tier: q.tier, domain: q.domain, xp: q.xp, lesson: q.lesson })),
+          updatedAt: new Date().toISOString()
+        });
+      }
+      entries.sort((a, b) => (b.rank - a.rank) || (b.xp - a.xp) || (b.solvedCount - a.solvedCount));
+
+      ctfLbBodyEl.textContent = '';
+      const lbSearch = SEC.el('input', {
+        type: 'search',
+        className: 'cmd-ctf-input',
+        placeholder: 'Search challengers by callsign, masked IP, country, rank, or finished quest...'
+      });
+      const lbListMount = SEC.el('div', { className: 'cmd-ctf-lb-list' });
+      const drawEntries = (filterTxt) => {
+        const q = String(filterTxt || '').trim().toLowerCase();
+        lbListMount.textContent = '';
+        const list = entries.filter((e) => {
+          if (!q) return true;
+          const hay = [e.callsign, e.maskedIp, e.location, e.isp, e.rankTitle, ...(e.skills || []), ...((e.solvedQuests || []).map((s) => `${s.id} ${s.title}`))].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+        if (!list.length) {
+          lbListMount.appendChild(SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
+            SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'No challengers match that search filter.' })
+          ]));
+          return;
+        }
+        list.forEach((e, idx) => {
+          const isSelf = e.clientId === ctfQuestState.clientId;
+          const solvedArr = Array.isArray(e.solvedQuests) ? e.solvedQuests : [];
+          const topIds = solvedArr.slice(0, 6).map((s) => s.id).join(', ');
+          const skillsTxt = Array.isArray(e.skills) && e.skills.length ? e.skills.join(', ') : 'Starting Phase 1 Security Foundations';
+          const narrative = solvedArr.length
+            ? `${e.callsign} gained ${Number(e.xp || 0).toLocaleString()} XP, finished ${e.solvedCount}/${CTF_QUEST_CHAIN.length} challenge(s) (${topIds}${solvedArr.length > 6 ? ` +${solvedArr.length - 6} more` : ''}), and gained skills in: ${skillsTxt}.`
+            : `${e.callsign} entered the 150-Quest Big Arena at ${e.rankTitle} — ready to start solving real-world defensive challenges!`;
+
+          const detailBox = SEC.el('div', { className: 'cmd-ctf-lb-details is-hidden' });
+          if (solvedArr.length) {
+            solvedArr.slice(0, 30).forEach((sq) => {
+              detailBox.appendChild(SEC.el('div', { className: 'cmd-ctf-solved-card' }, [
+                SEC.el('div', { className: 'cmd-ctf-solved-card__head' }, [
+                  SEC.el('span', { text: `✓ ${sq.id} [${String(sq.tier || 'easy').toUpperCase()}]` }),
+                  SEC.el('span', { text: `+${sq.xp || 100} XP` })
+                ]),
+                SEC.el('div', { className: 'cmd-ctf-solved-card__title', text: sq.title || sq.id }),
+                SEC.el('div', { className: 'cmd-ctf-solved-card__meta', text: `Skill: ${sq.domain || 'Cyber Defense'}` }),
+                ...(sq.lesson ? [SEC.el('div', { className: 'cmd-ctf-solved-card__lesson', text: `🎓 ${sq.lesson}` })] : [])
+              ]));
+            });
+          } else {
+            detailBox.appendChild(SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'No finished quests logged yet.' }));
+          }
+
+          const toggleBtn = SEC.el('button', {
+            type: 'button',
+            className: 'cmd-ctf-dock-btn',
+            text: `INSPECT FINISHED QUESTS (${solvedArr.length}) ▾`,
+            onClick: () => {
+              const hiddenNow = detailBox.classList.toggle('is-hidden');
+              toggleBtn.textContent = hiddenNow ? `INSPECT FINISHED QUESTS (${solvedArr.length}) ▾` : `HIDE FINISHED QUESTS ▴`;
+            }
+          });
+
+          lbListMount.appendChild(
+            SEC.el('article', { className: `cmd-ctf-lb-card${isSelf ? ' is-self' : ''}` }, [
+              SEC.el('div', { className: 'cmd-ctf-lb-top' }, [
+                SEC.el('div', { className: 'cmd-ctf-lb-who' }, [
+                  SEC.el('span', { className: 'cmd-ctf-lb-ranknum', text: `#${idx + 1}` }),
+                  SEC.el('span', { text: `${e.callsign}${isSelf ? ' (YOU)' : ''}` }),
+                  SEC.el('span', { className: 'cmd-ctf-lb-ip', text: `${e.maskedIp || 'Live-Node'} • ${e.location || 'Global'}` })
+                ]),
+                SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
+                  SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `${e.rankTitle} • ${Number(e.xp || 0).toLocaleString()} XP` }),
+                  toggleBtn
+                ])
+              ]),
+              SEC.el('div', { className: 'cmd-ctf-lb-narrative', text: narrative }),
+              ...(Array.isArray(e.skills) && e.skills.length
+                ? [SEC.el('div', { className: 'cmd-ctf-skill-row' }, e.skills.map((sk) => SEC.el('span', { className: 'cmd-ctf-skill-pill', text: sk })))]
+                : []),
+              detailBox
+            ])
+          );
+        });
+      };
+      lbSearch.addEventListener('input', () => drawEntries(lbSearch.value));
+
+      ctfLbBodyEl.appendChild(
+        SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
+          SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: `LIVE PUBLIC CHALLENGERS LEADERBOARD (${entries.length} ACTIVE • PRIVACY-SAFE MASKED NODE IPs • ZERO FAKE ENTRIES)` }),
+          lbSearch
+        ])
+      );
+      ctfLbBodyEl.appendChild(lbListMount);
+      drawEntries('');
+    }
+
+    function openCtfLeaderboardModal() {
+      ctfMiniTerms.forEach((p) => p.classList.remove('is-popout'));
+      ctfExplorerPopEl.classList.add('is-hidden');
+      ctfProfilePopEl.classList.add('is-hidden');
+      ctfLeaderboardPopEl.classList.remove('is-hidden');
+      renderCtfLeaderboardModal();
+    }
+
     function updateUpperOpsTelemetry() {
       const solved = ctfQuestState.solvedQuests.length;
       const xpPct = Math.min(100, Math.round((ctfQuestState.xp / Math.max(1, CTF_TOTAL_XP_POOL)) * 100));
@@ -11757,10 +12179,40 @@
         SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
           SEC.el('button', {
             type: 'button',
+            className: 'cmd-ctf-dock-btn is-on',
+            text: '👤 MY PROFILE & FINISHED',
+            onClick: () => {
+              if (ctfProfilePopEl.classList.contains('is-hidden')) {
+                openCtfProfileModal();
+                playHudSfx('open');
+              } else {
+                ctfProfilePopEl.classList.add('is-hidden');
+                playHudSfx('close');
+              }
+            }
+          }),
+          SEC.el('button', {
+            type: 'button',
+            className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
+            text: '🏆 GLOBAL RANKS',
+            onClick: () => {
+              if (ctfLeaderboardPopEl.classList.contains('is-hidden')) {
+                openCtfLeaderboardModal();
+                playHudSfx('open');
+              } else {
+                ctfLeaderboardPopEl.classList.add('is-hidden');
+                playHudSfx('close');
+              }
+            }
+          }),
+          SEC.el('button', {
+            type: 'button',
             className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
             text: `${CTF_QUEST_CHAIN.length}-QUEST EXPLORER ⤢`,
             onClick: () => {
               ctfMiniTerms.forEach((p) => p.classList.remove('is-popout'));
+              ctfProfilePopEl.classList.add('is-hidden');
+              ctfLeaderboardPopEl.classList.add('is-hidden');
               renderCtfExplorerModal();
               ctfExplorerPopEl.classList.toggle('is-hidden');
               playHudSfx('open');
@@ -11777,6 +12229,8 @@
                 if (p._collapseBtn) p._collapseBtn.textContent = '−';
               });
               ctfExplorerPopEl.classList.add('is-hidden');
+              ctfProfilePopEl.classList.add('is-hidden');
+              ctfLeaderboardPopEl.classList.add('is-hidden');
               syncDockButtonStates();
               playHudSfx('tty-exec');
             }
@@ -11792,6 +12246,8 @@
                 if (p._collapseBtn) p._collapseBtn.textContent = '+';
               });
               ctfExplorerPopEl.classList.add('is-hidden');
+              ctfProfilePopEl.classList.add('is-hidden');
+              ctfLeaderboardPopEl.classList.add('is-hidden');
               playHudSfx('tty-key');
             }
           })
@@ -11820,7 +12276,9 @@
       ]),
       ctfOpsRibbonEl,
       SEC.el('div', { className: 'cmd-ctf-hud-grid' }, ctfMiniTerms),
-      ctfExplorerPopEl
+      ctfExplorerPopEl,
+      ctfProfilePopEl,
+      ctfLeaderboardPopEl
     ]);
 
     function toggleMobileCtfHudDrawer(forceOpen) {

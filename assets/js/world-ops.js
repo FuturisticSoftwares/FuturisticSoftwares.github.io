@@ -16386,13 +16386,14 @@
 
   function mountInVirtualDisplay(hostEl, onCloseCb, opts) {
     if (!hostEl) return false;
-    if (!isWorldAdminUnlocked()) {
+    if (!isWorldViewerUnlocked()) {
       if (global.FS_HUD) {
         global.FS_HUD.playHudSfx('tty-deny');
-        global.FS_HUD.showToast('FS-SHIELD // WORLD OSINT is Admin-only. Authenticate in Terminal Deck.');
+        global.FS_HUD.showToast('FS-SHIELD // WORLD 3D unlocks at Rank 3 (Preview) and Rank 9 (Full Access) in Terminal Deck.');
       }
       return false;
     }
+    const adminClearance = isWorldAdminUnlocked();
     const alreadyMountedHere = Boolean(worldWin && virtualMountHost === hostEl && worldWin.parentNode === hostEl);
     if (!alreadyMountedHere) {
       unmountFromVirtualDisplay(true);
@@ -16400,6 +16401,7 @@
       virtualMountHost = hostEl;
       virtualOnCloseCb = typeof onCloseCb === 'function' ? onCloseCb : null;
       win.classList.add('is-vdisplay-embedded', 'is-open');
+      win.classList.toggle('is-world-visitor-mode', !adminClearance);
       win.classList.remove('is-maximized');
       win.style.left = '';
       win.style.top = '';
