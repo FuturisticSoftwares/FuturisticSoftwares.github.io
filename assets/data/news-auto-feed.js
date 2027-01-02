@@ -1,4 +1,9 @@
-/* FuturisticSoftwares — Synced Automated News Feed (GitHub Pages Mirror) */
+/* ============================================================================
+ * FuturisticSoftwares — 24/7 Hourly Real-Time Original News Feed (v2.2)
+ * Auto-published hourly by scripts/auto-publish-news.mjs via GitHub Actions.
+ * 100% original commentary + verified Wikimedia Commons CC/PD real photos.
+ * Zero third-party outbound article links — keeps readers 100% on-site.
+ * ============================================================================ */
 (function initAutoNewsFeed(global) {
   'use strict';
   global.FS_AUTO_NEWS_FEED = {
