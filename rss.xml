@@ -6,7 +6,7 @@
     <atom:link href="https://futuristicsoftwares.github.io/rss.xml" rel="self" type="application/rss+xml" />
     <description>Original hands-on CyberDeckOS Linux hardening diaries, TerminalDeck defensive walkthroughs, small-business ransomware playbooks, and real-time threat briefings by WhiteHatDev (Cabin Castle).</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 02 Jan 2027 17:02:29 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 17:45:35 GMT</lastBuildDate>
     <item>
       <title>How to Detect Ransomware on Ubuntu 24.04 Using auditd &amp; CYBERNOTES</title>
       <link>https://futuristicsoftwares.github.io/guides/detect-ransomware-ubuntu-2404-auditd-cybernotes.html</link>
@@ -208,6 +208,14 @@
       <description>Panic causes the costliest mistakes during a ransomware attack. Follow this calm minute-by-minute defensive triage checklist to contain lateral spread, preserve volatile forensic evidence, protect backups, and file clean CERT/police reports.</description>
     </item>
     <item>
+      <title>Cyber Crime Intelligence: CTO of &apos;RansomwareHelp&apos; Indicted for Wire Fraud</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-cto-of-ransomwarehelp-indicted-93138f.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-cto-of-ransomwarehelp-indicted-93138f.html</guid>
+      <pubDate>Sat, 02 Jan 2027 17:45:35 GMT</pubDate>
+      <category>Cyber Crime</category>
+      <description>Original FuturisticSoftwares briefing on &quot;CTO of &apos;RansomwareHelp&apos; Indicted for Wire Fraud&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
+    <item>
       <title>Cyber Crime Intelligence: Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge</title>
       <link>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-alleged-shinyhunters-members-in-c529b7.html</link>
       <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-alleged-shinyhunters-members-in-c529b7.html</guid>
@@ -398,14 +406,6 @@
       <pubDate>Thu, 31 Dec 2026 11:48:43 GMT</pubDate>
       <category>Cyber Crime</category>
       <description>Original FuturisticSoftwares briefing on &quot;Princess Cruises phishing emails use real customer booking data&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
-    </item>
-    <item>
-      <title>Elon Musk Analysis: Billionaire Elon Musk Says Tesla Reached a Long-Term AI Deal With Anthropic</title>
-      <link>https://futuristicsoftwares.github.io/news/auto-elon-musk-analysis-billionaire-elon-musk-says-tesla-reac-3cbeb1.html</link>
-      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-elon-musk-analysis-billionaire-elon-musk-says-tesla-reac-3cbeb1.html</guid>
-      <pubDate>Thu, 31 Dec 2026 03:50:49 GMT</pubDate>
-      <category>Tech Leaders</category>
-      <description>Original FuturisticSoftwares briefing on &quot;Billionaire Elon Musk Says Tesla Reached a Long-Term AI Deal With Anthropic&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
     </item>
   </channel>
 </rss>
