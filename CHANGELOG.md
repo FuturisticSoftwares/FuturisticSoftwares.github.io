@@ -5,6 +5,23 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.24.0] — 2027-01-03 00:48:00 +08:00
+
+**Headline:** **Fixed `/guides/` Thumbnail Column Overlap & Sidebar Styling (`base.css`, `news.css`, `pages.css?v=13206`) + Replaced All 25 Guide Covers With Custom Topic-Accurate 1200×630 WebP Editorial Illustrations + Added Separated Pro Competition Arena (`PRO-01`..`PRO-80` — 80 Serious Un-Googleable Challenges Across All 8 Specialized Competition Tracks & 7 Dedicated Analysis CLI Tools)**
+
+### Added, Fixed & Live-Verified
+- **Fixed `/guides/index.html` & `/guides/*.html` Image Overlap & Related Guides Sidebar (`assets/css/base.css?v=13206`, `assets/css/news.css?v=13206`, `assets/css/pages.css?v=13206`):**
+  - Added global responsive replaced-element containment (`img, picture { max-inline-size: 100%; block-size: auto; }`), strict `min-inline-size: 0` on `.wp-article-card`, `.wp-sidebar`, and `.wof-card`, plus complete editorial styles for `.wp-article-cover`, `.wp-article-header`, `.wp-article-title`, `.wp-article-meta`, `.wp-card-thumb-link`, and `.wp-related-list` / `.wp-related-item` (including full Light Theme parity) so guide covers NEVER overflow into the right sidebar on any desktop or mobile viewport.
+  - Applied Modern Web Guidance image loading priority (`fetchpriority="high"` on LCP cover images; `loading="lazy"` on below-the-fold cards).
+- **25 Custom Topic-Accurate `1200×630` WebP Cover Illustrations (`assets/img/guides/*-original.webp`):**
+  - Replaced generic text-box cards across all 25 guides with original, copyright-safe, zero-stock, dark holographic cybersecurity editorial illustrations visually depicting each exact guide topic (Ransomware `auditd` shield, UFW+Fail2Ban firewall dome, WordPress supply-chain scanner, Rootless Docker quarantine pods, Air-gapped CYBERNOTES vault, KSPP kernel shield, `nftables` Feodo C2 filter, AppArmor prism cages, `auditd` timeline lens, WireGuard kill-switch tunnel, SSH Ed25519 lock, ZRAM+BFQ plasma booster, JWT triple-ring audit, CIDR subnet firewall map, CSP multi-layer browser armor, SPF/DKIM/DMARC verification rings, SUID/Cron gear audit, CVSS v3.1 severity radar, Cloud SSRF/IMDSv2 vault gate, Retail Linux POS Restic USB shield, 3-2-1 immutable backup triangle, Cloudflare Free WAF/DDoS dome, PostgreSQL/MySQL TLS vault, FIDO2 Passkey account armor, and First-30-Minutes incident chronometer).
+- **Separated Pro Competition Arena (`PRO-01`..`PRO-80` — 80 Serious Challenges • `32,950` Pro XP • 8 Specialized Tracks, `assets/data/pro-competition-arena.js?v=13206`, `assets/js/hud-shell.js?v=13206`):**
+  - Added a completely separated competition arena accessible via the new **`🏆 PRO ARENA (80) ⤢`** button in the Multi-HUD toolbar and via `pro`, `pro <track>`, `pro hop <1-80|next>`, `pro hint`, `pro-flag <FS{...}>` (and seamlessly integrated into `flag <FS{...}>`).
+  - Covers all **8 Specialized Competition Tracks** (10 serious un-Googleable challenges per track): **Reverse Engineering**, **Binary Analysis**, **Malware Analysis** (safe non-executable static triage), **Digital Forensics**, **Cryptography**, **Offensive Security** (authorized purple-team sandbox code/config audits), **OSINT**, and **Creative & Analytical Problem Solving**.
+  - Added **7 Dedicated Offline Competition Analysis CLI Tools**: `readelf-lab`, `malware-lab`, `mem-inspect`, `crypto-lab`, `lab-audit`, `osint-pivot`, and `logic-lab`.
+
+---
+
 ## [13.23.0] — 2027-01-03 00:12:00 +08:00
 
 **Headline:** **Fixed TerminalDeck Operator & Admin Login Flows (`login users fs` Instant Sector Mirage Unlock + Zero-Leak SHA-256 Admin Alias Support) + Expanded to 300 Ethical Real-World Defensive Cybersecurity Missions (`82,800 XP` • `140` Direct Live-Action Ops) Adding Anti-Scam Email Forensics (`mail-inspect`), Systemd Persistence (`systemctl`), Rootkit/Webshell Eradication, Ransomware T1490 Defense, SBOM CVE Triage & Sovereign DNS/eBPF Defense + Complete Private 6-Phase Methodology & 300-Mission Study Guide (Strictly Local/Gitignored/HTTP-Blocked)**

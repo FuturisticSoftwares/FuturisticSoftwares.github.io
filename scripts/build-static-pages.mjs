@@ -224,11 +224,11 @@ function buildSharedFooterHtml(prefix) {
           <ul class="hud-footer__list">
             <li><a href="${prefix}index.html">01 // Command Deck</a></li>
             <li><a href="${prefix}crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
-            <li><a href="${prefix}guides/index.html">03 // 20 Original Defense Guides</a></li>
+            <li><a href="${prefix}guides/index.html">03 // 25 Original Defense Guides</a></li>
             <li><a href="${prefix}news.html">04 // Breaking Wire &amp; Tutorials</a></li>
             <li><a href="${prefix}stats.html">05 // Telemetry &amp; Wall of Fame</a></li>
             <li><a href="${prefix}defense.html">06 // Zero-Leak Defense</a></li>
-            <li><a href="${prefix}terminal.html">07 // 200-Quest TerminalDeck Arena</a></li>
+            <li><a href="${prefix}terminal.html">07 // 300-Quest TerminalDeck Arena</a></li>
           </ul>
         </div>
         <div>
@@ -335,11 +335,11 @@ function renderStandaloneNewsHtml(post, allPosts) {
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
   <link rel="stylesheet" href="../assets/css/tokens.css?v=13205">
-  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13206">
   <link rel="stylesheet" href="../assets/css/hud.css?v=13205">
   <link rel="stylesheet" href="../assets/css/components.css?v=13186">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=13205">
-  <link rel="stylesheet" href="../assets/css/news.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13206">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13206">
   <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
   <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13174">
 </head>
@@ -403,7 +403,7 @@ ${buildSharedHeaderHtml('../', 'news')}
             <div class="hud-btn-row mt-md">
               <a href="../news.html" class="hud-btn hud-btn--primary hud-btn--sm">← Back to All News &amp; Tutorials</a>
               <a href="../crafts/index.html" class="hud-btn hud-btn--ghost hud-btn--sm">Explore 8 Craft Blueprints</a>
-              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 100-Quest CTF Lab</a>
+              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 300-Quest CTF Lab</a>
             </div>
           </article>
 
@@ -435,7 +435,7 @@ ${buildSharedHeaderHtml('../', 'news')}
               <div class="wp-cat-list">
                 <a class="wp-cat-row" href="../defense.html"><span>Zero-Leak Defense Guide</span><span class="wp-cat-row__cnt">CSP</span></a>
                 <a class="wp-cat-row" href="../stats.html"><span>60 FPS Telemetry &amp; CWV</span><span class="wp-cat-row__cnt">PERF</span></a>
-                <a class="wp-cat-row" href="../terminal.html"><span>100-Quest CTF Lab</span><span class="wp-cat-row__cnt">LAB</span></a>
+                <a class="wp-cat-row" href="../terminal.html"><span>300-Quest CTF Lab</span><span class="wp-cat-row__cnt">LAB</span></a>
                 <a class="wp-cat-row" href="../cyberdeckos.html"><span>CyberDeckOS Workstation</span><span class="wp-cat-row__cnt">OS</span></a>
               </div>
             </section>
@@ -450,9 +450,10 @@ ${buildSharedFooterHtml('../')}
   <script src="../assets/data/site-config.js" defer></script>
   <script src="../assets/data/cms-published.js?v=13186" defer></script>
   <script src="../assets/data/ctf-curriculum-100.js?v=13205" defer></script>
+  <script src="../assets/data/pro-competition-arena.js?v=13206" defer></script>
   <script src="../assets/js/security-core.js?v=13205" defer></script>
   <script src="../assets/js/holo-engine.js" defer></script>
-  <script src="../assets/js/hud-shell.js?v=13205" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13206" defer></script>
   <script src="../assets/js/source-guard.js" defer></script>
 </body>
 </html>
@@ -500,11 +501,11 @@ function renderCraftDetailHtml(craft, allCrafts) {
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
   <link rel="stylesheet" href="../assets/css/tokens.css?v=13205">
-  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13206">
   <link rel="stylesheet" href="../assets/css/hud.css?v=13205">
   <link rel="stylesheet" href="../assets/css/components.css?v=13186">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=13205">
-  <link rel="stylesheet" href="../assets/css/news.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13206">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13206">
   <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
   <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13174">
 </head>
@@ -614,9 +615,10 @@ ${buildSharedFooterHtml('../')}
   <script src="../assets/data/site-config.js" defer></script>
   <script src="../assets/data/cms-published.js?v=13186" defer></script>
   <script src="../assets/data/ctf-curriculum-100.js?v=13205" defer></script>
+  <script src="../assets/data/pro-competition-arena.js?v=13206" defer></script>
   <script src="../assets/js/security-core.js?v=13205" defer></script>
   <script src="../assets/js/holo-engine.js" defer></script>
-  <script src="../assets/js/hud-shell.js?v=13205" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13206" defer></script>
   <script src="../assets/js/source-guard.js" defer></script>
 </body>
 </html>
@@ -704,9 +706,10 @@ ${buildSharedFooterHtml('../')}
   <script src="../assets/data/site-config.js" defer></script>
   <script src="../assets/data/cms-published.js?v=13186" defer></script>
   <script src="../assets/data/ctf-curriculum-100.js?v=13205" defer></script>
+  <script src="../assets/data/pro-competition-arena.js?v=13206" defer></script>
   <script src="../assets/js/security-core.js?v=13205" defer></script>
   <script src="../assets/js/holo-engine.js" defer></script>
-  <script src="../assets/js/hud-shell.js?v=13205" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13206" defer></script>
   <script src="../assets/js/source-guard.js" defer></script>
 </body>
 </html>
@@ -814,11 +817,11 @@ function renderGuideDetailHtml(guide, allGuides) {
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
   <link rel="stylesheet" href="../assets/css/tokens.css?v=13205">
-  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13206">
   <link rel="stylesheet" href="../assets/css/hud.css?v=13205">
   <link rel="stylesheet" href="../assets/css/components.css?v=13205">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=13205">
-  <link rel="stylesheet" href="../assets/css/news.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13206">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13206">
   <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
   <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13205">
 </head>
@@ -859,7 +862,7 @@ ${buildSharedHeaderHtml('../', 'news')}
             </header>
 
             <figure class="wp-article-cover">
-              <img src="${escHtml(coverRel)}" alt="${escHtml(guide.title)}" width="1200" height="630" fetchpriority="high">
+              <img src="${escHtml(coverRel)}?v=13206" alt="${escHtml(guide.title)}" width="1200" height="630" fetchpriority="high" decoding="async">
             </figure>
 
             <div class="prose-hud wp-article-body">
@@ -884,7 +887,7 @@ ${buildSharedHeaderHtml('../', 'news')}
 
             <div class="hud-btn-row mt-md">
               <a href="index.html" class="hud-btn hud-btn--primary hud-btn--sm">← All ${allGuides.length} Original Guides</a>
-              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 210-Quest TerminalDeck</a>
+              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 300-Quest TerminalDeck</a>
               <a href="../cyberdeckos.html" class="hud-btn hud-btn--ghost hud-btn--sm">Explore CyberDeckOS</a>
             </div>
           </article>
@@ -915,9 +918,10 @@ ${buildSharedFooterHtml('../')}
   <script src="../assets/data/site-config.js" defer></script>
   <script src="../assets/data/cms-published.js?v=13186" defer></script>
   <script src="../assets/data/ctf-curriculum-100.js?v=13205" defer></script>
+  <script src="../assets/data/pro-competition-arena.js?v=13206" defer></script>
   <script src="../assets/js/security-core.js?v=13205" defer></script>
   <script src="../assets/js/holo-engine.js" defer></script>
-  <script src="../assets/js/hud-shell.js?v=13205" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13206" defer></script>
   <script src="../assets/js/network-telemetry.js?v=13205" defer></script>
   <script src="../assets/js/source-guard.js" defer></script>
 </body>
@@ -934,7 +938,7 @@ function renderGuidesIndexHtml(allGuides) {
     { key: 'ransomware', id: 'niche-ransomware', heading: 'Niche 04 // Small Business & Local Linux Ransomware Defense (6 Guides)', desc: 'High-impact practical recovery guides for local retail, sari-sari stores, clinics & small offices — 10-minute POS backups, 3-2-1 WORM vaults, Cloudflare Free WAF, database hardening & Passkeys.' }
   ];
 
-  const blocks = niches.map((n) => {
+  const blocks = niches.map((n, nicheIdx) => {
     const items = allGuides.filter((g) => g.nicheKey === n.key);
     return `        <section id="${n.id}" class="mt-lg">
           <div class="hud-section-head">
@@ -944,9 +948,13 @@ function renderGuidesIndexHtml(allGuides) {
             </div>
           </div>
           <div class="wof-grid mt-sm">
-            ${items.map((g) => `<article class="wof-card">
+            ${items.map((g, itemIdx) => {
+              const imgLoadAttr = nicheIdx === 0 && itemIdx === 0
+                ? 'fetchpriority="high" decoding="async"'
+                : (nicheIdx === 0 && itemIdx <= 2 ? 'decoding="async"' : 'loading="lazy" decoding="async"');
+              return `<article class="wof-card">
               <a href="${escHtml(g.slug)}.html" class="wp-card-thumb-link">
-                <img src="../${escHtml(g.coverImage)}" alt="${escHtml(g.title)}" width="1200" height="630" loading="lazy" class="guide-cover-img">
+                <img src="../${escHtml(g.coverImage)}?v=13206" alt="${escHtml(g.title)}" width="1200" height="630" ${imgLoadAttr} class="guide-cover-img">
               </a>
               <div class="wof-card__head">
                 <span class="hud-tag hud-tag--accent">${escHtml(g.code)}</span>
@@ -958,7 +966,8 @@ function renderGuidesIndexHtml(allGuides) {
                 <span>WhiteHatDev Original</span>
                 <a href="${escHtml(g.slug)}.html" class="wof-card__link">Read Full Guide →</a>
               </div>
-            </article>`).join('\n            ')}
+            </article>`;
+            }).join('\n            ')}
           </div>
         </section>`;
   }).join('\n');
@@ -984,11 +993,11 @@ function renderGuidesIndexHtml(allGuides) {
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
   <link rel="stylesheet" href="../assets/css/tokens.css?v=13205">
-  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13206">
   <link rel="stylesheet" href="../assets/css/hud.css?v=13205">
   <link rel="stylesheet" href="../assets/css/components.css?v=13205">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=13205">
-  <link rel="stylesheet" href="../assets/css/news.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13206">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13206">
   <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
   <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13205">
 </head>
@@ -1031,9 +1040,10 @@ ${buildSharedFooterHtml('../')}
   <script src="../assets/data/site-config.js" defer></script>
   <script src="../assets/data/cms-published.js?v=13186" defer></script>
   <script src="../assets/data/ctf-curriculum-100.js?v=13205" defer></script>
+  <script src="../assets/data/pro-competition-arena.js?v=13206" defer></script>
   <script src="../assets/js/security-core.js?v=13205" defer></script>
   <script src="../assets/js/holo-engine.js" defer></script>
-  <script src="../assets/js/hud-shell.js?v=13205" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13206" defer></script>
   <script src="../assets/js/network-telemetry.js?v=13205" defer></script>
   <script src="../assets/js/source-guard.js" defer></script>
 </body>

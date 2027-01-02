@@ -425,7 +425,8 @@
     const now = Date.now();
     if (!force && (now - lastThemeSyncAt) < 1500) return;
     lastThemeSyncAt = now;
-    fetch(`assets/data/cms-public.json?cb=${now}`, { cache: 'no-store' })
+    const assetPrefix = /\/(guides|news|crafts)\//i.test(String((global.location && global.location.pathname) || '')) ? '../' : '';
+    fetch(`${assetPrefix}assets/data/cms-public.json?cb=${now}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((fresh) => {
         if (fresh && typeof fresh === 'object' && Array.isArray(fresh.niches)) {
@@ -435,7 +436,7 @@
         throw new Error('fallback-theme');
       })
       .catch(() => {
-        fetch(`assets/data/cms-theme.json?cb=${now}`, { cache: 'no-store' })
+        fetch(`${assetPrefix}assets/data/cms-theme.json?cb=${now}`, { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .then((d) => {
             if (d && d.theme) {
@@ -445,7 +446,7 @@
             throw new Error('fallback-js');
           })
           .catch(() => {
-            fetch(`assets/data/cms-published.js?cb=${now}`, { cache: 'no-store' })
+            fetch(`${assetPrefix}assets/data/cms-published.js?cb=${now}`, { cache: 'no-store' })
               .then((r) => (r.ok ? r.text() : ''))
               .then((txt) => {
                 if (!txt) return;
@@ -4231,6 +4232,86 @@
     const CTF_TOTAL_XP_POOL = (CTF100_DATA && CTF100_DATA.totalXp) || CTF_QUEST_CHAIN.reduce((a, q) => a + (q.xp || 100), 0);
     const CTF_TIER_TOTALS = (CTF100_DATA && CTF100_DATA.tierCounts) || { easy: 30, normal: 35, hard: 30, elite: 25 };
 
+    // ==================== SEPARATED PRO COMPETITION ARENA (80 SERIOUS CHALLENGES • 8 SPECIALIZED TRACKS) ====================
+    const PRO_ARENA_DATA = (global.FS_PRO_COMPETITION_ARENA && Array.isArray(global.FS_PRO_COMPETITION_ARENA.challenges))
+      ? global.FS_PRO_COMPETITION_ARENA
+      : { tracks: [], challenges: [], totalChallenges: 0, totalXp: 0, labData: {} };
+    const PRO_CHALLENGES = PRO_ARENA_DATA.challenges || [];
+    const PRO_TRACKS = PRO_ARENA_DATA.tracks || [];
+    const PRO_LAB_DATA = PRO_ARENA_DATA.labData || {};
+    const PRO_STATE_KEY = 'fs_pro_arena_v1';
+
+    function loadProArenaState() {
+      try {
+        const raw = (global.localStorage && global.localStorage.getItem(PRO_STATE_KEY)) || '{}';
+        const p = JSON.parse(raw);
+        return {
+          solvedIds: Array.isArray(p.solvedIds) ? p.solvedIds : [],
+          xp: Number(p.xp || 0),
+          activeNum: Math.max(1, Math.min(Math.max(1, PRO_CHALLENGES.length), Number(p.activeNum || 1))),
+          inProMode: Boolean(p.inProMode)
+        };
+      } catch (_e) {
+        return { solvedIds: [], xp: 0, activeNum: 1, inProMode: false };
+      }
+    }
+    const proArenaState = loadProArenaState();
+    function saveProArenaState() {
+      try {
+        if (global.localStorage) global.localStorage.setItem(PRO_STATE_KEY, JSON.stringify(proArenaState));
+      } catch (_e) { /* ignore */ }
+    }
+    function getActiveProChallenge() {
+      return PRO_CHALLENGES.find((c) => c.num === proArenaState.activeNum) || PRO_CHALLENGES[0] || null;
+    }
+    function findNextUnsolvedPro(trackKey = '', afterNum = 0) {
+      const done = new Set(proArenaState.solvedIds);
+      const pool = PRO_CHALLENGES.filter((c) => !done.has(c.id) && (!trackKey || c.trackKey === trackKey));
+      if (!pool.length) return null;
+      return pool.find((c) => c.num > afterNum) || pool[0];
+    }
+    function printProChallengeBanner(ch) {
+      if (!ch) return;
+      const done = proArenaState.solvedIds.includes(ch.id);
+      printLine('====================================================================', 'ok');
+      printLine(`🏆 SEPARATED PRO ARENA // ${ch.id} [${ch.trackLabel} • ${ch.difficulty}] +${ch.xp} PRO XP${done ? '  [✓ SOLVED]' : ''}`, 'ok');
+      printLine(`TITLE  : ${ch.title}`, 'access');
+      printLine(`TASK   : ${ch.prompt}`, 'sys');
+      printLine(`TOOL   : ${ch.toolCmd}   •   Hint: "pro hint"   •   Submit: "pro-flag <FS{...}>" (or "flag <FS{...}>")`, 'dim');
+      printLine('====================================================================', 'ok');
+    }
+    function completeProChallenge(ch, rawInput) {
+      if (!ch) return;
+      const isNew = !proArenaState.solvedIds.includes(ch.id);
+      if (isNew) {
+        proArenaState.solvedIds.push(ch.id);
+        proArenaState.xp += Number(ch.xp || 300);
+        // Also award +50 Core Arena synergy XP without altering 300-mission count
+        ctfQuestState.xp += 50;
+        ctfQuestState.rank = computeCtfRank(ctfQuestState.solvedQuests, ctfQuestState.xp);
+        saveCtfQuestState();
+      }
+      saveProArenaState();
+      playHudSfx('unlock');
+      reportTerminalProbe(rawInput || `pro-flag ${ch.id}`, 'CHALLENGE_SOLVED');
+      printLine(`[🏆 PRO CHALLENGE SOLVED // ${ch.id} • ${ch.trackLabel}]${isNew ? ` +${ch.xp} PRO XP (+50 Core Synergy XP)!` : ' (Already Solved)'} (${proArenaState.solvedIds.length}/${PRO_CHALLENGES.length} Pro Solved • ${proArenaState.xp.toLocaleString()} Pro XP)`, 'ok');
+      if (ch.lesson) printLine(`[PRO TAKEAWAY] ${ch.lesson}`, 'access');
+      const nextP = findNextUnsolvedPro('', ch.num);
+      if (nextP) {
+        proArenaState.activeNum = nextP.num;
+        proArenaState.inProMode = true;
+        saveProArenaState();
+        printLine(`[AUTO-HOP PRO -> ${nextP.id} // ${nextP.trackLabel} • ${nextP.difficulty} • +${nextP.xp} XP] ${nextP.title}`, 'warn');
+        printLine(`TASK: ${nextP.prompt}`, 'sys');
+      } else {
+        printLine('👑 ALL 80/80 SEPARATED PRO COMPETITION CHALLENGES CONQUERED ACROSS ALL 8 SPECIALIZED TRACKS!', 'ok');
+      }
+      if (typeof renderProArenaModal === 'function' && typeof ctfProArenaPopEl !== 'undefined' && ctfProArenaPopEl && !ctfProArenaPopEl.classList.contains('is-hidden')) {
+        renderProArenaModal();
+      }
+      if (typeof syncCtfMultiHudSeals === 'function') syncCtfMultiHudSeals();
+    }
+
     const CTF_SANDBOX_FILES = {
       'briefing.txt': [
         '==================================================================',
@@ -6941,6 +7022,172 @@
         mails[fn].forEach((l) => printLine(l, /CRITICAL|fail/i.test(l) ? 'warn' : 'sys'));
         return true;
       }
+
+      // ===== SEPARATED PRO COMPETITION ARENA (80 SERIOUS CHALLENGES • 8 TRACKS) & 7 SPECIALIZED ANALYSIS TOOLS =====
+      if (cmd === 'pro' || cmd === 'pro-arena' || cmd === 'competition') {
+        const sub = restArgs.trim();
+        const subLow = sub.toLowerCase();
+        if (!PRO_CHALLENGES.length) {
+          printLine('[PRO ARENA] Pro Competition Arena dataset not loaded yet.', 'warn');
+          return true;
+        }
+        if (subLow === 'hint') {
+          const curP = getActiveProChallenge();
+          playHudSfx('tty-exec');
+          printLine(`[PRO HINT // ${curP.id} • ${curP.trackLabel}] ${curP.hint}`, 'warn');
+          return true;
+        }
+        if (subLow.startsWith('hop')) {
+          const arg = subLow.replace(/^hop\s*/, '').trim();
+          let target = null;
+          if (!arg || arg === 'next') {
+            target = findNextUnsolvedPro('', proArenaState.activeNum) || PRO_CHALLENGES[0];
+          } else {
+            const n = parseInt(arg.replace(/^pro-?/i, ''), 10);
+            if (!Number.isNaN(n) && n >= 1 && n <= PRO_CHALLENGES.length) {
+              target = PRO_CHALLENGES[n - 1];
+            }
+          }
+          if (!target) {
+            printLine(`[USAGE] pro hop <1-${PRO_CHALLENGES.length}|next>`, 'warn');
+            return true;
+          }
+          proArenaState.activeNum = target.num;
+          proArenaState.inProMode = true;
+          saveProArenaState();
+          playHudSfx('tty-exec');
+          printProChallengeBanner(target);
+          return true;
+        }
+        const matchedTrack = PRO_TRACKS.find((t) =>
+          subLow && (t.key.includes(subLow) || t.label.toLowerCase().includes(subLow) || t.short.toLowerCase().includes(subLow))
+        );
+        if (matchedTrack) {
+          const done = new Set(proArenaState.solvedIds);
+          playHudSfx('tty-exec');
+          printLine(`=== [🏆 PRO ARENA TRACK // ${matchedTrack.label.toUpperCase()} (10 SERIOUS CHALLENGES)] ===`, 'ok');
+          PRO_CHALLENGES.filter((c) => c.trackKey === matchedTrack.key).forEach((c) => {
+            printLine(`  ${done.has(c.id) ? '[✓]' : '[ ]'} ${c.id} [${c.difficulty.padEnd(6)}] +${c.xp}XP — ${c.title}  ("pro hop ${c.num}")`, done.has(c.id) ? 'ok' : 'sys');
+          });
+          return true;
+        }
+        playHudSfx('open');
+        const done = new Set(proArenaState.solvedIds);
+        printLine(`=== [🏆 SEPARATED PRO COMPETITION ARENA // ${PRO_CHALLENGES.length} SERIOUS CHALLENGES • 8 TRACKS] ===`, 'ok');
+        printLine(`PROGRESS : ${proArenaState.solvedIds.length}/${PRO_CHALLENGES.length} Solved • ${proArenaState.xp.toLocaleString()} / ${(PRO_ARENA_DATA.totalXp || 32950).toLocaleString()} PRO XP`, 'access');
+        PRO_TRACKS.forEach((t, idx) => {
+          const tSolved = PRO_CHALLENGES.filter((c) => c.trackKey === t.key && done.has(c.id)).length;
+          printLine(`  0${idx + 1}. ${t.label.padEnd(24)} (${tSolved}/10 Solved) -> "pro ${t.key.split('-')[0]}"`, 'sys');
+        });
+        printLine('LAB TOOLS: readelf-lab | malware-lab | mem-inspect | crypto-lab | lab-audit | osint-pivot | logic-lab', 'warn');
+        printLine('COMMANDS : "pro hop <1-80|next>" | "pro hint" | "pro-flag <FS{...}>" | Click "🏆 PRO ARENA (80)" in HUD!', 'dim');
+        if (typeof openProArenaModal === 'function') openProArenaModal();
+        return true;
+      }
+      if (cmd === 'pro-flag' || cmd === 'proflag') {
+        const attempt = restArgs.toLowerCase().replace(/\s+/g, ' ').trim();
+        if (!attempt) {
+          printLine('[USAGE] pro-flag <FS{...}>', 'warn');
+          return true;
+        }
+        const activeP = getActiveProChallenge();
+        if (activeP && activeP.answers.includes(attempt)) {
+          completeProChallenge(activeP, cleaned);
+          return true;
+        }
+        const anyP = PRO_CHALLENGES.find((c) => c.answers.includes(attempt));
+        if (anyP) {
+          completeProChallenge(anyP, cleaned);
+          return true;
+        }
+        playHudSfx('tty-deny');
+        printLine(`[PRO SEAL HELD] "${attempt}" did not match ${activeP ? activeP.id : 'any Pro Challenge'}. Try "pro hint" or run "${activeP ? activeP.toolCmd : 'pro'}".`, 'warn');
+        return true;
+      }
+      if (cmd === 'readelf-lab' || cmd === 'readelf' || cmd === 'pe-inspect') {
+        const map = PRO_LAB_DATA.readelf || {};
+        const key = restArgs.trim().toLowerCase();
+        playHudSfx('tty-exec');
+        if (!key || key === 'list' || !map[key]) {
+          printLine('=== [REVERSE ENGINEERING & BINARY STRUCTURE LAB // readelf-lab] ===', 'ok');
+          Object.keys(map).forEach((k) => printLine(`  • ${k.padEnd(22)} -> readelf-lab ${k}`, 'access'));
+          return true;
+        }
+        map[key].forEach((l) => printLine(l, /PACKED|RWX|NONE|DISABLED|wraps/i.test(l) ? 'warn' : 'sys'));
+        return true;
+      }
+      if (cmd === 'malware-lab' || cmd === 'yara-lab') {
+        const map = PRO_LAB_DATA.malware || {};
+        const key = restArgs.trim().toLowerCase();
+        playHudSfx('tty-exec');
+        if (!key || key === 'list' || !map[key]) {
+          printLine('=== [SAFE STATIC MALWARE TRIAGE SANDBOX // malware-lab (NON-EXECUTABLE)] ===', 'ok');
+          Object.keys(map).forEach((k) => printLine(`  • ${k.padEnd(22)} -> malware-lab ${k}`, 'access'));
+          return true;
+        }
+        map[key].forEach((l) => printLine(l, /MITRE|Anti-Analysis|High entropy|Kill-Switch/i.test(l) ? 'warn' : 'sys'));
+        return true;
+      }
+      if (cmd === 'mem-inspect' || cmd === 'volatility') {
+        const map = PRO_LAB_DATA.memory || {};
+        const key = restArgs.trim().toLowerCase();
+        playHudSfx('tty-exec');
+        if (!key || key === 'list' || !map[key]) {
+          printLine('=== [VOLATILE RAM FORENSICS LAB // corp-dc01.raw :: mem-inspect] ===', 'ok');
+          Object.keys(map).forEach((k) => printLine(`  • ${k.padEnd(14)} -> mem-inspect ${k}`, 'access'));
+          return true;
+        }
+        map[key].forEach((l) => printLine(l, /ANOMALOUS|INJECTED|C2|LATERAL|RWX|Timestomp|Credential/i.test(l) ? 'warn' : 'sys'));
+        return true;
+      }
+      if (cmd === 'crypto-lab') {
+        const map = PRO_LAB_DATA.crypto || {};
+        const key = restArgs.trim().toLowerCase();
+        playHudSfx('tty-exec');
+        if (!key || key === 'list' || !map[key]) {
+          printLine('=== [COMPETITION CRYPTANALYSIS LAB // crypto-lab] ===', 'ok');
+          Object.keys(map).forEach((k) => printLine(`  • ${k.padEnd(16)} -> crypto-lab ${k}`, 'access'));
+          return true;
+        }
+        map[key].forEach((l) => printLine(l, /IDENTICAL|Vulnerability|Submit/i.test(l) ? 'warn' : 'sys'));
+        return true;
+      }
+      if (cmd === 'lab-audit' || cmd === 'offsec-lab') {
+        const map = PRO_LAB_DATA.offsec || {};
+        const key = restArgs.trim().toLowerCase();
+        playHudSfx('tty-exec');
+        if (!key || key === 'list' || !map[key]) {
+          printLine('=== [AUTHORIZED PURPLE-TEAM APPSEC AUDIT LAB (10.88.20.x) // lab-audit] ===', 'ok');
+          Object.keys(map).forEach((k) => printLine(`  • ${k.padEnd(16)} -> lab-audit ${k}`, 'access'));
+          return true;
+        }
+        map[key].forEach((l) => printLine(l, /Risk|CRITICAL|Bypass|Required Fix/i.test(l) ? 'warn' : 'sys'));
+        return true;
+      }
+      if (cmd === 'osint-pivot') {
+        const map = PRO_LAB_DATA.osint || {};
+        const key = restArgs.trim().toLowerCase();
+        playHudSfx('tty-exec');
+        if (!key || key === 'list' || !map[key]) {
+          printLine('=== [MULTI-HOP OSINT INFRASTRUCTURE PIVOT LAB // osint-pivot] ===', 'ok');
+          Object.keys(map).forEach((k) => printLine(`  • ${k.padEnd(32)} -> osint-pivot ${k}`, 'access'));
+          return true;
+        }
+        map[key].forEach((l) => printLine(l, /Attribution|Geolocation|Bulletproof|Next Pivot/i.test(l) ? 'warn' : 'sys'));
+        return true;
+      }
+      if (cmd === 'logic-lab') {
+        const map = PRO_LAB_DATA.logic || {};
+        const key = restArgs.trim().toLowerCase();
+        playHudSfx('tty-exec');
+        if (!key || key === 'list' || !map[key]) {
+          printLine('=== [CREATIVE & ANALYTICAL PROBLEM SOLVING LAB // logic-lab] ===', 'ok');
+          Object.keys(map).forEach((k) => printLine(`  • ${k.padEnd(16)} -> logic-lab ${k}`, 'access'));
+          return true;
+        }
+        map[key].forEach((l) => printLine(l, /ODD|BYPASS|Submit|Question|Task/i.test(l) ? 'warn' : 'sys'));
+        return true;
+      }
       if (cmd === 'systemctl' && (!terminalUnlocked || adminArenaMode)) {
         const sub = restArgs.trim().toLowerCase();
         playHudSfx('tty-exec');
@@ -7801,6 +8048,22 @@
           if (matchedAny) {
             completeActiveCtfQuest(matchedAny, 'flag', cleaned, true);
             return;
+          }
+        }
+
+        // 1b. Check Separated Pro Competition Arena (80 Serious Challenges • 8 Tracks) if inProMode or matching any Pro FS{...} flag!
+        if (PRO_CHALLENGES.length) {
+          const activePro = getActiveProChallenge();
+          if (proArenaState.inProMode && activePro && activePro.answers.includes(attempt)) {
+            completeProChallenge(activePro, cleaned);
+            return;
+          }
+          if (/^fs\{[a-z0-9_.!-]{4,}\}$/i.test(attempt)) {
+            const matchedPro = PRO_CHALLENGES.find((c) => c.answers.includes(attempt));
+            if (matchedPro) {
+              completeProChallenge(matchedPro, cleaned);
+              return;
+            }
           }
         }
 
@@ -15016,8 +15279,114 @@
       ctfExplorerPopEl.classList.add('is-hidden');
       ctfProfilePopEl.classList.add('is-hidden');
       ctfLeaderboardPopEl.classList.add('is-hidden');
+      if (typeof ctfProArenaPopEl !== 'undefined' && ctfProArenaPopEl) ctfProArenaPopEl.classList.add('is-hidden');
       ctfCodecPopEl.classList.remove('is-hidden');
       codecInArea.focus();
+    }
+
+    // ==================== SEPARATED PRO COMPETITION ARENA POP-OUT MODAL (80 SERIOUS CHALLENGES • 8 TRACKS) ====================
+    let proTrackFilter = 'all';
+    const ctfProArenaBodyEl = SEC.el('div', { className: 'cmd-ctf-dash-body' });
+    const ctfProArenaTitleEl = SEC.el('span', { text: `🏆 SEPARATED PRO COMPETITION ARENA // ${PRO_CHALLENGES.length} SERIOUS CHALLENGES • 8 SPECIALIZED TRACKS` });
+    const ctfProArenaPopEl = SEC.el('div', { id: 'cmd-pro-arena-pop', className: 'cmd-ctf-explorer-pop is-hidden', role: 'dialog', 'aria-label': 'Separated 8-Track Pro Competition Arena' }, [
+      SEC.el('div', { className: 'cmd-ctf-explorer-head' }, [
+        ctfProArenaTitleEl,
+        SEC.el('button', {
+          type: 'button',
+          className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
+          text: 'CLOSE ×',
+          onClick: () => ctfProArenaPopEl.classList.add('is-hidden')
+        })
+      ]),
+      ctfProArenaBodyEl
+    ]);
+
+    function renderProArenaModal() {
+      ctfProArenaBodyEl.textContent = '';
+      const done = new Set(proArenaState.solvedIds);
+      const totalP = PRO_CHALLENGES.length || 80;
+      const totalPXp = PRO_ARENA_DATA.totalXp || 32950;
+      ctfProArenaTitleEl.textContent = `🏆 SEPARATED PRO COMPETITION ARENA // ${proArenaState.solvedIds.length}/${totalP} SOLVED • ${proArenaState.xp.toLocaleString()}/${totalPXp.toLocaleString()} PRO XP`;
+
+      ctfProArenaBodyEl.appendChild(SEC.el('div', { className: 'cmd-ctf-wof-box' }, [
+        SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: '8 SPECIALIZED SERIOUS COMPETITION DISCIPLINES (COMPLETELY SEPARATED FROM THE 300-MISSION CORE ARENA)' }),
+        SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'Reverse Engineering • Binary Analysis • Malware Analysis (Static) • Digital Forensics • Cryptography • Offensive Security (Authorized Lab) • OSINT • Creative & Analytical Problem Solving. Zero Googleable trivia — every flag requires live lab inspection & mathematical reasoning!' })
+      ]));
+
+      const trackPills = [
+        SEC.el('button', {
+          type: 'button',
+          className: `cmd-ctf-dock-btn${proTrackFilter === 'all' ? ' is-on' : ''}`,
+          text: `ALL 8 TRACKS (${totalP})`,
+          onClick: () => { proTrackFilter = 'all'; renderProArenaModal(); }
+        }),
+        ...PRO_TRACKS.map((t) => {
+          const solvedCnt = PRO_CHALLENGES.filter((c) => c.trackKey === t.key && done.has(c.id)).length;
+          return SEC.el('button', {
+            type: 'button',
+            className: `cmd-ctf-dock-btn${proTrackFilter === t.key ? ' is-on' : ''}`,
+            text: `${t.label} (${solvedCnt}/${t.count})`,
+            onClick: () => { proTrackFilter = t.key; renderProArenaModal(); }
+          });
+        })
+      ];
+      ctfProArenaBodyEl.appendChild(SEC.el('div', { className: 'cmd-ctf-dock-group' }, trackPills));
+
+      // Quick 7-Tool Analysis Strip
+      ctfProArenaBodyEl.appendChild(SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
+        SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: 'LAB TOOLS:' }),
+        ...[
+          ['readelf-lab', 'readelf-lab'],
+          ['malware-lab', 'malware-lab'],
+          ['mem-inspect', 'mem-inspect'],
+          ['crypto-lab', 'crypto-lab'],
+          ['lab-audit', 'lab-audit'],
+          ['osint-pivot', 'osint-pivot'],
+          ['logic-lab', 'logic-lab']
+        ].map(([cmdTxt, lbl]) => SEC.el('button', {
+          type: 'button',
+          className: 'cmd-ctf-chip-btn',
+          text: lbl,
+          onClick: () => { ctfProArenaPopEl.classList.add('is-hidden'); runFromHudChip(cmdTxt); }
+        }))
+      ]));
+
+      const filtered = PRO_CHALLENGES.filter((c) => proTrackFilter === 'all' || c.trackKey === proTrackFilter);
+      ctfProArenaBodyEl.appendChild(SEC.el('div', { className: 'cmd-ctf-solved-grid' }, filtered.map((ch) => {
+        const isSolved = done.has(ch.id);
+        return SEC.el('article', { className: `cmd-ctf-solved-card${isSolved ? ' is-solved' : ''}` }, [
+          SEC.el('div', { className: 'cmd-ctf-solved-card__head' }, [
+            SEC.el('span', { text: `${isSolved ? '✓' : '▸'} ${ch.id} [${ch.trackShort} • ${ch.difficulty}]` }),
+            SEC.el('span', { text: `+${ch.xp} XP` })
+          ]),
+          SEC.el('div', { className: 'cmd-ctf-solved-card__title', text: ch.title }),
+          SEC.el('div', { className: 'cmd-ctf-solved-card__meta', text: ch.prompt }),
+          SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
+            SEC.el('button', {
+              type: 'button',
+              className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
+              text: isSolved ? '✓ REVIEW IN TTY0' : '▶ LAUNCH IN TTY0',
+              onClick: () => { ctfProArenaPopEl.classList.add('is-hidden'); runFromHudChip(`pro hop ${ch.num}`); }
+            }),
+            SEC.el('button', {
+              type: 'button',
+              className: 'cmd-ctf-chip-btn',
+              text: `⚡ ${ch.toolCmd.slice(0, 26)}`,
+              onClick: () => { ctfProArenaPopEl.classList.add('is-hidden'); runFromHudChip(ch.toolCmd); }
+            })
+          ])
+        ]);
+      })));
+    }
+
+    function openProArenaModal() {
+      ctfMiniTerms.forEach((p) => p.classList.remove('is-popout'));
+      ctfExplorerPopEl.classList.add('is-hidden');
+      ctfProfilePopEl.classList.add('is-hidden');
+      ctfLeaderboardPopEl.classList.add('is-hidden');
+      if (ctfCodecPopEl) ctfCodecPopEl.classList.add('is-hidden');
+      renderProArenaModal();
+      ctfProArenaPopEl.classList.remove('is-hidden');
     }
 
     // ==================== PERSONAL CHALLENGER PROFILE & FINISHED QUESTS DASHBOARD ====================
@@ -15830,9 +16199,24 @@
               ctfProfilePopEl.classList.add('is-hidden');
               ctfLeaderboardPopEl.classList.add('is-hidden');
               ctfCodecPopEl.classList.add('is-hidden');
+              if (ctfProArenaPopEl) ctfProArenaPopEl.classList.add('is-hidden');
               renderCtfExplorerModal();
               ctfExplorerPopEl.classList.toggle('is-hidden');
               playHudSfx('open');
+            }
+          }),
+          SEC.el('button', {
+            type: 'button',
+            className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
+            text: `🏆 PRO ARENA (${PRO_CHALLENGES.length || 80}) ⤢`,
+            onClick: () => {
+              if (ctfProArenaPopEl.classList.contains('is-hidden')) {
+                openProArenaModal();
+                playHudSfx('open');
+              } else {
+                ctfProArenaPopEl.classList.add('is-hidden');
+                playHudSfx('close');
+              }
             }
           }),
           SEC.el('button', {
@@ -15894,6 +16278,7 @@
       ctfOpsRibbonEl,
       SEC.el('div', { className: 'cmd-ctf-hud-grid' }, ctfMiniTerms),
       ctfExplorerPopEl,
+      ctfProArenaPopEl,
       ctfProfilePopEl,
       ctfLeaderboardPopEl,
       ctfCodecPopEl

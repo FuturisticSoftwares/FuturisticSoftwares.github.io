@@ -8,6 +8,12 @@
   box-sizing: border-box;
 }
 
+img,
+picture {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
 /* Guarantee HTML hidden attribute overrides flex/grid display utilities site-wide */
 [hidden] {
   display: none !important;

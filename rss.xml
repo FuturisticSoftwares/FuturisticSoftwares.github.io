@@ -6,7 +6,7 @@
     <atom:link href="https://futuristicsoftwares.github.io/rss.xml" rel="self" type="application/rss+xml" />
     <description>Original hands-on CyberDeckOS Linux hardening diaries, TerminalDeck defensive walkthroughs, small-business ransomware playbooks, and real-time threat briefings by WhiteHatDev (Cabin Castle).</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 02 Jan 2027 16:10:43 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 17:02:29 GMT</lastBuildDate>
     <item>
       <title>How to Detect Ransomware on Ubuntu 24.04 Using auditd &amp; CYBERNOTES</title>
       <link>https://futuristicsoftwares.github.io/guides/detect-ransomware-ubuntu-2404-auditd-cybernotes.html</link>
