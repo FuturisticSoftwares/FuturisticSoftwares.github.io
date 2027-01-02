@@ -6,7 +6,15 @@
     <atom:link href="https://futuristicsoftwares.github.io/rss.xml" rel="self" type="application/rss+xml" />
     <description>Original hands-on defensive Linux security tutorials, ethical tool reviews, AI security engineering, and real-time cyber threat briefings by WhiteHatDev (Team White Hat).</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 02 Jan 2027 09:10:58 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 11:53:06 GMT</lastBuildDate>
+    <item>
+      <title>Cyber Crime Intelligence: Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-alleged-shinyhunters-members-in-c529b7.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-alleged-shinyhunters-members-in-c529b7.html</guid>
+      <pubDate>Sat, 02 Jan 2027 11:53:06 GMT</pubDate>
+      <category>Cyber Crime</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
     <item>
       <title>Defending Production Databases (PostgreSQL, MySQL &amp; Redis): Loopback Binding, TLS &amp; Encrypted Backups</title>
       <link>https://futuristicsoftwares.github.io/news/how-to-harden-postgresql-and-mysql-databases-against-breaches.html</link>
@@ -238,14 +246,6 @@
       <pubDate>Wed, 30 Dec 2026 22:50:49 GMT</pubDate>
       <category>Cyber Crime</category>
       <description>Original FuturisticSoftwares briefing on &quot;Anthropic replaced the spyware Umber Finch with another: Glistening Summit&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
-    </item>
-    <item>
-      <title>Jeff Bezos Analysis: Jeff Bezos-backed Tesla rival gives buyers a July 2027 problem</title>
-      <link>https://futuristicsoftwares.github.io/news/auto-jeff-bezos-analysis-jeff-bezos-backed-tesla-rival-gives-6f46f6.html</link>
-      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-jeff-bezos-analysis-jeff-bezos-backed-tesla-rival-gives-6f46f6.html</guid>
-      <pubDate>Wed, 30 Dec 2026 21:50:49 GMT</pubDate>
-      <category>Tech Leaders</category>
-      <description>Original FuturisticSoftwares briefing on &quot;Jeff Bezos-backed Tesla rival gives buyers a July 2027 problem&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
     </item>
   </channel>
 </rss>
