@@ -6,7 +6,7 @@
     <atom:link href="https://futuristicsoftwares.github.io/rss.xml" rel="self" type="application/rss+xml" />
     <description>Original hands-on defensive Linux security tutorials, ethical tool reviews, AI security engineering, and real-time cyber threat briefings by WhiteHatDev (Team White Hat).</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 02 Jan 2027 09:03:42 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 09:10:58 GMT</lastBuildDate>
     <item>
       <title>Defending Production Databases (PostgreSQL, MySQL &amp; Redis): Loopback Binding, TLS &amp; Encrypted Backups</title>
       <link>https://futuristicsoftwares.github.io/news/how-to-harden-postgresql-and-mysql-databases-against-breaches.html</link>

@@ -5,6 +5,21 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.20.2] — 2027-01-02 17:12:00 +08:00
+
+**Headline:** **Server-Enforced Terminal Account-Takeover Shield (`POST /api/public/ctf-login-verify`) for `login users <live-ip>` & `login users <submitted-username>` + Automatic FS-VAULT Studio Forensics Logging & Any-Rank Hall of Fame Profile Submission**
+
+### Added, Upgraded & Verified
+- **Anti-Account-Takeover Server Login Gate (`backend/server.mjs`, `assets/js/hud-shell.js?v=13202`):**
+  - Added **`POST /api/public/ctf-login-verify`** enforcing authoritative server-side **1-IP + Hardware Machine ID** verification for BOTH `login users <your-live-ip>` AND `login users <your-submitted-username>`.
+  - **Blocks Foreign Account Takeover (`HTTP 403 ACCOUNT_TAKEOVER_BLOCKED`):** If another user tries `login users <someone-elses-username>` from a different IP address or a different computer/laptop hardware ID, login is immediately denied and logged with full attacker IP, ISP, HWID, Device & User-Agent inside localhost **FS-VAULT Studio** (`Terminal Attack & Method Logs` + `Audit Vault` + per-profile `hijackAttemptsBlocked` counter).
+  - **Blocks IP Impersonation (`HTTP 403 IP_IMPERSONATION_BLOCKED`):** Typing someone else's IP after `login users` is strictly rejected against the server's real connection IP and logged to FS-VAULT Studio.
+  - **Preserves `login users fs` (Stage-1 Handshake) & Sealed Developer Admin Login:** Admin login remains 100% hidden via constant-time SHA-256 verification and is never exposed in any public page, API, or log.
+- **Automatic FS-VAULT Studio Sync & Any-Rank Hall of Fame Profile Submission (`assets/js/hud-shell.js?v=13202`, `backend/admin-ui/admin.js`):**
+  - Every authenticated Terminal User (`login users <live-ip>`) immediately syncs to localhost **FS-VAULT Studio** and can submit their unique **Hall of Fame / Wall of Fame Username, Role, Biography & Link** at any rank/points inside `👤 MY PROFILE & FINISHED` — activating IP-locked `login users <username>` exclusively on their own bound IP + Hardware Machine ID (while Tier-1 Gold Grandmaster status remains verified for 150/150 finishers).
+
+---
+
 ## [13.20.1] — 2027-01-02 17:04:00 +08:00
 
 **Headline:** **2-Stage Dynamic Terminal User Login Challenge (`login users <your-live-IP | personal-handle>`) + Strict Wall of Fame Terminal-User Admission Gate (Zero Unauthenticated Guests Listed)**

@@ -4422,6 +4422,7 @@
           roleTitle: opts.roleTitle != null ? opts.roleTitle : (ctfQuestState.roleTitle || ''),
           bio: opts.bio != null ? opts.bio : (ctfQuestState.bio || ''),
           socialUrl: opts.socialUrl != null ? opts.socialUrl : (ctfQuestState.socialUrl || ''),
+          submitProfile: Boolean(opts.submitProfile || opts.submitWallOfFame),
           submitWallOfFame: Boolean(opts.submitWallOfFame),
           terminalUserVerified: true,
           terminalAuthMethod: authMethod,
@@ -4437,6 +4438,7 @@
           ctfIdentityLockAlert = null;
           ctfQuestState.hwidTag = data.entry.hwidTag || machineId.slice(0, 9);
           ctfQuestState.ipLockStatus = data.entry.ipLockStatus || 'VERIFIED_1IP_HWID';
+          if (data.entry.profileSubmitted) ctfQuestState.profileSubmitted = true;
           if (data.entry.wallOfFameSubmitted) ctfQuestState.wallOfFameSubmitted = true;
           saveCtfQuestState();
           if (typeof hydratePublicWallOfFame === 'function') hydratePublicWallOfFame();
@@ -5238,46 +5240,98 @@
           return;
         }
 
-        // 3. Stage 2 Dynamic Personal User Login: "login users <your-real-live-IP-address | your-unique-callsign>"
+        // 3. Stage 2 Dynamic Personal User Login: "login users <your-real-live-IP | your-submitted-username>"
+        // STRICTLY VERIFIED BY SERVER 1-IP + HARDWARE MACHINE ID LOCK (Prevents Account Takeover by Foreign IP/PC!)
         if (normalized.startsWith('login users ')) {
           const suppliedIdentity = cleaned.trim().replace(/^login\s+users\s+/i, '').trim();
           const suppliedLow = suppliedIdentity.toLowerCase();
-          const liveIps = getKnownLiveVisitorIps();
-          const isIpMatch = Boolean(suppliedLow && liveIps.includes(suppliedLow));
-          const curCallsign = String(ctfQuestState.callsign || '').trim();
-          const isCustomCallsign = Boolean(curCallsign && !/^defender-[a-z0-9]{3,6}$/i.test(curCallsign));
-          const isCallsignMatch = Boolean(
-            isCustomCallsign &&
-            suppliedLow === curCallsign.toLowerCase() &&
-            (stage1GuestHandshakeDone || (ctfQuestState.solvedQuests && ctfQuestState.solvedQuests.length >= 1))
-          );
+          if (terminalUnlocked) {
+            playHudSfx('tty-exec');
+            printLine('[TTY0] Developer/Admin full session is already active (higher clearance than Terminal User role).', 'ok');
+            return;
+          }
+          const apiBase = resolveCtfLeaderboardOrigin();
+          const machineId = await getOrComputeMachineId();
+          if (apiBase.ok) {
+            printLine('[FS-AUTH] Verifying 1-IP & Hardware Machine ID binding with security vault...', 'dim');
+            let vResp = null;
+            let vData = null;
+            try {
+              vResp = await fetch(`${apiBase.base}/api/public/ctf-login-verify`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  identity: suppliedIdentity,
+                  machineId,
+                  clientId: ctfQuestState.clientId,
+                  publicIp: (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.ip) ? ctfVisitorNet.ip : '',
+                  isp: (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.isp) ? ctfVisitorNet.isp : '',
+                  location: (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.loc) ? ctfVisitorNet.loc : 'Global Node',
+                  device: typeof getVisitorDeviceLabel === 'function' ? getVisitorDeviceLabel() : ''
+                })
+              });
+              vData = await vResp.json().catch(() => null);
+            } catch (_netErr) {
+              vResp = null;
+            }
 
-          if (isIpMatch || isCallsignMatch) {
-            if (terminalUnlocked) {
-              playHudSfx('tty-exec');
-              printLine('[TTY0] Developer/Admin full session is already active (higher clearance than Terminal User role).', 'ok');
+            if (vResp && vResp.ok && vData && vData.ok && vData.profile) {
+              const p = vData.profile;
+              ctfQuestState.clientId = p.clientId || ctfQuestState.clientId;
+              if (p.callsign) ctfQuestState.callsign = p.callsign;
+              if (p.roleTitle) ctfQuestState.roleTitle = p.roleTitle;
+              if (p.bio) ctfQuestState.bio = p.bio;
+              if (p.socialUrl) ctfQuestState.socialUrl = p.socialUrl;
+              if (p.profileSubmitted) ctfQuestState.profileSubmitted = true;
+              if (p.wallOfFameSubmitted) ctfQuestState.wallOfFameSubmitted = true;
+              if (Array.isArray(p.solvedQuests) && p.solvedQuests.length) {
+                ctfQuestState.solvedQuests = [...new Set([...(ctfQuestState.solvedQuests || []), ...p.solvedQuests])];
+              }
+              ctfQuestState.terminalUserVerified = true;
+              ctfQuestState.terminalAuthMethod = vData.authMethod || 'ip-login';
+              ctfQuestState.terminalAuthIdentity = vData.authIdentity || suppliedLow;
+              ctfQuestState.terminalAuthProof = vData.authProof || '';
+              ctfQuestState.hwidTag = p.hwidTag || machineId.slice(0, 9);
+              ctfQuestState.ipLockStatus = p.ipLockStatus || 'VERIFIED_1IP_HWID';
+              recalcCtfProgress();
+              saveCtfQuestState();
+              if (typeof refreshCtfQuestHudPanel === 'function') refreshCtfQuestHudPanel();
+              grantVisitorClearance(
+                vData.authMethod === 'callsign-login'
+                  ? `Owner Username "${p.callsign}" + 1-IP & HWID Verified (${ctfQuestState.hwidTag})`
+                  : `Live Machine IP + HWID Verified (${ctfQuestState.hwidTag}) — Synced to Wall of Fame`
+              );
               return;
             }
-            const method = isIpMatch ? 'ip-login' : 'callsign-login';
-            const proof = await computeTerminalAuthProof(method, suppliedLow);
+
+            if (vData && vData.ok === false) {
+              playHudSfx('tty-deny');
+              printLine(vData.error || '[FS-AUTH // ACCESS DENIED] Identity or IP Lock verification failed.', 'warn');
+              if (vData.code === 'UNKNOWN_OPERATOR_HANDLE') {
+                printLine('[TIP] Authenticate with your own live IP endpoint first ("myip" / "ifconfig"), then submit your unique Hall of Fame username inside "MY PROFILE & FINISHED"!', 'sys');
+              }
+              return;
+            }
+          }
+
+          // Strict offline fallback (ONLY allows exact live IP match on local device — never arbitrary usernames offline!)
+          const liveIps = getKnownLiveVisitorIps();
+          if (suppliedLow && liveIps.includes(suppliedLow)) {
+            const proof = await computeTerminalAuthProof('ip-login', suppliedLow);
             ctfQuestState.terminalUserVerified = true;
-            ctfQuestState.terminalAuthMethod = method;
+            ctfQuestState.terminalAuthMethod = 'ip-login';
             ctfQuestState.terminalAuthIdentity = suppliedLow;
             ctfQuestState.terminalAuthProof = proof;
             saveCtfQuestState();
-            reportTerminalProbe(`login users [${method === 'ip-login' ? 'VERIFIED_LIVE_IP' : 'VERIFIED_CALLSIGN'}]`, 'VISITOR_UNLOCKED');
-            grantVisitorClearance(
-              method === 'ip-login'
-                ? 'Stage 2 Personal IP Endpoint Verified — Terminal User & Wall of Fame Admitted'
-                : `Stage 2 Challenger Identity "${curCallsign}" Verified — Terminal User & Wall of Fame Admitted`
-            );
+            reportTerminalProbe('login users [VERIFIED_LIVE_IP]', 'VISITOR_UNLOCKED');
+            grantVisitorClearance('Live Machine IP Verified — Terminal User Clearance Active');
             return;
           }
 
           reportTerminalProbe(cleaned, 'FAILED_NODE_BIND_AUTH');
           playHudSfx('tty-deny');
-          printLine('[FS-AUTH // IDENTITY MISMATCH] Supplied parameter does not match your active live IP endpoint or registered personal challenger name.', 'warn');
-          printLine('[RECON HINT] Inspect your real active endpoint via "myip" / "ifconfig" / "whoami", then retry personal binding.', 'sys');
+          printLine('[FS-AUTH // IDENTITY MISMATCH] Supplied parameter does not match your real live IP address or IP-locked registered username. Attempt logged.', 'warn');
+          printLine('[RECON HINT] Inspect your active node via "myip" / "ifconfig" / "whoami", then retry personal binding.', 'sys');
           return;
         }
 
@@ -12276,30 +12330,32 @@
       }
       ctfProfileBodyEl.appendChild(skillsCard);
 
-      // Official Wall of Fame Submission Box (Unlocks at 150/150 Rank 9 CISO Grandmaster)
-      const isWofEligible = solvedList.length >= CTF_QUEST_CHAIN.length || ctfQuestState.rank >= 9;
+      // Official Wall of Fame / Hall of Fame Profile Submission Box
+      // Open to ALL Authenticated Terminal Users (synced directly to FS-VAULT Studio & Public Bulletin at ANY rank/points; unlocks "login users <your-username>" on this locked IP+HWID!)
+      const isTermAuthed = isTerminalUserVerifiedForWof();
+      const isWofGm = solvedList.length >= CTF_QUEST_CHAIN.length || ctfQuestState.rank >= 9;
       const wofRemaining = Math.max(0, CTF_QUEST_CHAIN.length - solvedList.length);
       const wofBox = SEC.el('div', { className: 'cmd-ctf-wof-box' }, [
         SEC.el('div', { className: 'cmd-ctf-wof-box__head' }, [
-          SEC.el('span', { text: isWofEligible ? '🏆 OFFICIAL WALL OF FAME — RANK 9 GRANDMASTER SUBMISSION UNLOCKED!' : '🏆 OFFICIAL CYBERSECURITY WALL OF FAME BULLETIN (150/150 GRANDMASTER GOAL)' }),
-          SEC.el('span', { className: 'cmd-ctf-skill-pill', text: ctfQuestState.wallOfFameSubmitted ? '✓ SUBMITTED TO WALL OF FAME' : `${solvedList.length}/${CTF_QUEST_CHAIN.length} COMPLETED` })
+          SEC.el('span', { text: isWofGm ? '🏆 OFFICIAL WALL OF FAME — VERIFIED 150/150 GRANDMASTER PROFILE' : '🏆 SUBMIT PROFILE TO WALL OF FAME & REGISTER YOUR IP-LOCKED USERNAME' }),
+          SEC.el('span', { className: 'cmd-ctf-skill-pill', text: ctfQuestState.wallOfFameSubmitted ? '🏆 GRANDMASTER PUBLISHED' : (ctfQuestState.profileSubmitted ? '✓ PROFILE SYNCED & USERNAME BOUND' : `${solvedList.length}/${CTF_QUEST_CHAIN.length} SOLVED`) })
         ])
       ]);
-      if (!isWofEligible) {
+      if (!isTermAuthed) {
         const wofBar = SEC.el('div', { className: 'cmd-ctf-xp-fill' });
         wofBar.style.width = `${xpPct}%`;
         wofBox.appendChild(SEC.el('div', { className: 'cmd-ctf-xp-track' }, [wofBar]));
         wofBox.appendChild(SEC.el('span', {
           className: 'cmd-ctf-prof-card__sub',
-          text: `Finish ${wofRemaining} more challenge(s) to conquer all ${CTF_QUEST_CHAIN.length} Big Arena missions and submit your official Name/Callsign, Role, Bio, Masked Node Info & Skills Obtained to the public FuturisticSoftwares Wall of Fame Bulletin! Meanwhile, your live progress is already visible on the Challengers Ranking Bulletin.`
+          text: '🔒 Crack the TerminalDeck personal IP login inside TTY0 first to unlock Hall of Fame profile submission and bind your unique IP-locked username!'
         }));
       } else {
         const wofNameIn = SEC.el('input', {
           type: 'text',
           className: 'cmd-ctf-input',
-          value: ctfQuestState.callsign || '',
+          value: /^defender-[a-z0-9]{3,6}$/i.test(ctfQuestState.callsign || '') ? '' : (ctfQuestState.callsign || ''),
           maxlength: '28',
-          placeholder: 'Public Name / Operator Callsign'
+          placeholder: 'Unique Username / Name (becomes your IP-locked login!)'
         });
         const wofRoleIn = SEC.el('input', {
           type: 'text',
@@ -12318,19 +12374,27 @@
         const wofBioIn = SEC.el('textarea', {
           className: 'cmd-ctf-wof-textarea cmd-ctf-wof-form__full',
           maxlength: '260',
-          placeholder: 'Share what defensive cybersecurity skills you gained across all 150 Big Arena quests to inspire fellow defenders...'
+          placeholder: 'Write your cybersecurity defender biography & skills obtained to inspire fellow challengers...'
         });
         wofBioIn.value = ctfQuestState.bio || '';
-        const wofConsentCb = SEC.el('input', { type: 'checkbox', checked: Boolean(ctfQuestState.wallOfFameSubmitted) });
-        const wofStatusEl = SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: ctfQuestState.wallOfFameSubmitted ? '✅ Your verified Rank 9 Grandmaster profile is submitted to the Public Wall of Fame Bulletin (subject to studio moderation).' : 'Ready to immortalize your Rank 9 CISO Grandmaster achievement on the public Wall of Fame!' });
+        const wofConsentCb = SEC.el('input', { type: 'checkbox', checked: Boolean(ctfQuestState.profileSubmitted || ctfQuestState.wallOfFameSubmitted) });
+        const wofStatusEl = SEC.el('span', {
+          className: 'cmd-ctf-prof-card__sub',
+          text: ctfQuestState.profileSubmitted
+            ? `✅ Profile synced! You can now log into TerminalDeck on this locked IP + Hardware ID using your unique username ("${ctfQuestState.callsign}"). ${isWofGm ? 'Tier 1 Grandmaster badge active!' : `${wofRemaining} quests left to earn Tier 1 Grandmaster!`}`
+            : 'Submit your unique username & biography at any rank/XP to sync live to the Wall of Fame Bulletin AND enable IP-locked username login (only your IP + Hardware Machine ID can use it!).'
+        });
         const wofSubmitBtn = SEC.el('button', {
           type: 'button',
           className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
-          text: ctfQuestState.wallOfFameSubmitted ? '↻ UPDATE WALL OF FAME PROFILE' : '🏆 SUBMIT TO PUBLIC WALL OF FAME',
+          text: ctfQuestState.profileSubmitted ? '↻ UPDATE HALL OF FAME PROFILE' : '🏆 SUBMIT TO WALL OF FAME & LOCK USERNAME',
           onClick: async () => {
             const cleanName = wofNameIn.value.replace(/[^a-zA-Z0-9 _.-]/g, '').trim().slice(0, 28);
-            if (!cleanName) { wofStatusEl.textContent = '⚠ Enter a valid Name or Callsign before submitting.'; return; }
-            if (!wofConsentCb.checked) { wofStatusEl.textContent = '⚠ Please check the public listing consent box first.'; return; }
+            if (!cleanName || cleanName.length < 2 || /^defender-[a-z0-9]{3,6}$/i.test(cleanName)) {
+              wofStatusEl.textContent = '⚠ Enter a unique personal username/name (at least 2 characters, not default Defender-XXXX).';
+              return;
+            }
+            if (!wofConsentCb.checked) { wofStatusEl.textContent = '⚠ Please check the public Wall of Fame listing consent box first.'; return; }
             const cleanUrl = wofUrlIn.value.trim();
             if (cleanUrl && !/^https:\/\//i.test(cleanUrl)) { wofStatusEl.textContent = '⚠ Profile link must start with https://'; return; }
             const prevName = ctfQuestState.callsign;
@@ -12339,19 +12403,21 @@
             ctfQuestState.bio = wofBioIn.value.trim().slice(0, 260);
             ctfQuestState.socialUrl = cleanUrl.slice(0, 180);
             wofSubmitBtn.disabled = true;
-            wofStatusEl.textContent = 'Verifying 1-IP + Hardware ID Lock, Unique Name & 150/150 completion...';
+            wofStatusEl.textContent = 'Verifying 1-IP + Hardware ID Lock, Unique Name & syncing to Wall of Fame...';
             const res = await syncCtfLeaderboardProfile({
-              submitWallOfFame: true,
+              submitProfile: true,
+              submitWallOfFame: isWofGm,
               roleTitle: ctfQuestState.roleTitle,
               bio: ctfQuestState.bio,
               socialUrl: ctfQuestState.socialUrl
             });
             wofSubmitBtn.disabled = false;
-            if (res && res.ok && res.entry && res.entry.wallOfFameSubmitted) {
-              ctfQuestState.wallOfFameSubmitted = true;
+            if (res && res.ok && res.entry) {
+              ctfQuestState.profileSubmitted = true;
+              if (res.entry.wallOfFameSubmitted) ctfQuestState.wallOfFameSubmitted = true;
               saveCtfQuestState();
-              wofStatusEl.textContent = '✅ VERIFIED (1-IP & HWID LOCKED) & PUBLISHED to the Public Wall of Fame!';
-              showToast('🏆 Published to the Official Wall of Fame!');
+              wofStatusEl.textContent = `✅ SYNCED & IP-LOCKED! "${cleanName}" is live on the Wall of Fame Bulletin and bound exclusively to your IP + Hardware Machine ID!`;
+              showToast(`🏆 "${cleanName}" synced to Wall of Fame & IP-locked!`);
               playHudSfx('unlock');
               renderCtfProfileModal();
             } else if (res && res.error) {
@@ -12368,7 +12434,7 @@
         wofBox.appendChild(SEC.el('div', { className: 'cmd-ctf-wof-form' }, [wofNameIn, wofRoleIn, wofUrlIn, wofBioIn]));
         wofBox.appendChild(SEC.el('label', { className: 'cmd-ctf-wof-consent' }, [
           wofConsentCb,
-          SEC.el('span', { text: 'I consent to publicly publish my Name/Callsign, privacy-masked node IP, Rank 9 badge, finished quests & cybersecurity skills on the FuturisticSoftwares Wall of Fame Bulletin.' })
+          SEC.el('span', { text: 'I consent to publicly publish my Unique Name/Username, Role, Biography, Rank, Finished Quests & Skills on the Wall of Fame Bulletin (my real IP is NEVER leaked publicly, and my username is strictly locked to my IP + Hardware Machine ID).' })
         ]));
         wofBox.appendChild(SEC.el('div', { className: 'cmd-ctf-dock-group' }, [wofSubmitBtn, wofStatusEl]));
       }
