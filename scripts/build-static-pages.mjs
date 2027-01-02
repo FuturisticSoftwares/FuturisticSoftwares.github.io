@@ -16,12 +16,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { GUIDES_NICHE_1 } from '../assets/data/guides-niche-1.mjs';
+import { GUIDES_NICHE_2 } from '../assets/data/guides-niche-2.mjs';
+import { GUIDES_NICHE_3 } from '../assets/data/guides-niche-3.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
-const BASE_ORIGIN = 'https://futuristicsoftwares.github.io';
+function resolveSiteBaseOrigin() {
+  if (process.env.SITE_BASE_ORIGIN && /^https:\/\//i.test(process.env.SITE_BASE_ORIGIN.trim())) {
+    return process.env.SITE_BASE_ORIGIN.trim().replace(/\/+$/, '');
+  }
+  try {
+    const cnamePath = path.join(ROOT, 'CNAME');
+    if (fs.existsSync(cnamePath)) {
+      const dom = fs.readFileSync(cnamePath, 'utf8').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+      if (dom && dom.includes('.')) return `https://${dom}`;
+    }
+  } catch (_e) { /* default */ }
+  return 'https://futuristicsoftwares.github.io';
+}
+
+const BASE_ORIGIN = resolveSiteBaseOrigin();
 const STRICT_CSP = "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;";
 
 function escHtml(str) {
@@ -206,10 +223,11 @@ function buildSharedFooterHtml(prefix) {
           <ul class="hud-footer__list">
             <li><a href="${prefix}index.html">01 // Command Deck</a></li>
             <li><a href="${prefix}crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
-            <li><a href="${prefix}news.html">03 // News &amp; Linux Tutorials</a></li>
-            <li><a href="${prefix}stats.html">04 // Telemetry &amp; Stats</a></li>
-            <li><a href="${prefix}defense.html">05 // Zero-Leak Defense</a></li>
-            <li><a href="${prefix}terminal.html">06 // TerminalDeck CTF Lab</a></li>
+            <li><a href="${prefix}guides/index.html">03 // 20 Original Defense Guides</a></li>
+            <li><a href="${prefix}news.html">04 // Breaking Wire &amp; Tutorials</a></li>
+            <li><a href="${prefix}stats.html">05 // Telemetry &amp; Wall of Fame</a></li>
+            <li><a href="${prefix}defense.html">06 // Zero-Leak Defense</a></li>
+            <li><a href="${prefix}terminal.html">07 // 200-Quest TerminalDeck Arena</a></li>
           </ul>
         </div>
         <div>
@@ -735,19 +753,293 @@ ${itemsHtml}
   fs.writeFileSync(newsPath, html, 'utf8');
 }
 
-function writeSitemapXml(allPosts, crafts) {
+function renderGuideDetailHtml(guide, allGuides) {
+  const canonicalUrl = `${BASE_ORIGIN}/guides/${guide.slug}.html`;
+  const coverRel = `../${guide.coverImage}`;
+  const ogImg = `${BASE_ORIGIN}/${guide.coverImage}`;
+  const pubIso = guide.publishedAt || '2027-01-02T08:00:00Z';
+  const pubNice = formatReadableDate(pubIso);
+  const bodyHtml = renderArticleMarkdownToHtml(guide.content || guide.excerpt || '');
+  const tags = Array.isArray(guide.tags) ? guide.tags : ['Cybersecurity', 'Linux', 'FuturisticSoftwares'];
+  const sameNiche = allGuides.filter((g) => g.slug !== guide.slug && g.nicheKey === guide.nicheKey).slice(0, 4);
+  const otherNiche = allGuides.filter((g) => g.slug !== guide.slug && g.nicheKey !== guide.nicheKey).slice(0, 2);
+  const related = [...sameNiche, ...otherNiche];
+
+  const ldJson = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: guide.title,
+    description: guide.excerpt,
+    image: ogImg,
+    datePublished: pubIso,
+    dateModified: pubIso,
+    author: { '@type': 'Person', name: 'WhiteHatDev (Cabin Castle)', url: `${BASE_ORIGIN}/about.html` },
+    publisher: {
+      '@type': 'Organization',
+      name: 'FuturisticSoftwares',
+      logo: { '@type': 'ImageObject', url: `${BASE_ORIGIN}/assets/img/logo-mark.svg` }
+    },
+    mainEntityOfPage: canonicalUrl
+  });
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="${STRICT_CSP}">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>${escHtml(guide.title)} | FuturisticSoftwares Guides</title>
+  <meta name="description" content="${escHtml((guide.excerpt || guide.title).slice(0, 160))}">
+  <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="${escHtml(canonicalUrl)}">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Guides &amp; Cyber Feed" href="../rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FuturisticSoftwares">
+  <meta property="og:title" content="${escHtml(guide.title)}">
+  <meta property="og:description" content="${escHtml((guide.excerpt || guide.title).slice(0, 200))}">
+  <meta property="og:url" content="${escHtml(canonicalUrl)}">
+  <meta property="og:image" content="${escHtml(ogImg)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">${ldJson}</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13203">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to guide content</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+${buildSharedHeaderHtml('../', 'news')}
+
+  <main id="main-content" class="site-main wp-news-main">
+    <section class="section">
+      <div class="container">
+        <div class="wp-article-shell">
+          <article class="wp-article-card">
+            <nav class="wp-article-breadcrumb" aria-label="Breadcrumb">
+              <a href="../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <a href="index.html">Original Guides</a>
+              <span aria-hidden="true">/</span>
+              <span>${escHtml(guide.niche)}</span>
+            </nav>
+
+            <header class="wp-article-header">
+              <div class="wp-badge-row">
+                <span class="hud-tag hud-tag--accent">${escHtml(guide.niche)}</span>
+                <span class="hud-tag hud-tag--emerald">${escHtml(guide.code)} • ${guide.readMinutes || 7} MIN READ</span>
+                <span class="hud-tag hud-tag--amber">100% ORIGINAL FIELD GUIDE</span>
+              </div>
+              <h1 class="wp-article-title">${escHtml(guide.title)}</h1>
+              <p class="wp-article-excerpt">${escHtml(guide.excerpt)}</p>
+              <div class="wp-article-meta">
+                <span>By <strong>WhiteHatDev (Cabin Castle)</strong> — Team White Hat</span>
+                <span>•</span>
+                <time datetime="${escHtml(pubIso)}">${escHtml(pubNice)}</time>
+                <span>•</span>
+                <span>Original 1200×630 HUD Artwork</span>
+              </div>
+            </header>
+
+            <figure class="wp-article-cover">
+              <img src="${escHtml(coverRel)}" alt="${escHtml(guide.title)}" width="1200" height="630" fetchpriority="high">
+            </figure>
+
+            <div class="prose-hud wp-article-body">
+              ${bodyHtml}
+            </div>
+
+            <div class="wp-article-tags mt-md">
+              ${tags.map((t) => `<span class="hud-tag">${escHtml(t)}</span>`).join('\n              ')}
+            </div>
+
+            <div class="hud-btn-row mt-md">
+              <a href="index.html" class="hud-btn hud-btn--primary hud-btn--sm">← All 20 Original Guides</a>
+              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 200-Quest TerminalDeck</a>
+              <a href="../cyberdeckos.html" class="hud-btn hud-btn--ghost hud-btn--sm">Explore CyberDeckOS</a>
+            </div>
+          </article>
+
+          <aside class="wp-sidebar" aria-label="Related guides and feeds">
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Related Field Guides</h2>
+              <div class="wp-related-list">
+                ${related.map((r) => `<a class="wp-related-item" href="${escHtml(r.slug)}.html"><strong>${escHtml(r.title)}</strong><span>${escHtml(r.niche)} • ${r.readMinutes || 7} min</span></a>`).join('\n                ')}
+              </div>
+            </section>
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Daily Cyber Defense Digest</h2>
+              <div class="wp-digest-box">
+                <p>Follow new CyberDeckOS hardening logs, TerminalDeck walkthroughs, and small-business ransomware guides via RSS 2.0.</p>
+                <a href="../rss.xml" class="hud-btn hud-btn--primary hud-btn--sm">Subscribe via RSS 2.0 →</a>
+                <a href="../about.html" class="hud-btn hud-btn--ghost hud-btn--sm">About WhiteHatDev (Since 2013)</a>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+${buildSharedFooterHtml('../')}
+
+  <script src="../assets/data/site-config.js" defer></script>
+  <script src="../assets/data/cms-published.js?v=13186" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13203" defer></script>
+  <script src="../assets/js/security-core.js?v=13203" defer></script>
+  <script src="../assets/js/holo-engine.js" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13203" defer></script>
+  <script src="../assets/js/network-telemetry.js?v=13203" defer></script>
+  <script src="../assets/js/source-guard.js" defer></script>
+</body>
+</html>
+`;
+}
+
+function renderGuidesIndexHtml(allGuides) {
+  const canonicalUrl = `${BASE_ORIGIN}/guides/index.html`;
+  const niches = [
+    { key: 'hardening', id: 'niche-hardening', heading: 'Niche 01 // CyberDeckOS Linux Hardening Diaries (7 Guides)', desc: 'Original terminal-recorded Debian kernel, KSPP sysctl, nftables Feodo C2, AppArmor, auditd, WireGuard & ZRAM/BFQ field diaries.' },
+    { key: 'walkthrough', id: 'niche-walkthrough', heading: 'Niche 02 // TerminalDeck Defensive Quest Walkthroughs (7 Guides)', desc: 'Deep-dive defensive methodology for JWT auditing, CIDR subnet math, strict CSP, SPF/DKIM/DMARC, SUID/Cron audits, CVSS v3.1 & SSRF defense.' },
+    { key: 'ransomware', id: 'niche-ransomware', heading: 'Niche 03 // Small Business & Local Linux Ransomware Defense (6 Guides)', desc: 'High-impact practical recovery guides for local retail, sari-sari stores, clinics & small offices — 10-minute POS backups, 3-2-1 WORM vaults, Cloudflare Free WAF, database hardening & Passkeys.' }
+  ];
+
+  const blocks = niches.map((n) => {
+    const items = allGuides.filter((g) => g.nicheKey === n.key);
+    return `        <section id="${n.id}" class="mt-lg">
+          <div class="hud-section-head">
+            <div>
+              <div class="hud-eyebrow">${escHtml(n.heading)}</div>
+              <p class="hud-section-desc">${escHtml(n.desc)}</p>
+            </div>
+          </div>
+          <div class="wof-grid mt-sm">
+            ${items.map((g) => `<article class="wof-card">
+              <a href="${escHtml(g.slug)}.html" class="wp-card-thumb-link">
+                <img src="../${escHtml(g.coverImage)}" alt="${escHtml(g.title)}" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">${escHtml(g.code)}</span>
+                <span class="wof-card__rank-badge">${g.readMinutes || 7} MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="${escHtml(g.slug)}.html" class="wof-card__link">${escHtml(g.title)}</a></h3>
+              <p class="wof-card__narrative">${escHtml(g.excerpt)}</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="${escHtml(g.slug)}.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>`).join('\n            ')}
+          </div>
+        </section>`;
+  }).join('\n');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="${STRICT_CSP}">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>20 Original Defensive Cybersecurity &amp; Linux Hardening Guides | FuturisticSoftwares</title>
+  <meta name="description" content="20 100%-original long-form guides authored by WhiteHatDev (Cabin Castle): CyberDeckOS Linux Hardening Diaries, TerminalDeck Defensive Walkthroughs, and Small Business Ransomware Defense.">
+  <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="${escHtml(canonicalUrl)}">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Guides &amp; Cyber Feed" href="../rss.xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13203">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to 20 Original Defense Guides</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+${buildSharedHeaderHtml('../', 'news')}
+
+  <main id="main-content" class="site-main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-banner__box">
+          <div class="hud-eyebrow">Evergreen Field Library // 20 Original 700+ Word Guides • Zero Stock Images • 1200×630 Original WebP HUD Artwork</div>
+          <h1>CyberDefense <span class="text-prism">Field Guides</span></h1>
+          <p class="hud-section-desc">
+            Every guide in this library is written from scratch by <strong>WhiteHatDev (Cabin Castle)</strong> using real
+            <strong>CyberDeckOS</strong> terminal logs, <strong>TerminalDeck</strong> blue-team drills, and practical
+            small-business ransomware defense playbooks — zero copied press releases, zero stock thumbnails.
+          </p>
+          <div class="hud-btn-row mt-md">
+            <a href="#niche-hardening" class="hud-btn hud-btn--primary hud-btn--sm">01 // CyberDeckOS Diaries (7)</a>
+            <a href="#niche-walkthrough" class="hud-btn hud-btn--ghost hud-btn--sm">02 // TerminalDeck Walkthroughs (7)</a>
+            <a href="#niche-ransomware" class="hud-btn hud-btn--ghost hud-btn--sm">03 // SMB Ransomware Defense (6)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+${blocks}
+      </div>
+    </section>
+  </main>
+
+${buildSharedFooterHtml('../')}
+
+  <script src="../assets/data/site-config.js" defer></script>
+  <script src="../assets/data/cms-published.js?v=13186" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13203" defer></script>
+  <script src="../assets/js/security-core.js?v=13203" defer></script>
+  <script src="../assets/js/holo-engine.js" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13203" defer></script>
+  <script src="../assets/js/network-telemetry.js?v=13203" defer></script>
+  <script src="../assets/js/source-guard.js" defer></script>
+</body>
+</html>
+`;
+}
+
+function writeSitemapXml(allPosts, crafts, allGuides = []) {
   const today = new Date().toISOString().slice(0, 10);
   const rootEntries = [
     ['/', today, 'daily', '1.0'],
-    ['/news.html', today, 'hourly', '0.98'],
+    ['/guides/index.html', today, 'weekly', '0.98'],
+    ['/news.html', today, 'hourly', '0.96'],
     ['/crafts/index.html', today, 'weekly', '0.95'],
     ['/gallery.html', today, 'weekly', '0.92'],
     ['/store.html', today, 'weekly', '0.90'],
     ['/cyberdeckos.html', today, 'weekly', '0.92'],
     ['/cyberdeckos-guide.html', today, 'weekly', '0.88'],
-    ['/stats.html', today, 'monthly', '0.85'],
+    ['/stats.html', today, 'monthly', '0.86'],
     ['/defense.html', today, 'monthly', '0.88'],
-    ['/terminal.html', today, 'weekly', '0.88'],
+    ['/terminal.html', today, 'weekly', '0.90'],
     ['/about.html', today, 'monthly', '0.90'],
     ['/contact.html', today, 'monthly', '0.88'],
     ['/security.html', today, 'monthly', '0.85'],
@@ -758,6 +1050,9 @@ function writeSitemapXml(allPosts, crafts) {
   const urls = [];
   for (const [p, mod, freq, prio] of rootEntries) {
     urls.push(`  <url>\n    <loc>${BASE_ORIGIN}${p}</loc>\n    <lastmod>${mod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${prio}</priority>\n  </url>`);
+  }
+  for (const g of allGuides) {
+    urls.push(`  <url>\n    <loc>${BASE_ORIGIN}/guides/${escXml(g.slug)}.html</loc>\n    <lastmod>${toIsoDate(g.publishedAt)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.94</priority>\n  </url>`);
   }
   for (const c of crafts) {
     urls.push(`  <url>\n    <loc>${BASE_ORIGIN}/crafts/${escXml(c.id)}.html</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.86</priority>\n  </url>`);
@@ -773,28 +1068,40 @@ function writeSitemapXml(allPosts, crafts) {
   return urls.length;
 }
 
-function writeRssXml(allPosts) {
+function writeRssXml(allPosts, allGuides = []) {
   const nowRfc = new Date().toUTCString();
-  const items = allPosts.slice(0, 30).map((p) => {
-    const link = `${BASE_ORIGIN}/news/${p.slug}.html`;
-    const pubDate = new Date(p.publishedAt || Date.now()).toUTCString();
-    return `    <item>
-      <title>${escXml(p.title)}</title>
-      <link>${escXml(link)}</link>
-      <guid isPermaLink="true">${escXml(link)}</guid>
-      <pubDate>${escXml(pubDate)}</pubDate>
-      <category>${escXml(p.category || 'Cybersecurity')}</category>
-      <description>${escXml(p.excerpt || p.title)}</description>
-    </item>`;
-  }).join('\n');
+  const combined = [
+    ...allGuides.map((g) => ({
+      title: g.title,
+      link: `${BASE_ORIGIN}/guides/${g.slug}.html`,
+      pubDate: new Date(g.publishedAt || Date.now()).toUTCString(),
+      category: g.niche || 'Cybersecurity Guide',
+      description: g.excerpt || g.title
+    })),
+    ...allPosts.slice(0, 25).map((p) => ({
+      title: p.title,
+      link: `${BASE_ORIGIN}/news/${p.slug}.html`,
+      pubDate: new Date(p.publishedAt || Date.now()).toUTCString(),
+      category: p.category || 'Cybersecurity',
+      description: p.excerpt || p.title
+    }))
+  ];
+  const items = combined.map((it) => `    <item>
+      <title>${escXml(it.title)}</title>
+      <link>${escXml(it.link)}</link>
+      <guid isPermaLink="true">${escXml(it.link)}</guid>
+      <pubDate>${escXml(it.pubDate)}</pubDate>
+      <category>${escXml(it.category)}</category>
+      <description>${escXml(it.description)}</description>
+    </item>`).join('\n');
 
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>FuturisticSoftwares — Defensive Linux Tutorials &amp; Cyber Attack Intelligence</title>
-    <link>${BASE_ORIGIN}/news.html</link>
+    <title>FuturisticSoftwares — Defensive Linux Guides, TerminalDeck Walkthroughs &amp; Cyber Intel</title>
+    <link>${BASE_ORIGIN}/guides/index.html</link>
     <atom:link href="${BASE_ORIGIN}/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Original hands-on defensive Linux security tutorials, ethical tool reviews, AI security engineering, and real-time cyber threat briefings by WhiteHatDev (Team White Hat).</description>
+    <description>Original hands-on CyberDeckOS Linux hardening diaries, TerminalDeck defensive walkthroughs, small-business ransomware playbooks, and real-time threat briefings by WhiteHatDev (Cabin Castle).</description>
     <language>en-us</language>
     <lastBuildDate>${escXml(nowRfc)}</lastBuildDate>
 ${items}
@@ -831,6 +1138,14 @@ function main() {
     fs.writeFileSync(path.join(newsDir, `${post.slug}.html`), renderStandaloneNewsHtml(post, merged), 'utf8');
   }
 
+  const allGuides = [...GUIDES_NICHE_1, ...GUIDES_NICHE_2, ...GUIDES_NICHE_3];
+  const guidesDir = path.join(ROOT, 'guides');
+  fs.mkdirSync(guidesDir, { recursive: true });
+  fs.writeFileSync(path.join(guidesDir, 'index.html'), renderGuidesIndexHtml(allGuides), 'utf8');
+  for (const g of allGuides) {
+    fs.writeFileSync(path.join(guidesDir, `${g.slug}.html`), renderGuideDetailHtml(g, allGuides), 'utf8');
+  }
+
   const crafts = loadProjectsCatalog().filter((c) => c && c.id);
   const craftsDir = path.join(ROOT, 'crafts');
   fs.mkdirSync(craftsDir, { recursive: true });
@@ -840,10 +1155,10 @@ function main() {
   }
 
   updateNewsHtmlStaticIndex(merged);
-  const sitemapCount = writeSitemapXml(merged, crafts);
-  writeRssXml(merged);
+  const sitemapCount = writeSitemapXml(merged, crafts, allGuides);
+  writeRssXml(merged, allGuides);
 
-  console.log(`BUILD_STATIC_OK NEWS_PAGES=${merged.length} CRAFT_PAGES=${crafts.length + 1} SITEMAP_URLS=${sitemapCount} RSS=OK`);
+  console.log(`BUILD_STATIC_OK GUIDES=${allGuides.length + 1} NEWS_PAGES=${merged.length} CRAFT_PAGES=${crafts.length + 1} SITEMAP_URLS=${sitemapCount} RSS=OK ORIGIN=${BASE_ORIGIN}`);
 }
 
 main();

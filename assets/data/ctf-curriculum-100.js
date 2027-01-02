@@ -1,46 +1,46 @@
 /* ============================================================================
- * FuturisticSoftwares — TerminalDeck 150-Challenge BIG ARENA CTF Curriculum
+ * FuturisticSoftwares — TerminalDeck 200-Challenge BIG ARENA CTF & Bug Bounty Curriculum
  * Auto-generated & mathematically verified by scripts/generate-ctf-100.mjs
- * Total: 150 Challenges (Easy: 35, Normal: 45, Hard: 40, Elite: 30) | 41500 Total XP
- * Includes 5 Original Virtual Cyber-Range Boxes & 15 Bug-Bounty Triage Cases.
+ * Total: 210 Challenges (Easy: 55, Normal: 63, Hard: 51, Elite: 41) | 56450 Total XP
+ * Includes 5 Original Virtual Cyber-Range Boxes, 50 Bug-Bounty Triage Cases & Crypto/Codec Lab.
  * 100% Ethical, Plagiarism-Free, Defensive — Zero backend/admin disclosure.
  * ============================================================================ */
 (function initCtfCurriculum100(global) {
   'use strict';
   global.FS_CTF_CURRICULUM_100 = {
-  "version": "4.0.0",
-  "totalQuests": 150,
-  "totalXp": 41500,
+  "version": "5.0.0",
+  "totalQuests": 210,
+  "totalXp": 56450,
   "tierCounts": {
-    "easy": 35,
-    "normal": 45,
-    "hard": 40,
-    "elite": 30
+    "easy": 55,
+    "normal": 63,
+    "hard": 51,
+    "elite": 41
   },
   "tiers": {
     "easy": {
       "label": "EASY",
       "xp": 100,
       "reqRank": 0,
-      "range": "35 Tasks"
+      "range": "55 Tasks"
     },
     "normal": {
       "label": "NORMAL",
       "xp": 200,
       "reqRank": 2,
-      "range": "45 Tasks"
+      "range": "63 Tasks"
     },
     "hard": {
       "label": "HARD",
       "xp": 350,
       "reqRank": 4,
-      "range": "40 Tasks"
+      "range": "51 Tasks"
     },
     "elite": {
       "label": "ELITE",
       "xp": 500,
       "reqRank": 6,
-      "range": "30 Tasks"
+      "range": "41 Tasks"
     }
   },
   "ranks": [
@@ -53,106 +53,106 @@
       "reqNormal": 0,
       "reqHard": 0,
       "reqElite": 0,
-      "unlock": "PHASE 1: EASY Tier (35 tasks) + 21 CLI Tools + lab-vault-01 Cyber Range"
+      "unlock": "PHASE 1: EASY Tier (55 tasks incl. Lab VPN Setup) + 35+ Crypto/Codec Tools + lab-vault-01"
     },
     {
       "rank": 1,
       "title": "RANK 1 // TIER-1 SOC ANALYST",
-      "minSolved": 15,
-      "minXp": 1500,
-      "reqEasy": 15,
+      "minSolved": 20,
+      "minXp": 2000,
+      "reqEasy": 20,
       "reqNormal": 0,
       "reqHard": 0,
       "reqElite": 0,
-      "unlock": "SOC Analyst Badge + 14-File Sandbox Evidence Lab"
+      "unlock": "SOC Analyst Badge + 14-File Sandbox Evidence Lab + Lab VPN Tunnel Ready"
     },
     {
       "rank": 2,
       "title": "RANK 2 // CYBER FOUNDATIONS SPECIALIST",
-      "minSolved": 35,
-      "minXp": 3500,
-      "reqEasy": 35,
+      "minSolved": 55,
+      "minXp": 5500,
+      "reqEasy": 55,
       "reqNormal": 0,
       "reqHard": 0,
       "reqElite": 0,
-      "unlock": "PHASE 2 UNLOCKED: NORMAL Tier (45 tasks) + lab-api-02 + Bounty Triage Queue"
+      "unlock": "PHASE 2 UNLOCKED: NORMAL Tier (63 tasks) + 12 VPN Cyber-Range VMs + 50 Bug Bounty Cases"
     },
     {
       "rank": 3,
       "title": "RANK 3 // NETWORK & WEB DEFENDER (MIRAGE)",
-      "minSolved": 58,
-      "minXp": 8100,
-      "reqEasy": 35,
-      "reqNormal": 23,
+      "minSolved": 86,
+      "minXp": 11700,
+      "reqEasy": 55,
+      "reqNormal": 31,
       "reqHard": 0,
       "reqElite": 0,
-      "unlock": "SECTOR MIRAGE (V-Display, CyberBrowser, Anon, 6 CCTV, World Preview)"
+      "unlock": "SECTOR MIRAGE (V-Display, VPN/WG Lab Hub, CyberRange Lab v1.0, CyberBrowser v4.0, World Preview)"
     },
     {
       "rank": 4,
       "title": "RANK 4 // BLUE-TEAM SECURITY ENGINEER",
-      "minSolved": 80,
-      "minXp": 12500,
-      "reqEasy": 35,
-      "reqNormal": 45,
+      "minSolved": 118,
+      "minXp": 18100,
+      "reqEasy": 55,
+      "reqNormal": 63,
       "reqHard": 0,
       "reqElite": 0,
-      "unlock": "PHASE 3 UNLOCKED: HARD Tier (40 tasks) + lab-cloud-03 & lab-k8s-04"
+      "unlock": "PHASE 3 UNLOCKED: HARD Tier (51 tasks) + Cloud/K8s/DB/Bounty Virtual Lab VMs"
     },
     {
       "rank": 5,
       "title": "RANK 5 // DFIR INCIDENT RESPONDER",
-      "minSolved": 100,
-      "minXp": 19500,
-      "reqEasy": 35,
-      "reqNormal": 45,
-      "reqHard": 20,
+      "minSolved": 143,
+      "minXp": 26850,
+      "reqEasy": 55,
+      "reqNormal": 63,
+      "reqHard": 25,
       "reqElite": 0,
       "unlock": "DFIR Forensics & Cloud Hardening Seal"
     },
     {
       "rank": 6,
       "title": "RANK 6 // SENIOR THREAT HUNTER",
-      "minSolved": 120,
-      "minXp": 26500,
-      "reqEasy": 35,
-      "reqNormal": 45,
-      "reqHard": 40,
+      "minSolved": 169,
+      "minXp": 35950,
+      "reqEasy": 55,
+      "reqNormal": 63,
+      "reqHard": 51,
       "reqElite": 0,
-      "unlock": "PHASE 4 UNLOCKED: ELITE Tier (30 tasks) + lab-soc-05 & Executive Bounty Triage"
+      "unlock": "PHASE 4 UNLOCKED: ELITE Tier (41 tasks) + SOC/Crypto/Zero-Trust Virtual Lab VMs"
     },
     {
       "rank": 7,
       "title": "RANK 7 // ADVERSARY EMULATION SPECIALIST",
-      "minSolved": 130,
-      "minXp": 31500,
-      "reqEasy": 35,
-      "reqNormal": 45,
-      "reqHard": 40,
-      "reqElite": 10,
+      "minSolved": 182,
+      "minXp": 42450,
+      "reqEasy": 55,
+      "reqNormal": 63,
+      "reqHard": 51,
+      "reqElite": 13,
       "unlock": "Red/Blue Adversary Defense Seal"
     },
     {
       "rank": 8,
       "title": "RANK 8 // PRINCIPAL SECURITY ARCHITECT",
-      "minSolved": 140,
-      "minXp": 36500,
-      "reqEasy": 35,
-      "reqNormal": 45,
-      "reqHard": 40,
-      "reqElite": 20,
+      "minSolved": 196,
+      "minXp": 49450,
+      "reqEasy": 55,
+      "reqNormal": 63,
+      "reqHard": 51,
+      "reqElite": 27,
       "unlock": "Zero-Trust Enterprise Architect Seal"
     },
     {
       "rank": 9,
       "title": "RANK 9 // CISO GRANDMASTER WHITE-HAT",
-      "minSolved": 150,
-      "minXp": 41500,
-      "reqEasy": 35,
-      "reqNormal": 45,
-      "reqHard": 40,
-      "reqElite": 30,
-      "unlock": "ALL 150/150 CONQUERED — FULL UNRESTRICTED WORLD CYBER-INTEL UNLOCKED!"
+      "minSolved": 210,
+      "minXp": 56450,
+      "reqEasy": 55,
+      "reqNormal": 63,
+      "reqHard": 51,
+      "reqElite": 41,
+      "unlock": "ALL 210/210 CONQUERED — FULL UNRESTRICTED WORLD CYBER-INTEL UNLOCKED!"
     }
   ],
   "quests": [
@@ -2891,16 +2891,1151 @@
       "tierLabel": "ELITE",
       "xp": 500,
       "reqRank": 6,
-      "domain": "Grandmaster Finale // World Key",
-      "title": "Bounty #15 & Finale: Constant-Time Verification + WORLD Master Key",
-      "prompt": "FINAL GRANDMASTER SYNTHESIS: Comparing HMAC/API secrets with \"===\" leaks timing byte-by-byte. Combine the constant-time principle with your final decoded World Key: \"VUh7VElaTVdOWkhHVklfRExJT1dfRk1PTFhQVld9\" (b64dec -> atbash) to conquer ALL 150 challenges and unlock FULL WORLD CAPABILITIES!",
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #15: Constant-Time HMAC Verification + World Key",
+      "prompt": "Bounty Report #B-15: Comparing HMAC/API secrets with \"===\" leaks timing byte-by-byte. Decode the bounty verification artifact \"VUh7WExNSEdaTUdfR1JOVl9MUH0=\" (b64dec -> atbash) to confirm constant-time security!",
       "answers": [
-        "fs{grandmaster_world_unlocked}",
-        "grandmaster_world_unlocked"
+        "fs{constant_time_ok}",
+        "constant_time_ok"
       ],
-      "hint": "Run: b64dec <token> -> atbash <output> -> flag <result>",
+      "hint": "Run built-in tools: b64dec <token> -> atbash <output>",
       "toolHint": "b64dec",
-      "lesson": "CONGRATULATIONS, CISO GRANDMASTER WHITE-HAT! You conquered ALL 150/150 Real-World Defensive Challenges (41,500 XP) — FULL UNRESTRICTED WORLD CYBER-WARFARE INTELLIGENCE IS NOW UNLOCKED!"
+      "lesson": "Always verify HMAC signatures and secret tokens with crypto.timingSafeEqual() to eliminate timing side-channel leaks."
+    },
+    {
+      "num": 151,
+      "id": "CTF-151",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #16: Clickjacking Framing Defense",
+      "prompt": "Bounty Report #B-16: An attacker embeds a fintech account-deletion page inside an invisible <iframe> to trick users into clicking \"Delete Account\". Which CSP directive (frame-_________) blocks all cross-origin framing?",
+      "answers": [
+        "frame-ancestors",
+        "frame-ancestors none",
+        "x-frame-options"
+      ],
+      "hint": "CSP directive starting with frame-...",
+      "toolHint": "bounties",
+      "lesson": "Set Content-Security-Policy: frame-ancestors 'none' alongside X-Frame-Options: DENY on all sensitive pages."
+    },
+    {
+      "num": 152,
+      "id": "CTF-152",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #17: Exposed .git/HEAD Repository Leak",
+      "prompt": "Bounty Report #B-17: Visiting https://shop.example/.git/HEAD returns \"ref: refs/heads/main\", letting anyone dump the full private source code. What web server rule immediately seals this exposure?",
+      "answers": [
+        "deny .git",
+        "block .git",
+        "404",
+        "403",
+        "remove .git"
+      ],
+      "hint": "Deny/block public HTTP access to dot-directories (/.git) and never deploy .git folders to webroot.",
+      "toolHint": "bounties",
+      "lesson": "Configure Nginx/Apache to deny all hidden dotfiles (/\\.) and deploy clean build artifacts without .git history."
+    },
+    {
+      "num": 153,
+      "id": "CTF-153",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #18: Missing Cookie HttpOnly Flag",
+      "prompt": "Bounty Report #B-18: A session cookie lacks a critical flag, allowing any XSS script to read it via document.cookie. Name this 8-letter cookie security attribute.",
+      "answers": [
+        "httponly"
+      ],
+      "hint": "8-letter cookie flag combining HTTP + Only.",
+      "toolHint": "bounties",
+      "lesson": "Mark all authentication cookies HttpOnly; Secure; SameSite=Lax (or Strict) so JavaScript can never exfiltrate them."
+    },
+    {
+      "num": 154,
+      "id": "CTF-154",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #19: CSRF SameSite Cookie Attribute",
+      "prompt": "Bounty Report #B-19: A cross-site POST form silently triggers an email change because the session cookie is sent on third-party requests. Which 8-letter cookie attribute (Strict/Lax) blocks cross-site CSRF cookies?",
+      "answers": [
+        "samesite",
+        "samesite=strict",
+        "samesite=lax"
+      ],
+      "hint": "8-letter attribute: Same____.",
+      "toolHint": "bounties",
+      "lesson": "Combine SameSite=Lax/Strict cookies with server-validated synchronizer CSRF tokens for layered anti-CSRF defense."
+    },
+    {
+      "num": 155,
+      "id": "CTF-155",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #20: Sensitive Data in URL Query String",
+      "prompt": "Bounty Report #B-20: Password reset tokens appear in \"/reset?token=secret123\", leaking via browser history, server logs, and Referer headers. Which HTTP method & location should carry secrets instead of GET query strings?",
+      "answers": [
+        "post body",
+        "post",
+        "header",
+        "authorization header"
+      ],
+      "hint": "Send tokens inside a ____ body or Authorization header, never in URL query params.",
+      "toolHint": "bounties",
+      "lesson": "URL query parameters are logged in proxies, CDNs, and Referer headers; pass credentials exclusively in POST bodies or headers."
+    },
+    {
+      "num": 156,
+      "id": "CTF-156",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #21: Open Redirect Phishing Pivot",
+      "prompt": "Bounty Report #B-21: Visiting \"/logout?next=https://evil.tld\" redirects victims smoothly from a trusted domain to a credential harvester. What path format should \"?next=\" restrict redirects to?",
+      "answers": [
+        "relative path",
+        "relative",
+        "same-origin",
+        "allowlist"
+      ],
+      "hint": "Allow only ________ paths starting with a single \"/\" (rejecting \"//evil.tld\" and full external URLs).",
+      "toolHint": "bounties",
+      "lesson": "Validate redirect destinations against strict relative paths or an explicit domain allowlist to stop open-redirect phishing."
+    },
+    {
+      "num": 157,
+      "id": "CTF-157",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #22: Password Reset Token Entropy",
+      "prompt": "Bounty Report #B-22: Password reset codes are 4-digit numbers (0000–9999) with no rate limit, crackable in under 2 seconds. Name the cryptographic generator requirement (CS____) needed for unguessable tokens.",
+      "answers": [
+        "csprng",
+        "randombytes",
+        "cryptographically secure"
+      ],
+      "hint": "6-letter acronym: Cryptographically Secure Pseudo-Random Number Generator.",
+      "toolHint": "bounties",
+      "lesson": "Generate reset tokens with >= 128 bits from a CSPRNG (crypto.randomBytes), expire in 15 minutes, and rate-limit strictly."
+    },
+    {
+      "num": 158,
+      "id": "CTF-158",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #23: Verbose Stack Trace Disclosure",
+      "prompt": "Bounty Report #B-23: Triggering an invalid ID returns a full Node.js/Python stack trace showing internal file paths, ORM versions, and SQL snippets. What runtime mode must be disabled in production?",
+      "answers": [
+        "debug",
+        "debug mode",
+        "stack trace"
+      ],
+      "hint": "5-letter setting: DEBUG=false.",
+      "toolHint": "bounties",
+      "lesson": "Disable debug mode in production; log detailed traces server-side while returning generic sanitized error IDs to clients."
+    },
+    {
+      "num": 159,
+      "id": "CTF-159",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #24: Account Enumeration via Login Errors",
+      "prompt": "Bounty Report #B-24: /login replies \"User not found\" vs \"Wrong password\", allowing attackers to harvest valid customer emails. What should the API return for BOTH cases?",
+      "answers": [
+        "generic error",
+        "invalid credentials",
+        "same message",
+        "generic message"
+      ],
+      "hint": "Return one _______ message like \"Invalid credentials\" with uniform timing.",
+      "toolHint": "bounties",
+      "lesson": "Uniform generic authentication errors and consistent hashing latency prevent automated account enumeration."
+    },
+    {
+      "num": 160,
+      "id": "CTF-160",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #25: Missing Rate Limit on OTP Verification",
+      "prompt": "Bounty Report #B-25: A 6-digit login OTP allows unlimited guesses without lockout. What defensive control limits failed attempts per IP and account to stop brute-force guessing?",
+      "answers": [
+        "rate limiting",
+        "rate limit",
+        "lockout",
+        "throttling"
+      ],
+      "hint": "Two words: ____ Limiting (plus exponential backoff / attempt cap).",
+      "toolHint": "bounties",
+      "lesson": "Cap OTP verification at 3–5 attempts per issued code, expire within 5 minutes, and apply per-account + per-IP rate limiting."
+    },
+    {
+      "num": 161,
+      "id": "CTF-161",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Codec & Crypto Lab",
+      "title": "Base32 TOTP Seed Artifact Decode",
+      "prompt": "Codec Lab -> An audit recovered a Base32-encoded defensive tag: \"IZJXWQSBKNCTGMS7KJCUCRCZPU======\". Use TerminalDeck's built-in \"b32dec\" tool to decode it!",
+      "answers": [
+        "fs{base32_ready}",
+        "base32_ready"
+      ],
+      "hint": "Run built-in decoder: b32dec <string>",
+      "toolHint": "b32dec",
+      "lesson": "RFC 4648 Base32 is widely used for TOTP authenticator seeds, Tor onion addresses, and case-insensitive forensic tags."
+    },
+    {
+      "num": 162,
+      "id": "CTF-162",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Codec & Crypto Lab",
+      "title": "ROT47 Obfuscated Config Recovery",
+      "prompt": "Codec Lab -> A suspicious script obfuscated a service tag using ROT47: \"u$L#~%cf0r{tp#N\". Use TerminalDeck's built-in \"rot47\" tool to decode it!",
+      "answers": [
+        "fs{rot47_clear}",
+        "rot47_clear"
+      ],
+      "hint": "Run built-in decoder: rot47 <string>",
+      "toolHint": "rot47",
+      "lesson": "ROT47 rotates all printable ASCII characters (33-126) by 47 positions and is its own inverse — decode cleanly offline in TTY0!"
+    },
+    {
+      "num": 163,
+      "id": "CTF-163",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Codec & Crypto Lab",
+      "title": "Morse Code Covert Beacon Decode",
+      "prompt": "Codec Lab -> Radio/DNS timing telemetry decoded to Morse: \"... .... .. . .-.. -.. / ..- .--.\". Use TerminalDeck's built-in \"morse-dec\" tool to recover the message!",
+      "answers": [
+        "shield up",
+        "shieldup"
+      ],
+      "hint": "Run built-in decoder: morse-dec <morse>",
+      "toolHint": "morse-dec",
+      "lesson": "Built-in offline decoders eliminate the risk of pasting sensitive CTF or incident artifacts into untrusted web tools."
+    },
+    {
+      "num": 164,
+      "id": "CTF-164",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Codec & Crypto Lab",
+      "title": "HTML Entity Escaped Payload Inspection",
+      "prompt": "Codec Lab -> Inspect an HTML-entity-encoded tag captured in WAF logs: \"&#70;&#83;&#123;&#88;&#83;&#83;&#95;&#79;&#75;&#125;\". Run built-in \"htmldec\" to decode it safely!",
+      "answers": [
+        "fs{xss_ok}",
+        "xss_ok"
+      ],
+      "hint": "Run built-in decoder: htmldec <entities>",
+      "toolHint": "htmldec",
+      "lesson": "Attackers mix decimal/hex HTML entities to slip past naive regex WAF filters; decode entities before signature analysis."
+    },
+    {
+      "num": 165,
+      "id": "CTF-165",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Codec & Crypto Lab",
+      "title": "Magic Auto-Decoder Reconnaissance",
+      "prompt": "Codec Lab -> Unknown encoded blob intercepted: \"NDY1MzdiNGQ0MTQ3NDk0MzVmNDM0ZjQ0NDU0Mzdk\". Test TerminalDeck's smart \"autodecode\" (or chain b64dec -> hex2txt) to unwrap it automatically!",
+      "answers": [
+        "fs{magic_codec}",
+        "magic_codec"
+      ],
+      "hint": "Run: autodecode <blob> (or b64dec -> hex2txt)",
+      "toolHint": "autodecode",
+      "lesson": "Automated recursive decoding accelerates SOC alert triage when malware stacks multiple encodings together."
+    },
+    {
+      "num": 166,
+      "id": "CTF-166",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #26: Business Logic Negative Quantity Cart Bug",
+      "prompt": "Bounty Report #B-26: Submitting {\"item\":\"laptop\",\"qty\":-5} to /api/cart credits $5,000 to the buyer's wallet. What server-side input rule fixes negative-quantity price manipulation?",
+      "answers": [
+        "positive integer",
+        "validate quantity",
+        "qty > 0",
+        "schema validation",
+        "unsigned integer"
+      ],
+      "hint": "Enforce strict server-side ________ integer validation (qty >= 1) and recalculate totals strictly on the server.",
+      "toolHint": "bounties",
+      "lesson": "Never trust client-computed prices or unvalidated numeric signs; enforce positive integer bounds and authoritative server pricing."
+    },
+    {
+      "num": 167,
+      "id": "CTF-167",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #27: Host Header Password Reset Poisoning",
+      "prompt": "Bounty Report #B-27: Sending \"Host: attacker.tld\" on /forgot-password causes the server to email a reset link pointing to https://attacker.tld/reset?tok=.... How do you stop Host Header injection?",
+      "answers": [
+        "hardcode domain",
+        "allowlist host",
+        "configured base url",
+        "server_name",
+        "base url"
+      ],
+      "hint": "Generate email links from a hardcoded/configured ____ URL instead of req.headers.host.",
+      "toolHint": "bounties",
+      "lesson": "Always build password-reset and OAuth callback links from an explicit server config constant, never from client Host headers."
+    },
+    {
+      "num": 168,
+      "id": "CTF-168",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #28: Stored XSS via SVG File Upload",
+      "prompt": "Bounty Report #B-28: Users can upload \".svg\" avatars served inline with Content-Type: image/svg+xml, allowing embedded <script> execution on your main domain. Which Content-Disposition value forces download instead of inline execution?",
+      "answers": [
+        "attachment",
+        "content-disposition: attachment"
+      ],
+      "hint": "10-letter value: Content-Disposition: __________, or convert uploads to raster WebP/PNG on a separate sandbox domain.",
+      "toolHint": "bounties",
+      "lesson": "SVGs are executable XML documents — rasterize user avatars to PNG/WebP or serve uploads from an isolated sandbox domain with attachment headers."
+    },
+    {
+      "num": 169,
+      "id": "CTF-169",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #29: JWT Weak Secret Brute-Force Audit",
+      "prompt": "Bounty Report #B-29: An HS256 JWT is signed with the dictionary word \"secret123\", allowing offline forging of admin tokens via hashcat. What minimum bit length should an HS256 signing key have (or switch to RS256/EdDSA)?",
+      "answers": [
+        "256",
+        "256 bits",
+        "32 bytes"
+      ],
+      "hint": "Matches the SHA-___ output size in bits.",
+      "toolHint": "bounties",
+      "lesson": "Use at least 256 bits (32 random CSPRNG bytes) for HS256 keys — or asymmetric RS256/EdDSA with rotating JWKS keys."
+    },
+    {
+      "num": 170,
+      "id": "CTF-170",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #30: API Excessive Data Exposure (OWASP API3)",
+      "prompt": "Bounty Report #B-30: GET /api/public/comments returns full user objects including passwordHash, homeAddress, and mfaSecret, which the frontend merely hides in CSS. What defensive practice prevents this leak?",
+      "answers": [
+        "dto",
+        "field allowlist",
+        "serialization filter",
+        "projection",
+        "select specific fields"
+      ],
+      "hint": "Return explicit allowlisted ___ / response projections instead of raw ORM database entities.",
+      "toolHint": "bounties",
+      "lesson": "Never serialize raw database models straight to JSON; project only explicitly safe public fields in every API response."
+    },
+    {
+      "num": 171,
+      "id": "CTF-171",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #31: Broken Function Level Authorization (BFLA)",
+      "prompt": "Bounty Report #B-31: A regular user discovers that sending DELETE /api/admin/users/42 works because the route only checked isAuthenticated() instead of checking admin role. Name this 4-letter OWASP API5 acronym.",
+      "answers": [
+        "bfla",
+        "broken function level authorization"
+      ],
+      "hint": "Broken Function Level Authorization (4 letters).",
+      "toolHint": "bounties",
+      "lesson": "Enforce explicit role/capability RBAC middleware on every administrative route, defaulting to deny-by-default."
+    },
+    {
+      "num": 172,
+      "id": "CTF-172",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #32: CSV Formula Injection in Admin Exports",
+      "prompt": "Bounty Report #B-32: A user sets their profile bio to \"=CMD|' /C calc'!A0\", which executes when staff open the exported CSV report in Excel. How do you neutralize CSV formula cells safely?",
+      "answers": [
+        "prefix single quote",
+        "escape leading characters",
+        "sanitize =",
+        "quote prefix",
+        "single quote"
+      ],
+      "hint": "Prefix any cell starting with =, +, -, or @ with a ______ quote (') or tab character.",
+      "toolHint": "bounties",
+      "lesson": "Neutralize leading =, +, -, @ characters in exported spreadsheets to stop client-side DDE/formula execution on analyst machines."
+    },
+    {
+      "num": 173,
+      "id": "CTF-173",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #33: Path Traversal Zip Slip Extraction",
+      "prompt": "Bounty Report #B-33: Uploading a ZIP containing \"../../../../etc/cron.d/evil\" overwrites system files during extraction. Name this famous 2-word archive extraction vulnerability (___ Slip).",
+      "answers": [
+        "zip slip",
+        "path traversal"
+      ],
+      "hint": "Two words: ___ Slip.",
+      "toolHint": "bounties",
+      "lesson": "Before writing any extracted archive entry, resolve its canonical realpath and verify path.startsWith(targetDir + path.sep)."
+    },
+    {
+      "num": 174,
+      "id": "CTF-174",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #34: NoSQL Operator Injection ($ne / $gt)",
+      "prompt": "Bounty Report #B-34: Sending JSON {\"user\":\"admin\",\"pass\":{\"$ne\":\"\"}} to a MongoDB login endpoint bypasses authentication because raw req.body objects reach db.findOne(). What fix eliminates NoSQL operator injection?",
+      "answers": [
+        "type validation",
+        "cast to string",
+        "schema validation",
+        "strip $",
+        "zod"
+      ],
+      "hint": "Enforce strict string ____ validation (e.g. typeof pass === \"string\" / Zod schema) so objects like {$ne:\"\"} are rejected.",
+      "toolHint": "bounties",
+      "lesson": "Strictly validate primitive scalar types (string/number) on all incoming JSON fields before passing values to NoSQL queries."
+    },
+    {
+      "num": 175,
+      "id": "CTF-175",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #35: Unvalidated Webhook Signature Spoofing",
+      "prompt": "Bounty Report #B-35: A payment webhook endpoint \"/api/stripe-hook\" marks orders paid without checking the Stripe-Signature header, letting anyone forge free orders. What cryptographic tag verifies webhook authenticity?",
+      "answers": [
+        "hmac",
+        "hmac-sha256",
+        "signature verification"
+      ],
+      "hint": "4-letter keyed hash message authentication code (____-SHA256) verified over the raw request body.",
+      "toolHint": "bounties",
+      "lesson": "Verify raw-body HMAC signatures with constant-time comparison and timestamp replay tolerance on every inbound webhook."
+    },
+    {
+      "num": 176,
+      "id": "CTF-176",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #36: SSRF via PDF / Headless Chrome HTML-to-PDF",
+      "prompt": "Bounty Report #B-36: An invoice generator renders user HTML inside Headless Chrome, allowing <iframe src=\"file:///etc/passwd\"> to appear inside the downloaded PDF. What Chrome flag/network control isolates PDF workers?",
+      "answers": [
+        "network isolation",
+        "disable file access",
+        "sandbox",
+        "block local file",
+        "egress firewall"
+      ],
+      "hint": "Run HTML-to-PDF inside an isolated _______ / container with zero internal network egress and no file:// access.",
+      "toolHint": "bounties",
+      "lesson": "HTML-to-PDF renderers execute arbitrary HTML/JS — isolate them in egress-blocked, non-privileged ephemeral sandboxes."
+    },
+    {
+      "num": 177,
+      "id": "CTF-177",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Codec & Crypto Lab",
+      "title": "Vigenere Cipher Decryption Lab",
+      "prompt": "Codec Lab -> Intercepted insider note encrypted via Vigenere cipher with key \"CYBER\": \"YFJXVJYUHVHCOWV\". Use built-in \"vigenere-dec CYBER <text>\" to decrypt!",
+      "answers": [
+        "whitehatdefense",
+        "fs{whitehatdefense}"
+      ],
+      "hint": "Run built-in tool: vigenere-dec CYBER <ciphertext>",
+      "toolHint": "vigenere-dec",
+      "lesson": "Polyalphabetic Vigenere ciphers defeat single-shift Caesar guessing, yet fall quickly once key length and frequency patterns are analyzed."
+    },
+    {
+      "num": 178,
+      "id": "CTF-178",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Codec & Crypto Lab",
+      "title": "Repeating-Key XOR Stream Recovery",
+      "prompt": "Codec Lab -> Malware config XORed with repeating ASCII key \"KEY\": \"0d 16 22 06 10 15 1f 0c 06 13 0a 0b 14 0a 12 36\". Decrypt using TerminalDeck's built-in \"xor KEY <hex>\" command!",
+      "answers": [
+        "fs{multi_xor_ok}",
+        "multi_xor_ok"
+      ],
+      "hint": "Run built-in tool: xor KEY <hex bytes>",
+      "toolHint": "xor",
+      "lesson": "Repeating-key XOR is common in commodity malware configs and loaders; use built-in hex/ASCII XOR tooling to extract IOCs fast."
+    },
+    {
+      "num": 179,
+      "id": "CTF-179",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Codec & Crypto Lab",
+      "title": "ASCII Decimal Array Reconstruction",
+      "prompt": "Codec Lab -> Obfuscated JavaScript String.fromCharCode() array captured in WAF alert: \"70 83 123 68 69 67 95 79 75 125\". Use built-in \"dec2txt\" to inspect the payload!",
+      "answers": [
+        "fs{dec_ok}",
+        "dec_ok"
+      ],
+      "hint": "Run built-in tool: dec2txt 70 83 123 68 69 67 95 79 75 125",
+      "toolHint": "dec2txt",
+      "lesson": "Attackers hide XSS and dropper strings inside decimal char-code arrays to dodge literal string rules — decode cleanly with dec2txt."
+    },
+    {
+      "num": 180,
+      "id": "CTF-180",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Codec & Crypto Lab",
+      "title": "URL + Base64 Double-Decode Triage",
+      "prompt": "Codec Lab -> Suspicious OAuth state parameter intercepted: \"%52%6C%4E%37%54%30%46%56%56%45%68%66%51%30%78%46%51%55%35%39\". Chain \"urldec\" -> \"b64dec\" (or \"autodecode\") to inspect it safely!",
+      "answers": [
+        "fs{oauth_clean}",
+        "oauth_clean"
+      ],
+      "hint": "Run: urldec <str> -> b64dec <out> (or autodecode <str>)",
+      "toolHint": "urldec",
+      "lesson": "OAuth state parameters frequently wrap Base64 inside URL percent-encoding; inspecting them reveals CSRF/open-redirect tampering."
+    },
+    {
+      "num": 181,
+      "id": "CTF-181",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #37: HTTP Request Smuggling (CL.TE Desync)",
+      "prompt": "Bounty Report #B-37: A front-end proxy honors Content-Length while the back-end honors Transfer-Encoding: chunked, letting attackers smuggle a second request into another user's socket. What modern protocol eliminates classic HTTP/1.1 CL.TE smuggling end-to-end?",
+      "answers": [
+        "http/2",
+        "http2",
+        "h2"
+      ],
+      "hint": "Binary framed HTTP version (HTTP/_) used end-to-end without HTTP/1.1 downgrade.",
+      "toolHint": "bounties",
+      "lesson": "Use HTTP/2 end-to-end where possible, reject ambiguous requests containing both Content-Length and Transfer-Encoding, and normalize headers."
+    },
+    {
+      "num": 182,
+      "id": "CTF-182",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #38: OAuth PKCE Missing Code-Interception Defense",
+      "prompt": "Bounty Report #B-38: A mobile app uses OAuth Authorization Code flow without PKCE, allowing a rogue local app on Android/iOS to hijack the custom URI scheme callback code. What 4-letter RFC 7636 extension stops code interception?",
+      "answers": [
+        "pkce",
+        "s256"
+      ],
+      "hint": "Proof Key for Code Exchange (4 letters, using S256 challenge).",
+      "toolHint": "bounties",
+      "lesson": "Always require OAuth 2.1 PKCE (code_challenge_method=S256) on mobile, SPA, and desktop apps to prevent authorization-code theft."
+    },
+    {
+      "num": 183,
+      "id": "CTF-183",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #39: Server-Side Template Injection (SSTI) Defense",
+      "prompt": "Bounty Report #B-39: Passing user-controlled text directly into Jinja2 Template(user_input).render() lets \"{{7*7}}\" evaluate to 49 and escalate to RCE. How do you pass user data safely to templates?",
+      "answers": [
+        "template variable",
+        "context variable",
+        "sandbox",
+        "never concatenate template",
+        "render_template"
+      ],
+      "hint": "Pass user strings strictly as data _______ variables (e.g. render_template(\"page.html\", name=user_input)), never as template source!",
+      "toolHint": "bounties",
+      "lesson": "Keep template syntax strictly developer-owned and bind user input exclusively as escaped context data variables."
+    },
+    {
+      "num": 184,
+      "id": "CTF-184",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #40: Subdomain Cookie Tossing Defense",
+      "prompt": "Bounty Report #B-40: A compromised blog at blog.company.dev sets a malicious session cookie scoped to Domain=.company.dev, overwriting app.company.dev's login session. Which 8-character cookie prefix guarantees a cookie is host-only, Secure, and Path=/?",
+      "answers": [
+        "__host-",
+        "__host"
+      ],
+      "hint": "Starts with two underscores: __Host- (case-sensitive prefix).",
+      "toolHint": "bounties",
+      "lesson": "Prefixing critical session cookies with __Host- forces browsers to enforce Secure, Path=/, and strict host-only scoping."
+    },
+    {
+      "num": 185,
+      "id": "CTF-185",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #41: WebSocket Cross-Site Hijacking (CSWSH)",
+      "prompt": "Bounty Report #B-41: A cookie-authenticated wss://api.app.dev/socket ignores the HTTP Upgrade Origin header, letting any malicious website open a live socket as the victim. Which header must the WebSocket server strictly allowlist on handshake?",
+      "answers": [
+        "origin",
+        "origin header"
+      ],
+      "hint": "6-letter HTTP request header sent by browsers during WebSocket handshake.",
+      "toolHint": "bounties",
+      "lesson": "Validate the Origin header on WebSocket upgrades AND require a short-lived anti-CSRF ticket or Bearer token."
+    },
+    {
+      "num": 186,
+      "id": "CTF-186",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #42: ReDoS (Regular Expression DoS) Triage",
+      "prompt": "Bounty Report #B-42: Submitting \"aaaaaaaaaaaaaaaaaaaaaaaaa!\" to an email validator using regex \"^(a+)+$\" freezes the single-threaded Node.js event loop at 100% CPU. Name this 5-letter denial-of-service class.",
+      "answers": [
+        "redos",
+        "catastrophic backtracking"
+      ],
+      "hint": "5-letter acronym: Regular Expression Denial of Service.",
+      "toolHint": "bounties",
+      "lesson": "Avoid nested quantifiers like (a+)+, bound input string length before regex checks, or use linear-time RE2 engines."
+    },
+    {
+      "num": 187,
+      "id": "CTF-187",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #43: Insecure Deserialization RCE (Java/Python)",
+      "prompt": "Bounty Report #B-43: A Flask API loads session cookies with Python pickle.loads(), granting immediate remote code execution to anyone who modifies the cookie. What safe data-only format replaces pickle/Java ObjectInputStream?",
+      "answers": [
+        "json",
+        "signed json",
+        "protobuf"
+      ],
+      "hint": "4-letter data-only interchange format (never deserialize untrusted pickle/YAML.load/ObjectInputStream!).",
+      "toolHint": "bounties",
+      "lesson": "Never call pickle.loads(), yaml.load(), or PHP unserialize() on untrusted input — use strict JSON schemas plus HMAC signing."
+    },
+    {
+      "num": 188,
+      "id": "CTF-188",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #44: GraphQL Batching Brute-Force Bypass",
+      "prompt": "Bounty Report #B-44: A 5-attempt/min HTTP rate limiter on /graphql is bypassed by packing 500 aliased login mutations into ONE single HTTP POST request! What GraphQL defense blocks alias/batch abuse?",
+      "answers": [
+        "query cost",
+        "complexity limit",
+        "disable batching",
+        "alias limit",
+        "depth limit"
+      ],
+      "hint": "Enforce GraphQL _____ cost / complexity & alias count limits plus per-operation rate limiting.",
+      "toolHint": "bounties",
+      "lesson": "Count rate limits per GraphQL resolver operation rather than solely per HTTP request, and cap alias count + query complexity."
+    },
+    {
+      "num": 189,
+      "id": "CTF-189",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Codec & Crypto Lab",
+      "title": "Caesar Brute-Force Recovery (Unknown Shift)",
+      "prompt": "Codec Lab -> An intercepted C2 banner was Caesar-shifted by an unknown offset: \"WXYXGWMAXZKBW\". Run built-in \"caesar-brute WXYXGWMAXZKBW\" to spot the readable English phrase!",
+      "answers": [
+        "defendthegrid",
+        "fs{defendthegrid}"
+      ],
+      "hint": "Run built-in tool: caesar-brute <ciphertext> and scan all 25 shifts!",
+      "toolHint": "caesar-brute",
+      "lesson": "Automated Caesar brute-forcing reveals any rotated English keyword in milliseconds without external websites."
+    },
+    {
+      "num": 190,
+      "id": "CTF-190",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Codec & Crypto Lab",
+      "title": "HMAC-SHA256 Webhook Integrity Check",
+      "prompt": "Codec Lab -> Verify your understanding of webhook signing! Use TerminalDeck's built-in \"hmac fs-key webhook-ok\" tool and submit the first 8 hex characters of the computed HMAC-SHA256 digest.",
+      "answers": [
+        "f458480d",
+        "f458480dbbf259b532638370a1281e4a9787e2363b345930cd9a4fb017298e13"
+      ],
+      "hint": "Run built-in tool: hmac fs-key webhook-ok -> submit first 8 hex characters!",
+      "toolHint": "hmac",
+      "lesson": "Keyed HMAC-SHA256 guarantees both integrity and authenticity — unlike plain SHA-256, an attacker without the secret key cannot forge a valid tag."
+    },
+    {
+      "num": 191,
+      "id": "CTF-191",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #45: Smart Contract Reentrancy Defense (Web3)",
+      "prompt": "Bounty Report #B-45: A Solidity vault transfers ETH via call{value: bal}(\"\") BEFORE setting balances[msg.sender] = 0, letting a malicious fallback drain the entire treasury. Name the 3-word Solidity defensive pattern (Checks-_______-Interactions).",
+      "answers": [
+        "checks-effects-interactions",
+        "cei",
+        "reentrancyguard",
+        "checks effects interactions"
+      ],
+      "hint": "Update state BEFORE external calls: Checks-_______-Interactions (or ReentrancyGuard).",
+      "toolHint": "bounties",
+      "lesson": "Enforcing Checks-Effects-Interactions + OpenZeppelin ReentrancyGuard eliminates classic Web3 reentrancy drains."
+    },
+    {
+      "num": 192,
+      "id": "CTF-192",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #46: GitHub Actions pull_request_target Pwn Request",
+      "prompt": "Bounty Report #B-46: A CI workflow uses trigger \"pull_request_target\" and then checks out and runs npm install on untrusted fork PR code with write GITHUB_TOKEN secrets! Which safer trigger runs fork PRs read-only without repo secrets?",
+      "answers": [
+        "pull_request"
+      ],
+      "hint": "Standard 12-character GitHub Actions PR trigger without \"_target\".",
+      "toolHint": "bounties",
+      "lesson": "Never checkout and execute untrusted fork code inside a privileged pull_request_target workflow; use read-only pull_request triggers."
+    },
+    {
+      "num": 193,
+      "id": "CTF-193",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #47: Android Exported Activity / ContentProvider Leak",
+      "prompt": "Bounty Report #B-47: A banking Android APK sets android:exported=\"true\" on an internal WebView activity without permission guards, letting malware apps steal auth tokens. What attribute value locks internal Android components?",
+      "answers": [
+        "false",
+        "android:exported=\"false\"",
+        "exported=false"
+      ],
+      "hint": "Boolean value: android:exported=\"_____\" (plus explicit signature-level permissions).",
+      "toolHint": "bounties",
+      "lesson": "Set android:exported=\"false\" on all internal activities, services, broadcast receivers, and content providers unless explicitly required."
+    },
+    {
+      "num": 194,
+      "id": "CTF-194",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #48: Cache Deception Profile Token Theft",
+      "prompt": "Bounty Report #B-48: Tricking a logged-in user to visit \"/account/settings/avatar.css\" causes a misconfigured CDN to cache their private HTML profile page as a public static stylesheet! Name this 3-word attack (Web _____ Deception).",
+      "answers": [
+        "web cache deception",
+        "cache deception"
+      ],
+      "hint": "Three words: Web _____ Deception.",
+      "toolHint": "bounties",
+      "lesson": "Send Cache-Control: private, no-store on all authenticated responses and configure CDNs to respect origin Cache-Control over URL extensions."
+    },
+    {
+      "num": 195,
+      "id": "CTF-195",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #49: JWT jku / kid Header Injection Defense",
+      "prompt": "Bounty Report #B-49: A backend fetches the public JWK key dynamically from whatever URL appears in the JWT \"jku\" header (or loads SQL/file paths from \"kid\"), letting attackers sign forged admin tokens with their own key! How do you fix jku/kid injection?",
+      "answers": [
+        "pin jwks",
+        "allowlist jku",
+        "ignore jku",
+        "static key",
+        "validate kid"
+      ],
+      "hint": "Ignore untrusted jku URLs, pin trusted local/allowlisted JWKS endpoints, and strictly ________ kid against an allowlist.",
+      "toolHint": "bounties",
+      "lesson": "Never fetch cryptographic verification keys from attacker-controlled JWT header URLs (jku/x5u) or pass kid into raw file/SQL lookups."
+    },
+    {
+      "num": 196,
+      "id": "CTF-196",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #50: CVSS v3.1 Scope-Changed XSS Scoring",
+      "prompt": "Bounty Report #B-50: Run TerminalDeck's built-in CVSS v3.1 engine on a Stored XSS affecting victim browsers (\"cvss AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N\"). Submit the exact numeric Base Score (e.g. 5.4).",
+      "answers": [
+        "5.4",
+        "5.4 medium",
+        "medium 5.4"
+      ],
+      "hint": "Run built-in tool: cvss AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N",
+      "toolHint": "cvss",
+      "lesson": "Understanding Scope Changed (S:C) accurately distinguishes browser-impacting XSS bugs from server-only vulnerabilities during triage."
+    },
+    {
+      "num": 197,
+      "id": "CTF-197",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Codec & Crypto Lab",
+      "title": "Quad-Layer Cipher Boss (Base32 -> Rev -> ROT47)",
+      "prompt": "Codec Lab Boss -> Intercepted vault shard layered 3 times: \"JYSCI7TRGBZHI436OIYHG4BGEJGCI5I=\". Chain b32dec -> rev -> rot47 inside TerminalDeck!",
+      "answers": [
+        "fs{quad_codec_boss}",
+        "quad_codec_boss"
+      ],
+      "hint": "Chain built-in tools: b32dec <tok> -> rev <out> -> rot47 <out>",
+      "toolHint": "b32dec",
+      "lesson": "Chaining Base32, reversal, and ROT47 offline inside TerminalDeck builds real-world malware deobfuscation muscle memory."
+    },
+    {
+      "num": 198,
+      "id": "CTF-198",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Codec & Crypto Lab",
+      "title": "JWT + Vigenere Multi-Stage Bounty Artifact",
+      "prompt": "Elite Artifact -> JWT: \"eyJhbGciOiJFZERTQSIsIm9wIjoiQk9VTlRZLTE5OCJ9.eyJzaWciOiJSTFpTRVVNWkJGWlhGQUcifQ.ok\". Decode JWT (\"jwtdec\") then run \"vigenere-dec SHIELD <sig>\"!",
+      "answers": [
+        "zerotrustbounty",
+        "fs{zerotrustbounty}"
+      ],
+      "hint": "Run: jwtdec <jwt> -> vigenere-dec SHIELD <sig>",
+      "toolHint": "jwtdec",
+      "lesson": "Combining structured token inspection with cipher analysis mimics real incident response on obfuscated C2/API payloads."
+    },
+    {
+      "num": 199,
+      "id": "CTF-199",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Codec & Crypto Lab",
+      "title": "Repeating-Key XOR + Base64 Payload Triage",
+      "prompt": "Elite Artifact -> Captured hex stream XORed with key \"APEX\" over Base64: \"13 3c 0b 6f 10 61 0f 02 14 16 17 08 19 60 13 17 13 60 29 17 13 05 13 0b 27 01 78 65\". Chain \"xor APEX <hex>\" -> \"b64dec <out>\"!",
+      "answers": [
+        "fs{crypto_engineer}",
+        "crypto_engineer"
+      ],
+      "hint": "Chain: xor APEX <hex> -> b64dec <output>",
+      "toolHint": "xor",
+      "lesson": "Deobfuscating multi-stage XOR + Base64 loaders cleanly offline is a core skill for malware analysts and DFIR responders."
+    },
+    {
+      "num": 200,
+      "id": "CTF-200",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Grandmaster Finale // World Key",
+      "title": "BIG ARENA CAPSTONE (200/210): World Master Key Synthesis",
+      "prompt": "ULTIMATE CIPHER SYNTHESIS: Unwrap the multi-layer World Master Key \"fVdPSUxEXzAwMl9JVkdIWk5XTVpJVHtIVQ==\" (b64dec -> rev -> atbash) using TerminalDeck's offline Codec Lab!",
+      "answers": [
+        "fs{grandmaster_200_world}",
+        "grandmaster_200_world"
+      ],
+      "hint": "Chain: b64dec <token> -> rev <out> -> atbash <out> -> flag <result>",
+      "toolHint": "b64dec",
+      "lesson": "Chaining multi-layer decodings offline in TerminalDeck without pasting secrets into external websites is essential OPSEC for senior analysts."
+    },
+    {
+      "num": 201,
+      "id": "CTF-201",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "VPN Setup & Lab Ops",
+      "title": "Lab VPN #01 — WireGuard Default UDP Port",
+      "prompt": "Before accessing isolated Virtual Cyber-Range VMs (10.10.x.x), professionals establish a WireGuard VPN tunnel (run \"vpn-guide\" & \"vpn-gen\"). What is WireGuard's standard UDP listening port?",
+      "answers": [
+        "51820",
+        "udp/51820",
+        "port 51820"
+      ],
+      "hint": "Run \"vpn-guide\" or \"vpn-gen wireguard\" inside TTY0 to inspect the Endpoint port.",
+      "toolHint": "vpn-guide",
+      "lesson": "WireGuard operates silently over UDP/51820 by default and drops unauthenticated packets without replying, thwarting port scanners."
+    },
+    {
+      "num": 202,
+      "id": "CTF-202",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "VPN Setup & Lab Ops",
+      "title": "Lab VPN #02 — Split-Tunnel Subnet Directive",
+      "prompt": "When configuring a Cyber-Range WireGuard .conf file so ONLY 10.10.0.0/16 lab traffic routes through the VPN (instead of hijacking your home internet), which [Peer] directive specifies routed subnets?",
+      "answers": [
+        "allowedips",
+        "allowed_ips",
+        "allowed ips"
+      ],
+      "hint": "Inspect the [Peer] section from \"vpn-gen wireguard\" — starts with Allowed...",
+      "toolHint": "vpn-gen",
+      "lesson": "AllowedIPs = 10.10.0.0/16 creates a clean split-tunnel for HackTheBox-style Cyber-Range training without breaking host internet routing."
+    },
+    {
+      "num": 203,
+      "id": "CTF-203",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "VPN Setup & Lab Ops",
+      "title": "Lab VPN #03 — Linux WireGuard Bring-Up Command",
+      "prompt": "On Linux / CyberDeckOS, after saving /etc/wireguard/wg0.conf with chmod 600, which two-word command brings the wg0 VPN interface online? (Format: \"wg-quick up wg0\")",
+      "answers": [
+        "wg-quick up wg0",
+        "sudo wg-quick up wg0"
+      ],
+      "hint": "Run \"vpn-guide\" in TTY0 to review the exact Linux interface bring-up command.",
+      "toolHint": "vpn-guide",
+      "lesson": "wg-quick parses [Interface]/[Peer] blocks, sets PrivateKey, assigns the tunnel IP, applies AllowedIPs routes, and configures DNS cleanly."
+    },
+    {
+      "num": 204,
+      "id": "CTF-204",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "VPN Setup & Lab Ops",
+      "title": "Lab VPN #04 — OpenVPN Authenticated Cipher Suite",
+      "prompt": "Modern OpenVPN (.ovpn) lab profiles replace legacy CBC ciphers with a 256-bit authenticated encryption mode that prevents padding oracle & tampering attacks. Name this cipher (e.g. AES-256-...).",
+      "answers": [
+        "aes-256-gcm",
+        "aes256gcm",
+        "aes-256-gcm"
+      ],
+      "hint": "Run \"vpn-gen openvpn\" in TTY0 to inspect the cipher directive.",
+      "toolHint": "vpn-gen",
+      "lesson": "AES-256-GCM provides confidentiality AND cryptographic integrity in one pass, making it the gold standard for OpenVPN 2.6+ labs."
+    },
+    {
+      "num": 205,
+      "id": "CTF-205",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "VPN Setup & Lab Ops",
+      "title": "Lab VPN #05 — Private Cyber-Range Tunnel Interface",
+      "prompt": "Connect your Cyber-Range Lab VPN via \"vpn-connect wg0\" (or inside V-Display -> VPN / WG App), then run \"vpn-status\". What Linux tunnel interface name carries your 10.10.24.14/24 lab IP?",
+      "answers": [
+        "wg0",
+        "tun0"
+      ],
+      "hint": "Run \"vpn-connect wg0\" followed by \"vpn-status\" inside TTY0.",
+      "toolHint": "vpn-connect",
+      "lesson": "Verifying your active wg0/tun0 interface IP via \"ip a show wg0\" is always Step 1 before scanning authorized Cyber-Range lab VMs."
+    },
+    {
+      "num": 206,
+      "id": "CTF-206",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "VPN Setup & Lab Ops",
+      "title": "Virtual Lab #06 — DNS Leak Prevention Directive",
+      "prompt": "In a WireGuard [Interface] config, which 3-letter directive forces encrypted queries through your private VPN resolver (10.10.24.1) instead of leaking domains to your local ISP?",
+      "answers": [
+        "dns"
+      ],
+      "hint": "3-letter setting inside [Interface] right under Address = ... (\"vpn-gen wireguard\").",
+      "toolHint": "vpn-gen",
+      "lesson": "Without an explicit tunnel DNS directive, OS resolvers often leak internal lab hostnames directly to ISP DNS servers."
+    },
+    {
+      "num": 207,
+      "id": "CTF-207",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "VPN Setup & Lab Ops",
+      "title": "Virtual Lab #07 — Firewall Kill-Switch Default Policy",
+      "prompt": "To prevent accidental IP leaks if your VPN tunnel drops mid-investigation, a UFW / nftables kill-switch sets default outbound traffic outside wg0 to which 4-letter action (deny / drop)?",
+      "answers": [
+        "deny",
+        "drop",
+        "reject"
+      ],
+      "hint": "Opposite of allow — 4 letters (deny or drop).",
+      "toolHint": "vpn-guide",
+      "lesson": "A strict default-deny egress firewall allowing outbound packets only on wg0 + the VPN server UDP/51820 endpoint stops clearnet leaks."
+    },
+    {
+      "num": 208,
+      "id": "CTF-208",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "VPN Setup & Lab Ops",
+      "title": "Virtual Lab #08 — Lab Gateway Enumeration (lab-vpn-02)",
+      "prompt": "Connect your Lab VPN (\"vpn-connect wg0\") and scan the bastion gateway (\"scan lab-vpn-02\"). Which 4-letter stateful Linux firewall utility enforces the strict egress kill-switch on lab-vpn-02?",
+      "answers": [
+        "nftables",
+        "ufw",
+        "iptables"
+      ],
+      "hint": "Connect VPN first (\"vpn-connect wg0\"), then run \"scan lab-vpn-02\" to read the live findings.",
+      "toolHint": "scan",
+      "lesson": "Scanning authorized VPN-isolated lab machines teaches real-world network enumeration and bastion hardening."
+    },
+    {
+      "num": 209,
+      "id": "CTF-209",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "VPN Setup & Lab Ops",
+      "title": "Virtual Lab #09 — Zero-Trust Bastion Jump Flag",
+      "prompt": "Inside isolated enterprise Cyber-Range labs, engineers connect through a hardened SSH bastion without copying private keys onto the jump host using OpenSSH ProxyJump. What single uppercase flag invokes ProxyJump (e.g. -J)?",
+      "answers": [
+        "-j",
+        "j",
+        "proxyjump"
+      ],
+      "hint": "ssh <flag> bastion@10.10.24.10 analyst@10.10.60.55 — single letter J.",
+      "toolHint": "vpn-guide",
+      "lesson": "OpenSSH -J (ProxyJump) forwards encrypted TCP streams cleanly through a bastion without ever exposing your SSH private key on the jump server."
+    },
+    {
+      "num": 210,
+      "id": "CTF-210",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Grandmaster Finale // Zero-Trust Lab",
+      "title": "VIRTUAL LAB FINALE (210/210): Zero-Trust Microsegmentation Seal",
+      "prompt": "FINAL VIRTUAL LAB CAPSTONE (210/210): Connect your Lab VPN (\"vpn-connect wg0\"), enumerate \"scan lab-zero-12\", and name the 2-word defensive security architecture (\"zero trust\" or \"microsegmentation\") that verifies every identity, isolates every VLAN/VM behind encrypted tunnels, and unlocks FULL UNRESTRICTED WORLD CYBER-INTEL!",
+      "answers": [
+        "zero trust",
+        "zero-trust",
+        "microsegmentation",
+        "zerotrust"
+      ],
+      "hint": "Run \"vpn-connect wg0\" -> \"scan lab-zero-12\" to inspect the Zero-Trust National Defense Core VM!",
+      "toolHint": "scan",
+      "lesson": "CONGRATULATIONS, CISO GRANDMASTER WHITE-HAT! You conquered ALL 210/210 Real-Time Training, VPN Setup, Virtual Cyber-Range & Bug Bounty Challenges (56,450 XP) — FULL UNRESTRICTED WORLD ACCESS & OFFICIAL TIER-1 WALL OF FAME ARE UNLOCKED!"
     }
   ]
 };

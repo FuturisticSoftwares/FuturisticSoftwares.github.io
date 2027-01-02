@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>How Any Local Retail or Sari-Sari Store Can Back Up a Linux POS Against Ransomware in 10 Minutes | FuturisticSoftwares Guides</title>
+  <meta name="description" content="A practical, zero-budget step-by-step blueprint using encrypted restic snapshots, a dedicated offline USB drive, and automated nightly verification so a local s">
+  <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/guides/small-business-linux-pos-10-minute-ransomware-backup.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Guides &amp; Cyber Feed" href="../rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FuturisticSoftwares">
+  <meta property="og:title" content="How Any Local Retail or Sari-Sari Store Can Back Up a Linux POS Against Ransomware in 10 Minutes">
+  <meta property="og:description" content="A practical, zero-budget step-by-step blueprint using encrypted restic snapshots, a dedicated offline USB drive, and automated nightly verification so a local shop in Lipa or anywhere else can restore">
+  <meta property="og:url" content="https://futuristicsoftwares.github.io/guides/small-business-linux-pos-10-minute-ransomware-backup.html">
+  <meta property="og:image" content="https://futuristicsoftwares.github.io/assets/img/guides/small-business-linux-pos-10-minute-ransomware-backup-original.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How Any Local Retail or Sari-Sari Store Can Back Up a Linux POS Against Ransomware in 10 Minutes","description":"A practical, zero-budget step-by-step blueprint using encrypted restic snapshots, a dedicated offline USB drive, and automated nightly verification so a local shop in Lipa or anywhere else can restore sales records in under 4 minutes without ever paying ransom.","image":"https://futuristicsoftwares.github.io/assets/img/guides/small-business-linux-pos-10-minute-ransomware-backup-original.webp","datePublished":"2027-01-02T09:00:00Z","dateModified":"2027-01-02T09:00:00Z","author":{"@type":"Person","name":"WhiteHatDev (Cabin Castle)","url":"https://futuristicsoftwares.github.io/about.html"},"publisher":{"@type":"Organization","name":"FuturisticSoftwares","logo":{"@type":"ImageObject","url":"https://futuristicsoftwares.github.io/assets/img/logo-mark.svg"}},"mainEntityOfPage":"https://futuristicsoftwares.github.io/guides/small-business-linux-pos-10-minute-ransomware-backup.html"}</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13203">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to guide content</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">FUTURISTICSOFTWARES // ORIGINAL CYBER DEFENSE PUBLICATION</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="../index.html">
+        <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="../index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="../gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="../store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="../security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="../about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="../cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <a class="hud-nav__link" href="../news.html" aria-current="page"><span class="hud-nav__code">07</span> News</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">08</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main wp-news-main">
+    <section class="section">
+      <div class="container">
+        <div class="wp-article-shell">
+          <article class="wp-article-card">
+            <nav class="wp-article-breadcrumb" aria-label="Breadcrumb">
+              <a href="../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <a href="index.html">Original Guides</a>
+              <span aria-hidden="true">/</span>
+              <span>Small Business Ransomware Defense</span>
+            </nav>
+
+            <header class="wp-article-header">
+              <div class="wp-badge-row">
+                <span class="hud-tag hud-tag--accent">Small Business Ransomware Defense</span>
+                <span class="hud-tag hud-tag--emerald">SMB DEFENSE #01 • 8 MIN READ</span>
+                <span class="hud-tag hud-tag--amber">100% ORIGINAL FIELD GUIDE</span>
+              </div>
+              <h1 class="wp-article-title">How Any Local Retail or Sari-Sari Store Can Back Up a Linux POS Against Ransomware in 10 Minutes</h1>
+              <p class="wp-article-excerpt">A practical, zero-budget step-by-step blueprint using encrypted restic snapshots, a dedicated offline USB drive, and automated nightly verification so a local shop in Lipa or anywhere else can restore sales records in under 4 minutes without ever paying ransom.</p>
+              <div class="wp-article-meta">
+                <span>By <strong>WhiteHatDev (Cabin Castle)</strong> — Team White Hat</span>
+                <span>•</span>
+                <time datetime="2027-01-02T09:00:00Z">January 2, 2027</time>
+                <span>•</span>
+                <span>Original 1200×630 HUD Artwork</span>
+              </div>
+            </header>
+
+            <figure class="wp-article-cover">
+              <img src="../assets/img/guides/small-business-linux-pos-10-minute-ransomware-backup-original.webp" alt="How Any Local Retail or Sari-Sari Store Can Back Up a Linux POS Against Ransomware in 10 Minutes" width="1200" height="630" fetchpriority="high">
+            </figure>
+
+            <div class="prose-hud wp-article-body">
+              <h2>Why Small Retail &amp; Sari-Sari Store POS Terminals Are Easy Targets</h2>
+          <p>Most people assume ransomware gangs only hunt billion-dollar banks or hospitals. In reality, automated scanners sweep residential broadband subnets across the Philippines, Southeast Asia, and the world every minute looking for exposed remote desktop ports, outdated point-of-sale web dashboards, and unpatched office routers. When a local convenience store, pharmacy, or sari-sari store in Lipa loses its inventory ledger, supplier payables, and daily sales database to file-encrypting malware, operations grind to a halt immediately.</p>
+          <p>The good news is that you do not need an expensive enterprise backup appliance to become completely immune to ransom demands. If your shop runs a lightweight Debian, Ubuntu, or CyberDeckOS point-of-sale terminal — or even a modest mini-PC storing SQLite, PostgreSQL, or CSV sales books — you can build an encrypted, tamper-resistant, automated backup system in <strong>ten minutes</strong> using <strong>Restic</strong> and a standard USB flash drive or external SSD.</p>
+          <h2>Step 1: Separate Your POS Data Into One Clean Directory</h2>
+          <p>Before touching any backup tool, confirm where your POS software actually stores its live database and daily receipts. Many retail setups scatter SQLite files in <code>/srv/pos-db</code>, configuration files in <code>/etc/pos</code>, and exported daily Excel or CSV summaries inside the operator&#39;s home folder. Consolidating or listing those exact paths prevents the heartbreaking discovery that you backed up the program installer while missing the actual customer and inventory database.</p>
+          <p>If your POS uses SQLite or PostgreSQL, never copy raw live database files while writes are actively happening, because half-flushed journal pages can produce a corrupted restore. Instead, schedule a quick atomic dump right before backup runs:</p>
+          <pre class="wp-article-code" role="region" aria-label="bash code example" tabindex="0"><code>sudo mkdir -p /var/backups/pos-staging
+sudo chmod 700 /var/backups/pos-staging
+
+# For SQLite POS databases (safe online atomic copy):
+sqlite3 /srv/pos-db/sales.db &quot;.backup &#39;/var/backups/pos-staging/sales-latest.db&#39;&quot;
+
+# For PostgreSQL POS databases:
+sudo -u postgres pg_dump --format=custom pos_store &gt; /var/backups/pos-staging/pos_store.dump</code></pre>
+          <h2>Step 2: Install Restic and Initialize an AES-256 Encrypted USB Repository</h2>
+          <p>Restic is a single audited Go binary available in the official Debian and Ubuntu repositories. Every snapshot is deduplicated (so a 2 GB POS folder only transfers a few kilobytes of daily changes) and authenticated with AES-256-CTR plus Poly1305 before a single byte touches disk. Even if someone steals your physical backup USB drive from the shop counter, they cannot read customer records or supplier pricing without your passphrase.</p>
+          <pre class="wp-article-code" role="region" aria-label="bash code example" tabindex="0"><code>sudo apt update &amp;&amp; sudo apt install -y restic
+
+# Mount your dedicated backup USB (label it POS_VAULT) at /mnt/pos-vault
+sudo mkdir -p /mnt/pos-vault
+sudo mount LABEL=POS_VAULT /mnt/pos-vault
+
+# Create a strong random passphrase file locked to root only (also write it on paper in a safe!)
+sudo install -m 600 /dev/null /root/.pos-restic-pass
+sudo sh -c &#39;openssl rand -base64 32 &gt; /root/.pos-restic-pass&#39;
+
+# Initialize the encrypted repository
+sudo restic -r /mnt/pos-vault/repo --password-file /root/.pos-restic-pass init</code></pre>
+          <p>Write that passphrase down physically and store the paper copy <strong>away from the shop register</strong> (for example, at home in a sealed envelope). If the POS machine dies in a power surge or fire, that written key lets you decrypt your entire business history onto any fresh Linux laptop in minutes.</p>
+          <h2>Step 3: Automate the 10-Minute Nightly Backup + Auto-Unmount Script</h2>
+          <p>The single biggest mistake small businesses make with USB backups is <strong>leaving the drive permanently mounted</strong>. Modern ransomware walks every mounted directory under <code>/mnt</code> and <code>/media</code> and encrypts your backups right alongside your live files. By mounting the drive only during the 15-second snapshot window and unmounting it immediately afterward, malware running as a normal cashier user cannot touch the vault.</p>
+          <pre class="wp-article-code" role="region" aria-label="bash code example" tabindex="0"><code>cat &lt;&lt;&#39;EOF&#39; | sudo tee /usr/local/sbin/pos-nightly-backup.sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+MOUNT_DIR=&quot;/mnt/pos-vault&quot;
+STAGE_DIR=&quot;/var/backups/pos-staging&quot;
+PASS_FILE=&quot;/root/.pos-restic-pass&quot;
+
+mkdir -p &quot;$STAGE_DIR&quot; &quot;$MOUNT_DIR&quot;
+if [[ -f /srv/pos-db/sales.db ]]; then
+  sqlite3 /srv/pos-db/sales.db &quot;.backup &#39;${STAGE_DIR}/sales.db&#39;&quot;
+fi
+
+mount LABEL=POS_VAULT &quot;$MOUNT_DIR&quot;
+trap &#39;sync; umount &quot;$MOUNT_DIR&quot; || true&#39; EXIT
+
+restic -r &quot;${MOUNT_DIR}/repo&quot; --password-file &quot;$PASS_FILE&quot; backup   &quot;$STAGE_DIR&quot; /etc/pos /home/cashier/daily-receipts
+
+# Keep 14 daily, 8 weekly, and 6 monthly recovery points automatically
+restic -r &quot;${MOUNT_DIR}/repo&quot; --password-file &quot;$PASS_FILE&quot; forget   --keep-daily 14 --keep-weekly 8 --keep-monthly 6 --prune
+
+# Verify structural integrity of stored metadata every run
+restic -r &quot;${MOUNT_DIR}/repo&quot; --password-file &quot;$PASS_FILE&quot; check
+EOF
+sudo chmod 700 /usr/local/sbin/pos-nightly-backup.sh</code></pre>
+          <p>Schedule the script at closing time via <code>sudo crontab -e</code> (for example, <code>30 21 * * * /usr/local/sbin/pos-nightly-backup.sh &gt;&gt; /var/log/pos-backup.log 2&gt;&amp;1</code>), and rotate <strong>two</strong> labeled USB drives every Sunday so one drive always sleeps offline at home.</p>
+          <h2>Step 4: Practice a 4-Minute Dry-Run Restore Before Disaster Strikes</h2>
+          <p>An untested backup is merely a hope. Once a month on a quiet morning, plug the USB into a spare laptop or temporary folder and prove you can actually open your latest ledger:</p>
+          <pre class="wp-article-code" role="region" aria-label="bash code example" tabindex="0"><code>sudo restic -r /mnt/pos-vault/repo --password-file /root/.pos-restic-pass   restore latest --target /tmp/pos-restore-drill
+ls -lh /tmp/pos-restore-drill/var/backups/pos-staging/
+rm -rf /tmp/pos-restore-drill</code></pre>
+          <p>When a local shop owner knows they can wipe an infected machine, boot a clean Debian or CyberDeckOS USB, and restore yesterday&#39;s exact inventory in under four minutes, ransomware extortion loses 100% of its power.</p>
+            </div>
+
+            <div class="wp-article-tags mt-md">
+              <span class="hud-tag">Ransomware Defense</span>
+              <span class="hud-tag">Linux POS</span>
+              <span class="hud-tag">Restic Backup</span>
+              <span class="hud-tag">Small Business Security</span>
+            </div>
+
+            <div class="hud-btn-row mt-md">
+              <a href="index.html" class="hud-btn hud-btn--primary hud-btn--sm">← All 20 Original Guides</a>
+              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 200-Quest TerminalDeck</a>
+              <a href="../cyberdeckos.html" class="hud-btn hud-btn--ghost hud-btn--sm">Explore CyberDeckOS</a>
+            </div>
+          </article>
+
+          <aside class="wp-sidebar" aria-label="Related guides and feeds">
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Related Field Guides</h2>
+              <div class="wp-related-list">
+                <a class="wp-related-item" href="small-business-3-2-1-immutable-offline-backups.html"><strong>The 3-2-1 Immutable Backup Playbook: Surviving Double-Extortion Ransomware Without Paying</strong><span>Small Business Ransomware Defense • 8 min</span></a>
+                <a class="wp-related-item" href="small-business-cloudflare-free-waf-ddos-guide.html"><strong>Zero-Budget Website Armor: Setting Up Cloudflare Free WAF, Strict SSL &amp; Anti-Bot Rules</strong><span>Small Business Ransomware Defense • 7 min</span></a>
+                <a class="wp-related-item" href="small-business-postgresql-mysql-breach-hardening.html"><strong>Protecting Customer Databases: Practical PostgreSQL &amp; MySQL Hardening Checklist</strong><span>Small Business Ransomware Defense • 8 min</span></a>
+                <a class="wp-related-item" href="small-business-phishing-scam-account-takeover-defense.html"><strong>Defending Your Family &amp; Business Accounts Against Phishing Kits, SIM-Swaps &amp; Credential Stuffing</strong><span>Small Business Ransomware Defense • 7 min</span></a>
+                <a class="wp-related-item" href="cyberdeckos-kspp-sysctl-hardening-diary.html"><strong>CyberDeckOS Hardening Diary #01: Tuning Debian KSPP Sysctl &amp; Stopping 142 Scans in 24 Hours</strong><span>CyberDeckOS Linux Hardening Diaries • 8 min</span></a>
+                <a class="wp-related-item" href="cyberdeckos-nftables-feodo-c2-blocklist.html"><strong>CyberDeckOS Hardening Diary #02: Blocking Live Botnet C2 Traffic Automatically with nftables &amp; Feodo</strong><span>CyberDeckOS Linux Hardening Diaries • 8 min</span></a>
+              </div>
+            </section>
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Daily Cyber Defense Digest</h2>
+              <div class="wp-digest-box">
+                <p>Follow new CyberDeckOS hardening logs, TerminalDeck walkthroughs, and small-business ransomware guides via RSS 2.0.</p>
+                <a href="../rss.xml" class="hud-btn hud-btn--primary hud-btn--sm">Subscribe via RSS 2.0 →</a>
+                <a href="../about.html" class="hud-btn hud-btn--ghost hud-btn--sm">About WhiteHatDev (Since 2013)</a>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="../index.html">
+            <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp;
+            Defensive Security Guides — <strong>Team White Hat (WhiteHatDev)</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="../index.html">01 // Command Deck</a></li>
+            <li><a href="../crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
+            <li><a href="../guides/index.html">03 // 20 Original Defense Guides</a></li>
+            <li><a href="../news.html">04 // Breaking Wire &amp; Tutorials</a></li>
+            <li><a href="../stats.html">05 // Telemetry &amp; Wall of Fame</a></li>
+            <li><a href="../defense.html">06 // Zero-Leak Defense</a></li>
+            <li><a href="../terminal.html">07 // 200-Quest TerminalDeck Arena</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="../about.html">About FuturisticSoftwares</a></li>
+            <li><a href="../contact.html">Contact &amp; Disclosure</a></li>
+            <li><a href="../privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="../terms.html">Terms of Service</a></li>
+            <li><a href="../security.html">Security Posture &amp; Audit</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Feeds &amp; Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="../rss.xml">RSS 2.0 Cyber &amp; Tutorials Feed</a></li>
+            <li><a href="../sitemap.xml">XML Sitemap Index</a></li>
+            <li><a href="../.well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span>© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.</span>
+        <span>BUILD FS-OS REV 5.1 // STANDALONE STATIC EDITION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/data/site-config.js" defer></script>
+  <script src="../assets/data/cms-published.js?v=13186" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13203" defer></script>
+  <script src="../assets/js/security-core.js?v=13203" defer></script>
+  <script src="../assets/js/holo-engine.js" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13203" defer></script>
+  <script src="../assets/js/network-telemetry.js?v=13203" defer></script>
+  <script src="../assets/js/source-guard.js" defer></script>
+</body>
+</html>

@@ -2396,3 +2396,145 @@
     animation: none;
   }
 }
+
+/* ---------- v13.21.0: Built-In Crypto/Codec Lab, Apex Founder Cards & Admin Top Users ---------- */
+.cmd-ctf-wof-card--founder {
+  border-color: rgba(251, 191, 36, 0.82) !important;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(34, 211, 238, 0.09) 60%, rgba(7, 13, 28, 0.94)) !important;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.18);
+}
+
+.cmd-ctf-time-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #67e8f9;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: rgba(6, 15, 32, 0.75);
+  border: 1px solid rgba(34, 211, 238, 0.24);
+}
+
+.cmd-ctf-solved-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+}
+
+.cmd-codec-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.cmd-codec-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.cmd-codec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cmd-codec-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cmd-codec-textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(34, 211, 238, 0.32);
+  background: rgba(5, 10, 22, 0.92);
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.48;
+  resize: vertical;
+}
+
+.cmd-codec-textarea--out {
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+}
+
+.cmd-codec-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cmd-admin-wof-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cmd-admin-wof-kpi {
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  background: rgba(6, 14, 30, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmd-admin-wof-kpi span {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: #94a3b8;
+  letter-spacing: 0.06em;
+}
+
+.cmd-admin-wof-kpi strong {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: #67e8f9;
+}
+
+/* Smooth non-clipping Multi-HUD layout on 627p/768p/1080p laptops */
+.cmd-ctf-hud-stage {
+  overflow-y: auto;
+}
+.cmd-ctf-hud-grid {
+  min-height: 0;
+  height: auto;
+  flex: 1 0 auto;
+  grid-template-rows: none;
+  grid-auto-rows: minmax(168px, auto);
+  overflow: visible;
+}
+.cmd-ctf-mini-term {
+  min-height: 168px;
+}
+
+@media (max-width: 820px) {
+  .cmd-codec-grid {
+    grid-template-columns: 1fr;
+  }
+  .cmd-admin-wof-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+

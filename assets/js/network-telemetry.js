@@ -318,7 +318,7 @@
             SEC.el('button', {
               type: 'button',
               className: 'hud-btn hud-btn--primary hud-btn--sm',
-              text: 'Enter 150-Quest Arena →',
+              text: 'Enter 210-Quest Arena →',
               onClick: () => {
                 toggleStatsDrawer(false);
                 if (global.FS_HUD && typeof global.FS_HUD.openCommandDeck === 'function') global.FS_HUD.openCommandDeck();
@@ -422,13 +422,29 @@
   }
 
   function getStatsWofCategory(e) {
-    if (e && (e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= 150 || Number(e.rank || 0) >= 9)) return 'gm';
+    const totalQ = Number((e && e.totalQuests) || 210);
+    if (e && (e.pinnedFounder || e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= totalQ || Number(e.rank || 0) >= 9)) return 'gm';
     if (e && Number(e.rank || 0) >= 4) return 'elite';
     return 'rising';
   }
 
+  function formatStatsShortUtc(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const yyyy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(d.getUTCDate()).padStart(2, '0');
+    const hh = String(d.getUTCHours()).padStart(2, '0');
+    const mi = String(d.getUTCMinutes()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd} ${hh}:${mi} UTC`;
+  }
+
   function sortStatsWofList(arr, mode) {
     return arr.slice().sort((a, b) => {
+      // Permanent Apex Founders (WhiteHatDev #1, TeamWhiteHat #2) ALWAYS stay at the very top!
+      const fpDiff = Number(b.founderPriority || 0) - Number(a.founderPriority || 0);
+      if (fpDiff !== 0) return fpDiff;
       const xa = Number(a.xp || 0); const xb = Number(b.xp || 0);
       const sa = Number(a.solvedCount || 0); const sb = Number(b.solvedCount || 0);
       const ra = Number(a.rank || 0); const rb = Number(b.rank || 0);
@@ -444,21 +460,30 @@
     const prevEl = document.getElementById('dr-wof-preview');
     const allSorted = sortStatsWofList(state.wofEntries || [], state.wofSort);
     const gmCount = allSorted.filter((e) => getStatsWofCategory(e) === 'gm').length;
+    const eliteCount = allSorted.filter((e) => getStatsWofCategory(e) === 'elite').length;
+    const risingCount = allSorted.filter((e) => getStatsWofCategory(e) === 'rising').length;
     if (prevEl) {
       const top = allSorted[0];
       prevEl.textContent = top
-        ? `🏆 WALL OF FAME: #1 ${top.callsign} (${Number(top.xp || 0).toLocaleString()} XP) • ${allSorted.length} Defenders`
-        : '🏆 WALL OF FAME: 150-Quest Grandmaster Throne Open!';
+        ? `👑 #1 ${top.callsign} (${Number(top.xp || 0).toLocaleString()} XP) • ${allSorted.length} Challengers (All Ranks)`
+        : '🏆 WALL OF FAME: 210-Quest Training Arena Live!';
     }
     if (!mount) return;
     mount.textContent = '';
+
+    mount.appendChild(SEC.el('div', { className: 'stats-wof-summary' }, [
+      SEC.el('span', { text: `TOTAL: ${allSorted.length}` }),
+      SEC.el('span', { text: `• 🏆 FOUNDERS/GMs: ${gmCount}` }),
+      SEC.el('span', { text: `• 🔥 ELITE: ${eliteCount}` }),
+      SEC.el('span', { text: `• ⚡ RISING/LOW-RANK: ${risingCount}` })
+    ]));
 
     const q = String(state.wofQuery || '').trim().toLowerCase();
     const filtered = allSorted.filter((e) => {
       if (state.wofCat !== 'all' && getStatsWofCategory(e) !== state.wofCat) return false;
       if (!q) return true;
       const hay = [
-        e.callsign, e.roleTitle || '', e.bio || '', e.location || '', e.rankTitle || '',
+        e.callsign, e.roleTitle || '', e.bio || '', e.location || '', e.rankTitle || '', e.timeSpentLabel || '',
         ...(e.skills || []), ...((e.solvedQuests || []).map((s) => `${s.id} ${s.title}`))
       ].join(' ').toLowerCase();
       return hay.includes(q);
@@ -466,16 +491,16 @@
 
     if (!filtered.length) {
       mount.appendChild(SEC.el('div', { className: 'stats-wof-card stats-wof-card--gm' }, [
-        SEC.el('div', { className: 'stats-wof-card__name', text: state.wofCat === 'gm' ? '🏆 #1 Verified CISO Grandmaster Spot Open!' : 'No Matching Challenger Profiles' }),
-        SEC.el('div', { className: 'stats-wof-card__sub', text: 'Conquer all 150 Big Arena challenges (41,500 XP • Rank 9) inside TerminalDeck to publish your verified Defender Biography & Skills Obtained here (zero real IP leaked).' })
+        SEC.el('div', { className: 'stats-wof-card__name', text: state.wofCat === 'gm' ? '🏆 Verified CISO Grandmasters & Apex Founders' : 'No Matching Challenger Profiles' }),
+        SEC.el('div', { className: 'stats-wof-card__sub', text: 'Conquer all 210 Training Arena challenges (56,450 XP • Rank 9) inside TerminalDeck to publish your verified Defender Biography, Skills Obtained & Time Spent here (zero real IP leaked).' })
       ]));
       return;
     }
 
     const tierGroups = [
-      { key: 'gm', title: `🏆 TIER 1 // CISO GRANDMASTERS (150/150 • R9)`, gmStyle: true },
+      { key: 'gm', title: `👑 TIER 1 // APEX FOUNDERS & CISO GRANDMASTERS (210/210 • R9)`, gmStyle: true },
       { key: 'elite', title: `🔥 TIER 2 // ELITE & HARD SPECIALISTS (R4–R8)`, gmStyle: false },
-      { key: 'rising', title: `⚡ TIER 3 // RISING DEFENDERS & TRAINEES (R0–R3)`, gmStyle: false }
+      { key: 'rising', title: `⚡ TIER 3 // RISING & LOW-RANK CHALLENGERS (R0–R3)`, gmStyle: false }
     ];
 
     let globalRankCounter = 0;
@@ -488,14 +513,21 @@
       ]));
       bucket.forEach((e) => {
         globalRankCounter += 1;
+        const isFounder = Boolean(e.pinnedFounder);
         const isGm = grp.key === 'gm';
+        const totalQ = Number(e.totalQuests || 210);
         const solvedArr = Array.isArray(e.solvedQuests) ? e.solvedQuests : [];
         const skillsArr = Array.isArray(e.skills) ? e.skills : [];
         const regionLabel = e.location && !/^\d+\.\d+/.test(e.location) ? e.location : 'Global Defender Node';
         const topIds = solvedArr.slice(0, 5).map((s) => s.id).join(', ');
-        const learnLine = solvedArr.length
-          ? `Solved ${e.solvedCount}/150 missions (${topIds}${solvedArr.length > 5 ? ` +${solvedArr.length - 5}` : ''}) • Skills Obtained: ${skillsArr.join(', ') || 'Cyber Defense'}.`
-          : `Active in the 150-Quest Big Arena at ${e.rankTitle}.`;
+        const learnLine = (Number(e.solvedCount || 0) > 0)
+          ? `Solved ${e.solvedCount}/${totalQ} missions${topIds ? ` (${topIds}${Number(e.solvedCount || 0) > 5 ? ` +${Math.max(0, Number(e.solvedCount || 0) - 5)}` : ''})` : ''} • Skills Obtained: ${skillsArr.join(', ') || 'Cyber Defense'}.`
+          : `Active in the ${totalQ}-Quest Big Arena at ${e.rankTitle} (0/${totalQ} solved so far).`;
+        const startTxt = formatStatsShortUtc(e.startedAt);
+        const endTxt = formatStatsShortUtc(e.completedAt);
+        const timeParts = [`⏱ Time Spent: ${e.timeSpentLabel || 'Active Session'}`];
+        if (startTxt) timeParts.push(`Started: ${startTxt}`);
+        if (endTxt) timeParts.push(`Finished: ${endTxt}`);
 
         const mBox = SEC.el('div', { className: 'stats-wof-missions is-hidden' });
         if (solvedArr.length) {
@@ -506,26 +538,30 @@
             ]));
           });
         } else {
-          mBox.appendChild(SEC.el('div', { text: 'No finished missions logged yet.' }));
+          mBox.appendChild(SEC.el('div', { text: 'No finished missions logged yet — climbing from Rank 0.' }));
         }
         const mBtn = SEC.el('button', {
           type: 'button',
           className: 'stats-wof-cat-btn',
-          text: `📖 Bio & Solved Quests (${solvedArr.length}) ▾`,
+          text: `📖 Bio & Solved Quests (${Number(e.solvedCount || solvedArr.length)}) ▾`,
           onClick: () => {
             const h = mBox.classList.toggle('is-hidden');
-            mBtn.textContent = h ? `📖 Bio & Solved Quests (${solvedArr.length}) ▾` : 'Hide Quests ▴';
+            mBtn.textContent = h ? `📖 Bio & Solved Quests (${Number(e.solvedCount || solvedArr.length)}) ▾` : 'Hide Quests ▴';
           }
         });
 
-        mount.appendChild(SEC.el('article', { className: `stats-wof-card${isGm ? ' stats-wof-card--gm' : ''}` }, [
+        const cardCls = `stats-wof-card${isGm ? ' stats-wof-card--gm' : ''}${isFounder ? ' stats-wof-card--founder' : ''}`;
+        const badgePrefix = isFounder ? '👑 ' : (isGm ? '🏆 ' : '');
+        const founderSuffix = isFounder ? (Number(e.founderPriority) >= 2 ? ' [APEX FOUNDER]' : ' [OFFICIAL COLLECTIVE]') : (e.featured ? ' ★' : '');
+        mount.appendChild(SEC.el('article', { className: cardCls }, [
           SEC.el('div', { className: 'stats-wof-card__top' }, [
             SEC.el('div', {}, [
-              SEC.el('div', { className: 'stats-wof-card__name', text: `${isGm ? '🏆 ' : ''}#${globalRankCounter} ${e.callsign}${e.featured ? ' ★' : ''}` }),
+              SEC.el('div', { className: 'stats-wof-card__name', text: `${badgePrefix}#${globalRankCounter} ${e.callsign}${founderSuffix}` }),
               SEC.el('div', { className: 'stats-wof-card__sub', text: `${e.roleTitle || e.rankTitle} • 🔒 IP Protected • ${regionLabel}` })
             ]),
             SEC.el('span', { className: 'stats-wof-card__xp', text: `${Number(e.xp || 0).toLocaleString()} XP` })
           ]),
+          SEC.el('div', { className: 'stats-wof-time', text: timeParts.join(' • ') }),
           ...(e.bio ? [SEC.el('div', { className: 'stats-wof-card__bio', text: `"${e.bio}"` })] : []),
           SEC.el('div', { className: 'stats-wof-card__sub', text: learnLine }),
           ...(skillsArr.length

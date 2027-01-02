@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Protecting Customer Databases: Practical PostgreSQL &amp; MySQL Hardening Checklist | FuturisticSoftwares Guides</title>
+  <meta name="description" content="Stop silent customer data theft and wipe-and-ransom attacks against PostgreSQL and MySQL servers by binding strictly to loopback, enforcing SCRAM-SHA-256 and TL">
+  <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/guides/small-business-postgresql-mysql-breach-hardening.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Guides &amp; Cyber Feed" href="../rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FuturisticSoftwares">
+  <meta property="og:title" content="Protecting Customer Databases: Practical PostgreSQL &amp; MySQL Hardening Checklist">
+  <meta property="og:description" content="Stop silent customer data theft and wipe-and-ransom attacks against PostgreSQL and MySQL servers by binding strictly to loopback, enforcing SCRAM-SHA-256 and TLS 1.3, revoking PUBLIC privileges, and t">
+  <meta property="og:url" content="https://futuristicsoftwares.github.io/guides/small-business-postgresql-mysql-breach-hardening.html">
+  <meta property="og:image" content="https://futuristicsoftwares.github.io/assets/img/guides/small-business-postgresql-mysql-breach-hardening-original.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Protecting Customer Databases: Practical PostgreSQL & MySQL Hardening Checklist","description":"Stop silent customer data theft and wipe-and-ransom attacks against PostgreSQL and MySQL servers by binding strictly to loopback, enforcing SCRAM-SHA-256 and TLS 1.3, revoking PUBLIC privileges, and turning on audit logging.","image":"https://futuristicsoftwares.github.io/assets/img/guides/small-business-postgresql-mysql-breach-hardening-original.webp","datePublished":"2027-01-02T09:45:00Z","dateModified":"2027-01-02T09:45:00Z","author":{"@type":"Person","name":"WhiteHatDev (Cabin Castle)","url":"https://futuristicsoftwares.github.io/about.html"},"publisher":{"@type":"Organization","name":"FuturisticSoftwares","logo":{"@type":"ImageObject","url":"https://futuristicsoftwares.github.io/assets/img/logo-mark.svg"}},"mainEntityOfPage":"https://futuristicsoftwares.github.io/guides/small-business-postgresql-mysql-breach-hardening.html"}</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13203">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to guide content</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">FUTURISTICSOFTWARES // ORIGINAL CYBER DEFENSE PUBLICATION</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="../index.html">
+        <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="../index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="../gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="../store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="../security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="../about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="../cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <a class="hud-nav__link" href="../news.html" aria-current="page"><span class="hud-nav__code">07</span> News</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">08</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main wp-news-main">
+    <section class="section">
+      <div class="container">
+        <div class="wp-article-shell">
+          <article class="wp-article-card">
+            <nav class="wp-article-breadcrumb" aria-label="Breadcrumb">
+              <a href="../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <a href="index.html">Original Guides</a>
+              <span aria-hidden="true">/</span>
+              <span>Small Business Ransomware Defense</span>
+            </nav>
+
+            <header class="wp-article-header">
+              <div class="wp-badge-row">
+                <span class="hud-tag hud-tag--accent">Small Business Ransomware Defense</span>
+                <span class="hud-tag hud-tag--emerald">SMB DEFENSE #04 • 8 MIN READ</span>
+                <span class="hud-tag hud-tag--amber">100% ORIGINAL FIELD GUIDE</span>
+              </div>
+              <h1 class="wp-article-title">Protecting Customer Databases: Practical PostgreSQL &amp; MySQL Hardening Checklist</h1>
+              <p class="wp-article-excerpt">Stop silent customer data theft and wipe-and-ransom attacks against PostgreSQL and MySQL servers by binding strictly to loopback, enforcing SCRAM-SHA-256 and TLS 1.3, revoking PUBLIC privileges, and turning on audit logging.</p>
+              <div class="wp-article-meta">
+                <span>By <strong>WhiteHatDev (Cabin Castle)</strong> — Team White Hat</span>
+                <span>•</span>
+                <time datetime="2027-01-02T09:45:00Z">January 2, 2027</time>
+                <span>•</span>
+                <span>Original 1200×630 HUD Artwork</span>
+              </div>
+            </header>
+
+            <figure class="wp-article-cover">
+              <img src="../assets/img/guides/small-business-postgresql-mysql-breach-hardening-original.webp" alt="Protecting Customer Databases: Practical PostgreSQL &amp; MySQL Hardening Checklist" width="1200" height="630" fetchpriority="high">
+            </figure>
+
+            <div class="prose-hud wp-article-body">
+              <h2>Why Exposed Database Ports Cause Instant Catastrophic Breaches</h2>
+          <p>Automated botnets continuously scan IPv4 space for TCP port <strong>5432 (PostgreSQL)</strong>, <strong>3306 (MySQL/MariaDB)</strong>, and <strong>6379 (Redis)</strong>. Within hours of a misconfigured cloud VPS exposing a database port with a weak password or default trust rule, attackers dump every customer email, phone number, and invoice table, drop the production schema, and leave a single table named <code>README_TO_RECOVER</code> demanding cryptocurrency.</p>
+          <p>Hardening a relational database does not require rewriting your application. Five disciplined Linux and SQL configuration changes eliminate almost every real-world small-business database breach vector.</p>
+          <h2>1. Bind Strictly to Localhost or a Private WireGuard Interface</h2>
+          <p>Unless you operate a multi-node cluster across private VPC subnets, your database should <strong>never</strong> listen on <code>0.0.0.0</code>. If your web backend and database share the same Debian server, lock the socket to <code>127.0.0.1</code> or a local Unix domain socket.</p>
+          <p>In <code>/etc/postgresql/16/main/postgresql.conf</code>:</p>
+          <pre class="wp-article-code" role="region" aria-label="ini code example" tabindex="0"><code>listen_addresses = &#39;127.0.0.1&#39;
+ssl = on
+ssl_min_protocol_version = &#39;TLSv1.3&#39;
+password_encryption = &#39;scram-sha-256&#39;
+log_connections = on
+log_disconnections = on
+log_statement = &#39;ddl&#39;</code></pre>
+          <p>In <code>/etc/mysql/mariadb.conf.d/50-server.cnf</code> (or MySQL <code>mysqld.cnf</code>):</p>
+          <pre class="wp-article-code" role="region" aria-label="ini code example" tabindex="0"><code>[mysqld]
+bind-address = 127.0.0.1
+local_infile = 0
+require_secure_transport = ON
+skip_symbolic_links = YES</code></pre>
+          <p>Verify with <code>ss -tlnp | grep -E &#39;5432|3306&#39;</code> that <strong>only</strong> <code>127.0.0.1</code> appears in the local address column. If an administrator needs remote SQL GUI access from a laptop, tunnel over <strong>SSH port forwarding</strong> (<code>ssh -L 5432:127.0.0.1:5432 ops@server</code>) or <strong>WireGuard</strong> instead of punching holes in your public firewall.</p>
+          <h2>2. Eliminate Legacy MD5 &amp; Trust Rules in pg_hba.conf</h2>
+          <p>Open <code>/etc/postgresql/16/main/pg_hba.conf</code> and remove any <code>trust</code> or legacy <code>md5</code> authentication lines. Every network connection must demand <code>scram-sha-256</code> over TLS (<code>hostssl</code>):</p>
+          <pre class="wp-article-code" role="region" aria-label="text code example" tabindex="0"><code># TYPE  DATABASE        USER            ADDRESS                 METHOD
+local   all             postgres                                peer
+hostssl app_prod        app_service     127.0.0.1/32            scram-sha-256
+host    all             all             0.0.0.0/0               reject</code></pre>
+          <p>After editing, reload PostgreSQL (<code>sudo systemctl reload postgresql</code>) and rotate any passwords that were originally stored as MD5 hashes so PostgreSQL re-hashes them using SCRAM-SHA-256.</p>
+          <h2>3. Apply Least-Privilege Roles (Never Connect Web Apps as Superuser!)</h2>
+          <p>One of the highest-impact mistakes in small web apps is connecting Node.js, PHP, or Python directly as <code>postgres</code> or <code>root</code>. If a single SQL injection bug slips into a search endpoint while your app runs as superuser, an attacker can execute arbitrary OS commands via <code>COPY ... PROGRAM</code> or <code>SELECT ... INTO OUTFILE</code>.</p>
+          <p>Create a dedicated low-privilege application role that can <strong>only</strong> <code>SELECT, INSERT, UPDATE, DELETE</code> on the exact tables it needs — never <code>CREATE</code>, <code>DROP</code>, or read server files:</p>
+          <pre class="wp-article-code" role="region" aria-label="sql code example" tabindex="0"><code>REVOKE ALL ON SCHEMA public FROM PUBLIC;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+
+CREATE ROLE app_service LOGIN PASSWORD &#39;REPLACE_WITH_32_CHAR_RANDOM_SECRET&#39;;
+GRANT CONNECT ON DATABASE app_prod TO app_service;
+GRANT USAGE ON SCHEMA app_data TO app_service;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA app_data TO app_service;
+ALTER DEFAULT PRIVILEGES IN SCHEMA app_data
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO app_service;</code></pre>
+          <h2>4. Defend Against SQL Injection &amp; Credential Leaks at the App Boundary</h2>
+          <p>Even a hardened database relies on clean application queries. Always use <strong>parameterized prepared statements</strong> (<code>$1, $2</code> in <code>pg</code> or <code>?</code> placeholders in <code>mysql2</code>/PDO) — never string-concatenate user inputs into SQL strings. Store database connection strings strictly in root-owned <code>0600</code> environment files outside your public web root, never inside Git repositories or client-side JavaScript.</p>
+          <h2>5. Enable Automated Encrypted Dumps &amp; DDL Alerts</h2>
+          <p>With <code>log_statement = &#39;ddl&#39;</code> enabled, every unexpected <code>DROP TABLE</code>, <code>ALTER ROLE</code>, or <code>GRANT</code> writes a timestamped audit trail into systemd&#39;s journal where your incident response scripts can alert you immediately. Pair this with daily encrypted <code>pg_dump</code> / <code>mysqldump</code> snapshots pushed to an offline or WORM vault and your customer data stays locked tight.</p>
+            </div>
+
+            <div class="wp-article-tags mt-md">
+              <span class="hud-tag">PostgreSQL Security</span>
+              <span class="hud-tag">MySQL Hardening</span>
+              <span class="hud-tag">Database Defense</span>
+              <span class="hud-tag">Zero Trust</span>
+            </div>
+
+            <div class="hud-btn-row mt-md">
+              <a href="index.html" class="hud-btn hud-btn--primary hud-btn--sm">← All 20 Original Guides</a>
+              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 200-Quest TerminalDeck</a>
+              <a href="../cyberdeckos.html" class="hud-btn hud-btn--ghost hud-btn--sm">Explore CyberDeckOS</a>
+            </div>
+          </article>
+
+          <aside class="wp-sidebar" aria-label="Related guides and feeds">
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Related Field Guides</h2>
+              <div class="wp-related-list">
+                <a class="wp-related-item" href="small-business-linux-pos-10-minute-ransomware-backup.html"><strong>How Any Local Retail or Sari-Sari Store Can Back Up a Linux POS Against Ransomware in 10 Minutes</strong><span>Small Business Ransomware Defense • 8 min</span></a>
+                <a class="wp-related-item" href="small-business-3-2-1-immutable-offline-backups.html"><strong>The 3-2-1 Immutable Backup Playbook: Surviving Double-Extortion Ransomware Without Paying</strong><span>Small Business Ransomware Defense • 8 min</span></a>
+                <a class="wp-related-item" href="small-business-cloudflare-free-waf-ddos-guide.html"><strong>Zero-Budget Website Armor: Setting Up Cloudflare Free WAF, Strict SSL &amp; Anti-Bot Rules</strong><span>Small Business Ransomware Defense • 7 min</span></a>
+                <a class="wp-related-item" href="small-business-phishing-scam-account-takeover-defense.html"><strong>Defending Your Family &amp; Business Accounts Against Phishing Kits, SIM-Swaps &amp; Credential Stuffing</strong><span>Small Business Ransomware Defense • 7 min</span></a>
+                <a class="wp-related-item" href="cyberdeckos-kspp-sysctl-hardening-diary.html"><strong>CyberDeckOS Hardening Diary #01: Tuning Debian KSPP Sysctl &amp; Stopping 142 Scans in 24 Hours</strong><span>CyberDeckOS Linux Hardening Diaries • 8 min</span></a>
+                <a class="wp-related-item" href="cyberdeckos-nftables-feodo-c2-blocklist.html"><strong>CyberDeckOS Hardening Diary #02: Blocking Live Botnet C2 Traffic Automatically with nftables &amp; Feodo</strong><span>CyberDeckOS Linux Hardening Diaries • 8 min</span></a>
+              </div>
+            </section>
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Daily Cyber Defense Digest</h2>
+              <div class="wp-digest-box">
+                <p>Follow new CyberDeckOS hardening logs, TerminalDeck walkthroughs, and small-business ransomware guides via RSS 2.0.</p>
+                <a href="../rss.xml" class="hud-btn hud-btn--primary hud-btn--sm">Subscribe via RSS 2.0 →</a>
+                <a href="../about.html" class="hud-btn hud-btn--ghost hud-btn--sm">About WhiteHatDev (Since 2013)</a>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="../index.html">
+            <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp;
+            Defensive Security Guides — <strong>Team White Hat (WhiteHatDev)</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="../index.html">01 // Command Deck</a></li>
+            <li><a href="../crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
+            <li><a href="../guides/index.html">03 // 20 Original Defense Guides</a></li>
+            <li><a href="../news.html">04 // Breaking Wire &amp; Tutorials</a></li>
+            <li><a href="../stats.html">05 // Telemetry &amp; Wall of Fame</a></li>
+            <li><a href="../defense.html">06 // Zero-Leak Defense</a></li>
+            <li><a href="../terminal.html">07 // 200-Quest TerminalDeck Arena</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="../about.html">About FuturisticSoftwares</a></li>
+            <li><a href="../contact.html">Contact &amp; Disclosure</a></li>
+            <li><a href="../privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="../terms.html">Terms of Service</a></li>
+            <li><a href="../security.html">Security Posture &amp; Audit</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Feeds &amp; Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="../rss.xml">RSS 2.0 Cyber &amp; Tutorials Feed</a></li>
+            <li><a href="../sitemap.xml">XML Sitemap Index</a></li>
+            <li><a href="../.well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span>© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.</span>
+        <span>BUILD FS-OS REV 5.1 // STANDALONE STATIC EDITION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/data/site-config.js" defer></script>
+  <script src="../assets/data/cms-published.js?v=13186" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13203" defer></script>
+  <script src="../assets/js/security-core.js?v=13203" defer></script>
+  <script src="../assets/js/holo-engine.js" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13203" defer></script>
+  <script src="../assets/js/network-telemetry.js?v=13203" defer></script>
+  <script src="../assets/js/source-guard.js" defer></script>
+</body>
+</html>

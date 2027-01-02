@@ -1,12 +1,180 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>FuturisticSoftwares — Defensive Linux Tutorials &amp; Cyber Attack Intelligence</title>
-    <link>https://futuristicsoftwares.github.io/news.html</link>
+    <title>FuturisticSoftwares — Defensive Linux Guides, TerminalDeck Walkthroughs &amp; Cyber Intel</title>
+    <link>https://futuristicsoftwares.github.io/guides/index.html</link>
     <atom:link href="https://futuristicsoftwares.github.io/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Original hands-on defensive Linux security tutorials, ethical tool reviews, AI security engineering, and real-time cyber threat briefings by WhiteHatDev (Team White Hat).</description>
+    <description>Original hands-on CyberDeckOS Linux hardening diaries, TerminalDeck defensive walkthroughs, small-business ransomware playbooks, and real-time threat briefings by WhiteHatDev (Cabin Castle).</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 02 Jan 2027 09:10:58 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 12:04:28 GMT</lastBuildDate>
+    <item>
+      <title>CyberDeckOS Hardening Diary #01: Tuning Debian KSPP Sysctl &amp; Stopping 142 Scans in 24 Hours</title>
+      <link>https://futuristicsoftwares.github.io/guides/cyberdeckos-kspp-sysctl-hardening-diary.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/cyberdeckos-kspp-sysctl-hardening-diary.html</guid>
+      <pubDate>Sat, 02 Jan 2027 06:00:00 GMT</pubDate>
+      <category>CyberDeckOS Linux Hardening Diaries</category>
+      <description>Real kernel hardening configuration from CyberDeckOS on Debian: exact KSPP sysctl parameters, SYN-cookie flood defense, unprivileged BPF lockdown, and live verification commands that dropped 142 automated network probes cleanly.</description>
+    </item>
+    <item>
+      <title>CyberDeckOS Hardening Diary #02: Blocking Live Botnet C2 Traffic Automatically with nftables &amp; Feodo</title>
+      <link>https://futuristicsoftwares.github.io/guides/cyberdeckos-nftables-feodo-c2-blocklist.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/cyberdeckos-nftables-feodo-c2-blocklist.html</guid>
+      <pubDate>Sat, 02 Jan 2027 06:20:00 GMT</pubDate>
+      <category>CyberDeckOS Linux Hardening Diaries</category>
+      <description>How CyberDeckOS replaces legacy iptables chains with high-speed nftables hash sets synchronized automatically to the Abuse.ch Feodo Tracker live botnet command-and-control IP blocklist.</description>
+    </item>
+    <item>
+      <title>CyberDeckOS Hardening Diary #03: Writing Strict AppArmor Profiles for Web Servers &amp; Python Tools</title>
+      <link>https://futuristicsoftwares.github.io/guides/cyberdeckos-apparmor-custom-profiles-guide.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/cyberdeckos-apparmor-custom-profiles-guide.html</guid>
+      <pubDate>Sat, 02 Jan 2027 06:40:00 GMT</pubDate>
+      <category>CyberDeckOS Linux Hardening Diaries</category>
+      <description>Mandatory Access Control made practical: audit enforced profiles on Debian, write custom least-privilege AppArmor confinement for Nginx and Python services, and block arbitrary file reads even after a web vulnerability.</description>
+    </item>
+    <item>
+      <title>CyberDeckOS Hardening Diary #04: Catching Silent Persistence with Linux auditd &amp; journalctl Rules</title>
+      <link>https://futuristicsoftwares.github.io/guides/cyberdeckos-auditd-journalctl-intrusion-hunt.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/cyberdeckos-auditd-journalctl-intrusion-hunt.html</guid>
+      <pubDate>Sat, 02 Jan 2027 07:00:00 GMT</pubDate>
+      <category>CyberDeckOS Linux Hardening Diaries</category>
+      <description>Attackers erase bash_history in one second, but they cannot hide from kernel syscall auditing. Deploy CyberDeckOS auditd rules watching /etc/passwd, sudoers, cron, SSH keys, and execve calls for tamper-evident forensics.</description>
+    </item>
+    <item>
+      <title>CyberDeckOS Hardening Diary #05: Zero-DNS-Leak WireGuard Kill Switch &amp; IPv6 Hardening on Debian</title>
+      <link>https://futuristicsoftwares.github.io/guides/cyberdeckos-wireguard-killswitch-zero-dns-leak.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/cyberdeckos-wireguard-killswitch-zero-dns-leak.html</guid>
+      <pubDate>Sat, 02 Jan 2027 07:20:00 GMT</pubDate>
+      <category>CyberDeckOS Linux Hardening Diaries</category>
+      <description>A VPN that drops silently during Wi-Fi hiccups leaks your real IP and ISP DNS queries instantly. Configure a fail-closed WireGuard nftables kill switch, strict 0600 permissions, and verified zero-DNS-leak routing on Debian.</description>
+    </item>
+    <item>
+      <title>CyberDeckOS Hardening Diary #06: Eliminating SSH Brute-Force Bots with Ed25519 Keys &amp; Fail2ban</title>
+      <link>https://futuristicsoftwares.github.io/guides/cyberdeckos-ssh-ed25519-fail2ban-hardening.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/cyberdeckos-ssh-ed25519-fail2ban-hardening.html</guid>
+      <pubDate>Sat, 02 Jan 2027 07:40:00 GMT</pubDate>
+      <category>CyberDeckOS Linux Hardening Diaries</category>
+      <description>Password logins on TCP port 22 attract thousands of automated credential-stuffing bots every week. Switch to modern Ed25519 SSH keys, disable root password auth, and arm Fail2ban with nftables banning in 5 minutes.</description>
+    </item>
+    <item>
+      <title>CyberDeckOS Hardening Diary #07: Making a Hardened KDE Plasma Workstation Blazing Fast with ZRAM &amp; BFQ</title>
+      <link>https://futuristicsoftwares.github.io/guides/cyberdeckos-zram-bfq-kernel-performance-tuning.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/cyberdeckos-zram-bfq-kernel-performance-tuning.html</guid>
+      <pubDate>Sat, 02 Jan 2027 08:00:00 GMT</pubDate>
+      <category>CyberDeckOS Linux Hardening Diaries</category>
+      <description>You do not have to sacrifice KDE Plasma animations or security hardening for speed. Tune LZ4 ZRAM swap, BFQ I/O scheduling, KWin EGL compositing, and background service trimming on Debian just like CyberDeckOS.</description>
+    </item>
+    <item>
+      <title>TerminalDeck Walkthrough: Auditing Unsigned &amp; Weakly Signed JWTs Defensively Without Exploiting Live Apps</title>
+      <link>https://futuristicsoftwares.github.io/guides/terminaldeck-defensive-jwt-auditing-guide.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/terminaldeck-defensive-jwt-auditing-guide.html</guid>
+      <pubDate>Sat, 02 Jan 2027 08:05:00 GMT</pubDate>
+      <category>TerminalDeck Defensive Walkthroughs</category>
+      <description>Learn how JSON Web Tokens are structured (Header.Payload.Signature), why alg:none and weak HS256 secrets cause catastrophic privilege escalation, and how to audit tokens offline safely inside TerminalDeck.</description>
+    </item>
+    <item>
+      <title>TerminalDeck Walkthrough: Mastering CIDR Subnet Math to Write Zero-Mistake Linux Firewall Blocklists</title>
+      <link>https://futuristicsoftwares.github.io/guides/terminaldeck-cidr-subnet-firewall-rules.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/terminaldeck-cidr-subnet-firewall-rules.html</guid>
+      <pubDate>Sat, 02 Jan 2027 08:15:00 GMT</pubDate>
+      <category>TerminalDeck Defensive Walkthroughs</category>
+      <description>One wrong subnet prefix in ufw or nftables can accidentally lock out your entire country or company office. Master CIDR bitmasks, usable host ranges, broadcast boundaries, and RFC 1918 private blocks with TerminalDeck.</description>
+    </item>
+    <item>
+      <title>TerminalDeck Walkthrough: Achieving 100% Zero-XSS Protection with Strict CSP, HSTS &amp; Frame Guards</title>
+      <link>https://futuristicsoftwares.github.io/guides/terminaldeck-http-security-headers-csp-blueprint.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/terminaldeck-http-security-headers-csp-blueprint.html</guid>
+      <pubDate>Sat, 02 Jan 2027 08:25:00 GMT</pubDate>
+      <category>TerminalDeck Defensive Walkthroughs</category>
+      <description>How Content-Security-Policy (script-src self, object-src none), HSTS preload, X-Content-Type-Options, and Cross-Origin isolation stop Cross-Site Scripting and clickjacking completely — the exact pattern powering FuturisticSoftwares.</description>
+    </item>
+    <item>
+      <title>TerminalDeck Walkthrough: Stopping Brand Phishing &amp; Domain Spoofing with SPF, DKIM &amp; DMARC Reject</title>
+      <link>https://futuristicsoftwares.github.io/guides/terminaldeck-email-spf-dkim-dmarc-anti-spoofing.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/terminaldeck-email-spf-dkim-dmarc-anti-spoofing.html</guid>
+      <pubDate>Sat, 02 Jan 2027 08:35:00 GMT</pubDate>
+      <category>TerminalDeck Defensive Walkthroughs</category>
+      <description>Without SPF, DKIM, and DMARC p=reject in DNS, any scammer on earth can send fake invoice emails pretending to come from your brand domain. Learn how all three DNS records lock together and how to audit them with dig.</description>
+    </item>
+    <item>
+      <title>TerminalDeck Walkthrough: Spotting Dangerous SUID Binaries &amp; Cron Persistence in 5 Minutes on Linux</title>
+      <link>https://futuristicsoftwares.github.io/guides/terminaldeck-suid-cron-linux-persistence-audit.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/terminaldeck-suid-cron-linux-persistence-audit.html</guid>
+      <pubDate>Sat, 02 Jan 2027 08:45:00 GMT</pubDate>
+      <category>TerminalDeck Defensive Walkthroughs</category>
+      <description>After gaining initial foothold on a Linux box, attackers plant hidden root SUID copies or subtle cron jobs to survive reboots. Run this 5-minute blue-team sweep and master octal special permissions (4755, 2755, 1777) in TerminalDeck.</description>
+    </item>
+    <item>
+      <title>TerminalDeck Walkthrough: Scoring Real Vulnerabilities Accurately with CVSS v3.1 Base Metrics</title>
+      <link>https://futuristicsoftwares.github.io/guides/terminaldeck-cvss-v31-bug-bounty-triage-scoring.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/terminaldeck-cvss-v31-bug-bounty-triage-scoring.html</guid>
+      <pubDate>Sat, 02 Jan 2027 08:50:00 GMT</pubDate>
+      <category>TerminalDeck Defensive Walkthroughs</category>
+      <description>Stop guessing whether a bug is Medium or Critical. Master every CVSS v3.1 vector component (AV, AC, PR, UI, S, C, I, A), understand Scope Changed jumps, and test real vectors offline with TerminalDeck cvss calculator.</description>
+    </item>
+    <item>
+      <title>TerminalDeck Walkthrough: Blocking Cloud SSRF &amp; Metadata Credential Theft (IMDSv2) on Modern Web Apps</title>
+      <link>https://futuristicsoftwares.github.io/guides/terminaldeck-owasp-ssrf-imds-cloud-defense.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/terminaldeck-owasp-ssrf-imds-cloud-defense.html</guid>
+      <pubDate>Sat, 02 Jan 2027 08:55:00 GMT</pubDate>
+      <category>TerminalDeck Defensive Walkthroughs</category>
+      <description>Server-Side Request Forgery turns innocent URL previewers and webhook testers into keys to your entire cloud account. Implement DNS-resolution CIDR guards, redirect checks, and mandatory IMDSv2 hop limits.</description>
+    </item>
+    <item>
+      <title>How Any Local Retail or Sari-Sari Store Can Back Up a Linux POS Against Ransomware in 10 Minutes</title>
+      <link>https://futuristicsoftwares.github.io/guides/small-business-linux-pos-10-minute-ransomware-backup.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/small-business-linux-pos-10-minute-ransomware-backup.html</guid>
+      <pubDate>Sat, 02 Jan 2027 09:00:00 GMT</pubDate>
+      <category>Small Business Ransomware Defense</category>
+      <description>A practical, zero-budget step-by-step blueprint using encrypted restic snapshots, a dedicated offline USB drive, and automated nightly verification so a local shop in Lipa or anywhere else can restore sales records in under 4 minutes without ever paying ransom.</description>
+    </item>
+    <item>
+      <title>The 3-2-1 Immutable Backup Playbook: Surviving Double-Extortion Ransomware Without Paying</title>
+      <link>https://futuristicsoftwares.github.io/guides/small-business-3-2-1-immutable-offline-backups.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/small-business-3-2-1-immutable-offline-backups.html</guid>
+      <pubDate>Sat, 02 Jan 2027 09:15:00 GMT</pubDate>
+      <category>Small Business Ransomware Defense</category>
+      <description>Why standard cloud sync folders like Google Drive or Dropbox fail against ransomware, and how to combine Btrfs snapshots, Linux chattr immutability, and S3/R2 Object Lock WORM storage into an unbreakable recovery vault.</description>
+    </item>
+    <item>
+      <title>Zero-Budget Website Armor: Setting Up Cloudflare Free WAF, Strict SSL &amp; Anti-Bot Rules</title>
+      <link>https://futuristicsoftwares.github.io/guides/small-business-cloudflare-free-waf-ddos-guide.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/small-business-cloudflare-free-waf-ddos-guide.html</guid>
+      <pubDate>Sat, 02 Jan 2027 09:30:00 GMT</pubDate>
+      <category>Small Business Ransomware Defense</category>
+      <description>Turn a free Cloudflare plan into a serious defensive shield for your small-business website, portfolio, or static store — covering Full (Strict) TLS, origin IP hiding, custom WAF rules blocking .env and wp-login bots, and zero-cost rate limiting.</description>
+    </item>
+    <item>
+      <title>Protecting Customer Databases: Practical PostgreSQL &amp; MySQL Hardening Checklist</title>
+      <link>https://futuristicsoftwares.github.io/guides/small-business-postgresql-mysql-breach-hardening.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/small-business-postgresql-mysql-breach-hardening.html</guid>
+      <pubDate>Sat, 02 Jan 2027 09:45:00 GMT</pubDate>
+      <category>Small Business Ransomware Defense</category>
+      <description>Stop silent customer data theft and wipe-and-ransom attacks against PostgreSQL and MySQL servers by binding strictly to loopback, enforcing SCRAM-SHA-256 and TLS 1.3, revoking PUBLIC privileges, and turning on audit logging.</description>
+    </item>
+    <item>
+      <title>Defending Your Family &amp; Business Accounts Against Phishing Kits, SIM-Swaps &amp; Credential Stuffing</title>
+      <link>https://futuristicsoftwares.github.io/guides/small-business-phishing-scam-account-takeover-defense.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/small-business-phishing-scam-account-takeover-defense.html</guid>
+      <pubDate>Sat, 02 Jan 2027 10:00:00 GMT</pubDate>
+      <category>Small Business Ransomware Defense</category>
+      <description>Modern adversary-in-the-middle phishing kits steal passwords and SMS OTP codes in real time. Learn how hardware FIDO2 Passkeys, unique password vaults, and recovery-code hygiene make personal and business accounts practically un-hijackable.</description>
+    </item>
+    <item>
+      <title>Incident Response Under Pressure: The First 30 Minutes Checklist When a Business Detects Ransomware</title>
+      <link>https://futuristicsoftwares.github.io/guides/small-business-first-30-minutes-ransomware-checklist.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/small-business-first-30-minutes-ransomware-checklist.html</guid>
+      <pubDate>Sat, 02 Jan 2027 10:15:00 GMT</pubDate>
+      <category>Small Business Ransomware Defense</category>
+      <description>Panic causes the costliest mistakes during a ransomware attack. Follow this calm minute-by-minute defensive triage checklist to contain lateral spread, preserve volatile forensic evidence, protect backups, and file clean CERT/police reports.</description>
+    </item>
+    <item>
+      <title>Cyber Crime Intelligence: Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge</title>
+      <link>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-alleged-shinyhunters-members-in-c529b7.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-alleged-shinyhunters-members-in-c529b7.html</guid>
+      <pubDate>Sat, 02 Jan 2027 11:53:06 GMT</pubDate>
+      <category>Cyber Crime</category>
+      <description>Original FuturisticSoftwares briefing on &quot;Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
+    </item>
     <item>
       <title>Defending Production Databases (PostgreSQL, MySQL &amp; Redis): Loopback Binding, TLS &amp; Encrypted Backups</title>
       <link>https://futuristicsoftwares.github.io/news/how-to-harden-postgresql-and-mysql-databases-against-breaches.html</link>
@@ -198,54 +366,6 @@
       <pubDate>Thu, 31 Dec 2026 03:50:49 GMT</pubDate>
       <category>Tech Leaders</category>
       <description>Original FuturisticSoftwares briefing on &quot;Billionaire Elon Musk Says Tesla Reached a Long-Term AI Deal With Anthropic&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
-    </item>
-    <item>
-      <title>Threat Intelligence: Zoho Confirms Hackers Stole Customer Data After Compromising Two Employee Accounts</title>
-      <link>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-zoho-confirms-hackers-stole-customer-f4e48a.html</link>
-      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-threat-intelligence-zoho-confirms-hackers-stole-customer-f4e48a.html</guid>
-      <pubDate>Thu, 31 Dec 2026 02:50:49 GMT</pubDate>
-      <category>Cyber Attacks</category>
-      <description>Original FuturisticSoftwares briefing on &quot;Zoho Confirms Hackers Stole Customer Data After Compromising Two Employee Accounts&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
-    </item>
-    <item>
-      <title>AI &amp; Engineering Desk: I&apos;m Calling It: Nvidia Will Be a Very Different Stock After Jan. 3, 2027 for 1 Reason</title>
-      <link>https://futuristicsoftwares.github.io/news/auto-ai-engineering-desk-i-m-calling-it-nvidia-will-be-a-very-f39555.html</link>
-      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-ai-engineering-desk-i-m-calling-it-nvidia-will-be-a-very-f39555.html</guid>
-      <pubDate>Thu, 31 Dec 2026 01:50:49 GMT</pubDate>
-      <category>AI &amp; Software</category>
-      <description>Original FuturisticSoftwares briefing on &quot;I&apos;m Calling It: Nvidia Will Be a Very Different Stock After Jan. 3, 2027 for 1 Reason&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
-    </item>
-    <item>
-      <title>Security Advisory: Microsoft Patches 1,300+ Flaws, Warns of Exchange Zero-Day</title>
-      <link>https://futuristicsoftwares.github.io/news/auto-security-advisory-microsoft-patches-1-300-flaws-warns-of-a1a225.html</link>
-      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-security-advisory-microsoft-patches-1-300-flaws-warns-of-a1a225.html</guid>
-      <pubDate>Thu, 31 Dec 2026 00:50:49 GMT</pubDate>
-      <category>Zero-Day &amp; Advisories</category>
-      <description>Original FuturisticSoftwares briefing on &quot;Microsoft Patches 1,300+ Flaws, Warns of Exchange Zero-Day&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
-    </item>
-    <item>
-      <title>Tech Intelligence: USG Follow-Up Joint Statement on Post Quantum Cryptography</title>
-      <link>https://futuristicsoftwares.github.io/news/auto-tech-intelligence-usg-follow-up-joint-statement-on-post-ca3d14.html</link>
-      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-tech-intelligence-usg-follow-up-joint-statement-on-post-ca3d14.html</guid>
-      <pubDate>Wed, 30 Dec 2026 23:50:49 GMT</pubDate>
-      <category>Tech News</category>
-      <description>Original FuturisticSoftwares briefing on &quot;USG Follow-Up Joint Statement on Post Quantum Cryptography&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
-    </item>
-    <item>
-      <title>Cyber Crime Intelligence: Anthropic replaced the spyware Umber Finch with another: Glistening Summit</title>
-      <link>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-anthropic-replaced-the-spyware-30b54b.html</link>
-      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-anthropic-replaced-the-spyware-30b54b.html</guid>
-      <pubDate>Wed, 30 Dec 2026 22:50:49 GMT</pubDate>
-      <category>Cyber Crime</category>
-      <description>Original FuturisticSoftwares briefing on &quot;Anthropic replaced the spyware Umber Finch with another: Glistening Summit&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
-    </item>
-    <item>
-      <title>Jeff Bezos Analysis: Jeff Bezos-backed Tesla rival gives buyers a July 2027 problem</title>
-      <link>https://futuristicsoftwares.github.io/news/auto-jeff-bezos-analysis-jeff-bezos-backed-tesla-rival-gives-6f46f6.html</link>
-      <guid isPermaLink="true">https://futuristicsoftwares.github.io/news/auto-jeff-bezos-analysis-jeff-bezos-backed-tesla-rival-gives-6f46f6.html</guid>
-      <pubDate>Wed, 30 Dec 2026 21:50:49 GMT</pubDate>
-      <category>Tech Leaders</category>
-      <description>Original FuturisticSoftwares briefing on &quot;Jeff Bezos-backed Tesla rival gives buyers a July 2027 problem&quot; — technical deep-dive, industry impact analysis, and actionable security checklist.</description>
     </item>
   </channel>
 </rss>

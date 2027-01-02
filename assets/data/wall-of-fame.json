@@ -1,6 +1,556 @@
 {
-  "updatedAt": "2027-01-02T09:11:03.684Z",
-  "totalVisible": 0,
-  "wallOfFame": [],
-  "entries": []
+  "ok": true,
+  "updatedAt": "2027-01-02T11:00:42.547Z",
+  "totalQuests": 210,
+  "totalXpPool": 56450,
+  "totalVisible": 3,
+  "totalChallengers": 3,
+  "wallOfFameCount": 2,
+  "wallOfFame": [
+    {
+      "clientId": "founder-whitehatdev",
+      "callsign": "WhiteHatDev",
+      "maskedIp": "Apex-Founder-Node",
+      "location": "Official Apex Founder Node",
+      "device": "CyberDeckOS v3.7.0 Hardened",
+      "rank": 9,
+      "rankTitle": "APEX FOUNDER // RANK 9 CISO GRANDMASTER",
+      "xp": 56450,
+      "solvedCount": 210,
+      "totalQuests": 210,
+      "tierCounts": {
+        "easy": 50,
+        "normal": 60,
+        "hard": 50,
+        "elite": 40
+      },
+      "skills": [
+        "Digital Forensics & IR",
+        "Bug Bounty Triage",
+        "Linux Kernel Hardening",
+        "Crypto & Codec Lab",
+        "Network Defense",
+        "OWASP AppSec"
+      ],
+      "solvedQuests": [
+        {
+          "id": "CTF-001",
+          "title": "Intercepted Base64 Auth Header",
+          "tier": "easy",
+          "domain": "SOC & Crypto",
+          "xp": 100,
+          "lesson": "Base64 is encoding, never encryption. Always inspect encoded headers during HTTP log triage."
+        },
+        {
+          "id": "CTF-025",
+          "title": "Virtual Lab Briefing Check",
+          "tier": "easy",
+          "domain": "DFIR & Logs",
+          "xp": 100,
+          "lesson": "Chained encoding (Hex wrapping Base64) is a classic real-world log & payload obfuscation pattern."
+        },
+        {
+          "id": "CTF-050",
+          "title": "SHA-256 Chain of Custody Check",
+          "tier": "normal",
+          "domain": "DFIR & Logs",
+          "xp": 200,
+          "lesson": "Cryptographic SHA-256 hashes (starting with e797a996 for \"cyberdeck\") prove digital evidence was not altered during DFIR chain-of-custody."
+        },
+        {
+          "id": "CTF-086",
+          "title": "Indirect LLM Prompt Injection Defense",
+          "tier": "elite",
+          "domain": "AI Security & PQC",
+          "xp": 500,
+          "lesson": "Never grant an LLM autonomous privileged tool calls over untrusted data without strict schema bounds and human approval."
+        },
+        {
+          "id": "CTF-110",
+          "title": "Open-Source Linux Security Auditor",
+          "tier": "normal",
+          "domain": "Blue Team Tools",
+          "xp": 200,
+          "lesson": "Running \"sudo lynis audit system\" quarterly gives solo defenders and blue teams an instant prioritized hardening checklist."
+        },
+        {
+          "id": "CTF-136",
+          "title": "Bounty #01: Recognizing IDOR vs Intended Access",
+          "tier": "easy",
+          "domain": "Bounty Triage Ops",
+          "xp": 100,
+          "lesson": "Always verify object ownership server-side from the authenticated session token, never trusting client-supplied IDs."
+        },
+        {
+          "id": "CTF-151",
+          "title": "Bounty #16: Clickjacking Framing Defense",
+          "tier": "easy",
+          "domain": "Bounty Triage Ops",
+          "xp": 100,
+          "lesson": "Set Content-Security-Policy: frame-ancestors 'none' alongside X-Frame-Options: DENY on all sensitive pages."
+        },
+        {
+          "id": "CTF-176",
+          "title": "Bounty #36: SSRF via PDF / Headless Chrome HTML-to-PDF",
+          "tier": "normal",
+          "domain": "Bounty Triage Ops",
+          "xp": 200,
+          "lesson": "HTML-to-PDF renderers execute arbitrary HTML/JS — isolate them in egress-blocked, non-privileged ephemeral sandboxes."
+        },
+        {
+          "id": "CTF-186",
+          "title": "Bounty #42: ReDoS (Regular Expression DoS) Triage",
+          "tier": "hard",
+          "domain": "Bounty Triage Ops",
+          "xp": 350,
+          "lesson": "Avoid nested quantifiers like (a+)+, bound input string length before regex checks, or use linear-time RE2 engines."
+        },
+        {
+          "id": "CTF-200",
+          "title": "BIG ARENA CAPSTONE (200/210): World Master Key Synthesis",
+          "tier": "elite",
+          "domain": "Grandmaster Finale // World Key",
+          "xp": 500,
+          "lesson": "Chaining multi-layer decodings offline in TerminalDeck without pasting secrets into external websites is essential OPSEC for senior analysts."
+        }
+      ],
+      "roleTitle": "Founder & Lead Security Architect • FuturisticSoftwares & CyberDeckOS",
+      "bio": "Architect of FuturisticSoftwares, CyberDeckOS & the 210-Quest TerminalDeck Big Arena (Est. 2013). Engineered and verified 100% completion across all 210 defensive security, digital forensics, and bug bounty missions.",
+      "socialUrl": "https://x.com/TeamWhiteHatDev",
+      "profileSubmitted": true,
+      "wallOfFameSubmitted": true,
+      "wallOfFameSubmittedAt": "2013-06-01T00:00:00.000Z",
+      "startedAt": "2013-06-01T00:00:00.000Z",
+      "completedAt": "2027-01-02T00:00:00.000Z",
+      "timeSpentMs": 0,
+      "timeSpentLabel": "Apex Founder (Est. 2013–2027)",
+      "featured": true,
+      "pinnedFounder": true,
+      "founderPriority": 2,
+      "hwidTag": "HW-APEX01",
+      "ipLockStatus": "VERIFIED_APEX_FOUNDER",
+      "terminalUserVerified": true,
+      "terminalAuthMethod": "founder-apex",
+      "updatedAt": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "clientId": "founder-teamwhitehat",
+      "callsign": "TeamWhiteHat",
+      "maskedIp": "Collective-Core-Node",
+      "location": "Official White-Hat Collective",
+      "device": "CyberDeckOS v3.7.0 Cluster",
+      "rank": 9,
+      "rankTitle": "APEX COLLECTIVE // RANK 9 CISO GRANDMASTER",
+      "xp": 56450,
+      "solvedCount": 210,
+      "totalQuests": 210,
+      "tierCounts": {
+        "easy": 50,
+        "normal": 60,
+        "hard": 50,
+        "elite": 40
+      },
+      "skills": [
+        "Threat Intelligence",
+        "Incident Response",
+        "Bug Bounty Triage",
+        "Cloud & K8s Defense",
+        "SOC & Blue Team",
+        "Crypto & Codec Lab"
+      ],
+      "solvedQuests": [
+        {
+          "id": "CTF-001",
+          "title": "Intercepted Base64 Auth Header",
+          "tier": "easy",
+          "domain": "SOC & Crypto",
+          "xp": 100,
+          "lesson": "Base64 is encoding, never encryption. Always inspect encoded headers during HTTP log triage."
+        },
+        {
+          "id": "CTF-025",
+          "title": "Virtual Lab Briefing Check",
+          "tier": "easy",
+          "domain": "DFIR & Logs",
+          "xp": 100,
+          "lesson": "Chained encoding (Hex wrapping Base64) is a classic real-world log & payload obfuscation pattern."
+        },
+        {
+          "id": "CTF-050",
+          "title": "SHA-256 Chain of Custody Check",
+          "tier": "normal",
+          "domain": "DFIR & Logs",
+          "xp": 200,
+          "lesson": "Cryptographic SHA-256 hashes (starting with e797a996 for \"cyberdeck\") prove digital evidence was not altered during DFIR chain-of-custody."
+        },
+        {
+          "id": "CTF-086",
+          "title": "Indirect LLM Prompt Injection Defense",
+          "tier": "elite",
+          "domain": "AI Security & PQC",
+          "xp": 500,
+          "lesson": "Never grant an LLM autonomous privileged tool calls over untrusted data without strict schema bounds and human approval."
+        },
+        {
+          "id": "CTF-110",
+          "title": "Open-Source Linux Security Auditor",
+          "tier": "normal",
+          "domain": "Blue Team Tools",
+          "xp": 200,
+          "lesson": "Running \"sudo lynis audit system\" quarterly gives solo defenders and blue teams an instant prioritized hardening checklist."
+        },
+        {
+          "id": "CTF-136",
+          "title": "Bounty #01: Recognizing IDOR vs Intended Access",
+          "tier": "easy",
+          "domain": "Bounty Triage Ops",
+          "xp": 100,
+          "lesson": "Always verify object ownership server-side from the authenticated session token, never trusting client-supplied IDs."
+        },
+        {
+          "id": "CTF-151",
+          "title": "Bounty #16: Clickjacking Framing Defense",
+          "tier": "easy",
+          "domain": "Bounty Triage Ops",
+          "xp": 100,
+          "lesson": "Set Content-Security-Policy: frame-ancestors 'none' alongside X-Frame-Options: DENY on all sensitive pages."
+        },
+        {
+          "id": "CTF-176",
+          "title": "Bounty #36: SSRF via PDF / Headless Chrome HTML-to-PDF",
+          "tier": "normal",
+          "domain": "Bounty Triage Ops",
+          "xp": 200,
+          "lesson": "HTML-to-PDF renderers execute arbitrary HTML/JS — isolate them in egress-blocked, non-privileged ephemeral sandboxes."
+        },
+        {
+          "id": "CTF-186",
+          "title": "Bounty #42: ReDoS (Regular Expression DoS) Triage",
+          "tier": "hard",
+          "domain": "Bounty Triage Ops",
+          "xp": 350,
+          "lesson": "Avoid nested quantifiers like (a+)+, bound input string length before regex checks, or use linear-time RE2 engines."
+        },
+        {
+          "id": "CTF-200",
+          "title": "BIG ARENA CAPSTONE (200/210): World Master Key Synthesis",
+          "tier": "elite",
+          "domain": "Grandmaster Finale // World Key",
+          "xp": 500,
+          "lesson": "Chaining multi-layer decodings offline in TerminalDeck without pasting secrets into external websites is essential OPSEC for senior analysts."
+        }
+      ],
+      "roleTitle": "Official White-Hat Defense Collective • FuturisticSoftwares",
+      "bio": "Official Defensive Security Engineering & Incident Response Collective powering FuturisticSoftwares. Verified 210/210 mastery across all 4 tiers, 5 Cyber-Range lab machines, and 50 Bug Bounty triage cases.",
+      "socialUrl": "https://x.com/TeamWhiteHatDev",
+      "profileSubmitted": true,
+      "wallOfFameSubmitted": true,
+      "wallOfFameSubmittedAt": "2013-06-01T00:00:00.000Z",
+      "startedAt": "2013-06-01T00:00:00.000Z",
+      "completedAt": "2027-01-02T00:00:00.000Z",
+      "timeSpentMs": 0,
+      "timeSpentLabel": "Founding Collective (2013–2027)",
+      "featured": true,
+      "pinnedFounder": true,
+      "founderPriority": 1,
+      "hwidTag": "HW-APEX02",
+      "ipLockStatus": "VERIFIED_APEX_FOUNDER",
+      "terminalUserVerified": true,
+      "terminalAuthMethod": "founder-apex",
+      "updatedAt": "2027-01-02T00:00:00.000Z"
+    }
+  ],
+  "entries": [
+    {
+      "clientId": "founder-whitehatdev",
+      "callsign": "WhiteHatDev",
+      "maskedIp": "Apex-Founder-Node",
+      "location": "Official Apex Founder Node",
+      "device": "CyberDeckOS v3.7.0 Hardened",
+      "rank": 9,
+      "rankTitle": "APEX FOUNDER // RANK 9 CISO GRANDMASTER",
+      "xp": 56450,
+      "solvedCount": 210,
+      "totalQuests": 210,
+      "tierCounts": {
+        "easy": 50,
+        "normal": 60,
+        "hard": 50,
+        "elite": 40
+      },
+      "skills": [
+        "Digital Forensics & IR",
+        "Bug Bounty Triage",
+        "Linux Kernel Hardening",
+        "Crypto & Codec Lab",
+        "Network Defense",
+        "OWASP AppSec"
+      ],
+      "solvedQuests": [
+        {
+          "id": "CTF-001",
+          "title": "Intercepted Base64 Auth Header",
+          "tier": "easy",
+          "domain": "SOC & Crypto",
+          "xp": 100,
+          "lesson": "Base64 is encoding, never encryption. Always inspect encoded headers during HTTP log triage."
+        },
+        {
+          "id": "CTF-025",
+          "title": "Virtual Lab Briefing Check",
+          "tier": "easy",
+          "domain": "DFIR & Logs",
+          "xp": 100,
+          "lesson": "Chained encoding (Hex wrapping Base64) is a classic real-world log & payload obfuscation pattern."
+        },
+        {
+          "id": "CTF-050",
+          "title": "SHA-256 Chain of Custody Check",
+          "tier": "normal",
+          "domain": "DFIR & Logs",
+          "xp": 200,
+          "lesson": "Cryptographic SHA-256 hashes (starting with e797a996 for \"cyberdeck\") prove digital evidence was not altered during DFIR chain-of-custody."
+        },
+        {
+          "id": "CTF-086",
+          "title": "Indirect LLM Prompt Injection Defense",
+          "tier": "elite",
+          "domain": "AI Security & PQC",
+          "xp": 500,
+          "lesson": "Never grant an LLM autonomous privileged tool calls over untrusted data without strict schema bounds and human approval."
+        },
+        {
+          "id": "CTF-110",
+          "title": "Open-Source Linux Security Auditor",
+          "tier": "normal",
+          "domain": "Blue Team Tools",
+          "xp": 200,
+          "lesson": "Running \"sudo lynis audit system\" quarterly gives solo defenders and blue teams an instant prioritized hardening checklist."
+        },
+        {
+          "id": "CTF-136",
+          "title": "Bounty #01: Recognizing IDOR vs Intended Access",
+          "tier": "easy",
+          "domain": "Bounty Triage Ops",
+          "xp": 100,
+          "lesson": "Always verify object ownership server-side from the authenticated session token, never trusting client-supplied IDs."
+        },
+        {
+          "id": "CTF-151",
+          "title": "Bounty #16: Clickjacking Framing Defense",
+          "tier": "easy",
+          "domain": "Bounty Triage Ops",
+          "xp": 100,
+          "lesson": "Set Content-Security-Policy: frame-ancestors 'none' alongside X-Frame-Options: DENY on all sensitive pages."
+        },
+        {
+          "id": "CTF-176",
+          "title": "Bounty #36: SSRF via PDF / Headless Chrome HTML-to-PDF",
+          "tier": "normal",
+          "domain": "Bounty Triage Ops",
+          "xp": 200,
+          "lesson": "HTML-to-PDF renderers execute arbitrary HTML/JS — isolate them in egress-blocked, non-privileged ephemeral sandboxes."
+        },
+        {
+          "id": "CTF-186",
+          "title": "Bounty #42: ReDoS (Regular Expression DoS) Triage",
+          "tier": "hard",
+          "domain": "Bounty Triage Ops",
+          "xp": 350,
+          "lesson": "Avoid nested quantifiers like (a+)+, bound input string length before regex checks, or use linear-time RE2 engines."
+        },
+        {
+          "id": "CTF-200",
+          "title": "BIG ARENA CAPSTONE (200/210): World Master Key Synthesis",
+          "tier": "elite",
+          "domain": "Grandmaster Finale // World Key",
+          "xp": 500,
+          "lesson": "Chaining multi-layer decodings offline in TerminalDeck without pasting secrets into external websites is essential OPSEC for senior analysts."
+        }
+      ],
+      "roleTitle": "Founder & Lead Security Architect • FuturisticSoftwares & CyberDeckOS",
+      "bio": "Architect of FuturisticSoftwares, CyberDeckOS & the 210-Quest TerminalDeck Big Arena (Est. 2013). Engineered and verified 100% completion across all 210 defensive security, digital forensics, and bug bounty missions.",
+      "socialUrl": "https://x.com/TeamWhiteHatDev",
+      "profileSubmitted": true,
+      "wallOfFameSubmitted": true,
+      "wallOfFameSubmittedAt": "2013-06-01T00:00:00.000Z",
+      "startedAt": "2013-06-01T00:00:00.000Z",
+      "completedAt": "2027-01-02T00:00:00.000Z",
+      "timeSpentMs": 0,
+      "timeSpentLabel": "Apex Founder (Est. 2013–2027)",
+      "featured": true,
+      "pinnedFounder": true,
+      "founderPriority": 2,
+      "hwidTag": "HW-APEX01",
+      "ipLockStatus": "VERIFIED_APEX_FOUNDER",
+      "terminalUserVerified": true,
+      "terminalAuthMethod": "founder-apex",
+      "updatedAt": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "clientId": "founder-teamwhitehat",
+      "callsign": "TeamWhiteHat",
+      "maskedIp": "Collective-Core-Node",
+      "location": "Official White-Hat Collective",
+      "device": "CyberDeckOS v3.7.0 Cluster",
+      "rank": 9,
+      "rankTitle": "APEX COLLECTIVE // RANK 9 CISO GRANDMASTER",
+      "xp": 56450,
+      "solvedCount": 210,
+      "totalQuests": 210,
+      "tierCounts": {
+        "easy": 50,
+        "normal": 60,
+        "hard": 50,
+        "elite": 40
+      },
+      "skills": [
+        "Threat Intelligence",
+        "Incident Response",
+        "Bug Bounty Triage",
+        "Cloud & K8s Defense",
+        "SOC & Blue Team",
+        "Crypto & Codec Lab"
+      ],
+      "solvedQuests": [
+        {
+          "id": "CTF-001",
+          "title": "Intercepted Base64 Auth Header",
+          "tier": "easy",
+          "domain": "SOC & Crypto",
+          "xp": 100,
+          "lesson": "Base64 is encoding, never encryption. Always inspect encoded headers during HTTP log triage."
+        },
+        {
+          "id": "CTF-025",
+          "title": "Virtual Lab Briefing Check",
+          "tier": "easy",
+          "domain": "DFIR & Logs",
+          "xp": 100,
+          "lesson": "Chained encoding (Hex wrapping Base64) is a classic real-world log & payload obfuscation pattern."
+        },
+        {
+          "id": "CTF-050",
+          "title": "SHA-256 Chain of Custody Check",
+          "tier": "normal",
+          "domain": "DFIR & Logs",
+          "xp": 200,
+          "lesson": "Cryptographic SHA-256 hashes (starting with e797a996 for \"cyberdeck\") prove digital evidence was not altered during DFIR chain-of-custody."
+        },
+        {
+          "id": "CTF-086",
+          "title": "Indirect LLM Prompt Injection Defense",
+          "tier": "elite",
+          "domain": "AI Security & PQC",
+          "xp": 500,
+          "lesson": "Never grant an LLM autonomous privileged tool calls over untrusted data without strict schema bounds and human approval."
+        },
+        {
+          "id": "CTF-110",
+          "title": "Open-Source Linux Security Auditor",
+          "tier": "normal",
+          "domain": "Blue Team Tools",
+          "xp": 200,
+          "lesson": "Running \"sudo lynis audit system\" quarterly gives solo defenders and blue teams an instant prioritized hardening checklist."
+        },
+        {
+          "id": "CTF-136",
+          "title": "Bounty #01: Recognizing IDOR vs Intended Access",
+          "tier": "easy",
+          "domain": "Bounty Triage Ops",
+          "xp": 100,
+          "lesson": "Always verify object ownership server-side from the authenticated session token, never trusting client-supplied IDs."
+        },
+        {
+          "id": "CTF-151",
+          "title": "Bounty #16: Clickjacking Framing Defense",
+          "tier": "easy",
+          "domain": "Bounty Triage Ops",
+          "xp": 100,
+          "lesson": "Set Content-Security-Policy: frame-ancestors 'none' alongside X-Frame-Options: DENY on all sensitive pages."
+        },
+        {
+          "id": "CTF-176",
+          "title": "Bounty #36: SSRF via PDF / Headless Chrome HTML-to-PDF",
+          "tier": "normal",
+          "domain": "Bounty Triage Ops",
+          "xp": 200,
+          "lesson": "HTML-to-PDF renderers execute arbitrary HTML/JS — isolate them in egress-blocked, non-privileged ephemeral sandboxes."
+        },
+        {
+          "id": "CTF-186",
+          "title": "Bounty #42: ReDoS (Regular Expression DoS) Triage",
+          "tier": "hard",
+          "domain": "Bounty Triage Ops",
+          "xp": 350,
+          "lesson": "Avoid nested quantifiers like (a+)+, bound input string length before regex checks, or use linear-time RE2 engines."
+        },
+        {
+          "id": "CTF-200",
+          "title": "BIG ARENA CAPSTONE (200/210): World Master Key Synthesis",
+          "tier": "elite",
+          "domain": "Grandmaster Finale // World Key",
+          "xp": 500,
+          "lesson": "Chaining multi-layer decodings offline in TerminalDeck without pasting secrets into external websites is essential OPSEC for senior analysts."
+        }
+      ],
+      "roleTitle": "Official White-Hat Defense Collective • FuturisticSoftwares",
+      "bio": "Official Defensive Security Engineering & Incident Response Collective powering FuturisticSoftwares. Verified 210/210 mastery across all 4 tiers, 5 Cyber-Range lab machines, and 50 Bug Bounty triage cases.",
+      "socialUrl": "https://x.com/TeamWhiteHatDev",
+      "profileSubmitted": true,
+      "wallOfFameSubmitted": true,
+      "wallOfFameSubmittedAt": "2013-06-01T00:00:00.000Z",
+      "startedAt": "2013-06-01T00:00:00.000Z",
+      "completedAt": "2027-01-02T00:00:00.000Z",
+      "timeSpentMs": 0,
+      "timeSpentLabel": "Founding Collective (2013–2027)",
+      "featured": true,
+      "pinnedFounder": true,
+      "founderPriority": 1,
+      "hwidTag": "HW-APEX02",
+      "ipLockStatus": "VERIFIED_APEX_FOUNDER",
+      "terminalUserVerified": true,
+      "terminalAuthMethod": "founder-apex",
+      "updatedAt": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "clientId": "fs-0jubhs317vw6",
+      "callsign": "Defender-7VW6",
+      "maskedIp": "2001:4455:xxxx::",
+      "location": "Lipa City, PH",
+      "device": "Windows • Edge • 1366×657",
+      "rank": 0,
+      "rankTitle": "RANK 0 // SECURITY TRAINEE",
+      "xp": 0,
+      "solvedCount": 0,
+      "totalQuests": 210,
+      "tierCounts": {
+        "easy": 0,
+        "normal": 0,
+        "hard": 0,
+        "elite": 0
+      },
+      "skills": [],
+      "solvedQuests": [],
+      "roleTitle": "",
+      "bio": "",
+      "socialUrl": "",
+      "profileSubmitted": false,
+      "emailVerified": false,
+      "wallOfFameSubmitted": false,
+      "wallOfFameSubmittedAt": "",
+      "startedAt": "2027-01-02T11:00:42.547Z",
+      "completedAt": "",
+      "timeSpentMs": 0,
+      "timeSpentLabel": "Active Session",
+      "featured": false,
+      "pinnedFounder": false,
+      "founderPriority": 0,
+      "hwidTag": "HW-DA8A81",
+      "ipLockStatus": "VERIFIED_1IP_HWID",
+      "terminalUserVerified": true,
+      "terminalAuthMethod": "ip-login",
+      "updatedAt": "2027-01-02T11:00:42.547Z"
+    }
+  ]
 }

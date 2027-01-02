@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2027-01-02T06:32:48.373Z",
+  "updatedAt": "2027-01-02T11:01:16.088Z",
   "settings": {
     "theme": "cyber-neon",
     "fxMode": "holo",
-    "sfxProfile": "loud",
+    "sfxProfile": "glitch-static",
     "sfxVolume": 1,
     "publicIpDisplay": "full",
     "telemetryCollectorUrl": "https://isbn-depends-motors-solo.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 843,
-    "uniqueVisitors": 24,
-    "syncedAt": "2027-01-02T09:11:01.296Z"
+    "totalVisits": 886,
+    "uniqueVisitors": 25,
+    "syncedAt": "2027-01-02T12:07:27.394Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (WhiteHatDev)",

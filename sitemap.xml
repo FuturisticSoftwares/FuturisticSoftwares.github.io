@@ -7,10 +7,16 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/guides/index.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.98</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news.html</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>hourly</changefreq>
-    <priority>0.98</priority>
+    <priority>0.96</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/crafts/index.html</loc>
@@ -46,7 +52,7 @@
     <loc>https://futuristicsoftwares.github.io/stats.html</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.86</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/defense.html</loc>
@@ -58,7 +64,7 @@
     <loc>https://futuristicsoftwares.github.io/terminal.html</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.88</priority>
+    <priority>0.90</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/about.html</loc>
@@ -89,6 +95,126 @@
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/cyberdeckos-kspp-sysctl-hardening-diary.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/cyberdeckos-nftables-feodo-c2-blocklist.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/cyberdeckos-apparmor-custom-profiles-guide.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/cyberdeckos-auditd-journalctl-intrusion-hunt.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/cyberdeckos-wireguard-killswitch-zero-dns-leak.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/cyberdeckos-ssh-ed25519-fail2ban-hardening.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/cyberdeckos-zram-bfq-kernel-performance-tuning.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/terminaldeck-defensive-jwt-auditing-guide.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/terminaldeck-cidr-subnet-firewall-rules.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/terminaldeck-http-security-headers-csp-blueprint.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/terminaldeck-email-spf-dkim-dmarc-anti-spoofing.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/terminaldeck-suid-cron-linux-persistence-audit.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/terminaldeck-cvss-v31-bug-bounty-triage-scoring.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/terminaldeck-owasp-ssrf-imds-cloud-defense.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/small-business-linux-pos-10-minute-ransomware-backup.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/small-business-3-2-1-immutable-offline-backups.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/small-business-cloudflare-free-waf-ddos-guide.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/small-business-postgresql-mysql-breach-hardening.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/small-business-phishing-scam-account-takeover-defense.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/small-business-first-30-minutes-ransomware-checklist.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/crafts/aegis-vuln-scanner.html</loc>
@@ -137,6 +263,12 @@
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-alleged-shinyhunters-members-in-c529b7.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/news/how-to-harden-postgresql-and-mysql-databases-against-breaches.html</loc>

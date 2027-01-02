@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>20 Original Defensive Cybersecurity &amp; Linux Hardening Guides | FuturisticSoftwares</title>
+  <meta name="description" content="20 100%-original long-form guides authored by WhiteHatDev (Cabin Castle): CyberDeckOS Linux Hardening Diaries, TerminalDeck Defensive Walkthroughs, and Small Business Ransomware Defense.">
+  <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/guides/index.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Guides &amp; Cyber Feed" href="../rss.xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13203">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to 20 Original Defense Guides</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">FUTURISTICSOFTWARES // ORIGINAL CYBER DEFENSE PUBLICATION</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="../index.html">
+        <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="../index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="../gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="../store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="../security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="../about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="../cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <a class="hud-nav__link" href="../news.html" aria-current="page"><span class="hud-nav__code">07</span> News</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">08</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="page-banner__box">
+          <div class="hud-eyebrow">Evergreen Field Library // 20 Original 700+ Word Guides • Zero Stock Images • 1200×630 Original WebP HUD Artwork</div>
+          <h1>CyberDefense <span class="text-prism">Field Guides</span></h1>
+          <p class="hud-section-desc">
+            Every guide in this library is written from scratch by <strong>WhiteHatDev (Cabin Castle)</strong> using real
+            <strong>CyberDeckOS</strong> terminal logs, <strong>TerminalDeck</strong> blue-team drills, and practical
+            small-business ransomware defense playbooks — zero copied press releases, zero stock thumbnails.
+          </p>
+          <div class="hud-btn-row mt-md">
+            <a href="#niche-hardening" class="hud-btn hud-btn--primary hud-btn--sm">01 // CyberDeckOS Diaries (7)</a>
+            <a href="#niche-walkthrough" class="hud-btn hud-btn--ghost hud-btn--sm">02 // TerminalDeck Walkthroughs (7)</a>
+            <a href="#niche-ransomware" class="hud-btn hud-btn--ghost hud-btn--sm">03 // SMB Ransomware Defense (6)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <section id="niche-hardening" class="mt-lg">
+          <div class="hud-section-head">
+            <div>
+              <div class="hud-eyebrow">Niche 01 // CyberDeckOS Linux Hardening Diaries (7 Guides)</div>
+              <p class="hud-section-desc">Original terminal-recorded Debian kernel, KSPP sysctl, nftables Feodo C2, AppArmor, auditd, WireGuard &amp; ZRAM/BFQ field diaries.</p>
+            </div>
+          </div>
+          <div class="wof-grid mt-sm">
+            <article class="wof-card">
+              <a href="cyberdeckos-kspp-sysctl-hardening-diary.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/cyberdeckos-kspp-sysctl-hardening-diary-original.webp" alt="CyberDeckOS Hardening Diary #01: Tuning Debian KSPP Sysctl &amp; Stopping 142 Scans in 24 Hours" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">DIARY #01</span>
+                <span class="wof-card__rank-badge">8 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="cyberdeckos-kspp-sysctl-hardening-diary.html" class="wof-card__link">CyberDeckOS Hardening Diary #01: Tuning Debian KSPP Sysctl &amp; Stopping 142 Scans in 24 Hours</a></h3>
+              <p class="wof-card__narrative">Real kernel hardening configuration from CyberDeckOS on Debian: exact KSPP sysctl parameters, SYN-cookie flood defense, unprivileged BPF lockdown, and live verification commands that dropped 142 automated network probes cleanly.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="cyberdeckos-kspp-sysctl-hardening-diary.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="cyberdeckos-nftables-feodo-c2-blocklist.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/cyberdeckos-nftables-feodo-c2-blocklist-original.webp" alt="CyberDeckOS Hardening Diary #02: Blocking Live Botnet C2 Traffic Automatically with nftables &amp; Feodo" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">DIARY #02</span>
+                <span class="wof-card__rank-badge">8 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="cyberdeckos-nftables-feodo-c2-blocklist.html" class="wof-card__link">CyberDeckOS Hardening Diary #02: Blocking Live Botnet C2 Traffic Automatically with nftables &amp; Feodo</a></h3>
+              <p class="wof-card__narrative">How CyberDeckOS replaces legacy iptables chains with high-speed nftables hash sets synchronized automatically to the Abuse.ch Feodo Tracker live botnet command-and-control IP blocklist.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="cyberdeckos-nftables-feodo-c2-blocklist.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="cyberdeckos-apparmor-custom-profiles-guide.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/cyberdeckos-apparmor-custom-profiles-guide-original.webp" alt="CyberDeckOS Hardening Diary #03: Writing Strict AppArmor Profiles for Web Servers &amp; Python Tools" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">DIARY #03</span>
+                <span class="wof-card__rank-badge">8 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="cyberdeckos-apparmor-custom-profiles-guide.html" class="wof-card__link">CyberDeckOS Hardening Diary #03: Writing Strict AppArmor Profiles for Web Servers &amp; Python Tools</a></h3>
+              <p class="wof-card__narrative">Mandatory Access Control made practical: audit enforced profiles on Debian, write custom least-privilege AppArmor confinement for Nginx and Python services, and block arbitrary file reads even after a web vulnerability.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="cyberdeckos-apparmor-custom-profiles-guide.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="cyberdeckos-auditd-journalctl-intrusion-hunt.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/cyberdeckos-auditd-journalctl-intrusion-hunt-original.webp" alt="CyberDeckOS Hardening Diary #04: Catching Silent Persistence with Linux auditd &amp; journalctl Rules" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">DIARY #04</span>
+                <span class="wof-card__rank-badge">8 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="cyberdeckos-auditd-journalctl-intrusion-hunt.html" class="wof-card__link">CyberDeckOS Hardening Diary #04: Catching Silent Persistence with Linux auditd &amp; journalctl Rules</a></h3>
+              <p class="wof-card__narrative">Attackers erase bash_history in one second, but they cannot hide from kernel syscall auditing. Deploy CyberDeckOS auditd rules watching /etc/passwd, sudoers, cron, SSH keys, and execve calls for tamper-evident forensics.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="cyberdeckos-auditd-journalctl-intrusion-hunt.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="cyberdeckos-wireguard-killswitch-zero-dns-leak.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/cyberdeckos-wireguard-killswitch-zero-dns-leak-original.webp" alt="CyberDeckOS Hardening Diary #05: Zero-DNS-Leak WireGuard Kill Switch &amp; IPv6 Hardening on Debian" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">DIARY #05</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="cyberdeckos-wireguard-killswitch-zero-dns-leak.html" class="wof-card__link">CyberDeckOS Hardening Diary #05: Zero-DNS-Leak WireGuard Kill Switch &amp; IPv6 Hardening on Debian</a></h3>
+              <p class="wof-card__narrative">A VPN that drops silently during Wi-Fi hiccups leaks your real IP and ISP DNS queries instantly. Configure a fail-closed WireGuard nftables kill switch, strict 0600 permissions, and verified zero-DNS-leak routing on Debian.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="cyberdeckos-wireguard-killswitch-zero-dns-leak.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="cyberdeckos-ssh-ed25519-fail2ban-hardening.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/cyberdeckos-ssh-ed25519-fail2ban-hardening-original.webp" alt="CyberDeckOS Hardening Diary #06: Eliminating SSH Brute-Force Bots with Ed25519 Keys &amp; Fail2ban" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">DIARY #06</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="cyberdeckos-ssh-ed25519-fail2ban-hardening.html" class="wof-card__link">CyberDeckOS Hardening Diary #06: Eliminating SSH Brute-Force Bots with Ed25519 Keys &amp; Fail2ban</a></h3>
+              <p class="wof-card__narrative">Password logins on TCP port 22 attract thousands of automated credential-stuffing bots every week. Switch to modern Ed25519 SSH keys, disable root password auth, and arm Fail2ban with nftables banning in 5 minutes.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="cyberdeckos-ssh-ed25519-fail2ban-hardening.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="cyberdeckos-zram-bfq-kernel-performance-tuning.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/cyberdeckos-zram-bfq-kernel-performance-tuning-original.webp" alt="CyberDeckOS Hardening Diary #07: Making a Hardened KDE Plasma Workstation Blazing Fast with ZRAM &amp; BFQ" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">DIARY #07</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="cyberdeckos-zram-bfq-kernel-performance-tuning.html" class="wof-card__link">CyberDeckOS Hardening Diary #07: Making a Hardened KDE Plasma Workstation Blazing Fast with ZRAM &amp; BFQ</a></h3>
+              <p class="wof-card__narrative">You do not have to sacrifice KDE Plasma animations or security hardening for speed. Tune LZ4 ZRAM swap, BFQ I/O scheduling, KWin EGL compositing, and background service trimming on Debian just like CyberDeckOS.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="cyberdeckos-zram-bfq-kernel-performance-tuning.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section id="niche-walkthrough" class="mt-lg">
+          <div class="hud-section-head">
+            <div>
+              <div class="hud-eyebrow">Niche 02 // TerminalDeck Defensive Quest Walkthroughs (7 Guides)</div>
+              <p class="hud-section-desc">Deep-dive defensive methodology for JWT auditing, CIDR subnet math, strict CSP, SPF/DKIM/DMARC, SUID/Cron audits, CVSS v3.1 &amp; SSRF defense.</p>
+            </div>
+          </div>
+          <div class="wof-grid mt-sm">
+            <article class="wof-card">
+              <a href="terminaldeck-defensive-jwt-auditing-guide.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/terminaldeck-defensive-jwt-auditing-guide-original.webp" alt="TerminalDeck Walkthrough: Auditing Unsigned &amp; Weakly Signed JWTs Defensively Without Exploiting Live Apps" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">QUEST GUIDE #01</span>
+                <span class="wof-card__rank-badge">8 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="terminaldeck-defensive-jwt-auditing-guide.html" class="wof-card__link">TerminalDeck Walkthrough: Auditing Unsigned &amp; Weakly Signed JWTs Defensively Without Exploiting Live Apps</a></h3>
+              <p class="wof-card__narrative">Learn how JSON Web Tokens are structured (Header.Payload.Signature), why alg:none and weak HS256 secrets cause catastrophic privilege escalation, and how to audit tokens offline safely inside TerminalDeck.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="terminaldeck-defensive-jwt-auditing-guide.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="terminaldeck-cidr-subnet-firewall-rules.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/terminaldeck-cidr-subnet-firewall-rules-original.webp" alt="TerminalDeck Walkthrough: Mastering CIDR Subnet Math to Write Zero-Mistake Linux Firewall Blocklists" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">QUEST GUIDE #02</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="terminaldeck-cidr-subnet-firewall-rules.html" class="wof-card__link">TerminalDeck Walkthrough: Mastering CIDR Subnet Math to Write Zero-Mistake Linux Firewall Blocklists</a></h3>
+              <p class="wof-card__narrative">One wrong subnet prefix in ufw or nftables can accidentally lock out your entire country or company office. Master CIDR bitmasks, usable host ranges, broadcast boundaries, and RFC 1918 private blocks with TerminalDeck.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="terminaldeck-cidr-subnet-firewall-rules.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="terminaldeck-http-security-headers-csp-blueprint.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/terminaldeck-http-security-headers-csp-blueprint-original.webp" alt="TerminalDeck Walkthrough: Achieving 100% Zero-XSS Protection with Strict CSP, HSTS &amp; Frame Guards" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">QUEST GUIDE #03</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="terminaldeck-http-security-headers-csp-blueprint.html" class="wof-card__link">TerminalDeck Walkthrough: Achieving 100% Zero-XSS Protection with Strict CSP, HSTS &amp; Frame Guards</a></h3>
+              <p class="wof-card__narrative">How Content-Security-Policy (script-src self, object-src none), HSTS preload, X-Content-Type-Options, and Cross-Origin isolation stop Cross-Site Scripting and clickjacking completely — the exact pattern powering FuturisticSoftwares.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="terminaldeck-http-security-headers-csp-blueprint.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="terminaldeck-email-spf-dkim-dmarc-anti-spoofing.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/terminaldeck-email-spf-dkim-dmarc-anti-spoofing-original.webp" alt="TerminalDeck Walkthrough: Stopping Brand Phishing &amp; Domain Spoofing with SPF, DKIM &amp; DMARC Reject" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">QUEST GUIDE #04</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="terminaldeck-email-spf-dkim-dmarc-anti-spoofing.html" class="wof-card__link">TerminalDeck Walkthrough: Stopping Brand Phishing &amp; Domain Spoofing with SPF, DKIM &amp; DMARC Reject</a></h3>
+              <p class="wof-card__narrative">Without SPF, DKIM, and DMARC p=reject in DNS, any scammer on earth can send fake invoice emails pretending to come from your brand domain. Learn how all three DNS records lock together and how to audit them with dig.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="terminaldeck-email-spf-dkim-dmarc-anti-spoofing.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="terminaldeck-suid-cron-linux-persistence-audit.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/terminaldeck-suid-cron-linux-persistence-audit-original.webp" alt="TerminalDeck Walkthrough: Spotting Dangerous SUID Binaries &amp; Cron Persistence in 5 Minutes on Linux" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">QUEST GUIDE #05</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="terminaldeck-suid-cron-linux-persistence-audit.html" class="wof-card__link">TerminalDeck Walkthrough: Spotting Dangerous SUID Binaries &amp; Cron Persistence in 5 Minutes on Linux</a></h3>
+              <p class="wof-card__narrative">After gaining initial foothold on a Linux box, attackers plant hidden root SUID copies or subtle cron jobs to survive reboots. Run this 5-minute blue-team sweep and master octal special permissions (4755, 2755, 1777) in TerminalDeck.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="terminaldeck-suid-cron-linux-persistence-audit.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="terminaldeck-cvss-v31-bug-bounty-triage-scoring.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/terminaldeck-cvss-v31-bug-bounty-triage-scoring-original.webp" alt="TerminalDeck Walkthrough: Scoring Real Vulnerabilities Accurately with CVSS v3.1 Base Metrics" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">QUEST GUIDE #06</span>
+                <span class="wof-card__rank-badge">8 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="terminaldeck-cvss-v31-bug-bounty-triage-scoring.html" class="wof-card__link">TerminalDeck Walkthrough: Scoring Real Vulnerabilities Accurately with CVSS v3.1 Base Metrics</a></h3>
+              <p class="wof-card__narrative">Stop guessing whether a bug is Medium or Critical. Master every CVSS v3.1 vector component (AV, AC, PR, UI, S, C, I, A), understand Scope Changed jumps, and test real vectors offline with TerminalDeck cvss calculator.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="terminaldeck-cvss-v31-bug-bounty-triage-scoring.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="terminaldeck-owasp-ssrf-imds-cloud-defense.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/terminaldeck-owasp-ssrf-imds-cloud-defense-original.webp" alt="TerminalDeck Walkthrough: Blocking Cloud SSRF &amp; Metadata Credential Theft (IMDSv2) on Modern Web Apps" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">QUEST GUIDE #07</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="terminaldeck-owasp-ssrf-imds-cloud-defense.html" class="wof-card__link">TerminalDeck Walkthrough: Blocking Cloud SSRF &amp; Metadata Credential Theft (IMDSv2) on Modern Web Apps</a></h3>
+              <p class="wof-card__narrative">Server-Side Request Forgery turns innocent URL previewers and webhook testers into keys to your entire cloud account. Implement DNS-resolution CIDR guards, redirect checks, and mandatory IMDSv2 hop limits.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="terminaldeck-owasp-ssrf-imds-cloud-defense.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section id="niche-ransomware" class="mt-lg">
+          <div class="hud-section-head">
+            <div>
+              <div class="hud-eyebrow">Niche 03 // Small Business &amp; Local Linux Ransomware Defense (6 Guides)</div>
+              <p class="hud-section-desc">High-impact practical recovery guides for local retail, sari-sari stores, clinics &amp; small offices — 10-minute POS backups, 3-2-1 WORM vaults, Cloudflare Free WAF, database hardening &amp; Passkeys.</p>
+            </div>
+          </div>
+          <div class="wof-grid mt-sm">
+            <article class="wof-card">
+              <a href="small-business-linux-pos-10-minute-ransomware-backup.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/small-business-linux-pos-10-minute-ransomware-backup-original.webp" alt="How Any Local Retail or Sari-Sari Store Can Back Up a Linux POS Against Ransomware in 10 Minutes" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">SMB DEFENSE #01</span>
+                <span class="wof-card__rank-badge">8 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="small-business-linux-pos-10-minute-ransomware-backup.html" class="wof-card__link">How Any Local Retail or Sari-Sari Store Can Back Up a Linux POS Against Ransomware in 10 Minutes</a></h3>
+              <p class="wof-card__narrative">A practical, zero-budget step-by-step blueprint using encrypted restic snapshots, a dedicated offline USB drive, and automated nightly verification so a local shop in Lipa or anywhere else can restore sales records in under 4 minutes without ever paying ransom.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="small-business-linux-pos-10-minute-ransomware-backup.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="small-business-3-2-1-immutable-offline-backups.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/small-business-3-2-1-immutable-offline-backups-original.webp" alt="The 3-2-1 Immutable Backup Playbook: Surviving Double-Extortion Ransomware Without Paying" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">SMB DEFENSE #02</span>
+                <span class="wof-card__rank-badge">8 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="small-business-3-2-1-immutable-offline-backups.html" class="wof-card__link">The 3-2-1 Immutable Backup Playbook: Surviving Double-Extortion Ransomware Without Paying</a></h3>
+              <p class="wof-card__narrative">Why standard cloud sync folders like Google Drive or Dropbox fail against ransomware, and how to combine Btrfs snapshots, Linux chattr immutability, and S3/R2 Object Lock WORM storage into an unbreakable recovery vault.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="small-business-3-2-1-immutable-offline-backups.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="small-business-cloudflare-free-waf-ddos-guide.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/small-business-cloudflare-free-waf-ddos-guide-original.webp" alt="Zero-Budget Website Armor: Setting Up Cloudflare Free WAF, Strict SSL &amp; Anti-Bot Rules" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">SMB DEFENSE #03</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="small-business-cloudflare-free-waf-ddos-guide.html" class="wof-card__link">Zero-Budget Website Armor: Setting Up Cloudflare Free WAF, Strict SSL &amp; Anti-Bot Rules</a></h3>
+              <p class="wof-card__narrative">Turn a free Cloudflare plan into a serious defensive shield for your small-business website, portfolio, or static store — covering Full (Strict) TLS, origin IP hiding, custom WAF rules blocking .env and wp-login bots, and zero-cost rate limiting.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="small-business-cloudflare-free-waf-ddos-guide.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="small-business-postgresql-mysql-breach-hardening.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/small-business-postgresql-mysql-breach-hardening-original.webp" alt="Protecting Customer Databases: Practical PostgreSQL &amp; MySQL Hardening Checklist" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">SMB DEFENSE #04</span>
+                <span class="wof-card__rank-badge">8 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="small-business-postgresql-mysql-breach-hardening.html" class="wof-card__link">Protecting Customer Databases: Practical PostgreSQL &amp; MySQL Hardening Checklist</a></h3>
+              <p class="wof-card__narrative">Stop silent customer data theft and wipe-and-ransom attacks against PostgreSQL and MySQL servers by binding strictly to loopback, enforcing SCRAM-SHA-256 and TLS 1.3, revoking PUBLIC privileges, and turning on audit logging.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="small-business-postgresql-mysql-breach-hardening.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="small-business-phishing-scam-account-takeover-defense.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/small-business-phishing-scam-account-takeover-defense-original.webp" alt="Defending Your Family &amp; Business Accounts Against Phishing Kits, SIM-Swaps &amp; Credential Stuffing" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">SMB DEFENSE #05</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="small-business-phishing-scam-account-takeover-defense.html" class="wof-card__link">Defending Your Family &amp; Business Accounts Against Phishing Kits, SIM-Swaps &amp; Credential Stuffing</a></h3>
+              <p class="wof-card__narrative">Modern adversary-in-the-middle phishing kits steal passwords and SMS OTP codes in real time. Learn how hardware FIDO2 Passkeys, unique password vaults, and recovery-code hygiene make personal and business accounts practically un-hijackable.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="small-business-phishing-scam-account-takeover-defense.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+            <article class="wof-card">
+              <a href="small-business-first-30-minutes-ransomware-checklist.html" class="wp-card-thumb-link">
+                <img src="../assets/img/guides/small-business-first-30-minutes-ransomware-checklist-original.webp" alt="Incident Response Under Pressure: The First 30 Minutes Checklist When a Business Detects Ransomware" width="1200" height="630" loading="lazy" class="guide-cover-img">
+              </a>
+              <div class="wof-card__head">
+                <span class="hud-tag hud-tag--accent">SMB DEFENSE #06</span>
+                <span class="wof-card__rank-badge">7 MIN READ</span>
+              </div>
+              <h3 class="mt-xs mb-0"><a href="small-business-first-30-minutes-ransomware-checklist.html" class="wof-card__link">Incident Response Under Pressure: The First 30 Minutes Checklist When a Business Detects Ransomware</a></h3>
+              <p class="wof-card__narrative">Panic causes the costliest mistakes during a ransomware attack. Follow this calm minute-by-minute defensive triage checklist to contain lateral spread, preserve volatile forensic evidence, protect backups, and file clean CERT/police reports.</p>
+              <div class="wof-card__foot">
+                <span>WhiteHatDev Original</span>
+                <a href="small-business-first-30-minutes-ransomware-checklist.html" class="wof-card__link">Read Full Guide →</a>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="../index.html">
+            <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp;
+            Defensive Security Guides — <strong>Team White Hat (WhiteHatDev)</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="../index.html">01 // Command Deck</a></li>
+            <li><a href="../crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
+            <li><a href="../guides/index.html">03 // 20 Original Defense Guides</a></li>
+            <li><a href="../news.html">04 // Breaking Wire &amp; Tutorials</a></li>
+            <li><a href="../stats.html">05 // Telemetry &amp; Wall of Fame</a></li>
+            <li><a href="../defense.html">06 // Zero-Leak Defense</a></li>
+            <li><a href="../terminal.html">07 // 200-Quest TerminalDeck Arena</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="../about.html">About FuturisticSoftwares</a></li>
+            <li><a href="../contact.html">Contact &amp; Disclosure</a></li>
+            <li><a href="../privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="../terms.html">Terms of Service</a></li>
+            <li><a href="../security.html">Security Posture &amp; Audit</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Feeds &amp; Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="../rss.xml">RSS 2.0 Cyber &amp; Tutorials Feed</a></li>
+            <li><a href="../sitemap.xml">XML Sitemap Index</a></li>
+            <li><a href="../.well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span>© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.</span>
+        <span>BUILD FS-OS REV 5.1 // STANDALONE STATIC EDITION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/data/site-config.js" defer></script>
+  <script src="../assets/data/cms-published.js?v=13186" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13203" defer></script>
+  <script src="../assets/js/security-core.js?v=13203" defer></script>
+  <script src="../assets/js/holo-engine.js" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13203" defer></script>
+  <script src="../assets/js/network-telemetry.js?v=13203" defer></script>
+  <script src="../assets/js/source-guard.js" defer></script>
+</body>
+</html>

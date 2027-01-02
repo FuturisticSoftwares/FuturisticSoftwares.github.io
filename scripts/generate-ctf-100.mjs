@@ -19,7 +19,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const OUT_PATH = path.resolve(__dirname, '..', 'assets', 'data', 'ctf-curriculum-100.js');
 
-/* ---------- Exact Mathematical Encoders (Matching TerminalDeck's 14 Built-in Tools) ---------- */
+/* ---------- Exact Mathematical Encoders (Matching TerminalDeck's Full Built-in Crypto & Codec Suite) ---------- */
 const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
 const hex = (s) => Buffer.from(s, 'utf8').toString('hex');
 const rev = (s) => s.split('').reverse().join('');
@@ -31,29 +31,61 @@ const caesar = (s, shift) => s.replace(/[a-zA-Z]/g, (c) => {
   const b = c <= 'Z' ? 65 : 97;
   return String.fromCharCode(((c.charCodeAt(0) - b + shift + 260) % 26) + b);
 });
+const rot47 = (s) => Array.from(s).map((ch) => {
+  const code = ch.charCodeAt(0);
+  return (code >= 33 && code <= 126) ? String.fromCharCode(33 + ((code - 33 + 47) % 94)) : ch;
+}).join('');
+const b32 = (s) => {
+  const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bytes = Buffer.from(s, 'utf8');
+  let bits = 0; let val = 0; let out = '';
+  for (const byte of bytes) {
+    val = (val << 8) | byte;
+    bits += 8;
+    while (bits >= 5) { out += alpha[(val >>> (bits - 5)) & 31]; bits -= 5; }
+  }
+  if (bits > 0) out += alpha[(val << (5 - bits)) & 31];
+  while (out.length % 8 !== 0) out += '=';
+  return out;
+};
+const vigenereEnc = (s, key) => {
+  const k = key.toUpperCase().replace(/[^A-Z]/g, '');
+  let ki = 0;
+  return s.replace(/[a-zA-Z]/g, (c) => {
+    const base = c <= 'Z' ? 65 : 97;
+    const shift = k.charCodeAt(ki++ % k.length) - 65;
+    return String.fromCharCode(((c.charCodeAt(0) - base + shift) % 26) + base);
+  });
+};
+const MORSE_MAP = { A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.' };
+const toMorse = (s) => s.toUpperCase().split('').map((ch) => ch === ' ' ? '/' : (MORSE_MAP[ch] || '')).filter(Boolean).join(' ');
 const xorHex = (s, key) => Array.from(Buffer.from(s, 'utf8')).map((byte) => (byte ^ key).toString(16).padStart(2, '0')).join(' ');
+const xorKeyHex = (s, keyStr) => {
+  const kb = Buffer.from(keyStr, 'utf8');
+  return Array.from(Buffer.from(s, 'utf8')).map((byte, i) => (byte ^ kb[i % kb.length]).toString(16).padStart(2, '0')).join(' ');
+};
 const toBin = (s) => Array.from(Buffer.from(s, 'utf8')).map((byte) => byte.toString(2).padStart(8, '0')).join(' ');
 const b64url = (obj) => Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url');
 const urlEnc = (s) => Array.from(s).map((ch) => '%' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')).join('');
 
 const RANKS = [
-  { rank: 0, title: 'RANK 0 // SECURITY TRAINEE', minSolved: 0, minXp: 0, reqEasy: 0, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 1: EASY Tier (35 tasks) + 21 CLI Tools + lab-vault-01 Cyber Range' },
-  { rank: 1, title: 'RANK 1 // TIER-1 SOC ANALYST', minSolved: 15, minXp: 1500, reqEasy: 15, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'SOC Analyst Badge + 14-File Sandbox Evidence Lab' },
-  { rank: 2, title: 'RANK 2 // CYBER FOUNDATIONS SPECIALIST', minSolved: 35, minXp: 3500, reqEasy: 35, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 2 UNLOCKED: NORMAL Tier (45 tasks) + lab-api-02 + Bounty Triage Queue' },
-  { rank: 3, title: 'RANK 3 // NETWORK & WEB DEFENDER (MIRAGE)', minSolved: 58, minXp: 8100, reqEasy: 35, reqNormal: 23, reqHard: 0, reqElite: 0, unlock: 'SECTOR MIRAGE (V-Display, CyberBrowser, Anon, 6 CCTV, World Preview)' },
-  { rank: 4, title: 'RANK 4 // BLUE-TEAM SECURITY ENGINEER', minSolved: 80, minXp: 12500, reqEasy: 35, reqNormal: 45, reqHard: 0, reqElite: 0, unlock: 'PHASE 3 UNLOCKED: HARD Tier (40 tasks) + lab-cloud-03 & lab-k8s-04' },
-  { rank: 5, title: 'RANK 5 // DFIR INCIDENT RESPONDER', minSolved: 100, minXp: 19500, reqEasy: 35, reqNormal: 45, reqHard: 20, reqElite: 0, unlock: 'DFIR Forensics & Cloud Hardening Seal' },
-  { rank: 6, title: 'RANK 6 // SENIOR THREAT HUNTER', minSolved: 120, minXp: 26500, reqEasy: 35, reqNormal: 45, reqHard: 40, reqElite: 0, unlock: 'PHASE 4 UNLOCKED: ELITE Tier (30 tasks) + lab-soc-05 & Executive Bounty Triage' },
-  { rank: 7, title: 'RANK 7 // ADVERSARY EMULATION SPECIALIST', minSolved: 130, minXp: 31500, reqEasy: 35, reqNormal: 45, reqHard: 40, reqElite: 10, unlock: 'Red/Blue Adversary Defense Seal' },
-  { rank: 8, title: 'RANK 8 // PRINCIPAL SECURITY ARCHITECT', minSolved: 140, minXp: 36500, reqEasy: 35, reqNormal: 45, reqHard: 40, reqElite: 20, unlock: 'Zero-Trust Enterprise Architect Seal' },
-  { rank: 9, title: 'RANK 9 // CISO GRANDMASTER WHITE-HAT', minSolved: 150, minXp: 41500, reqEasy: 35, reqNormal: 45, reqHard: 40, reqElite: 30, unlock: 'ALL 150/150 CONQUERED — FULL UNRESTRICTED WORLD CYBER-INTEL UNLOCKED!' }
+  { rank: 0, title: 'RANK 0 // SECURITY TRAINEE', minSolved: 0, minXp: 0, reqEasy: 0, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 1: EASY Tier (55 tasks incl. Lab VPN Setup) + 35+ Crypto/Codec Tools + lab-vault-01' },
+  { rank: 1, title: 'RANK 1 // TIER-1 SOC ANALYST', minSolved: 20, minXp: 2000, reqEasy: 20, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'SOC Analyst Badge + 14-File Sandbox Evidence Lab + Lab VPN Tunnel Ready' },
+  { rank: 2, title: 'RANK 2 // CYBER FOUNDATIONS SPECIALIST', minSolved: 55, minXp: 5500, reqEasy: 55, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 2 UNLOCKED: NORMAL Tier (63 tasks) + 12 VPN Cyber-Range VMs + 50 Bug Bounty Cases' },
+  { rank: 3, title: 'RANK 3 // NETWORK & WEB DEFENDER (MIRAGE)', minSolved: 86, minXp: 11700, reqEasy: 55, reqNormal: 31, reqHard: 0, reqElite: 0, unlock: 'SECTOR MIRAGE (V-Display, VPN/WG Lab Hub, CyberRange Lab v1.0, CyberBrowser v4.0, World Preview)' },
+  { rank: 4, title: 'RANK 4 // BLUE-TEAM SECURITY ENGINEER', minSolved: 118, minXp: 18100, reqEasy: 55, reqNormal: 63, reqHard: 0, reqElite: 0, unlock: 'PHASE 3 UNLOCKED: HARD Tier (51 tasks) + Cloud/K8s/DB/Bounty Virtual Lab VMs' },
+  { rank: 5, title: 'RANK 5 // DFIR INCIDENT RESPONDER', minSolved: 143, minXp: 26850, reqEasy: 55, reqNormal: 63, reqHard: 25, reqElite: 0, unlock: 'DFIR Forensics & Cloud Hardening Seal' },
+  { rank: 6, title: 'RANK 6 // SENIOR THREAT HUNTER', minSolved: 169, minXp: 35950, reqEasy: 55, reqNormal: 63, reqHard: 51, reqElite: 0, unlock: 'PHASE 4 UNLOCKED: ELITE Tier (41 tasks) + SOC/Crypto/Zero-Trust Virtual Lab VMs' },
+  { rank: 7, title: 'RANK 7 // ADVERSARY EMULATION SPECIALIST', minSolved: 182, minXp: 42450, reqEasy: 55, reqNormal: 63, reqHard: 51, reqElite: 13, unlock: 'Red/Blue Adversary Defense Seal' },
+  { rank: 8, title: 'RANK 8 // PRINCIPAL SECURITY ARCHITECT', minSolved: 196, minXp: 49450, reqEasy: 55, reqNormal: 63, reqHard: 51, reqElite: 27, unlock: 'Zero-Trust Enterprise Architect Seal' },
+  { rank: 9, title: 'RANK 9 // CISO GRANDMASTER WHITE-HAT', minSolved: 210, minXp: 56450, reqEasy: 55, reqNormal: 63, reqHard: 51, reqElite: 41, unlock: 'ALL 210/210 CONQUERED — FULL UNRESTRICTED WORLD CYBER-INTEL UNLOCKED!' }
 ];
 
 const TIER_META = {
-  easy:   { label: 'EASY',   xp: 100, reqRank: 0, range: '35 Tasks' },
-  normal: { label: 'NORMAL', xp: 200, reqRank: 2, range: '45 Tasks' },
-  hard:   { label: 'HARD',   xp: 350, reqRank: 4, range: '40 Tasks' },
-  elite:  { label: 'ELITE',  xp: 500, reqRank: 6, range: '30 Tasks' }
+  easy:   { label: 'EASY',   xp: 100, reqRank: 0, range: '55 Tasks' },
+  normal: { label: 'NORMAL', xp: 200, reqRank: 2, range: '63 Tasks' },
+  hard:   { label: 'HARD',   xp: 350, reqRank: 4, range: '51 Tasks' },
+  elite:  { label: 'ELITE',  xp: 500, reqRank: 6, range: '41 Tasks' }
 };
 
 function makeQuest(num, tier, domain, title, prompt, answers, hint, toolHint, lesson) {
@@ -977,23 +1009,393 @@ const QUESTS = [
     'Run built-in tool: cvss AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H', 'cvss',
     'Accurate CVSS v3.1 scoring aligns bounty payouts, SLA patch deadlines, and executive risk communication cleanly.'),
 
-  makeQuest(150, 'elite', 'Grandmaster Finale // World Key', 'Bounty #15 & Finale: Constant-Time Verification + WORLD Master Key',
-    `FINAL GRANDMASTER SYNTHESIS: Comparing HMAC/API secrets with "===" leaks timing byte-by-byte. Combine the constant-time principle with your final decoded World Key: "${b64(atbash('FS{GRANDMASTER_WORLD_UNLOCKED}'))}" (b64dec -> atbash) to conquer ALL 150 challenges and unlock FULL WORLD CAPABILITIES!`,
-    ['fs{grandmaster_world_unlocked}', 'grandmaster_world_unlocked'],
-    'Run: b64dec <token> -> atbash <output> -> flag <result>', 'b64dec',
-    'CONGRATULATIONS, CISO GRANDMASTER WHITE-HAT! You conquered ALL 150/150 Real-World Defensive Challenges (41,500 XP) — FULL UNRESTRICTED WORLD CYBER-WARFARE INTELLIGENCE IS NOW UNLOCKED!')
+  makeQuest(150, 'elite', 'Bounty Triage Ops', 'Bounty #15: Constant-Time HMAC Verification + World Key',
+    `Bounty Report #B-15: Comparing HMAC/API secrets with "===" leaks timing byte-by-byte. Decode the bounty verification artifact "${b64(atbash('FS{CONSTANT_TIME_OK}'))}" (b64dec -> atbash) to confirm constant-time security!`,
+    ['fs{constant_time_ok}', 'constant_time_ok'],
+    'Run built-in tools: b64dec <token> -> atbash <output>', 'b64dec',
+    'Always verify HMAC signatures and secret tokens with crypto.timingSafeEqual() to eliminate timing side-channel leaks.'),
+
+  /* ==================== +50 EXPANSION: 35 MORE BUG BOUNTY CHALLENGES (#16-#50) + 15 CRYPTO/CODEC LAB CHALLENGES (151 - 200) ==================== */
+  /* --- 15 NEW EASY CHALLENGES (151 - 165) --- */
+  makeQuest(151, 'easy', 'Bounty Triage Ops', 'Bounty #16: Clickjacking Framing Defense',
+    'Bounty Report #B-16: An attacker embeds a fintech account-deletion page inside an invisible <iframe> to trick users into clicking "Delete Account". Which CSP directive (frame-_________) blocks all cross-origin framing?',
+    ['frame-ancestors', 'frame-ancestors none', 'x-frame-options'],
+    'CSP directive starting with frame-...', 'bounties',
+    'Set Content-Security-Policy: frame-ancestors \'none\' alongside X-Frame-Options: DENY on all sensitive pages.'),
+
+  makeQuest(152, 'easy', 'Bounty Triage Ops', 'Bounty #17: Exposed .git/HEAD Repository Leak',
+    'Bounty Report #B-17: Visiting https://shop.example/.git/HEAD returns "ref: refs/heads/main", letting anyone dump the full private source code. What web server rule immediately seals this exposure?',
+    ['deny .git', 'block .git', '404', '403', 'remove .git'],
+    'Deny/block public HTTP access to dot-directories (/.git) and never deploy .git folders to webroot.', 'bounties',
+    'Configure Nginx/Apache to deny all hidden dotfiles (/\\.) and deploy clean build artifacts without .git history.'),
+
+  makeQuest(153, 'easy', 'Bounty Triage Ops', 'Bounty #18: Missing Cookie HttpOnly Flag',
+    'Bounty Report #B-18: A session cookie lacks a critical flag, allowing any XSS script to read it via document.cookie. Name this 8-letter cookie security attribute.',
+    ['httponly'],
+    '8-letter cookie flag combining HTTP + Only.', 'bounties',
+    'Mark all authentication cookies HttpOnly; Secure; SameSite=Lax (or Strict) so JavaScript can never exfiltrate them.'),
+
+  makeQuest(154, 'easy', 'Bounty Triage Ops', 'Bounty #19: CSRF SameSite Cookie Attribute',
+    'Bounty Report #B-19: A cross-site POST form silently triggers an email change because the session cookie is sent on third-party requests. Which 8-letter cookie attribute (Strict/Lax) blocks cross-site CSRF cookies?',
+    ['samesite', 'samesite=strict', 'samesite=lax'],
+    '8-letter attribute: Same____.', 'bounties',
+    'Combine SameSite=Lax/Strict cookies with server-validated synchronizer CSRF tokens for layered anti-CSRF defense.'),
+
+  makeQuest(155, 'easy', 'Bounty Triage Ops', 'Bounty #20: Sensitive Data in URL Query String',
+    'Bounty Report #B-20: Password reset tokens appear in "/reset?token=secret123", leaking via browser history, server logs, and Referer headers. Which HTTP method & location should carry secrets instead of GET query strings?',
+    ['post body', 'post', 'header', 'authorization header'],
+    'Send tokens inside a ____ body or Authorization header, never in URL query params.', 'bounties',
+    'URL query parameters are logged in proxies, CDNs, and Referer headers; pass credentials exclusively in POST bodies or headers.'),
+
+  makeQuest(156, 'easy', 'Bounty Triage Ops', 'Bounty #21: Open Redirect Phishing Pivot',
+    'Bounty Report #B-21: Visiting "/logout?next=https://evil.tld" redirects victims smoothly from a trusted domain to a credential harvester. What path format should "?next=" restrict redirects to?',
+    ['relative path', 'relative', 'same-origin', 'allowlist'],
+    'Allow only ________ paths starting with a single "/" (rejecting "//evil.tld" and full external URLs).', 'bounties',
+    'Validate redirect destinations against strict relative paths or an explicit domain allowlist to stop open-redirect phishing.'),
+
+  makeQuest(157, 'easy', 'Bounty Triage Ops', 'Bounty #22: Password Reset Token Entropy',
+    'Bounty Report #B-22: Password reset codes are 4-digit numbers (0000–9999) with no rate limit, crackable in under 2 seconds. Name the cryptographic generator requirement (CS____) needed for unguessable tokens.',
+    ['csprng', 'randombytes', 'cryptographically secure'],
+    '6-letter acronym: Cryptographically Secure Pseudo-Random Number Generator.', 'bounties',
+    'Generate reset tokens with >= 128 bits from a CSPRNG (crypto.randomBytes), expire in 15 minutes, and rate-limit strictly.'),
+
+  makeQuest(158, 'easy', 'Bounty Triage Ops', 'Bounty #23: Verbose Stack Trace Disclosure',
+    'Bounty Report #B-23: Triggering an invalid ID returns a full Node.js/Python stack trace showing internal file paths, ORM versions, and SQL snippets. What runtime mode must be disabled in production?',
+    ['debug', 'debug mode', 'stack trace'],
+    '5-letter setting: DEBUG=false.', 'bounties',
+    'Disable debug mode in production; log detailed traces server-side while returning generic sanitized error IDs to clients.'),
+
+  makeQuest(159, 'easy', 'Bounty Triage Ops', 'Bounty #24: Account Enumeration via Login Errors',
+    'Bounty Report #B-24: /login replies "User not found" vs "Wrong password", allowing attackers to harvest valid customer emails. What should the API return for BOTH cases?',
+    ['generic error', 'invalid credentials', 'same message', 'generic message'],
+    'Return one _______ message like "Invalid credentials" with uniform timing.', 'bounties',
+    'Uniform generic authentication errors and consistent hashing latency prevent automated account enumeration.'),
+
+  makeQuest(160, 'easy', 'Bounty Triage Ops', 'Bounty #25: Missing Rate Limit on OTP Verification',
+    'Bounty Report #B-25: A 6-digit login OTP allows unlimited guesses without lockout. What defensive control limits failed attempts per IP and account to stop brute-force guessing?',
+    ['rate limiting', 'rate limit', 'lockout', 'throttling'],
+    'Two words: ____ Limiting (plus exponential backoff / attempt cap).', 'bounties',
+    'Cap OTP verification at 3–5 attempts per issued code, expire within 5 minutes, and apply per-account + per-IP rate limiting.'),
+
+  makeQuest(161, 'easy', 'Codec & Crypto Lab', 'Base32 TOTP Seed Artifact Decode',
+    `Codec Lab -> An audit recovered a Base32-encoded defensive tag: "${b32('FS{BASE32_READY}')}". Use TerminalDeck's built-in "b32dec" tool to decode it!`,
+    ['fs{base32_ready}', 'base32_ready'],
+    'Run built-in decoder: b32dec <string>', 'b32dec',
+    'RFC 4648 Base32 is widely used for TOTP authenticator seeds, Tor onion addresses, and case-insensitive forensic tags.'),
+
+  makeQuest(162, 'easy', 'Codec & Crypto Lab', 'ROT47 Obfuscated Config Recovery',
+    `Codec Lab -> A suspicious script obfuscated a service tag using ROT47: "${rot47('FS{ROT47_CLEAR}')}". Use TerminalDeck's built-in "rot47" tool to decode it!`,
+    ['fs{rot47_clear}', 'rot47_clear'],
+    'Run built-in decoder: rot47 <string>', 'rot47',
+    'ROT47 rotates all printable ASCII characters (33-126) by 47 positions and is its own inverse — decode cleanly offline in TTY0!'),
+
+  makeQuest(163, 'easy', 'Codec & Crypto Lab', 'Morse Code Covert Beacon Decode',
+    `Codec Lab -> Radio/DNS timing telemetry decoded to Morse: "${toMorse('SHIELD UP')}". Use TerminalDeck's built-in "morse-dec" tool to recover the message!`,
+    ['shield up', 'shieldup'],
+    'Run built-in decoder: morse-dec <morse>', 'morse-dec',
+    'Built-in offline decoders eliminate the risk of pasting sensitive CTF or incident artifacts into untrusted web tools.'),
+
+  makeQuest(164, 'easy', 'Codec & Crypto Lab', 'HTML Entity Escaped Payload Inspection',
+    'Codec Lab -> Inspect an HTML-entity-encoded tag captured in WAF logs: "&#70;&#83;&#123;&#88;&#83;&#83;&#95;&#79;&#75;&#125;". Run built-in "htmldec" to decode it safely!',
+    ['fs{xss_ok}', 'xss_ok'],
+    'Run built-in decoder: htmldec <entities>', 'htmldec',
+    'Attackers mix decimal/hex HTML entities to slip past naive regex WAF filters; decode entities before signature analysis.'),
+
+  makeQuest(165, 'easy', 'Codec & Crypto Lab', 'Magic Auto-Decoder Reconnaissance',
+    `Codec Lab -> Unknown encoded blob intercepted: "${b64(hex('FS{MAGIC_CODEC}'))}". Test TerminalDeck's smart "autodecode" (or chain b64dec -> hex2txt) to unwrap it automatically!`,
+    ['fs{magic_codec}', 'magic_codec'],
+    'Run: autodecode <blob> (or b64dec -> hex2txt)', 'autodecode',
+    'Automated recursive decoding accelerates SOC alert triage when malware stacks multiple encodings together.'),
+
+  /* --- 15 NEW NORMAL CHALLENGES (166 - 180) --- */
+  makeQuest(166, 'normal', 'Bounty Triage Ops', 'Bounty #26: Business Logic Negative Quantity Cart Bug',
+    'Bounty Report #B-26: Submitting {"item":"laptop","qty":-5} to /api/cart credits $5,000 to the buyer\'s wallet. What server-side input rule fixes negative-quantity price manipulation?',
+    ['positive integer', 'validate quantity', 'qty > 0', 'schema validation', 'unsigned integer'],
+    'Enforce strict server-side ________ integer validation (qty >= 1) and recalculate totals strictly on the server.', 'bounties',
+    'Never trust client-computed prices or unvalidated numeric signs; enforce positive integer bounds and authoritative server pricing.'),
+
+  makeQuest(167, 'normal', 'Bounty Triage Ops', 'Bounty #27: Host Header Password Reset Poisoning',
+    'Bounty Report #B-27: Sending "Host: attacker.tld" on /forgot-password causes the server to email a reset link pointing to https://attacker.tld/reset?tok=.... How do you stop Host Header injection?',
+    ['hardcode domain', 'allowlist host', 'configured base url', 'server_name', 'base url'],
+    'Generate email links from a hardcoded/configured ____ URL instead of req.headers.host.', 'bounties',
+    'Always build password-reset and OAuth callback links from an explicit server config constant, never from client Host headers.'),
+
+  makeQuest(168, 'normal', 'Bounty Triage Ops', 'Bounty #28: Stored XSS via SVG File Upload',
+    'Bounty Report #B-28: Users can upload ".svg" avatars served inline with Content-Type: image/svg+xml, allowing embedded <script> execution on your main domain. Which Content-Disposition value forces download instead of inline execution?',
+    ['attachment', 'content-disposition: attachment'],
+    '10-letter value: Content-Disposition: __________, or convert uploads to raster WebP/PNG on a separate sandbox domain.', 'bounties',
+    'SVGs are executable XML documents — rasterize user avatars to PNG/WebP or serve uploads from an isolated sandbox domain with attachment headers.'),
+
+  makeQuest(169, 'normal', 'Bounty Triage Ops', 'Bounty #29: JWT Weak Secret Brute-Force Audit',
+    'Bounty Report #B-29: An HS256 JWT is signed with the dictionary word "secret123", allowing offline forging of admin tokens via hashcat. What minimum bit length should an HS256 signing key have (or switch to RS256/EdDSA)?',
+    ['256', '256 bits', '32 bytes'],
+    'Matches the SHA-___ output size in bits.', 'bounties',
+    'Use at least 256 bits (32 random CSPRNG bytes) for HS256 keys — or asymmetric RS256/EdDSA with rotating JWKS keys.'),
+
+  makeQuest(170, 'normal', 'Bounty Triage Ops', 'Bounty #30: API Excessive Data Exposure (OWASP API3)',
+    'Bounty Report #B-30: GET /api/public/comments returns full user objects including passwordHash, homeAddress, and mfaSecret, which the frontend merely hides in CSS. What defensive practice prevents this leak?',
+    ['dto', 'field allowlist', 'serialization filter', 'projection', 'select specific fields'],
+    'Return explicit allowlisted ___ / response projections instead of raw ORM database entities.', 'bounties',
+    'Never serialize raw database models straight to JSON; project only explicitly safe public fields in every API response.'),
+
+  makeQuest(171, 'normal', 'Bounty Triage Ops', 'Bounty #31: Broken Function Level Authorization (BFLA)',
+    'Bounty Report #B-31: A regular user discovers that sending DELETE /api/admin/users/42 works because the route only checked isAuthenticated() instead of checking admin role. Name this 4-letter OWASP API5 acronym.',
+    ['bfla', 'broken function level authorization'],
+    'Broken Function Level Authorization (4 letters).', 'bounties',
+    'Enforce explicit role/capability RBAC middleware on every administrative route, defaulting to deny-by-default.'),
+
+  makeQuest(172, 'normal', 'Bounty Triage Ops', 'Bounty #32: CSV Formula Injection in Admin Exports',
+    'Bounty Report #B-32: A user sets their profile bio to "=CMD|\' /C calc\'!A0", which executes when staff open the exported CSV report in Excel. How do you neutralize CSV formula cells safely?',
+    ['prefix single quote', 'escape leading characters', 'sanitize =', 'quote prefix', 'single quote'],
+    'Prefix any cell starting with =, +, -, or @ with a ______ quote (\') or tab character.', 'bounties',
+    'Neutralize leading =, +, -, @ characters in exported spreadsheets to stop client-side DDE/formula execution on analyst machines.'),
+
+  makeQuest(173, 'normal', 'Bounty Triage Ops', 'Bounty #33: Path Traversal Zip Slip Extraction',
+    'Bounty Report #B-33: Uploading a ZIP containing "../../../../etc/cron.d/evil" overwrites system files during extraction. Name this famous 2-word archive extraction vulnerability (___ Slip).',
+    ['zip slip', 'path traversal'],
+    'Two words: ___ Slip.', 'bounties',
+    'Before writing any extracted archive entry, resolve its canonical realpath and verify path.startsWith(targetDir + path.sep).'),
+
+  makeQuest(174, 'normal', 'Bounty Triage Ops', 'Bounty #34: NoSQL Operator Injection ($ne / $gt)',
+    'Bounty Report #B-34: Sending JSON {"user":"admin","pass":{"$ne":""}} to a MongoDB login endpoint bypasses authentication because raw req.body objects reach db.findOne(). What fix eliminates NoSQL operator injection?',
+    ['type validation', 'cast to string', 'schema validation', 'strip $', 'zod'],
+    'Enforce strict string ____ validation (e.g. typeof pass === "string" / Zod schema) so objects like {$ne:""} are rejected.', 'bounties',
+    'Strictly validate primitive scalar types (string/number) on all incoming JSON fields before passing values to NoSQL queries.'),
+
+  makeQuest(175, 'normal', 'Bounty Triage Ops', 'Bounty #35: Unvalidated Webhook Signature Spoofing',
+    'Bounty Report #B-35: A payment webhook endpoint "/api/stripe-hook" marks orders paid without checking the Stripe-Signature header, letting anyone forge free orders. What cryptographic tag verifies webhook authenticity?',
+    ['hmac', 'hmac-sha256', 'signature verification'],
+    '4-letter keyed hash message authentication code (____-SHA256) verified over the raw request body.', 'bounties',
+    'Verify raw-body HMAC signatures with constant-time comparison and timestamp replay tolerance on every inbound webhook.'),
+
+  makeQuest(176, 'normal', 'Bounty Triage Ops', 'Bounty #36: SSRF via PDF / Headless Chrome HTML-to-PDF',
+    'Bounty Report #B-36: An invoice generator renders user HTML inside Headless Chrome, allowing <iframe src="file:///etc/passwd"> to appear inside the downloaded PDF. What Chrome flag/network control isolates PDF workers?',
+    ['network isolation', 'disable file access', 'sandbox', 'block local file', 'egress firewall'],
+    'Run HTML-to-PDF inside an isolated _______ / container with zero internal network egress and no file:// access.', 'bounties',
+    'HTML-to-PDF renderers execute arbitrary HTML/JS — isolate them in egress-blocked, non-privileged ephemeral sandboxes.'),
+
+  makeQuest(177, 'normal', 'Codec & Crypto Lab', 'Vigenere Cipher Decryption Lab',
+    `Codec Lab -> Intercepted insider note encrypted via Vigenere cipher with key "CYBER": "${vigenereEnc('WHITEHATDEFENSE', 'CYBER')}". Use built-in "vigenere-dec CYBER <text>" to decrypt!`,
+    ['whitehatdefense', 'fs{whitehatdefense}'],
+    'Run built-in tool: vigenere-dec CYBER <ciphertext>', 'vigenere-dec',
+    'Polyalphabetic Vigenere ciphers defeat single-shift Caesar guessing, yet fall quickly once key length and frequency patterns are analyzed.'),
+
+  makeQuest(178, 'normal', 'Codec & Crypto Lab', 'Repeating-Key XOR Stream Recovery',
+    `Codec Lab -> Malware config XORed with repeating ASCII key "KEY": "${xorKeyHex('FS{MULTI_XOR_OK}', 'KEY')}". Decrypt using TerminalDeck's built-in "xor KEY <hex>" command!`,
+    ['fs{multi_xor_ok}', 'multi_xor_ok'],
+    'Run built-in tool: xor KEY <hex bytes>', 'xor',
+    'Repeating-key XOR is common in commodity malware configs and loaders; use built-in hex/ASCII XOR tooling to extract IOCs fast.'),
+
+  makeQuest(179, 'normal', 'Codec & Crypto Lab', 'ASCII Decimal Array Reconstruction',
+    'Codec Lab -> Obfuscated JavaScript String.fromCharCode() array captured in WAF alert: "70 83 123 68 69 67 95 79 75 125". Use built-in "dec2txt" to inspect the payload!',
+    ['fs{dec_ok}', 'dec_ok'],
+    'Run built-in tool: dec2txt 70 83 123 68 69 67 95 79 75 125', 'dec2txt',
+    'Attackers hide XSS and dropper strings inside decimal char-code arrays to dodge literal string rules — decode cleanly with dec2txt.'),
+
+  makeQuest(180, 'normal', 'Codec & Crypto Lab', 'URL + Base64 Double-Decode Triage',
+    `Codec Lab -> Suspicious OAuth state parameter intercepted: "${urlEnc(b64('FS{OAUTH_CLEAN}'))}". Chain "urldec" -> "b64dec" (or "autodecode") to inspect it safely!`,
+    ['fs{oauth_clean}', 'oauth_clean'],
+    'Run: urldec <str> -> b64dec <out> (or autodecode <str>)', 'urldec',
+    'OAuth state parameters frequently wrap Base64 inside URL percent-encoding; inspecting them reveals CSRF/open-redirect tampering.'),
+
+  /* --- 10 NEW HARD CHALLENGES (181 - 190) --- */
+  makeQuest(181, 'hard', 'Bounty Triage Ops', 'Bounty #37: HTTP Request Smuggling (CL.TE Desync)',
+    'Bounty Report #B-37: A front-end proxy honors Content-Length while the back-end honors Transfer-Encoding: chunked, letting attackers smuggle a second request into another user\'s socket. What modern protocol eliminates classic HTTP/1.1 CL.TE smuggling end-to-end?',
+    ['http/2', 'http2', 'h2'],
+    'Binary framed HTTP version (HTTP/_) used end-to-end without HTTP/1.1 downgrade.', 'bounties',
+    'Use HTTP/2 end-to-end where possible, reject ambiguous requests containing both Content-Length and Transfer-Encoding, and normalize headers.'),
+
+  makeQuest(182, 'hard', 'Bounty Triage Ops', 'Bounty #38: OAuth PKCE Missing Code-Interception Defense',
+    'Bounty Report #B-38: A mobile app uses OAuth Authorization Code flow without PKCE, allowing a rogue local app on Android/iOS to hijack the custom URI scheme callback code. What 4-letter RFC 7636 extension stops code interception?',
+    ['pkce', 's256'],
+    'Proof Key for Code Exchange (4 letters, using S256 challenge).', 'bounties',
+    'Always require OAuth 2.1 PKCE (code_challenge_method=S256) on mobile, SPA, and desktop apps to prevent authorization-code theft.'),
+
+  makeQuest(183, 'hard', 'Bounty Triage Ops', 'Bounty #39: Server-Side Template Injection (SSTI) Defense',
+    'Bounty Report #B-39: Passing user-controlled text directly into Jinja2 Template(user_input).render() lets "{{7*7}}" evaluate to 49 and escalate to RCE. How do you pass user data safely to templates?',
+    ['template variable', 'context variable', 'sandbox', 'never concatenate template', 'render_template'],
+    'Pass user strings strictly as data _______ variables (e.g. render_template("page.html", name=user_input)), never as template source!', 'bounties',
+    'Keep template syntax strictly developer-owned and bind user input exclusively as escaped context data variables.'),
+
+  makeQuest(184, 'hard', 'Bounty Triage Ops', 'Bounty #40: Subdomain Cookie Tossing Defense',
+    'Bounty Report #B-40: A compromised blog at blog.company.dev sets a malicious session cookie scoped to Domain=.company.dev, overwriting app.company.dev\'s login session. Which 8-character cookie prefix guarantees a cookie is host-only, Secure, and Path=/?',
+    ['__host-', '__host'],
+    'Starts with two underscores: __Host- (case-sensitive prefix).', 'bounties',
+    'Prefixing critical session cookies with __Host- forces browsers to enforce Secure, Path=/, and strict host-only scoping.'),
+
+  makeQuest(185, 'hard', 'Bounty Triage Ops', 'Bounty #41: WebSocket Cross-Site Hijacking (CSWSH)',
+    'Bounty Report #B-41: A cookie-authenticated wss://api.app.dev/socket ignores the HTTP Upgrade Origin header, letting any malicious website open a live socket as the victim. Which header must the WebSocket server strictly allowlist on handshake?',
+    ['origin', 'origin header'],
+    '6-letter HTTP request header sent by browsers during WebSocket handshake.', 'bounties',
+    'Validate the Origin header on WebSocket upgrades AND require a short-lived anti-CSRF ticket or Bearer token.'),
+
+  makeQuest(186, 'hard', 'Bounty Triage Ops', 'Bounty #42: ReDoS (Regular Expression DoS) Triage',
+    'Bounty Report #B-42: Submitting "aaaaaaaaaaaaaaaaaaaaaaaaa!" to an email validator using regex "^(a+)+$" freezes the single-threaded Node.js event loop at 100% CPU. Name this 5-letter denial-of-service class.',
+    ['redos', 'catastrophic backtracking'],
+    '5-letter acronym: Regular Expression Denial of Service.', 'bounties',
+    'Avoid nested quantifiers like (a+)+, bound input string length before regex checks, or use linear-time RE2 engines.'),
+
+  makeQuest(187, 'hard', 'Bounty Triage Ops', 'Bounty #43: Insecure Deserialization RCE (Java/Python)',
+    'Bounty Report #B-43: A Flask API loads session cookies with Python pickle.loads(), granting immediate remote code execution to anyone who modifies the cookie. What safe data-only format replaces pickle/Java ObjectInputStream?',
+    ['json', 'signed json', 'protobuf'],
+    '4-letter data-only interchange format (never deserialize untrusted pickle/YAML.load/ObjectInputStream!).', 'bounties',
+    'Never call pickle.loads(), yaml.load(), or PHP unserialize() on untrusted input — use strict JSON schemas plus HMAC signing.'),
+
+  makeQuest(188, 'hard', 'Bounty Triage Ops', 'Bounty #44: GraphQL Batching Brute-Force Bypass',
+    'Bounty Report #B-44: A 5-attempt/min HTTP rate limiter on /graphql is bypassed by packing 500 aliased login mutations into ONE single HTTP POST request! What GraphQL defense blocks alias/batch abuse?',
+    ['query cost', 'complexity limit', 'disable batching', 'alias limit', 'depth limit'],
+    'Enforce GraphQL _____ cost / complexity & alias count limits plus per-operation rate limiting.', 'bounties',
+    'Count rate limits per GraphQL resolver operation rather than solely per HTTP request, and cap alias count + query complexity.'),
+
+  makeQuest(189, 'hard', 'Codec & Crypto Lab', 'Caesar Brute-Force Recovery (Unknown Shift)',
+    `Codec Lab -> An intercepted C2 banner was Caesar-shifted by an unknown offset: "${caesar('DEFENDTHEGRID', 19)}". Run built-in "caesar-brute ${caesar('DEFENDTHEGRID', 19)}" to spot the readable English phrase!`,
+    ['defendthegrid', 'fs{defendthegrid}'],
+    'Run built-in tool: caesar-brute <ciphertext> and scan all 25 shifts!', 'caesar-brute',
+    'Automated Caesar brute-forcing reveals any rotated English keyword in milliseconds without external websites.'),
+
+  makeQuest(190, 'hard', 'Codec & Crypto Lab', 'HMAC-SHA256 Webhook Integrity Check',
+    'Codec Lab -> Verify your understanding of webhook signing! Use TerminalDeck\'s built-in "hmac fs-key webhook-ok" tool and submit the first 8 hex characters of the computed HMAC-SHA256 digest.',
+    ['__HMAC_Q190__'],
+    'Run built-in tool: hmac fs-key webhook-ok -> submit first 8 hex characters!', 'hmac',
+    'Keyed HMAC-SHA256 guarantees both integrity and authenticity — unlike plain SHA-256, an attacker without the secret key cannot forge a valid tag.'),
+
+  /* --- 10 NEW ELITE CHALLENGES (191 - 200) --- */
+  makeQuest(191, 'elite', 'Bounty Triage Ops', 'Bounty #45: Smart Contract Reentrancy Defense (Web3)',
+    'Bounty Report #B-45: A Solidity vault transfers ETH via call{value: bal}("") BEFORE setting balances[msg.sender] = 0, letting a malicious fallback drain the entire treasury. Name the 3-word Solidity defensive pattern (Checks-_______-Interactions).',
+    ['checks-effects-interactions', 'cei', 'reentrancyguard', 'checks effects interactions'],
+    'Update state BEFORE external calls: Checks-_______-Interactions (or ReentrancyGuard).', 'bounties',
+    'Enforcing Checks-Effects-Interactions + OpenZeppelin ReentrancyGuard eliminates classic Web3 reentrancy drains.'),
+
+  makeQuest(192, 'elite', 'Bounty Triage Ops', 'Bounty #46: GitHub Actions pull_request_target Pwn Request',
+    'Bounty Report #B-46: A CI workflow uses trigger "pull_request_target" and then checks out and runs npm install on untrusted fork PR code with write GITHUB_TOKEN secrets! Which safer trigger runs fork PRs read-only without repo secrets?',
+    ['pull_request'],
+    'Standard 12-character GitHub Actions PR trigger without "_target".', 'bounties',
+    'Never checkout and execute untrusted fork code inside a privileged pull_request_target workflow; use read-only pull_request triggers.'),
+
+  makeQuest(193, 'elite', 'Bounty Triage Ops', 'Bounty #47: Android Exported Activity / ContentProvider Leak',
+    'Bounty Report #B-47: A banking Android APK sets android:exported="true" on an internal WebView activity without permission guards, letting malware apps steal auth tokens. What attribute value locks internal Android components?',
+    ['false', 'android:exported="false"', 'exported=false'],
+    'Boolean value: android:exported="_____" (plus explicit signature-level permissions).', 'bounties',
+    'Set android:exported="false" on all internal activities, services, broadcast receivers, and content providers unless explicitly required.'),
+
+  makeQuest(194, 'elite', 'Bounty Triage Ops', 'Bounty #48: Cache Deception Profile Token Theft',
+    'Bounty Report #B-48: Tricking a logged-in user to visit "/account/settings/avatar.css" causes a misconfigured CDN to cache their private HTML profile page as a public static stylesheet! Name this 3-word attack (Web _____ Deception).',
+    ['web cache deception', 'cache deception'],
+    'Three words: Web _____ Deception.', 'bounties',
+    'Send Cache-Control: private, no-store on all authenticated responses and configure CDNs to respect origin Cache-Control over URL extensions.'),
+
+  makeQuest(195, 'elite', 'Bounty Triage Ops', 'Bounty #49: JWT jku / kid Header Injection Defense',
+    'Bounty Report #B-49: A backend fetches the public JWK key dynamically from whatever URL appears in the JWT "jku" header (or loads SQL/file paths from "kid"), letting attackers sign forged admin tokens with their own key! How do you fix jku/kid injection?',
+    ['pin jwks', 'allowlist jku', 'ignore jku', 'static key', 'validate kid'],
+    'Ignore untrusted jku URLs, pin trusted local/allowlisted JWKS endpoints, and strictly ________ kid against an allowlist.', 'bounties',
+    'Never fetch cryptographic verification keys from attacker-controlled JWT header URLs (jku/x5u) or pass kid into raw file/SQL lookups.'),
+
+  makeQuest(196, 'elite', 'Bounty Triage Ops', 'Bounty #50: CVSS v3.1 Scope-Changed XSS Scoring',
+    'Bounty Report #B-50: Run TerminalDeck\'s built-in CVSS v3.1 engine on a Stored XSS affecting victim browsers ("cvss AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N"). Submit the exact numeric Base Score (e.g. 5.4).',
+    ['5.4', '5.4 medium', 'medium 5.4'],
+    'Run built-in tool: cvss AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N', 'cvss',
+    'Understanding Scope Changed (S:C) accurately distinguishes browser-impacting XSS bugs from server-only vulnerabilities during triage.'),
+
+  makeQuest(197, 'elite', 'Codec & Crypto Lab', 'Quad-Layer Cipher Boss (Base32 -> Rev -> ROT47)',
+    `Codec Lab Boss -> Intercepted vault shard layered 3 times: "${b32(rev(rot47('FS{QUAD_CODEC_BOSS}')))}". Chain b32dec -> rev -> rot47 inside TerminalDeck!`,
+    ['fs{quad_codec_boss}', 'quad_codec_boss'],
+    'Chain built-in tools: b32dec <tok> -> rev <out> -> rot47 <out>', 'b32dec',
+    'Chaining Base32, reversal, and ROT47 offline inside TerminalDeck builds real-world malware deobfuscation muscle memory.'),
+
+  makeQuest(198, 'elite', 'Codec & Crypto Lab', 'JWT + Vigenere Multi-Stage Bounty Artifact',
+    `Elite Artifact -> JWT: "${b64url({ alg: 'EdDSA', op: 'BOUNTY-198' })}.${b64url({ sig: vigenereEnc('ZEROTRUSTBOUNTY', 'SHIELD') })}.ok". Decode JWT ("jwtdec") then run "vigenere-dec SHIELD <sig>"!`,
+    ['zerotrustbounty', 'fs{zerotrustbounty}'],
+    'Run: jwtdec <jwt> -> vigenere-dec SHIELD <sig>', 'jwtdec',
+    'Combining structured token inspection with cipher analysis mimics real incident response on obfuscated C2/API payloads.'),
+
+  makeQuest(199, 'elite', 'Codec & Crypto Lab', 'Repeating-Key XOR + Base64 Payload Triage',
+    `Elite Artifact -> Captured hex stream XORed with key "APEX" over Base64: "${xorKeyHex(b64('FS{CRYPTO_ENGINEER}'), 'APEX')}". Chain "xor APEX <hex>" -> "b64dec <out>"!`,
+    ['fs{crypto_engineer}', 'crypto_engineer'],
+    'Chain: xor APEX <hex> -> b64dec <output>', 'xor',
+    'Deobfuscating multi-stage XOR + Base64 loaders cleanly offline is a core skill for malware analysts and DFIR responders.'),
+
+  makeQuest(200, 'elite', 'Grandmaster Finale // World Key', 'BIG ARENA CAPSTONE (200/210): World Master Key Synthesis',
+    `ULTIMATE CIPHER SYNTHESIS: Unwrap the multi-layer World Master Key "${b64(rev(atbash('FS{GRANDMASTER_200_WORLD}')))}" (b64dec -> rev -> atbash) using TerminalDeck's offline Codec Lab!`,
+    ['fs{grandmaster_200_world}', 'grandmaster_200_world'],
+    'Chain: b64dec <token> -> rev <out> -> atbash <out> -> flag <result>', 'b64dec',
+    'Chaining multi-layer decodings offline in TerminalDeck without pasting secrets into external websites is essential OPSEC for senior analysts.'),
+
+  /* ==================== LAB VPN SETUP & 12-VM CYBER-RANGE VIRTUAL LAB MASTERY (CTF-201 .. CTF-210) ==================== */
+  makeQuest(201, 'easy', 'VPN Setup & Lab Ops', 'Lab VPN #01 — WireGuard Default UDP Port',
+    'Before accessing isolated Virtual Cyber-Range VMs (10.10.x.x), professionals establish a WireGuard VPN tunnel (run "vpn-guide" & "vpn-gen"). What is WireGuard\'s standard UDP listening port?',
+    ['51820', 'udp/51820', 'port 51820'],
+    'Run "vpn-guide" or "vpn-gen wireguard" inside TTY0 to inspect the Endpoint port.', 'vpn-guide',
+    'WireGuard operates silently over UDP/51820 by default and drops unauthenticated packets without replying, thwarting port scanners.'),
+
+  makeQuest(202, 'easy', 'VPN Setup & Lab Ops', 'Lab VPN #02 — Split-Tunnel Subnet Directive',
+    'When configuring a Cyber-Range WireGuard .conf file so ONLY 10.10.0.0/16 lab traffic routes through the VPN (instead of hijacking your home internet), which [Peer] directive specifies routed subnets?',
+    ['allowedips', 'allowed_ips', 'allowed ips'],
+    'Inspect the [Peer] section from "vpn-gen wireguard" — starts with Allowed...', 'vpn-gen',
+    'AllowedIPs = 10.10.0.0/16 creates a clean split-tunnel for HackTheBox-style Cyber-Range training without breaking host internet routing.'),
+
+  makeQuest(203, 'easy', 'VPN Setup & Lab Ops', 'Lab VPN #03 — Linux WireGuard Bring-Up Command',
+    'On Linux / CyberDeckOS, after saving /etc/wireguard/wg0.conf with chmod 600, which two-word command brings the wg0 VPN interface online? (Format: "wg-quick up wg0")',
+    ['wg-quick up wg0', 'sudo wg-quick up wg0'],
+    'Run "vpn-guide" in TTY0 to review the exact Linux interface bring-up command.', 'vpn-guide',
+    'wg-quick parses [Interface]/[Peer] blocks, sets PrivateKey, assigns the tunnel IP, applies AllowedIPs routes, and configures DNS cleanly.'),
+
+  makeQuest(204, 'easy', 'VPN Setup & Lab Ops', 'Lab VPN #04 — OpenVPN Authenticated Cipher Suite',
+    'Modern OpenVPN (.ovpn) lab profiles replace legacy CBC ciphers with a 256-bit authenticated encryption mode that prevents padding oracle & tampering attacks. Name this cipher (e.g. AES-256-...).',
+    ['aes-256-gcm', 'aes256gcm', 'aes-256-gcm'],
+    'Run "vpn-gen openvpn" in TTY0 to inspect the cipher directive.', 'vpn-gen',
+    'AES-256-GCM provides confidentiality AND cryptographic integrity in one pass, making it the gold standard for OpenVPN 2.6+ labs.'),
+
+  makeQuest(205, 'easy', 'VPN Setup & Lab Ops', 'Lab VPN #05 — Private Cyber-Range Tunnel Interface',
+    'Connect your Cyber-Range Lab VPN via "vpn-connect wg0" (or inside V-Display -> VPN / WG App), then run "vpn-status". What Linux tunnel interface name carries your 10.10.24.14/24 lab IP?',
+    ['wg0', 'tun0'],
+    'Run "vpn-connect wg0" followed by "vpn-status" inside TTY0.', 'vpn-connect',
+    'Verifying your active wg0/tun0 interface IP via "ip a show wg0" is always Step 1 before scanning authorized Cyber-Range lab VMs.'),
+
+  makeQuest(206, 'normal', 'VPN Setup & Lab Ops', 'Virtual Lab #06 — DNS Leak Prevention Directive',
+    'In a WireGuard [Interface] config, which 3-letter directive forces encrypted queries through your private VPN resolver (10.10.24.1) instead of leaking domains to your local ISP?',
+    ['dns'],
+    '3-letter setting inside [Interface] right under Address = ... ("vpn-gen wireguard").', 'vpn-gen',
+    'Without an explicit tunnel DNS directive, OS resolvers often leak internal lab hostnames directly to ISP DNS servers.'),
+
+  makeQuest(207, 'normal', 'VPN Setup & Lab Ops', 'Virtual Lab #07 — Firewall Kill-Switch Default Policy',
+    'To prevent accidental IP leaks if your VPN tunnel drops mid-investigation, a UFW / nftables kill-switch sets default outbound traffic outside wg0 to which 4-letter action (deny / drop)?',
+    ['deny', 'drop', 'reject'],
+    'Opposite of allow — 4 letters (deny or drop).', 'vpn-guide',
+    'A strict default-deny egress firewall allowing outbound packets only on wg0 + the VPN server UDP/51820 endpoint stops clearnet leaks.'),
+
+  makeQuest(208, 'normal', 'VPN Setup & Lab Ops', 'Virtual Lab #08 — Lab Gateway Enumeration (lab-vpn-02)',
+    'Connect your Lab VPN ("vpn-connect wg0") and scan the bastion gateway ("scan lab-vpn-02"). Which 4-letter stateful Linux firewall utility enforces the strict egress kill-switch on lab-vpn-02?',
+    ['nftables', 'ufw', 'iptables'],
+    'Connect VPN first ("vpn-connect wg0"), then run "scan lab-vpn-02" to read the live findings.', 'scan',
+    'Scanning authorized VPN-isolated lab machines teaches real-world network enumeration and bastion hardening.'),
+
+  makeQuest(209, 'hard', 'VPN Setup & Lab Ops', 'Virtual Lab #09 — Zero-Trust Bastion Jump Flag',
+    'Inside isolated enterprise Cyber-Range labs, engineers connect through a hardened SSH bastion without copying private keys onto the jump host using OpenSSH ProxyJump. What single uppercase flag invokes ProxyJump (e.g. -J)?',
+    ['-j', 'j', 'proxyjump'],
+    'ssh <flag> bastion@10.10.24.10 analyst@10.10.60.55 — single letter J.', 'vpn-guide',
+    'OpenSSH -J (ProxyJump) forwards encrypted TCP streams cleanly through a bastion without ever exposing your SSH private key on the jump server.'),
+
+  makeQuest(210, 'elite', 'Grandmaster Finale // Zero-Trust Lab', 'VIRTUAL LAB FINALE (210/210): Zero-Trust Microsegmentation Seal',
+    'FINAL VIRTUAL LAB CAPSTONE (210/210): Connect your Lab VPN ("vpn-connect wg0"), enumerate "scan lab-zero-12", and name the 2-word defensive security architecture ("zero trust" or "microsegmentation") that verifies every identity, isolates every VLAN/VM behind encrypted tunnels, and unlocks FULL UNRESTRICTED WORLD CYBER-INTEL!',
+    ['zero trust', 'zero-trust', 'microsegmentation', 'zerotrust'],
+    'Run "vpn-connect wg0" -> "scan lab-zero-12" to inspect the Zero-Trust National Defense Core VM!', 'scan',
+    'CONGRATULATIONS, CISO GRANDMASTER WHITE-HAT! You conquered ALL 210/210 Real-Time Training, VPN Setup, Virtual Cyber-Range & Bug Bounty Challenges (56,450 XP) — FULL UNRESTRICTED WORLD ACCESS & OFFICIAL TIER-1 WALL OF FAME ARE UNLOCKED!')
 ];
 
-/* Compute exact SHA-256 prefix for Quest 50 dynamically so it can NEVER drift! */
+/* Compute exact SHA-256 prefix for Quest 50 & HMAC-SHA256 prefix for Quest 190 dynamically so they can NEVER drift! */
 import crypto from 'node:crypto';
 const q50Hash = crypto.createHash('sha256').update('cyberdeck').digest('hex').slice(0, 8);
 const q50 = QUESTS.find((q) => q.num === 50);
 q50.answers = [q50Hash, crypto.createHash('sha256').update('cyberdeck').digest('hex')];
 q50.lesson = `Cryptographic SHA-256 hashes (starting with ${q50Hash} for "cyberdeck") prove digital evidence was not altered during DFIR chain-of-custody.`;
 
-/* Verify strictly 150 unique numbered quests & zero internal/admin leaks */
-if (QUESTS.length !== 150) {
-  throw new Error(`Expected 150 quests, got ${QUESTS.length}`);
+const q190Full = crypto.createHmac('sha256', 'fs-key').update('webhook-ok').digest('hex');
+const q190 = QUESTS.find((q) => q.num === 190);
+q190.answers = [q190Full.slice(0, 8), q190Full];
+
+/* Verify strictly 210 unique numbered quests & zero internal/admin leaks */
+if (QUESTS.length !== 210) {
+  throw new Error(`Expected 210 quests, got ${QUESTS.length}`);
 }
 const counts = { easy: 0, normal: 0, hard: 0, elite: 0 };
 let totalXp = 0;
@@ -1005,7 +1407,7 @@ QUESTS.forEach((q, idx) => {
 });
 
 const payload = {
-  version: '4.0.0',
+  version: '5.0.0',
   totalQuests: QUESTS.length,
   totalXp,
   tierCounts: counts,
@@ -1016,10 +1418,10 @@ const payload = {
 
 const jsOut = [
   '/* ============================================================================',
-  ' * FuturisticSoftwares — TerminalDeck 150-Challenge BIG ARENA CTF Curriculum',
+  ' * FuturisticSoftwares — TerminalDeck 200-Challenge BIG ARENA CTF & Bug Bounty Curriculum',
   ' * Auto-generated & mathematically verified by scripts/generate-ctf-100.mjs',
   ` * Total: ${QUESTS.length} Challenges (Easy: ${counts.easy}, Normal: ${counts.normal}, Hard: ${counts.hard}, Elite: ${counts.elite}) | ${totalXp} Total XP`,
-  ' * Includes 5 Original Virtual Cyber-Range Boxes & 15 Bug-Bounty Triage Cases.',
+  ' * Includes 5 Original Virtual Cyber-Range Boxes, 50 Bug-Bounty Triage Cases & Crypto/Codec Lab.',
   ' * 100% Ethical, Plagiarism-Free, Defensive — Zero backend/admin disclosure.',
   ' * ============================================================================ */',
   '(function initCtfCurriculum100(global) {',
@@ -1067,7 +1469,7 @@ for (const tierKey of ['easy', 'normal', 'hard', 'elite']) {
   }
 }
 fs.writeFileSync(path.join(VAULT_DIR, 'ADMIN-ONLY-CTF-120-MASTER-GUIDE.md'), mdLines.join('\n'), 'utf8');
-fs.writeFileSync(path.join(VAULT_DIR, 'ADMIN-ONLY-CTF-150-MASTER-GUIDE.md'), mdLines.join('\n'), 'utf8');
+fs.writeFileSync(path.join(VAULT_DIR, 'ADMIN-ONLY-CTF-200-MASTER-GUIDE.md'), mdLines.join('\n'), 'utf8');
 fs.writeFileSync(path.join(VAULT_DIR, 'admin-ctf-120-guide.json'), JSON.stringify({
   confidential: true,
   adminOnly: true,
@@ -1079,4 +1481,4 @@ fs.writeFileSync(path.join(VAULT_DIR, 'admin-ctf-120-guide.json'), JSON.stringif
   quests: QUESTS
 }, null, 2), 'utf8');
 
-console.log(`GENERATED_CTF_150=OK TOTAL=${QUESTS.length} XP=${totalXp} TIERS=${JSON.stringify(counts)} Q50_HASH=${q50Hash} PRIVATE_ADMIN_GUIDE=SAVED_IN_VAULT`);
+console.log(`GENERATED_CTF_200=OK TOTAL=${QUESTS.length} XP=${totalXp} TIERS=${JSON.stringify(counts)} Q50_HASH=${q50Hash} Q190_HMAC=${q190Full.slice(0, 8)} PRIVATE_ADMIN_GUIDE=SAVED_IN_VAULT`);

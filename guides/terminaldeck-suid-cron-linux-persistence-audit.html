@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>TerminalDeck Walkthrough: Spotting Dangerous SUID Binaries &amp; Cron Persistence in 5 Minutes on Linux | FuturisticSoftwares Guides</title>
+  <meta name="description" content="After gaining initial foothold on a Linux box, attackers plant hidden root SUID copies or subtle cron jobs to survive reboots. Run this 5-minute blue-team sweep">
+  <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/guides/terminaldeck-suid-cron-linux-persistence-audit.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Guides &amp; Cyber Feed" href="../rss.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="FuturisticSoftwares">
+  <meta property="og:title" content="TerminalDeck Walkthrough: Spotting Dangerous SUID Binaries &amp; Cron Persistence in 5 Minutes on Linux">
+  <meta property="og:description" content="After gaining initial foothold on a Linux box, attackers plant hidden root SUID copies or subtle cron jobs to survive reboots. Run this 5-minute blue-team sweep and master octal special permissions (4">
+  <meta property="og:url" content="https://futuristicsoftwares.github.io/guides/terminaldeck-suid-cron-linux-persistence-audit.html">
+  <meta property="og:image" content="https://futuristicsoftwares.github.io/assets/img/guides/terminaldeck-suid-cron-linux-persistence-audit-original.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"TerminalDeck Walkthrough: Spotting Dangerous SUID Binaries & Cron Persistence in 5 Minutes on Linux","description":"After gaining initial foothold on a Linux box, attackers plant hidden root SUID copies or subtle cron jobs to survive reboots. Run this 5-minute blue-team sweep and master octal special permissions (4755, 2755, 1777) in TerminalDeck.","image":"https://futuristicsoftwares.github.io/assets/img/guides/terminaldeck-suid-cron-linux-persistence-audit-original.webp","datePublished":"2027-01-02T08:45:00Z","dateModified":"2027-01-02T08:45:00Z","author":{"@type":"Person","name":"WhiteHatDev (Cabin Castle)","url":"https://futuristicsoftwares.github.io/about.html"},"publisher":{"@type":"Organization","name":"FuturisticSoftwares","logo":{"@type":"ImageObject","url":"https://futuristicsoftwares.github.io/assets/img/logo-mark.svg"}},"mainEntityOfPage":"https://futuristicsoftwares.github.io/guides/terminaldeck-suid-cron-linux-persistence-audit.html"}</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/base.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13203">
+  <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13203">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to guide content</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">FUTURISTICSOFTWARES // ORIGINAL CYBER DEFENSE PUBLICATION</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="../index.html">
+        <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="../index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="../gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="../store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="../security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="../about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="../cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <a class="hud-nav__link" href="../news.html" aria-current="page"><span class="hud-nav__code">07</span> News</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">08</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main wp-news-main">
+    <section class="section">
+      <div class="container">
+        <div class="wp-article-shell">
+          <article class="wp-article-card">
+            <nav class="wp-article-breadcrumb" aria-label="Breadcrumb">
+              <a href="../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <a href="index.html">Original Guides</a>
+              <span aria-hidden="true">/</span>
+              <span>TerminalDeck Defensive Walkthroughs</span>
+            </nav>
+
+            <header class="wp-article-header">
+              <div class="wp-badge-row">
+                <span class="hud-tag hud-tag--accent">TerminalDeck Defensive Walkthroughs</span>
+                <span class="hud-tag hud-tag--emerald">QUEST GUIDE #05 • 7 MIN READ</span>
+                <span class="hud-tag hud-tag--amber">100% ORIGINAL FIELD GUIDE</span>
+              </div>
+              <h1 class="wp-article-title">TerminalDeck Walkthrough: Spotting Dangerous SUID Binaries &amp; Cron Persistence in 5 Minutes on Linux</h1>
+              <p class="wp-article-excerpt">After gaining initial foothold on a Linux box, attackers plant hidden root SUID copies or subtle cron jobs to survive reboots. Run this 5-minute blue-team sweep and master octal special permissions (4755, 2755, 1777) in TerminalDeck.</p>
+              <div class="wp-article-meta">
+                <span>By <strong>WhiteHatDev (Cabin Castle)</strong> — Team White Hat</span>
+                <span>•</span>
+                <time datetime="2027-01-02T08:45:00Z">January 2, 2027</time>
+                <span>•</span>
+                <span>Original 1200×630 HUD Artwork</span>
+              </div>
+            </header>
+
+            <figure class="wp-article-cover">
+              <img src="../assets/img/guides/terminaldeck-suid-cron-linux-persistence-audit-original.webp" alt="TerminalDeck Walkthrough: Spotting Dangerous SUID Binaries &amp; Cron Persistence in 5 Minutes on Linux" width="1200" height="630" fetchpriority="high">
+            </figure>
+
+            <div class="prose-hud wp-article-body">
+              <h2>Understanding Linux Special Permission Bits (4000, 2000, 1000)</h2>
+          <p>Every Linux administrator knows standard three-digit octal modes like <code>755</code> (<code>rwxr-xr-x</code>) and <code>600</code> (<code>rw-------</code>). The fourth leading octal digit, however, controls three high-stakes special flags that frequently decide whether a low-privilege compromise escalates to full <code>root</code>:</p>
+          <ul>
+<li><strong><code>4</code> — SUID (Set User ID, e.g. <code>4755</code> → <code>rwsr-xr-x</code>):</strong> Executes the binary with the <strong>file owner&#39;s</strong> privileges (usually <code>root</code>). Legitimate tools like <code>/usr/bin/passwd</code> or <code>/usr/bin/sudo</code> need SUID — but an unexpected SUID bit on <code>python3</code>, <code>vim</code>, <code>find</code>, or <code>/tmp/.helper</code> gives any user instant root!</li>
+<li><strong><code>2</code> — SGID (Set Group ID, e.g. <code>2755</code> → <code>rwxr-sr-x</code>):</strong> Runs with the file&#39;s group ID or causes newly created files inside a shared directory to inherit the directory&#39;s group.</li>
+<li><strong><code>1</code> — Sticky Bit (e.g. <code>1777</code> → <code>rwxrwxrwt</code>):</strong> Essential on <code>/tmp</code> and <code>/var/tmp</code> so users can only delete or rename their own temporary files, blocking symlink/file-swap attacks.</li>
+</ul>
+          <h2>The 5-Minute Blue-Team Persistence Sweep</h2>
+          <p>Run these five read-only commands during any routine server audit or suspected intrusion triage:</p>
+          <pre class="wp-article-code" role="region" aria-label="bash code example" tabindex="0"><code># 1. List EVERY SUID &amp; SGID executable on the filesystem and compare against baseline
+sudo find / -xdev ( -perm -4000 -o -perm -2000 ) -type f -ls 2&gt;/dev/null
+
+# 2. Audit ALL system and per-user scheduled cron jobs
+cat /etc/crontab
+ls -la /etc/cron.d /etc/cron.daily /etc/cron.hourly /var/spool/cron/crontabs
+
+# 3. Inspect recently modified or non-standard systemd services &amp; timers
+systemctl list-timers --all
+find /etc/systemd/system -maxdepth 2 -type f -name &#39;*.service&#39; -ls
+
+# 4. Hunt unauthorized SSH authorized_keys across all user home directories
+sudo find /home /root -name &#39;authorized_keys&#39; -exec head -n 50 {} + 2&gt;/dev/null
+
+# 5. Check for world-writable directories missing the Sticky Bit
+sudo find / -xdev -type d ( -perm -0002 -a ! -perm -1000 ) 2&gt;/dev/null</code></pre>
+          <h2>Red Flags That Demand Immediate Containment</h2>
+          <ul>
+<li>A cron job running as <code>root</code> that pipes <code>curl</code> or <code>wget</code> straight into <code>sh</code>, or executes a writable script stored inside <code>/tmp</code>, <code>/dev/shm</code>, or <code>/var/www/</code>.</li>
+<li>Any SUID binary located outside <code>/usr/bin</code>, <code>/usr/sbin</code>, or <code>/usr/lib</code>, or a standard scripting runtime (<code>bash</code>, <code>python3</code>, <code>perl</code>, <code>node</code>) wearing SUID.</li>
+<li>A cron script referenced with a relative command name while <code>PATH</code> includes a writable directory.</li>
+</ul>
+          <p>Practice decoding octal SUID/SGID/Sticky modes and inspecting realistic forensic cron artifacts right inside TerminalDeck (<code>chmod 4755</code> and <code>cat crontab.bak</code>).</p>
+            </div>
+
+            <div class="wp-article-tags mt-md">
+              <span class="hud-tag">Linux DFIR</span>
+              <span class="hud-tag">SUID Audit</span>
+              <span class="hud-tag">Cron Persistence</span>
+              <span class="hud-tag">Privilege Escalation Defense</span>
+            </div>
+
+            <div class="hud-btn-row mt-md">
+              <a href="index.html" class="hud-btn hud-btn--primary hud-btn--sm">← All 20 Original Guides</a>
+              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 200-Quest TerminalDeck</a>
+              <a href="../cyberdeckos.html" class="hud-btn hud-btn--ghost hud-btn--sm">Explore CyberDeckOS</a>
+            </div>
+          </article>
+
+          <aside class="wp-sidebar" aria-label="Related guides and feeds">
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Related Field Guides</h2>
+              <div class="wp-related-list">
+                <a class="wp-related-item" href="terminaldeck-defensive-jwt-auditing-guide.html"><strong>TerminalDeck Walkthrough: Auditing Unsigned &amp; Weakly Signed JWTs Defensively Without Exploiting Live Apps</strong><span>TerminalDeck Defensive Walkthroughs • 8 min</span></a>
+                <a class="wp-related-item" href="terminaldeck-cidr-subnet-firewall-rules.html"><strong>TerminalDeck Walkthrough: Mastering CIDR Subnet Math to Write Zero-Mistake Linux Firewall Blocklists</strong><span>TerminalDeck Defensive Walkthroughs • 7 min</span></a>
+                <a class="wp-related-item" href="terminaldeck-http-security-headers-csp-blueprint.html"><strong>TerminalDeck Walkthrough: Achieving 100% Zero-XSS Protection with Strict CSP, HSTS &amp; Frame Guards</strong><span>TerminalDeck Defensive Walkthroughs • 7 min</span></a>
+                <a class="wp-related-item" href="terminaldeck-email-spf-dkim-dmarc-anti-spoofing.html"><strong>TerminalDeck Walkthrough: Stopping Brand Phishing &amp; Domain Spoofing with SPF, DKIM &amp; DMARC Reject</strong><span>TerminalDeck Defensive Walkthroughs • 7 min</span></a>
+                <a class="wp-related-item" href="cyberdeckos-kspp-sysctl-hardening-diary.html"><strong>CyberDeckOS Hardening Diary #01: Tuning Debian KSPP Sysctl &amp; Stopping 142 Scans in 24 Hours</strong><span>CyberDeckOS Linux Hardening Diaries • 8 min</span></a>
+                <a class="wp-related-item" href="cyberdeckos-nftables-feodo-c2-blocklist.html"><strong>CyberDeckOS Hardening Diary #02: Blocking Live Botnet C2 Traffic Automatically with nftables &amp; Feodo</strong><span>CyberDeckOS Linux Hardening Diaries • 8 min</span></a>
+              </div>
+            </section>
+            <section class="wp-widget">
+              <h2 class="wp-widget__title">Daily Cyber Defense Digest</h2>
+              <div class="wp-digest-box">
+                <p>Follow new CyberDeckOS hardening logs, TerminalDeck walkthroughs, and small-business ransomware guides via RSS 2.0.</p>
+                <a href="../rss.xml" class="hud-btn hud-btn--primary hud-btn--sm">Subscribe via RSS 2.0 →</a>
+                <a href="../about.html" class="hud-btn hud-btn--ghost hud-btn--sm">About WhiteHatDev (Since 2013)</a>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="../index.html">
+            <img class="hud-brand__logo" src="../assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp;
+            Defensive Security Guides — <strong>Team White Hat (WhiteHatDev)</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="../index.html">01 // Command Deck</a></li>
+            <li><a href="../crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
+            <li><a href="../guides/index.html">03 // 20 Original Defense Guides</a></li>
+            <li><a href="../news.html">04 // Breaking Wire &amp; Tutorials</a></li>
+            <li><a href="../stats.html">05 // Telemetry &amp; Wall of Fame</a></li>
+            <li><a href="../defense.html">06 // Zero-Leak Defense</a></li>
+            <li><a href="../terminal.html">07 // 200-Quest TerminalDeck Arena</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="../about.html">About FuturisticSoftwares</a></li>
+            <li><a href="../contact.html">Contact &amp; Disclosure</a></li>
+            <li><a href="../privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="../terms.html">Terms of Service</a></li>
+            <li><a href="../security.html">Security Posture &amp; Audit</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Feeds &amp; Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="../rss.xml">RSS 2.0 Cyber &amp; Tutorials Feed</a></li>
+            <li><a href="../sitemap.xml">XML Sitemap Index</a></li>
+            <li><a href="../.well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-open-command>Open Command Deck [Ctrl+K]</button></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span>© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.</span>
+        <span>BUILD FS-OS REV 5.1 // STANDALONE STATIC EDITION</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/data/site-config.js" defer></script>
+  <script src="../assets/data/cms-published.js?v=13186" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13203" defer></script>
+  <script src="../assets/js/security-core.js?v=13203" defer></script>
+  <script src="../assets/js/holo-engine.js" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13203" defer></script>
+  <script src="../assets/js/network-telemetry.js?v=13203" defer></script>
+  <script src="../assets/js/source-guard.js" defer></script>
+</body>
+</html>

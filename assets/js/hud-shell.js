@@ -924,8 +924,10 @@
     let bootPlayed = false;
     let introPlayedThisPage = false;
     let activeShellMode = 'fs-os'; // 'fs-os' | 'powershell' | 'cmd'
-    let activeDeckTab = 'sysmon';  // 'sysmon' | 'shell' | 'files' | 'programs' | 'network' | 'satellites' | 'threats' | 'scan' | 'settings'
+    let activeDeckTab = 'sysmon';  // 'sysmon' | 'shell' | 'vdisplay' | 'files' | 'programs' | 'network' | 'satellites' | 'threats' | 'scan' | 'wof' | 'settings'
     let companionVisible = false;
+    let adminArenaMode = false;
+    let cachedAdminWofData = null;
     let deckPrefs = loadDeckPrefs();
 
     const DECK_LAYOUT_KEY = 'fs_cyberdeck_layout_v10';
@@ -1133,6 +1135,40 @@
       title: 'Toggle Optional Virtual Screen Display Desktop (Supports Full Mode & Hide)',
       onClick: () => toggleVirtualDisplay()
     });
+    const topArenaBtn = SEC.el('button', {
+      type: 'button',
+      id: 'cmd-top-arena-btn',
+      className: 'cmd-mini-btn cmd-mini-btn--ok',
+      text: '⚔ 200-QUEST ARENA',
+      title: 'Switch between Admin Cyberdeck & the 200-Quest Real-Time Cybersecurity Training Arena without losing Admin clearance',
+      onClick: () => toggleAdminArenaMode()
+    });
+    const topCodecBtn = SEC.el('button', {
+      type: 'button',
+      id: 'cmd-top-codec-btn',
+      className: 'cmd-mini-btn',
+      text: '🔐 CODEC LAB',
+      title: 'Open Built-In Encoder, Decoder, Encryptor & Decryptor Lab (Base64/32/58, Hex, XOR, Vigenere, AES-256-GCM, HMAC, Auto-Decode)',
+      onClick: () => {
+        if (terminalUnlocked && !adminArenaMode) toggleAdminArenaMode(true);
+        if (typeof openCtfCodecModal === 'function') openCtfCodecModal();
+      }
+    });
+    const topWofBtn = SEC.el('button', {
+      type: 'button',
+      id: 'cmd-top-wof-btn',
+      className: 'cmd-mini-btn cmd-mini-btn--amber',
+      text: '🏆 TOP USERS',
+      title: 'Inspect All Top Users, Permanent Founders (WhiteHatDev & TeamWhiteHat) & Wall of Fame Biographies',
+      onClick: () => {
+        if (adminArenaMode) {
+          if (typeof openCtfLeaderboardModal === 'function') openCtfLeaderboardModal();
+        } else {
+          setCompanionOpen(true, 'wof');
+          fetchAdminWofForDeck();
+        }
+      }
+    });
 
     const topBarEl = SEC.el('header', {
       id: 'hud-cmd-topbar',
@@ -1147,6 +1183,9 @@
         ]),
         SEC.el('div', { className: 'cmd-companion-head-right' }, [
           deckClockEl,
+          topArenaBtn,
+          topCodecBtn,
+          topWofBtn,
           topUpdateBtn,
           topVDisplayBtn,
           topKbdBtn,
@@ -1490,17 +1529,20 @@
       bottomDockGrid
     ]);
 
-    const LOCKED_QUICK_CMDS = ['quests', 'hop next', 'ls', 'tools', 'tracks', 'rank', 'ctf-hud', 'help'];
-    const UNLOCKED_QUICK_CMDS = ['help', 'vdisplay', 'update', 'powershell', 'cmd', 'programs', 'files', 'ip', 'satellites', 'threats', 'settings', 'world', 'clear', 'logout'];
+    const LOCKED_QUICK_CMDS = ['quests', 'hop next', 'twist', 'codec', 'bounties', 'tools', 'rank', 'help'];
+    const UNLOCKED_QUICK_CMDS = ['arena', 'quests', 'hop next', 'codec', 'twist', 'wof', 'vdisplay', 'powershell', 'threats', 'world', 'clear', 'logout'];
 
     const UNLOCKED_AUTOCOMPLETE = [
-      'help', 'vdisplay', 'vscreen', 'desktop', 'reset-layout', 'dock-kbd', 'keyboard', 'kbd', 'intro',
+      'help', 'arena', 'quests', 'hop', 'flag', 'hint', 'boxes', 'bounties', 'cvss', 'codec', 'decoder', 'autodecode',
+      'twist', 'sitrep', 'respond', 'wof', 'topusers', 'profile', 'rank', 'tools', 'vdisplay', 'vscreen', 'desktop',
+      'reset-layout', 'dock-kbd', 'keyboard', 'kbd', 'intro',
       'update', 'fs-update', 'upgrade', 'settings', 'config', 'theme', 'fontsize', 'programs', 'apps',
       'python', 'python3', 'py', 'pip', 'pip3', 'node', 'npm', 'npx', 'git', 'gh', 'winget',
       'agent', 'auth', 'neofetch', 'sysmon', 'status', 'audit', 'scan', 'uname', 'whoami', 'id',
       'pwd', 'ls', 'dir', 'files', 'cd', 'cat', 'ps', 'top', 'dmesg', 'ifconfig', 'ip', 'netstat', 'ping',
       'powershell', 'pwsh', 'cmd', 'run', 'open', 'launch', 'start', 'date', 'uptime', 'free', 'df', 'env',
-      'history', 'echo', 'sha256', 'base64', 'satellites', 'threats', 'world', 'incidents', 'archive', 'stats',
+      'history', 'echo', 'sha256', 'base64', 'b64enc', 'b64dec', 'b32dec', 'b58dec', 'hex2txt', 'xor', 'vigenere-dec', 'aes-enc', 'aes-dec', 'hmac',
+      'satellites', 'threats', 'world', 'incidents', 'archive', 'stats',
       'defense', 'projects', 'templates', 'graphics', 'mobile', 'softwares', 'store', 'biodata', 'device',
       'goto', 'deck', 'clear', 'logout', 'exit'
     ];
@@ -1509,6 +1551,7 @@
       ['sysmon', '◈ SYSMON'],
       ['shell', '⚡ POWERSHELL'],
       ['vdisplay', '📺 V-DISPLAY'],
+      ['wof', '🏆 TOP USERS'],
       ['files', '📁 DIRECTORY'],
       ['programs', '🚀 PROGRAMS'],
       ['network', '🌐 NET / IP'],
@@ -1823,10 +1866,15 @@
     }
 
     function setCompanionOpen(show, targetTab) {
-      companionVisible = Boolean(show) && terminalUnlocked;
+      if (show && adminArenaMode) {
+        adminArenaMode = false;
+        topArenaBtn.textContent = '⚔ 200-QUEST ARENA';
+        topArenaBtn.classList.remove('is-active');
+      }
+      companionVisible = Boolean(show) && terminalUnlocked && !adminArenaMode;
       overlay.classList.toggle('is-fullscreen-deck', companionVisible);
       overlay.classList.toggle('has-companion', companionVisible);
-      topBarEl.classList.toggle('is-hidden', !companionVisible);
+      topBarEl.classList.toggle('is-hidden', !companionVisible && !adminArenaMode);
       leftRailEl.classList.toggle('is-hidden', !companionVisible);
       companionWin.classList.toggle('is-hidden', !companionVisible);
       bottomDockEl.classList.toggle('is-hidden', !companionVisible);
@@ -1838,9 +1886,62 @@
         renderCompanionBody();
         renderBottomDockCards();
         startDeckCanvasLoop();
+        if (typeof stopCtfMultiHud === 'function') stopCtfMultiHud();
       } else {
         stopDeckCanvasLoop();
       }
+    }
+
+    function toggleAdminArenaMode(force) {
+      if (!terminalUnlocked) return;
+      const next = typeof force === 'boolean' ? force : !adminArenaMode;
+      adminArenaMode = next;
+      topArenaBtn.textContent = adminArenaMode ? '← ADMIN CYBERDECK' : '⚔ 200-QUEST ARENA';
+      topArenaBtn.classList.toggle('is-active', adminArenaMode);
+      if (adminArenaMode) {
+        companionVisible = false;
+        overlay.classList.remove('is-fullscreen-deck', 'has-companion');
+        stageWrap.style.gridTemplateColumns = '';
+        stageWrap.style.gridTemplateRows = '';
+        stageWrap.style.gridTemplateAreas = '';
+        topBarEl.classList.remove('is-hidden');
+        leftRailEl.classList.add('is-hidden');
+        companionWin.classList.add('is-hidden');
+        bottomDockEl.classList.add('is-hidden');
+        stopDeckCanvasLoop();
+        if (typeof startCtfMultiHud === 'function') startCtfMultiHud();
+        playHudSfx('open');
+        printLine('[ADMIN ARENA MODE] Switched to 200-Quest Real-Time Cybersecurity Training Arena + Crypto/Codec Lab (Admin Clearance Retained! Click "← ADMIN CYBERDECK" or type "arena" to switch back anytime).', 'ok');
+      } else {
+        if (typeof stopCtfMultiHud === 'function') stopCtfMultiHud();
+        setCompanionOpen(true, activeDeckTab || 'shell');
+        playHudSfx('tty-exec');
+        printLine('[ADMIN CYBERDECK] Returned to Full-Screen Admin Cyberdeck.', 'ok');
+      }
+    }
+
+    async function fetchAdminWofForDeck() {
+      const apiBase = typeof resolveCtfLeaderboardOrigin === 'function' ? resolveCtfLeaderboardOrigin() : { ok: isLocalHostOrigin(), base: '' };
+      let data = null;
+      if (isLocalHostOrigin() && hostAuthState.authenticated) {
+        data = await fetch('/api/admin/ctf-wall-of-fame', { credentials: 'include', cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+      }
+      if (!data || !Array.isArray(data.entries)) {
+        if (apiBase && apiBase.ok) {
+          data = await fetch(`${apiBase.base}/api/public/ctf-leaderboard`, { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null);
+        }
+      }
+      if (!data || !Array.isArray(data.entries)) {
+        data = await fetch('assets/data/wall-of-fame.json', { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+      }
+      cachedAdminWofData = data || { entries: [], wallOfFame: [] };
+      if (activeDeckTab === 'wof') renderCompanionBody();
     }
 
     function renderDeckTabs() {
@@ -1863,6 +1964,7 @@
               if (id === 'programs' && hostAuthState.authenticated && !hostAuthState.programsData) fetchHostPrograms();
               if (id === 'satellites' && !cachedSatFeed) fetchSatellitesForDeck();
               if (id === 'threats' && !cachedThreatFeed) fetchThreatsForDeck();
+              if (id === 'wof') fetchAdminWofForDeck();
             }
           })
         );
@@ -3725,6 +3827,62 @@
         return;
       }
 
+      // TAB 6B: ADMIN TOP USERS, APEX FOUNDERS & WALL OF FAME INTELLIGENCE
+      if (activeDeckTab === 'wof') {
+        const wEntries = Array.isArray(cachedAdminWofData?.entries) ? cachedAdminWofData.entries : [];
+        const totalQ = Number(cachedAdminWofData?.totalQuests || 200);
+        const gmCount = wEntries.filter((e) => e.pinnedFounder || e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= totalQ || Number(e.rank || 0) >= 9).length;
+        const eliteCount = wEntries.filter((e) => !e.pinnedFounder && Number(e.rank || 0) >= 4 && Number(e.rank || 0) < 9).length;
+        const lowCount = wEntries.filter((e) => !e.pinnedFounder && Number(e.rank || 0) < 4).length;
+
+        deckBodyEl.appendChild(
+          SEC.el('div', { className: 'cmd-deck-toolbar' }, [
+            SEC.el('span', { className: 'cmd-deck-sec-lbl', text: `🏆 ADMIN TOP USERS & WALL OF FAME (${wEntries.length} PROFILES)` }),
+            SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '⚔ PLAY 200-QUEST ARENA', onClick: () => toggleAdminArenaMode(true) }),
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '↻ SYNC LIVE', onClick: () => fetchAdminWofForDeck() }),
+              ...(isLocalHostOrigin()
+                ? [SEC.el('a', { className: 'cmd-mini-btn cmd-mini-btn--amber', href: '/fs-command-vault', target: '_blank', rel: 'noopener noreferrer', text: '🔒 FS-VAULT MODERATOR ↗' })]
+                : [])
+            ])
+          ])
+        );
+
+        deckBodyEl.appendChild(
+          SEC.el('div', { className: 'cmd-admin-wof-kpis' }, [
+            SEC.el('div', { className: 'cmd-admin-wof-kpi' }, [SEC.el('span', { text: 'TOTAL CHALLENGERS' }), SEC.el('strong', { text: String(wEntries.length) })]),
+            SEC.el('div', { className: 'cmd-admin-wof-kpi' }, [SEC.el('span', { text: 'FOUNDERS & GMs' }), SEC.el('strong', { text: String(gmCount) })]),
+            SEC.el('div', { className: 'cmd-admin-wof-kpi' }, [SEC.el('span', { text: 'ELITE (R4–R8)' }), SEC.el('strong', { text: String(eliteCount) })]),
+            SEC.el('div', { className: 'cmd-admin-wof-kpi' }, [SEC.el('span', { text: 'RISING / LOW RANK' }), SEC.el('strong', { text: String(lowCount) })])
+          ])
+        );
+
+        const list = SEC.el('div', { className: 'cmd-data-list' });
+        if (!cachedAdminWofData) {
+          list.appendChild(SEC.el('div', { className: 'cmd-deck-empty', text: 'Syncing live Top Users, Permanent Founders (WhiteHatDev & TeamWhiteHat) & Wall of Fame records...' }));
+          fetchAdminWofForDeck();
+        } else if (!wEntries.length) {
+          list.appendChild(SEC.el('div', { className: 'cmd-deck-empty', text: 'No challenger profiles found yet. Click "↻ SYNC LIVE".' }));
+        } else {
+          wEntries.slice(0, 80).forEach((e, idx) => {
+            const isFounder = Boolean(e.pinnedFounder);
+            const startStr = e.startedAt ? String(e.startedAt).replace('T', ' ').slice(0, 16) + ' UTC' : 'N/A';
+            const endStr = e.completedAt ? String(e.completedAt).replace('T', ' ').slice(0, 16) + ' UTC' : 'In Progress';
+            const lockTxt = `${e.ipLockStatus || 'VERIFIED'} • ${e.hwidTag || 'HW-LOCKED'}${e.hidden ? ' • [HIDDEN]' : ''}`;
+            list.appendChild(
+              SEC.el('div', { className: `cmd-data-row${isFounder ? ' cmd-ctf-wof-card--founder' : ''}` }, [
+                SEC.el('strong', { text: `${isFounder ? '👑 ' : ''}#${idx + 1} ${e.callsign} — ${Number(e.xp || 0).toLocaleString()} XP (${e.solvedCount}/${totalQ}) • ${e.rankTitle}` }),
+                SEC.el('span', { text: `📧 ${e.email || (isFounder ? 'Official TeamWhiteHatDev Core' : 'Email not submitted')} • IP: ${e.realIp || e.maskedIp || 'Protected'}${e.vpnConnected ? ' • 🔐 VPN UP' : ''}` }),
+                SEC.el('span', { text: `⏱ Time Spent: ${e.timeSpentLabel || 'Active'} • Started: ${startStr} • Finished: ${endStr}` }),
+                SEC.el('span', { text: `NODE: ${e.location || 'Global'} • ${lockTxt} • Skills: ${(e.skills || []).slice(0, 4).join(', ') || 'Training'}` })
+              ])
+            );
+          });
+        }
+        deckBodyEl.appendChild(list);
+        return;
+      }
+
       // TAB 7: LIVE URL SECURITY SCAN & ZERO-LEAK AUDIT
       if (activeDeckTab === 'scan') {
         const checks = SEC.runDiagnostics();
@@ -4179,51 +4337,153 @@
       ]
     };
 
-    // Original Virtual Cyber-Range Machines (100% Plagiarism-Free Hands-On Enumeration Labs!)
+    // 12 Original Virtual Cyber-Range Lab Machines (HackTheBox + HackerOne + CTF Inspired — 100% Ethical Defensive Labs!)
+    const LAB_VPN_KEY = 'fs_lab_vpn_v1';
+    function loadLabVpnState() {
+      try {
+        const raw = (global.localStorage && global.localStorage.getItem(LAB_VPN_KEY)) || '{}';
+        const p = JSON.parse(raw);
+        return {
+          connected: Boolean(p.connected),
+          protocol: p.protocol === 'OpenVPN' ? 'OpenVPN' : 'WireGuard',
+          iface: p.iface || 'wg0',
+          assignedIp: p.assignedIp || '10.10.24.14',
+          gateway: p.gateway || '10.10.24.1',
+          subnet: p.subnet || '10.10.0.0/16',
+          connectedAt: p.connectedAt || '',
+          source: p.source || 'terminal'
+        };
+      } catch (_e) {
+        return { connected: false, protocol: 'WireGuard', iface: 'wg0', assignedIp: '10.10.24.14', gateway: '10.10.24.1', subnet: '10.10.0.0/16', connectedAt: '', source: 'terminal' };
+      }
+    }
+    const labVpnState = loadLabVpnState();
+    function saveLabVpnState() {
+      try { if (global.localStorage) global.localStorage.setItem(LAB_VPN_KEY, JSON.stringify(labVpnState)); } catch (_e) { /* ignore */ }
+    }
+    function connectLabVpn(proto, sourceLabel) {
+      labVpnState.connected = true;
+      labVpnState.protocol = proto === 'OpenVPN' ? 'OpenVPN' : 'WireGuard';
+      labVpnState.iface = labVpnState.protocol === 'OpenVPN' ? 'tun0' : 'wg0';
+      labVpnState.assignedIp = '10.10.24.14';
+      labVpnState.gateway = '10.10.24.1';
+      labVpnState.subnet = '10.10.0.0/16';
+      labVpnState.connectedAt = new Date().toISOString();
+      labVpnState.source = sourceLabel || 'terminal';
+      saveLabVpnState();
+    }
+    function disconnectLabVpn() {
+      labVpnState.connected = false;
+      saveLabVpnState();
+    }
+
     const CTF_RANGE_BOXES = [
       {
-        id: 'lab-vault-01', host: 'lab-vault-01.fs.local', tier: 'EASY', reqRank: 0, quests: 'CTF-121..123',
+        id: 'lab-vault-01', host: 'lab-vault-01.fs.local', tier: 'EASY', reqRank: 0, requiresVpn: false, quests: 'CTF-121..123',
         os: 'Debian 13 Hardened Lab VM', ip: '10.10.14.11',
         ports: ['22/tcp OpenSSH 9.6p1', '80/tcp Nginx 1.26 (robots.txt leak)', '443/tcp TLS 1.3'],
         notes: [
-          'HTTP GET /robots.txt -> Disallow: /backup/lab_vault_env.bak',
-          'Next step: Inspect "cat lab_vault_env.bak" & decode Base64 token, then audit chmod permissions (CTF-121..123).'
+          'OPEN STARTER VM (No VPN needed yet!) — HTTP GET /robots.txt -> Disallow: /backup/lab_vault_env.bak',
+          'Next step: Inspect "cat lab_vault_env.bak" & decode Base64 token, then connect Lab VPN ("vpn-guide" / V-Display VPN/WG) to reach VMs #2..#12!'
         ]
       },
       {
-        id: 'lab-api-02', host: 'lab-api-02.fs.local', tier: 'NORMAL', reqRank: 2, quests: 'CTF-124..126',
-        os: 'Alpine Linux Node.js Microservice', ip: '10.10.14.22',
+        id: 'lab-vpn-02', host: 'lab-vpn-02.fs.local', tier: 'EASY', reqRank: 0, requiresVpn: true, quests: 'CTF-201..208',
+        os: 'CyberDeckOS WireGuard/OpenVPN Bastion Gateway', ip: '10.10.24.10',
+        ports: ['51820/udp WireGuard Lab Tunnel', '1194/udp OpenVPN AES-256-GCM', '53/udp Internal Private DNS'],
+        notes: [
+          'Bastion Firewall Engine: nftables + UFW strict default-deny egress kill-switch outside wg0.',
+          'Split-tunnel route verified: AllowedIPs = 10.10.0.0/16 • DNS = 10.10.24.1 (Zero ISP DNS Leaks).'
+        ]
+      },
+      {
+        id: 'lab-api-03', host: 'lab-api-03.fs.local', tier: 'NORMAL', reqRank: 0, requiresVpn: true, quests: 'CTF-124..126',
+        os: 'Alpine Linux Node.js Microservice', ip: '10.10.20.22',
         ports: ['443/tcp HTTPS API Gateway', '8443/tcp OpenAPI Docs (/swagger.json)'],
         notes: [
           'Found public OpenAPI schema cached in sandbox: "cat lab_api_swagger.json" & "cat lab_api_trace.http"',
-          'Audit BOLA/IDOR leak and enforce JWT aud claim pinning (CTF-124..126).'
+          'Audit BOLA/IDOR object-level ownership checks and enforce JWT aud/alg pinning (CTF-124..126).'
         ]
       },
       {
-        id: 'lab-cloud-03', host: 'lab-cloud-03.fs.local', tier: 'HARD', reqRank: 4, quests: 'CTF-127..129',
-        os: 'Cloud Linux VM + Object Storage IAM', ip: '10.10.14.33',
-        ports: ['443/tcp App Proxy (SSRF risk)', '169.254.169.254 Metadata Endpoint'],
+        id: 'lab-ad-04', host: 'lab-ad-04.fs.local', tier: 'NORMAL', reqRank: 1, requiresVpn: true, quests: 'CTF-056..070',
+        os: 'Enterprise Identity & Directory Defense VM', ip: '10.10.25.40',
+        ports: ['389/tcp LDAP (Upgrade -> LDAPS 636)', '88/tcp Kerberos KDC', '445/tcp SMBv3 Signing Required'],
+        notes: [
+          'Blue-Team Audit: Enforce AES256-CTS Kerberos encryption, Protected Users group & gMSA service accounts.',
+          'Monitor Event ID 4769 (RC4-HMAC 0x17 ticket requests) to detect Kerberoasting immediately.'
+        ]
+      },
+      {
+        id: 'lab-cloud-05', host: 'lab-cloud-05.fs.local', tier: 'NORMAL', reqRank: 2, requiresVpn: true, quests: 'CTF-127..129',
+        os: 'Cloud Linux VM + Object Storage IAM Lab', ip: '10.10.30.33',
+        ports: ['443/tcp App Proxy (SSRF defense test)', '169.254.169.254 IMDSv2 Hop-Limit=1'],
         notes: [
           'Captured IAM policy: "cat lab_cloud_iam.json" (wildcard Action audit!)',
-          'Harden IMDSv2 + decrypt XOR recovery keystream with "xor 0x3c ..." (CTF-127..129).'
+          'Enforce IMDSv2 session tokens + decrypt XOR recovery keystream with "xor 0x3c ..." (CTF-127..129).'
         ]
       },
       {
-        id: 'lab-k8s-04', host: 'lab-k8s-04.fs.local', tier: 'HARD', reqRank: 4, quests: 'CTF-130..132',
-        os: 'Kubernetes Worker Node 1.31', ip: '10.10.14.44',
-        ports: ['6443/tcp kube-apiserver', '10250/tcp kubelet-readonly (audit)'],
+        id: 'lab-waf-06', host: 'lab-waf-06.fs.local', tier: 'NORMAL', reqRank: 2, requiresVpn: true, quests: 'CTF-035..055',
+        os: 'Nginx + ModSecurity OWASP CRS Edge Proxy', ip: '10.10.35.60',
+        ports: ['80/tcp HTTP->HTTPS 301 Redirect', '443/tcp TLS 1.3 + ModSecurity CRS 4.x'],
+        notes: [
+          '4-Layer Defensive DDoS Protection: Cloudflare Edge -> Nginx limit_req -> Fail2Ban -> Kernel SYN Cookies.',
+          'Origin IP shielded: Zero direct port 80/443 ingress outside reverse-proxy CIDR allowlist.'
+        ]
+      },
+      {
+        id: 'lab-k8s-07', host: 'lab-k8s-07.fs.local', tier: 'HARD', reqRank: 3, requiresVpn: true, quests: 'CTF-130..132',
+        os: 'Kubernetes Worker Node 1.31 Hardened', ip: '10.10.40.44',
+        ports: ['6443/tcp kube-apiserver (mTLS RBAC)', '10250/tcp kubelet (anonymous-auth=false)'],
         notes: [
           'Pod manifest captured: "cat lab_k8s_pod.yaml"',
-          'Spot privileged container escape, hostPath "/" mount, and immutable rootfs hardening (CTF-130..132).'
+          'Eliminate privileged:true, hostPath:/ mounts & enforce readOnlyRootFilesystem + Pod Security Restricted.'
         ]
       },
       {
-        id: 'lab-soc-05', host: 'lab-soc-05.fs.local', tier: 'ELITE', reqRank: 6, quests: 'CTF-133..135',
-        os: 'Enterprise SOC Windows/Linux Telemetry Host', ip: '10.10.14.55',
-        ports: ['443/tcp EDR Telemetry Channel', '5985/tcp WinRM (Isolated)'],
+        id: 'lab-db-08', host: 'lab-db-08.fs.local', tier: 'HARD', reqRank: 3, requiresVpn: true, quests: 'CTF-071..090',
+        os: 'PostgreSQL 17 + Redis 7 Vault Cluster', ip: '10.10.45.80',
+        ports: ['5432/tcp PostgreSQL (SCRAM-SHA-256 + mTLS)', '6379/tcp Redis (127.0.0.1 ACL Protected)'],
+        notes: [
+          'Zero-Leak Database Hardening: Parameterized prepared statements, TLS 1.3 client cert auth & encrypted pgBackRest.',
+          'Redis bound strictly to loopback with requirepass + disabled dangerous CONFIG/FLUSHALL commands.'
+        ]
+      },
+      {
+        id: 'lab-bounty-09', host: 'lab-bounty-09.fs.local', tier: 'HARD', reqRank: 4, requiresVpn: true, quests: 'CTF-136..185',
+        os: 'Bug Bounty Triage & Patch Verification Sandbox', ip: '10.10.50.90',
+        ports: ['443/tcp Target WebApp Sandbox', '8443/tcp GraphQL / REST Triage API'],
+        notes: [
+          '50 Original Bug Bounty Triage Scenarios (IDOR, SSRF, XSS, OAuth, Race Conditions, Deserialization).',
+          'Use built-in "bounties [1-5]" & "cvss <vector>" to score impact and verify clean code remediations!'
+        ]
+      },
+      {
+        id: 'lab-soc-10', host: 'lab-soc-10.fs.local', tier: 'ELITE', reqRank: 5, requiresVpn: true, quests: 'CTF-133..135',
+        os: 'Enterprise SIEM & DFIR Threat Hunting Node', ip: '10.10.60.55',
+        ports: ['443/tcp EDR Telemetry Channel', '9200/tcp SIEM Indexer (mTLS Only)'],
         notes: [
           'EDR sensor alert captured: "cat lab_soc_edr.log"',
-          'Hunt LOLBin execution, unwrap Hex -> Rev -> Base64 exfil artifact & execute host isolation (CTF-133..135).'
+          'Correlate auditd syscall traces, hunt LOLBin execution, unwrap Hex -> Rev -> Base64 exfil & isolate host!'
+        ]
+      },
+      {
+        id: 'lab-crypto-11', host: 'lab-crypto-11.fs.local', tier: 'ELITE', reqRank: 6, requiresVpn: true, quests: 'CTF-186..199',
+        os: 'Cryptographic HSM & PKI Verification Lab', ip: '10.10.70.11',
+        ports: ['443/tcp PKI OCSP/CA API', '8200/tcp Secrets Vault (Sealed/Auto-Unseal)'],
+        notes: [
+          'Practice AES-256-GCM authenticated encryption, HMAC-SHA256 webhooks, Base32/58, Vigenere & Repeating-Key XOR.',
+          'Run "codec" or "autodecode <str>" offline inside TerminalDeck — zero secrets leave your machine!'
+        ]
+      },
+      {
+        id: 'lab-zero-12', host: 'lab-zero-12.fs.local', tier: 'ELITE', reqRank: 6, requiresVpn: true, quests: 'CTF-209..210',
+        os: 'Zero-Trust National Cyber-Defense Core VM', ip: '10.10.99.99',
+        ports: ['22/tcp OpenSSH ProxyJump (-J) Bastion Only', '443/tcp Mutual-TLS (mTLS) Defense Mesh'],
+        notes: [
+          'ARCHITECTURE: Zero Trust Microsegmentation — Every operator, packet & VM verified with mTLS + WireGuard wg0.',
+          'Final Capstone Clue (CTF-210): Architecture verified -> ZERO TRUST / MICROSEGMENTATION!'
         ]
       }
     ];
@@ -4264,15 +4524,48 @@
         const parsed = JSON.parse(raw);
         const solvedQuests = Array.isArray(parsed.solvedQuests) ? parsed.solvedQuests : [];
         const solvedMeta = (parsed.solvedMeta && typeof parsed.solvedMeta === 'object') ? parsed.solvedMeta : {};
+        const solvedTwists = Array.isArray(parsed.solvedTwists) ? parsed.solvedTwists : [];
+        const twistBonusXp = Number(parsed.twistBonusXp || 0) || 0;
         const xp = Number(parsed.xp || 0) || 0;
         const activeQuestNum = Math.max(1, Math.min(CTF_QUEST_CHAIN.length, Number(parsed.activeQuestNum || 1) || 1));
         const rank = computeCtfRank(solvedQuests, xp);
         const clientId = String(parsed.clientId || '').trim() || `fs-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
         const callsign = String(parsed.callsign || '').trim() || `Defender-${clientId.slice(-4).toUpperCase()}`;
-        return { solvedQuests, solvedMeta, xp, rank, activeQuestNum, clientId, callsign };
+        return {
+          solvedQuests,
+          solvedMeta,
+          solvedTwists,
+          twistBonusXp,
+          xp,
+          rank,
+          activeQuestNum,
+          clientId,
+          callsign,
+          startedAt: String(parsed.startedAt || ''),
+          completedAt: String(parsed.completedAt || ''),
+          timeSpentLabel: String(parsed.timeSpentLabel || ''),
+          email: String(parsed.email || ''),
+          roleTitle: String(parsed.roleTitle || ''),
+          bio: String(parsed.bio || ''),
+          socialUrl: String(parsed.socialUrl || ''),
+          profileSubmitted: Boolean(parsed.profileSubmitted),
+          wallOfFameSubmitted: Boolean(parsed.wallOfFameSubmitted),
+          hwidTag: String(parsed.hwidTag || ''),
+          ipLockStatus: String(parsed.ipLockStatus || ''),
+          terminalUserVerified: Boolean(parsed.terminalUserVerified),
+          terminalAuthMethod: String(parsed.terminalAuthMethod || ''),
+          terminalAuthIdentity: String(parsed.terminalAuthIdentity || ''),
+          terminalAuthProof: String(parsed.terminalAuthProof || '')
+        };
       } catch (_e) {
         const cid = `fs-${Math.random().toString(36).slice(2, 10)}`;
-        return { solvedQuests: [], solvedMeta: {}, xp: 0, rank: 0, activeQuestNum: 1, clientId: cid, callsign: `Defender-${cid.slice(-4).toUpperCase()}` };
+        return {
+          solvedQuests: [], solvedMeta: {}, solvedTwists: [], twistBonusXp: 0, xp: 0, rank: 0,
+          activeQuestNum: 1, clientId: cid, callsign: `Defender-${cid.slice(-4).toUpperCase()}`,
+          startedAt: '', completedAt: '', timeSpentLabel: '', roleTitle: '', bio: '', socialUrl: '',
+          profileSubmitted: false, wallOfFameSubmitted: false, hwidTag: '', ipLockStatus: '',
+          terminalUserVerified: false, terminalAuthMethod: '', terminalAuthIdentity: '', terminalAuthProof: ''
+        };
       }
     }
     const ctfQuestState = loadCtfQuestState();
@@ -4422,6 +4715,9 @@
           roleTitle: opts.roleTitle != null ? opts.roleTitle : (ctfQuestState.roleTitle || ''),
           bio: opts.bio != null ? opts.bio : (ctfQuestState.bio || ''),
           socialUrl: opts.socialUrl != null ? opts.socialUrl : (ctfQuestState.socialUrl || ''),
+          email: opts.email != null ? opts.email : (ctfQuestState.email || ''),
+          vpnConnected: Boolean(labVpnState && labVpnState.connected),
+          startedAt: ctfQuestState.startedAt || '',
           submitProfile: Boolean(opts.submitProfile || opts.submitWallOfFame),
           submitWallOfFame: Boolean(opts.submitWallOfFame),
           terminalUserVerified: true,
@@ -4438,6 +4734,9 @@
           ctfIdentityLockAlert = null;
           ctfQuestState.hwidTag = data.entry.hwidTag || machineId.slice(0, 9);
           ctfQuestState.ipLockStatus = data.entry.ipLockStatus || 'VERIFIED_1IP_HWID';
+          if (data.entry.startedAt) ctfQuestState.startedAt = data.entry.startedAt;
+          if (data.entry.completedAt) ctfQuestState.completedAt = data.entry.completedAt;
+          if (data.entry.timeSpentLabel) ctfQuestState.timeSpentLabel = data.entry.timeSpentLabel;
           if (data.entry.profileSubmitted) ctfQuestState.profileSubmitted = true;
           if (data.entry.wallOfFameSubmitted) ctfQuestState.wallOfFameSubmitted = true;
           saveCtfQuestState();
@@ -4494,13 +4793,968 @@
       return pool.find((q) => q.num > afterNum) || pool[0];
     }
 
+    /* ==================== REAL-TIME CYBERSECURITY TRAINING ARENA: LIVE PLOT TWIST ENGINE ==================== */
+    const FS_PLOT_TWISTS = [
+      {
+        id: 'TWIST-01', atSolved: 1, act: 'ACT I // THE DECOY ALERT',
+        headline: 'FALSE-FLAG DIVERSION DETECTED ON INTERNAL JUMP HOST',
+        alert: 'That first C2 beacon was a noisy distraction! While Tier-1 SOC focused on the Base64 beacon, a second actor silently probed SSH keys & /etc/shadow from 10.10.14.9!',
+        choices: {
+          a: 'Shut off power to the entire datacenter immediately (destroys volatile memory)',
+          b: 'Isolate 10.10.14.9 via firewall, capture live RAM/auth.log forensic snapshot, and rotate compromised SSH keys',
+          c: 'Ignore the internal jump host because the external beacon is already blocked'
+        },
+        correct: 'b',
+        winMsg: 'EXCELLENT BLUE-TEAM RESPONSE! Isolating the host while preserving volatile RAM + rotating keys stops lateral movement AND preserves courtroom-grade DFIR evidence (NIST SP 800-61).',
+        failMsg: 'PLOT TWIST ESCALATION: Pulling power destroys volatile RAM artifacts (in-memory C2 keys), and ignoring internal telemetry lets the attacker persist undetected! Try the proper containment choice (respond B).'
+      },
+      {
+        id: 'TWIST-02', atSolved: 3, act: 'ACT I // THE INSIDER TOKEN LEAK',
+        headline: 'VALID CI/CD DEPLOY TOKEN EXPOSED IN PUBLIC .env.bak',
+        alert: 'Plot Twist! The attacker never brute-forced your firewall — they authenticated cleanly using a production CI/CD deploy token leaked in an unignored backup file!',
+        choices: {
+          a: 'Revoke & rotate the exposed token immediately, audit CI/CD audit logs, remove secret from Git history, and enforce short-lived OIDC tokens',
+          b: 'Delete .env.bak in a new commit and keep using the same API token',
+          c: 'Block only the attacker IP without revoking the leaked secret'
+        },
+        correct: 'a',
+        winMsg: 'CONTAINED! Deleting a file in a new Git commit leaves the secret forever in Git history — immediate revocation + OIDC short-lived credentials neutralizes credential replay.',
+        failMsg: 'PLOT TWIST ESCALATION: Attackers scrape Git commit history within seconds and rotate IPs instantly! You MUST revoke & rotate the secret itself (respond A).'
+      },
+      {
+        id: 'TWIST-03', atSolved: 6, act: 'ACT II // THE PHANTOM CRON RESPAWN',
+        headline: 'PATCHED WEB SHELL RESPAWNED 47 SECONDS LATER!',
+        alert: 'Plot Twist! You deleted the web shell from /var/www/html, yet 47 seconds later it reappeared! A rogue root crontab entry & hidden systemd timer are pulling the payload back on loop!',
+        choices: {
+          a: 'Keep deleting the web shell file manually every minute',
+          b: 'Audit /etc/crontab, /var/spool/cron, and systemctl list-timers, disable the persistence unit, kill the reverse shell PID, and patch the initial upload flaw',
+          c: 'Restart Apache without checking scheduled tasks'
+        },
+        correct: 'b',
+        winMsg: 'PERSISTENCE ERADICATED! True Incident Response always hunts persistence mechanisms (cron, systemd timers, SSH authorized_keys, LD_PRELOAD) before declaring containment.',
+        failMsg: 'PLOT TWIST ESCALATION: Deleting only the dropped symptom leaves the persistence engine active — the implant respawns automatically! Choose full persistence hunting (respond B).'
+      },
+      {
+        id: 'TWIST-04', atSolved: 12, act: 'ACT II // SILENT DNS EXFILTRATION',
+        headline: '420 MB EXFILTRATED DESPITE HTTP/HTTPS EGRESS BLOCK!',
+        alert: 'Plot Twist! Your firewall blocked all outbound ports 80 & 443 — yet 420 MB still vanished! PCAP analysis reveals hex-encoded database rows tunneled inside UDP/53 DNS TXT queries to *.exfil-ops.invalid!',
+        choices: {
+          a: 'Allow unrestricted UDP/53 from every server directly to the internet',
+          b: 'Force all DNS through an internal sinkholing resolver, block direct outbound port 53, alert on high-entropy long DNS subdomains, and quarantine the leaking host',
+          c: 'Disable DNS logging so alerts stop firing'
+        },
+        correct: 'b',
+        winMsg: 'DNS TUNNEL SEVERED! Enforcing internal recursive resolvers + monitoring query length/entropy stops covert C2 & data exfiltration cold.',
+        failMsg: 'PLOT TWIST ESCALATION: Direct outbound UDP/53 bypasses HTTP proxies completely — attackers love DNS tunneling for silent exfiltration! Pick response B.'
+      },
+      {
+        id: 'TWIST-05', atSolved: 20, act: 'ACT III // THE ROGUE JWT SIGNING KEY',
+        headline: 'ATTACKER FORGED ADMIN JWT VIA RS256 -> HS256 DOWNGRADE',
+        alert: 'Plot Twist! Someone just logged into the SOC portal as role="superadmin"! Your JWT library accepted alg:"HS256" signed using the server\'s own public RSA PEM certificate as the HMAC secret!',
+        choices: {
+          a: 'Trust the JWT header "alg" field dynamically on every incoming request',
+          b: 'Pin the exact expected algorithm (RS256/EdDSA) server-side, reject "none" & mismatched algs, rotate signing keys, and invalidate active sessions',
+          c: 'Base64-encode the JWT a second time for security'
+        },
+        correct: 'b',
+        winMsg: 'AUTH HARDENED! Never let untrusted client headers choose the cryptographic verification algorithm — explicit server-side algorithm allowlisting eliminates JWT confusion attacks.',
+        failMsg: 'PLOT TWIST ESCALATION: Base64 is encoding, not encryption, and trusting client "alg" headers guarantees forged admin tokens! Choose response B.'
+      },
+      {
+        id: 'TWIST-06', atSolved: 35, act: 'ACT III // POISONED SUPPLY-CHAIN PACKAGE',
+        headline: 'TYPOSQUATTED DEPENDENCY INJECTED INTO BUILD PIPELINE',
+        alert: 'Plot Twist! While finishing Easy Tier, a build runner installed "crypt0-utils" (typosquatting "crypto-utils") whose postinstall script harvested CI secrets!',
+        choices: {
+          a: 'Pin exact dependency hashes in lockfiles, disable untrusted lifecycle scripts (--ignore-scripts), verify SBOM integrity, and rotate all CI secrets',
+          b: 'Run npm install --force as root on production servers',
+          c: 'Ignore lockfile integrity checksums to speed up builds'
+        },
+        correct: 'a',
+        winMsg: 'SUPPLY CHAIN LOCKED DOWN! Lockfile hash pinning + disabling arbitrary install scripts + SBOM verification stops dependency confusion & typosquatting attacks.',
+        failMsg: 'PLOT TWIST ESCALATION: Running untrusted package scripts as root hands attackers full build infrastructure control! Pick response A.'
+      },
+      {
+        id: 'TWIST-07', atSolved: 50, act: 'ACT IV // RED-TEAM RANSOMWARE PRE-DETONATION',
+        headline: 'ADVERSARY TARGETING BACKUP SNAPSHOTS ACROSS LAB-API-02!',
+        alert: 'RED ALERT PLOT TWIST! The threat actor noticed your investigation and launched pre-ransomware wiper probes against local LVM/VSS snapshots on lab-api-02!',
+        choices: {
+          a: 'Pay the ransom immediately without checking backups',
+          b: 'Sever lateral SMB/SSH segments, preserve immutable air-gapped 3-2-1 backups (append-only WORM), suspend compromised service accounts, and capture volatile IOCs',
+          c: 'Store backup encryption keys in the same writable folder as production data'
+        },
+        correct: 'b',
+        winMsg: 'RANSOMWARE DEFEATED! Air-gapped immutable 3-2-1 backups + immediate lateral segmentation make ransomware extortion completely ineffective.',
+        failMsg: 'PLOT TWIST ESCALATION: Paying ransoms never guarantees decryption, and writable co-located backups get encrypted first! Choose response B.'
+      },
+      {
+        id: 'TWIST-08', atSolved: 75, act: 'ACT IV // CLOUD IMDSv1 METADATA HEIST',
+        headline: 'PDF PREVIEW ENDPOINT PIVOTED INTO 169.254.169.254!',
+        alert: 'Plot Twist! A seemingly harmless invoice PDF generator accepted an internal URL, fetching temporary IAM admin credentials straight from Cloud Metadata IMDSv1!',
+        choices: {
+          a: 'Enforce IMDSv2 (session token required + hop-limit=1), strict outbound URL/IP allowlisting blocking RFC1918/link-local ranges, and rotate leaked IAM role credentials',
+          b: 'Only block the literal word "localhost" with a regex',
+          c: 'Give every web container full AdministratorAccess IAM policy'
+        },
+        correct: 'a',
+        winMsg: 'SSRF METADATA HEIST NEUTRALIZED! IMDSv2 + strict CIDR egress blocks (blocking 169.254.169.254, 127.0.0.0/8, ::1) + least-privilege IAM shuts down cloud pivoting.',
+        failMsg: 'PLOT TWIST ESCALATION: Regex filters for "localhost" are trivially bypassed via 169.254.169.254, decimal IPs, or DNS rebinding! Choose response A.'
+      },
+      {
+        id: 'TWIST-09', atSolved: 100, act: 'ACT V // TRIPLE-CHAIN ZERO-DAY BUG BOUNTY',
+        headline: '3 LOW-SEVERITY FINDINGS CHAINED INTO CVSS 9.6 ATO!',
+        alert: 'Plot Twist! A triage report dismissed 3 minor findings separately (Open Redirect + Permissive CORS + Weak OAuth state) — but chained together they deliver 1-click Full Account Takeover!',
+        choices: {
+          a: 'Close all 3 reports as Informative because each looks small alone',
+          b: 'Re-score the combined exploit chain at Critical CVSS, break every link (strict redirect allowlist, exact CORS origin check, cryptographic OAuth state + PKCE), and reward the researcher',
+          c: 'Hide the bug report and hope nobody discovers the chain'
+        },
+        correct: 'b',
+        winMsg: 'MASTER BUG BOUNTY TRIAGE! Elite security engineers always evaluate chained exploit impact — breaking all 3 links provides true defense-in-depth.',
+        failMsg: 'PLOT TWIST ESCALATION: Real adversaries chain "low" bugs into Critical account takeovers every week! Evaluate full chain impact (respond B).'
+      },
+      {
+        id: 'TWIST-10', atSolved: 136, act: 'ACT V // THE GHOST ARCHITECT UNMASKED',
+        headline: 'ALL 5 CYBER-RANGE INTRUSIONS LINKED BY TLS CERT OPSEC SLIP!',
+        alert: 'MAJOR PLOT TWIST! Correlating passive TLS SANs & build timestamps across all 5 Cyber-Range machines proves all attacks came from ONE coordinated APT cell!',
+        choices: {
+          a: 'Hack back into the suspect IP address without legal authority',
+          b: 'Preserve forensic chain-of-custody (SHA-256 hashes + RFC 3161 UTC timestamps + IOC bundle) and submit an ethical incident report to national CERT / law enforcement authorities',
+          c: 'Delete all forensic logs so the server looks clean'
+        },
+        correct: 'b',
+        winMsg: 'ETHICAL WHITE-HAT MASTERY! Lawful DFIR chain-of-custody + CERT/police coordination turns technical attribution into real-world justice without crossing legal lines.',
+        failMsg: 'PLOT TWIST ESCALATION: Unauthorized hack-backs are illegal and destroy admissibility in court, while wiping logs erases evidence! Choose ethical DFIR reporting (respond B).'
+      },
+      {
+        id: 'TWIST-11', atSolved: 165, act: 'ACT VI // KUBERNETES PRIVILEGED POD BREAKOUT',
+        headline: 'CONTAINER ESCAPE VIA hostPath:/ + CAP_SYS_ADMIN!',
+        alert: 'Plot Twist! An application pod deployed with privileged:true and hostPath:/ mounted the underlying Kubernetes worker node filesystem!',
+        choices: {
+          a: 'Enforce Pod Security Standards (restricted), drop ALL Linux capabilities, forbid privileged/hostPath mounts via admission controller, and cordon/drain the compromised node',
+          b: 'Run every microservice container as UID 0 root for convenience',
+          c: 'Expose the Kubernetes API server anonymously on 0.0.0.0:6443'
+        },
+        correct: 'a',
+        winMsg: 'CLUSTER SECURED! Restricted Pod Security Standards + dropping ALL capabilities + readOnlyRootFilesystem stops container breakout cold.',
+        failMsg: 'PLOT TWIST ESCALATION: Privileged root pods are equivalent to root on the physical host! Enforce restricted Pod Security Standards (respond A).'
+      },
+      {
+        id: 'TWIST-12', atSolved: 186, act: 'FINALE // THE QUANTUM DOUBLE-ENVELOPE BETRAYAL',
+        headline: 'MASTER ARCHIVE LOCKED IN VIGENERE + REPEATING-KEY XOR + AES-256-GCM!',
+        alert: 'FINAL PLOT TWIST! The adversary wrapped the final 15 capstone evidence shards in multi-layer Vigenere, Base32/Base58, Repeating-Key XOR, HMAC-SHA256 & AES-256-GCM! Use your built-in TerminalDeck CODEC LAB ("codec" / "autodecode") to shatter the final 15 locks and claim CISO Grandmaster!',
+        choices: {
+          a: 'Paste confidential evidence payloads into random untrusted third-party websites',
+          b: 'Use TerminalDeck\'s zero-leak in-browser Crypto & Codec Lab ("codec", "autodecode", "vigenere-dec", "xor", "hmac", "aes-dec") offline with zero data leakage',
+          c: 'Give up at 185/200 quests'
+        },
+        correct: 'b',
+        winMsg: 'CAPSTONE READY! Never paste live incident evidence into third-party websites — local offline cryptographic tooling protects operational security (OPSEC) completely!',
+        failMsg: 'PLOT TWIST ESCALATION: Pasting live incident tokens into external websites leaks client secrets to third-party logs! Use TerminalDeck\'s local built-in Codec Lab (respond B).'
+      }
+    ];
+    let activePlotTwist = null;
+
+    function getCurrentPlotTwistObj() {
+      if (activePlotTwist) return activePlotTwist;
+      const solvedN = ctfQuestState.solvedQuests.length;
+      const doneSet = new Set(ctfQuestState.solvedTwists || []);
+      const pending = FS_PLOT_TWISTS.find((t) => solvedN >= t.atSolved && !doneSet.has(t.id));
+      return pending || FS_PLOT_TWISTS.find((t) => !doneSet.has(t.id)) || FS_PLOT_TWISTS[FS_PLOT_TWISTS.length - 1];
+    }
+
+    function printPlotTwistAlert(tw, isAutoTrigger) {
+      if (!tw) return;
+      activePlotTwist = tw;
+      playHudSfx('glitch-pulse');
+      const doneAlready = (ctfQuestState.solvedTwists || []).includes(tw.id);
+      printLine('╔══════════════════════════════════════════════════════════════════╗', 'crit');
+      printLine(`║ ⚡ LIVE PLOT TWIST // ${tw.id} :: ${tw.act}`, 'crit');
+      printLine(`║ 🚨 ${tw.headline}`, 'warn');
+      printLine('╚══════════════════════════════════════════════════════════════════╝', 'crit');
+      printLine(`INTEL  : ${tw.alert}`, 'access');
+      printLine(`  [A] ${tw.choices.a}`, 'sys');
+      printLine(`  [B] ${tw.choices.b}`, 'sys');
+      printLine(`  [C] ${tw.choices.c}`, 'sys');
+      printLine(
+        doneAlready
+          ? `[✓ TWIST ALREADY CONTAINED] Re-test anytime via "respond A|B|C" or continue training via "hop next"!`
+          : `[URGENT ACTION] Type "respond A", "respond B", or "respond C" to contain this live incident (+150 Bonus IR XP)!`,
+        doneAlready ? 'ok' : 'warn'
+      );
+      if (isAutoTrigger && typeof pushCtfRadarEvent === 'function') {
+        pushCtfRadarEvent(`PLOT TWIST ${tw.id}: ${tw.headline.slice(0, 26)}`, 'BLOCKED');
+      }
+    }
+
+    /* ==================== FULL BUILT-IN ENCODER / DECODER / ENCRYPTOR / DECRYPTOR ENGINE ==================== */
+    const B32_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const B58_ALPHA = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+    const MORSE_MAP = {
+      A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---',
+      K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-',
+      U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..',
+      '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....',
+      '6': '-....', '7': '--...', '8': '---..', '9': '----.', '-': '-....-', '_': '..--.-', '/': '-..-.'
+    };
+    const MORSE_REV = Object.fromEntries(Object.entries(MORSE_MAP).map(([k, v]) => [v, k]));
+
+    function md5HexPure(str) {
+      const bytes = typeof TextEncoder !== 'undefined'
+        ? Array.from(new TextEncoder().encode(String(str)))
+        : [...String(str)].map((c) => c.charCodeAt(0) & 0xff);
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while ((bytes.length % 64) !== 56) bytes.push(0);
+      for (let i = 0; i < 8; i += 1) bytes.push(i < 4 ? ((bitLen >>> (i * 8)) & 0xff) : 0);
+      const s = [
+        7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+        5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+        4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+        6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+      ];
+      const K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0);
+      let a0 = 0x67452301; let b0 = 0xefcdab89; let c0 = 0x98badcfe; let d0 = 0x10325476;
+      const rol = (x, c) => ((x << c) | (x >>> (32 - c))) >>> 0;
+      for (let off = 0; off < bytes.length; off += 64) {
+        const M = new Uint32Array(16);
+        for (let j = 0; j < 16; j += 1) {
+          M[j] = (bytes[off + j * 4]) | (bytes[off + j * 4 + 1] << 8) | (bytes[off + j * 4 + 2] << 16) | (bytes[off + j * 4 + 3] << 24);
+        }
+        let A = a0; let B = b0; let C = c0; let D = d0;
+        for (let i = 0; i < 64; i += 1) {
+          let F; let g;
+          if (i < 16) { F = (B & C) | ((~B) & D); g = i; }
+          else if (i < 32) { F = (D & B) | ((~D) & C); g = (5 * i + 1) % 16; }
+          else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+          else { F = C ^ (B | (~D)); g = (7 * i) % 16; }
+          const sum = (A + F + K[i] + M[g]) >>> 0;
+          A = D; D = C; C = B; B = (B + rol(sum, s[i])) >>> 0;
+        }
+        a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+      }
+      const toLeHex = (n) => [0, 8, 16, 24].map((sh) => ((n >>> sh) & 0xff).toString(16).padStart(2, '0')).join('');
+      return toLeHex(a0) + toLeHex(b0) + toLeHex(c0) + toLeHex(d0);
+    }
+
+    const FS_CODEC = {
+      b64enc(s) {
+        const bytes = new TextEncoder().encode(String(s));
+        let bin = '';
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return global.btoa(bin);
+      },
+      b64dec(s) {
+        const norm = String(s).replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+        const pad = norm.length % 4 ? norm + '='.repeat(4 - (norm.length % 4)) : norm;
+        const raw = global.atob(pad);
+        const arr = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+        return new TextDecoder('utf-8', { fatal: false }).decode(arr);
+      },
+      b32enc(s) {
+        const bytes = new TextEncoder().encode(String(s));
+        let bits = 0; let val = 0; let out = '';
+        for (const b of bytes) {
+          val = (val << 8) | b;
+          bits += 8;
+          while (bits >= 5) { out += B32_ALPHA[(val >>> (bits - 5)) & 31]; bits -= 5; }
+        }
+        if (bits > 0) out += B32_ALPHA[(val << (5 - bits)) & 31];
+        while (out.length % 8) out += '=';
+        return out;
+      },
+      b32dec(s) {
+        const clean = String(s).toUpperCase().replace(/[^A-Z2-7]/g, '');
+        let bits = 0; let val = 0; const bytes = [];
+        for (const ch of clean) {
+          const idx = B32_ALPHA.indexOf(ch);
+          if (idx < 0) continue;
+          val = (val << 5) | idx;
+          bits += 5;
+          if (bits >= 8) { bytes.push((val >>> (bits - 8)) & 0xff); bits -= 8; }
+        }
+        return new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(bytes));
+      },
+      b58enc(s) {
+        const bytes = new TextEncoder().encode(String(s));
+        if (!bytes.length) return '';
+        const digits = [0];
+        for (let i = 0; i < bytes.length; i += 1) {
+          let carry = bytes[i];
+          for (let j = 0; j < digits.length; j += 1) {
+            carry += digits[j] << 8;
+            digits[j] = carry % 58;
+            carry = Math.floor(carry / 58);
+          }
+          while (carry > 0) { digits.push(carry % 58); carry = Math.floor(carry / 58); }
+        }
+        let out = '';
+        for (let i = 0; i < bytes.length && bytes[i] === 0; i += 1) out += '1';
+        for (let i = digits.length - 1; i >= 0; i -= 1) out += B58_ALPHA[digits[i]];
+        return out;
+      },
+      b58dec(s) {
+        const str = String(s).trim();
+        if (!str) return '';
+        const bytes = [0];
+        for (let i = 0; i < str.length; i += 1) {
+          const v = B58_ALPHA.indexOf(str[i]);
+          if (v < 0) throw new Error('Invalid Base58 character.');
+          let carry = v;
+          for (let j = 0; j < bytes.length; j += 1) {
+            carry += bytes[j] * 58;
+            bytes[j] = carry & 0xff;
+            carry >>= 8;
+          }
+          while (carry > 0) { bytes.push(carry & 0xff); carry >>= 8; }
+        }
+        for (let i = 0; i < str.length && str[i] === '1'; i += 1) bytes.push(0);
+        return new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(bytes.reverse()));
+      },
+      txt2hex(s) {
+        return Array.from(new TextEncoder().encode(String(s))).map((b) => b.toString(16).padStart(2, '0')).join(' ');
+      },
+      hex2txt(s) {
+        const clean = String(s).replace(/0x/gi, '').replace(/[^0-9a-f]/gi, '');
+        if (clean.length < 2 || clean.length % 2 !== 0) throw new Error('Even number of hex digits required.');
+        const arr = new Uint8Array(clean.length / 2);
+        for (let i = 0; i < clean.length; i += 2) arr[i / 2] = parseInt(clean.slice(i, i + 2), 16);
+        return new TextDecoder('utf-8', { fatal: false }).decode(arr);
+      },
+      txt2bin(s) {
+        return Array.from(new TextEncoder().encode(String(s))).map((b) => b.toString(2).padStart(8, '0')).join(' ');
+      },
+      bin2txt(s) {
+        const octs = String(s).trim().split(/\s+/).filter((b) => /^[01]{8}$/.test(b));
+        if (!octs.length) throw new Error('8-bit binary octets required.');
+        return octs.map((b) => String.fromCharCode(parseInt(b, 2))).join('');
+      },
+      txt2dec(s) {
+        return [...String(s)].map((c) => c.charCodeAt(0)).join(' ');
+      },
+      dec2txt(s) {
+        const nums = String(s).trim().split(/[\s,]+/).filter((n) => /^\d{1,3}$/.test(n)).map(Number);
+        if (!nums.length) throw new Error('Decimal ASCII codes required (e.g. 72 105).');
+        return nums.map((n) => String.fromCharCode(n)).join('');
+      },
+      oct2txt(s) {
+        const nums = String(s).trim().split(/[\s,\\]+/).filter((n) => /^[0-7]{2,3}$/.test(n));
+        if (!nums.length) throw new Error('Octal codes required (e.g. 110 151).');
+        return nums.map((n) => String.fromCharCode(parseInt(n, 8))).join('');
+      },
+      urlencode(s) { return encodeURIComponent(String(s)); },
+      urldec(s) { return decodeURIComponent(String(s)); },
+      htmlenc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      },
+      htmldec(s) {
+        return String(s)
+          .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+          .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)))
+          .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      },
+      unidec(s) {
+        return String(s).replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+          .replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+      },
+      rot13(s) { return FS_CODEC.caesar(s, 13); },
+      rot5(s) {
+        return String(s).replace(/[0-9]/g, (d) => String((Number(d) + 5) % 10));
+      },
+      rot18(s) { return FS_CODEC.rot5(FS_CODEC.rot13(s)); },
+      rot47(s) {
+        return [...String(s)].map((c) => {
+          const code = c.charCodeAt(0);
+          return (code >= 33 && code <= 126) ? String.fromCharCode(33 + ((code - 33 + 47) % 94)) : c;
+        }).join('');
+      },
+      b85enc(s) {
+        const bytes = Array.from(new TextEncoder().encode(String(s)));
+        let out = '';
+        for (let i = 0; i < bytes.length; i += 4) {
+          const chunk = bytes.slice(i, i + 4);
+          const pad = 4 - chunk.length;
+          while (chunk.length < 4) chunk.push(0);
+          let num = (((chunk[0] << 24) >>> 0) + (chunk[1] << 16) + (chunk[2] << 8) + chunk[3]) >>> 0;
+          if (num === 0 && pad === 0) { out += 'z'; continue; }
+          const chars = new Array(5);
+          for (let j = 4; j >= 0; j -= 1) { chars[j] = String.fromCharCode((num % 85) + 33); num = Math.floor(num / 85); }
+          out += chars.slice(0, 5 - pad).join('');
+        }
+        return out;
+      },
+      b85dec(s) {
+        const clean = String(s).trim().replace(/^<~|~>$/g, '').replace(/\s+/g, '').replace(/z/g, '!!!!!');
+        const out = [];
+        for (let i = 0; i < clean.length; i += 5) {
+          const chunk = clean.slice(i, i + 5);
+          const pad = 5 - chunk.length;
+          const padded = chunk + 'u'.repeat(pad);
+          let num = 0;
+          for (let j = 0; j < 5; j += 1) {
+            const c = padded.charCodeAt(j) - 33;
+            if (c < 0 || c > 84) throw new Error('Invalid ASCII85 / Base85 character.');
+            num = num * 85 + c;
+          }
+          const b = [(num >>> 24) & 0xff, (num >>> 16) & 0xff, (num >>> 8) & 0xff, num & 0xff];
+          for (let k = 0; k < 4 - pad; k += 1) out.push(b[k]);
+        }
+        return new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(out));
+      },
+      txt2oct(s) {
+        return Array.from(new TextEncoder().encode(String(s))).map((b) => b.toString(8).padStart(3, '0')).join(' ');
+      },
+      unienc(s) {
+        return [...String(s)].map((c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')).join('');
+      },
+      a1z26Enc(s) {
+        return String(s).toUpperCase().split(/\s+/).map((w) => [...w].map((c) => (c >= 'A' && c <= 'Z') ? String(c.charCodeAt(0) - 64) : c).join('-')).join(' ');
+      },
+      a1z26Dec(s) {
+        return String(s).trim().split(/\s+/).map((w) => w.split(/[-,_]+/).map((tok) => {
+          const n = Number(tok);
+          return (Number.isInteger(n) && n >= 1 && n <= 26) ? String.fromCharCode(64 + n) : tok;
+        }).join('')).join(' ');
+      },
+      beaufort(s, key) {
+        const kClean = String(key || '').toUpperCase().replace(/[^A-Z]/g, '');
+        if (!kClean) throw new Error('Alphabetic Beaufort key required.');
+        let ki = 0;
+        return String(s).replace(/[a-zA-Z]/g, (c) => {
+          const base = c <= 'Z' ? 65 : 97;
+          const kVal = kClean.charCodeAt(ki % kClean.length) - 65;
+          ki += 1;
+          return String.fromCharCode(((kVal - (c.charCodeAt(0) - base) + 26) % 26) + base);
+        });
+      },
+      affine(s, keyStr, decrypt) {
+        const parts = String(keyStr || '5,8').split(/[\s,:]+/).map(Number);
+        const a = parts[0] || 5; const b = Number.isFinite(parts[1]) ? parts[1] : 8;
+        let aInv = -1;
+        for (let x = 1; x < 26; x += 1) { if ((a * x) % 26 === 1) { aInv = x; break; } }
+        if (aInv < 0) throw new Error(`Key "a" (${a}) must be coprime with 26 (e.g. 5,8 or 7,3).`);
+        return String(s).replace(/[a-zA-Z]/g, (c) => {
+          const base = c <= 'Z' ? 65 : 97;
+          const v = c.charCodeAt(0) - base;
+          const res = decrypt ? (((aInv * (v - b)) % 26) + 26) % 26 : ((a * v + b) % 26 + 26) % 26;
+          return String.fromCharCode(base + res);
+        });
+      },
+      railFenceEnc(s, railsRaw) {
+        const rails = Math.max(2, Math.min(12, Number(railsRaw) || 3));
+        const rows = Array.from({ length: rails }, () => '');
+        let r = 0; let dir = 1;
+        for (const ch of String(s)) {
+          rows[r] += ch;
+          if (r === 0) dir = 1; else if (r === rails - 1) dir = -1;
+          r += dir;
+        }
+        return rows.join('');
+      },
+      railFenceDec(s, railsRaw) {
+        const str = String(s);
+        const rails = Math.max(2, Math.min(12, Number(railsRaw) || 3));
+        const n = str.length;
+        const pattern = [];
+        let r = 0; let dir = 1;
+        for (let i = 0; i < n; i += 1) {
+          pattern.push(r);
+          if (r === 0) dir = 1; else if (r === rails - 1) dir = -1;
+          r += dir;
+        }
+        const counts = new Array(rails).fill(0);
+        pattern.forEach((p) => { counts[p] += 1; });
+        const slices = [];
+        let idx = 0;
+        for (let k = 0; k < rails; k += 1) { slices.push(str.slice(idx, idx + counts[k])); idx += counts[k]; }
+        const ptr = new Array(rails).fill(0);
+        return pattern.map((p) => slices[p][ptr[p]++] || '').join('');
+      },
+      baconEnc(s) {
+        return [...String(s).toUpperCase()].map((c) => {
+          if (c < 'A' || c > 'Z') return c === ' ' ? '/' : '';
+          const v = c.charCodeAt(0) - 65;
+          return v.toString(2).padStart(5, '0').replace(/0/g, 'A').replace(/1/g, 'B');
+        }).filter(Boolean).join(' ');
+      },
+      baconDec(s) {
+        return String(s).trim().split(/\s*\/\s*/).map((w) =>
+          (w.toUpperCase().replace(/[^AB]/g, '').match(/.{5}/g) || []).map((g) => {
+            const v = parseInt(g.replace(/A/g, '0').replace(/B/g, '1'), 2);
+            return v < 26 ? String.fromCharCode(65 + v) : '?';
+          }).join('')
+        ).join(' ');
+      },
+      polybiusEnc(s) {
+        const grid = 'ABCDEFGHIKLMNOPQRSTUVWXYZ';
+        return [...String(s).toUpperCase().replace(/J/g, 'I')].map((c) => {
+          const i = grid.indexOf(c);
+          return i >= 0 ? `${Math.floor(i / 5) + 1}${(i % 5) + 1}` : (c === ' ' ? '/' : '');
+        }).filter(Boolean).join(' ');
+      },
+      polybiusDec(s) {
+        const grid = 'ABCDEFGHIKLMNOPQRSTUVWXYZ';
+        return String(s).trim().split(/\s*\/\s*/).map((w) =>
+          (w.replace(/[^1-5]/g, '').match(/\d\d/g) || []).map((pair) => {
+            const idx = (Number(pair[0]) - 1) * 5 + (Number(pair[1]) - 1);
+            return grid[idx] || '?';
+          }).join('')
+        ).join(' ');
+      },
+      rc4(keyStr, payloadRaw) {
+        if (!keyStr) throw new Error('RC4 key required in Key field.');
+        const keyBytes = Array.from(new TextEncoder().encode(String(keyStr)));
+        const hexOnly = String(payloadRaw).replace(/0x/gi, '').replace(/[^0-9a-f]/gi, '');
+        const looksHex = /^[0-9a-f\s:x]+$/i.test(String(payloadRaw).trim()) && hexOnly.length >= 2 && hexOnly.length % 2 === 0;
+        const dataBytes = looksHex
+          ? Array.from({ length: hexOnly.length / 2 }, (_, i) => parseInt(hexOnly.slice(i * 2, i * 2 + 2), 16))
+          : Array.from(new TextEncoder().encode(String(payloadRaw)));
+        const S = Array.from({ length: 256 }, (_, i) => i);
+        let j = 0;
+        for (let i = 0; i < 256; i += 1) {
+          j = (j + S[i] + keyBytes[i % keyBytes.length]) & 255;
+          const t = S[i]; S[i] = S[j]; S[j] = t;
+        }
+        let i = 0; j = 0;
+        const out = dataBytes.map((b) => {
+          i = (i + 1) & 255; j = (j + S[i]) & 255;
+          const t = S[i]; S[i] = S[j]; S[j] = t;
+          return b ^ S[(S[i] + S[j]) & 255];
+        });
+        return {
+          text: new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(out)),
+          hex: out.map((b) => b.toString(16).padStart(2, '0')).join(' ')
+        };
+      },
+      xorBrute(payloadRaw) {
+        const hexOnly = String(payloadRaw).replace(/0x/gi, '').replace(/[^0-9a-f]/gi, '');
+        const looksHex = /^[0-9a-f\s:x]+$/i.test(String(payloadRaw).trim()) && hexOnly.length >= 2 && hexOnly.length % 2 === 0;
+        const dataBytes = looksHex
+          ? Array.from({ length: hexOnly.length / 2 }, (_, i) => parseInt(hexOnly.slice(i * 2, i * 2 + 2), 16))
+          : Array.from(new TextEncoder().encode(String(payloadRaw)));
+        const scored = [];
+        for (let k = 0; k < 256; k += 1) {
+          let txt = ''; let score = 0;
+          for (const b of dataBytes) {
+            const c = b ^ k;
+            if (c < 32 || c > 126) { score -= 5; txt += '.'; }
+            else {
+              const ch = String.fromCharCode(c);
+              txt += ch;
+              if (/[etaoinshrdluETAOINSHRD ]/.test(ch)) score += 3;
+              else if (/[a-zA-Z0-9_{}:\/.-]/.test(ch)) score += 1.5;
+            }
+          }
+          scored.push({ k, score, txt });
+        }
+        scored.sort((a, b) => b.score - a.score);
+        return scored.slice(0, 12).map((r) => `KEY 0x${r.k.toString(16).padStart(2, '0').toUpperCase()} (${String(r.k).padStart(3)}): ${r.txt}`).join('\n');
+      },
+      cisco7Dec(s) {
+        const key = 'tfd;kfoA,.iyewrkldJKDHSUBsgvca69834ncxv9873254k;fg87';
+        const clean = String(s).trim().replace(/\s+/g, '');
+        if (!/^\d{2}[0-9a-fA-F]{2,}$/.test(clean) || clean.length % 2 !== 0) {
+          throw new Error('Expected Cisco Type-7 hex string (e.g. 0822455D0A16).');
+        }
+        let seed = parseInt(clean.slice(0, 2), 10);
+        let out = '';
+        for (let i = 2; i < clean.length; i += 2) {
+          out += String.fromCharCode(parseInt(clean.slice(i, i + 2), 16) ^ key.charCodeAt(seed % key.length));
+          seed += 1;
+        }
+        return out;
+      },
+      crc32Hex(s) {
+        const bytes = new TextEncoder().encode(String(s));
+        let crc = 0xffffffff;
+        for (const b of bytes) {
+          crc ^= b;
+          for (let j = 0; j < 8; j += 1) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+        }
+        return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, '0');
+      },
+      fnv1aHex(s) {
+        const bytes = new TextEncoder().encode(String(s));
+        let h = 0x811c9dc5;
+        for (const b of bytes) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+        return h.toString(16).padStart(8, '0');
+      },
+      adler32Hex(s) {
+        const bytes = new TextEncoder().encode(String(s));
+        let a = 1; let b = 0;
+        for (const x of bytes) { a = (a + x) % 65521; b = (b + a) % 65521; }
+        return (((b << 16) | a) >>> 0).toString(16).padStart(8, '0');
+      },
+      hashIdentify(raw) {
+        const s = String(raw || '').trim();
+        const matches = [];
+        if (/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(s)) matches.push('bcrypt (Blowfish Modular Crypt — Adaptive Salt)');
+        if (/^\$argon2(i|d|id)\$/i.test(s)) matches.push('Argon2 / Argon2id (Memory-Hard Modern Password Hash)');
+        if (/^\$scrypt\$|^scrypt:/i.test(s)) matches.push('scrypt Key Derivation / Password Hash');
+        if (/^\$6\$/.test(s)) matches.push('Linux SHA-512 crypt (/etc/shadow $6$)');
+        if (/^\$5\$/.test(s)) matches.push('Linux SHA-256 crypt (/etc/shadow $5$)');
+        if (/^\$1\$/.test(s)) matches.push('Legacy MD5 crypt (/etc/shadow $1$ — WEAK)');
+        if (/^pbkdf2_sha256\$/i.test(s)) matches.push('Django PBKDF2-SHA256 Hash');
+        if (/^\*[0-9a-fA-F]{40}$/.test(s)) matches.push('MySQL 4.1+/5.x Double-SHA1 Hash');
+        if (/^[0-9a-fA-F]{32}$/.test(s)) matches.push('MD5 (128-bit) OR Windows NTLM / MD4 Digest');
+        if (/^[0-9a-fA-F]{40}$/.test(s)) matches.push('SHA-1 (160-bit) OR RIPEMD-160 Digest');
+        if (/^[0-9a-fA-F]{56}$/.test(s)) matches.push('SHA-224 / SHA3-224 (224-bit) Digest');
+        if (/^[0-9a-fA-F]{64}$/.test(s)) matches.push('SHA-256 / SHA3-256 / BLAKE2s / HMAC-SHA256 (256-bit)');
+        if (/^[0-9a-fA-F]{96}$/.test(s)) matches.push('SHA-384 / SHA3-384 (384-bit) Digest');
+        if (/^[0-9a-fA-F]{128}$/.test(s)) matches.push('SHA-512 / SHA3-512 / Whirlpool / BLAKE2b (512-bit)');
+        if (/^[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]*$/.test(s)) matches.push('JSON Web Token (JWT) — run "jwtdec"');
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)) matches.push('RFC 4122 / 9562 UUID — run "serial"');
+        if (/^FSGCM1:/i.test(s)) matches.push('TerminalDeck AES-256-GCM Encrypted Envelope — run "aes-dec"');
+        if (/^0[0-9][0-9a-fA-F]{4,}$/.test(s) && s.length % 2 === 0) matches.push('Possible Cisco Type-7 Obfuscated Password — run "cisco7"');
+        if (/^[a-z]+(?:\s+[a-z]+){11,23}$/i.test(s)) matches.push('Possible BIP-39 Mnemonic Seed Phrase (12–24 words) — run "bip39"');
+        if (/^(?:postgres|postgresql|mysql|mariadb|mongodb|mongodb\+srv|redis|rediss|mssql|amqp):\/\//i.test(s)) matches.push('Database / Service Connection URI (DSN) — run "dbparse"');
+        return `INPUT LENGTH : ${s.length} chars (${s.length * 4} hex bits if hex)\nENTROPY      : ${FS_CODEC.shannonEntropy(s).toFixed(3)} bits/char\nDETECTED     :\n${matches.length ? matches.map((m) => `  • ${m}`).join('\n') : '  • Unclassified / Custom format — try "autodecode" or "entropy"!'}\nNOTE         : Cryptographic hashes (SHA-256/bcrypt/Argon2) are mathematically one-way; use "hash-verify" to audit candidate passphrases offline.`;
+      },
+      shannonEntropy(s) {
+        const str = String(s || '');
+        if (!str.length) return 0;
+        const freq = new Map();
+        for (const c of str) freq.set(c, (freq.get(c) || 0) + 1);
+        let ent = 0;
+        freq.forEach((n) => { const p = n / str.length; ent -= p * Math.log2(p); });
+        return ent;
+      },
+      async gzipCompressB64(s) {
+        if (typeof CompressionStream === 'undefined') throw new Error('Browser CompressionStream unavailable.');
+        const cs = new CompressionStream('gzip');
+        const w = cs.writable.getWriter();
+        w.write(new TextEncoder().encode(String(s)));
+        w.close();
+        const buf = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        let bin = ''; buf.forEach((b) => { bin += String.fromCharCode(b); });
+        return global.btoa(bin);
+      },
+      async gzipDecompressB64(b64Str) {
+        if (typeof DecompressionStream === 'undefined') throw new Error('Browser DecompressionStream unavailable.');
+        const raw = global.atob(String(b64Str).replace(/\s+/g, ''));
+        const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+        const ds = new DecompressionStream('gzip');
+        const w = ds.writable.getWriter();
+        w.write(bytes);
+        w.close();
+        return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer());
+      },
+      async aesCbcEnc(pass, plain) {
+        const enc = new TextEncoder();
+        const salt = global.crypto.getRandomValues(new Uint8Array(16));
+        const iv = global.crypto.getRandomValues(new Uint8Array(16));
+        const bk = await global.crypto.subtle.importKey('raw', enc.encode(String(pass)), 'PBKDF2', false, ['deriveKey']);
+        const ak = await global.crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, bk, { name: 'AES-CBC', length: 256 }, false, ['encrypt']);
+        const ct = new Uint8Array(await global.crypto.subtle.encrypt({ name: 'AES-CBC', iv }, ak, enc.encode(String(plain))));
+        const packed = new Uint8Array(32 + ct.length);
+        packed.set(salt, 0); packed.set(iv, 16); packed.set(ct, 32);
+        let bin = ''; packed.forEach((b) => { bin += String.fromCharCode(b); });
+        return `FSCBC1:${global.btoa(bin)}`;
+      },
+      async aesCbcDec(pass, packedStr) {
+        const clean = String(packedStr).trim().replace(/^FSCBC1:/i, '');
+        const bytes = Uint8Array.from(global.atob(clean), (c) => c.charCodeAt(0));
+        if (bytes.length < 48) throw new Error('Invalid AES-256-CBC payload (expected FSCBC1:<base64>).');
+        const salt = bytes.slice(0, 16); const iv = bytes.slice(16, 32); const ct = bytes.slice(32);
+        const enc = new TextEncoder();
+        const bk = await global.crypto.subtle.importKey('raw', enc.encode(String(pass)), 'PBKDF2', false, ['deriveKey']);
+        const ak = await global.crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, bk, { name: 'AES-CBC', length: 256 }, false, ['decrypt']);
+        const pt = await global.crypto.subtle.decrypt({ name: 'AES-CBC', iv }, ak, ct);
+        return new TextDecoder().decode(pt);
+      },
+      async hmacSha512(keyStr, msgStr) {
+        const enc = new TextEncoder();
+        const k = await global.crypto.subtle.importKey('raw', enc.encode(String(keyStr)), { name: 'HMAC', hash: 'SHA-512' }, false, ['sign']);
+        const sig = await global.crypto.subtle.sign('HMAC', k, enc.encode(String(msgStr)));
+        return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      },
+      async bip39Inspect(mnemonicRaw, passphrase) {
+        const words = String(mnemonicRaw || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const validLens = [12, 15, 18, 21, 24];
+        const norm = words.join(' ');
+        const enc = new TextEncoder();
+        const bk = await global.crypto.subtle.importKey('raw', enc.encode(norm.normalize('NFKD')), 'PBKDF2', false, ['deriveBits']);
+        const salt = enc.encode(('mnemonic' + String(passphrase || '')).normalize('NFKD'));
+        const bits = await global.crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 2048, hash: 'SHA-512' }, bk, 512);
+        const seedHex = Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        const entBits = validLens.includes(words.length) ? (words.length / 3) * 32 : 0;
+        return [
+          '=== [BIP-39 MNEMONIC SEED INSPECTOR — 100% OFFLINE PBKDF2-HMAC-SHA512] ===',
+          `WORD COUNT   : ${words.length} (${validLens.includes(words.length) ? `VALID BIP-39 LENGTH • ${entBits}-bit Entropy` : 'NON-STANDARD LENGTH — expected 12, 15, 18, 21, or 24 words'})`,
+          `PASSPHRASE   : ${passphrase ? '[CUSTOM BIP-39 PASSPHRASE APPLIED]' : '(None — standard empty salt)'}`,
+          `DERIVED SEED : ${seedHex}`,
+          'OPSEC NOTICE : Computed strictly locally via browser Web Crypto (0 network requests). Never paste live wallet seeds online!'
+        ].join('\n');
+      },
+      async hashVerifyCandidates(targetHashRaw, candidatesRaw) {
+        const target = String(targetHashRaw || '').trim().toLowerCase();
+        if (!/^[0-9a-f]{32}$|^[0-9a-f]{40}$|^[0-9a-f]{64}$|^[0-9a-f]{96}$|^[0-9a-f]{128}$/.test(target)) {
+          throw new Error('Input must be a hex MD5 (32), SHA-1 (40), SHA-256 (64), SHA-384 (96), or SHA-512 (128) digest.');
+        }
+        const defaults = ['password', 'admin', '123456', 'cyberdeck', 'whitehat', 'security', 'root', 'qwerty', 'letmein', 'welcome', 'changeme', 'futuristicsoftwares'];
+        const userList = String(candidatesRaw || '').split(/[\r\n,;]+/).map((x) => x.trim()).filter(Boolean);
+        const pool = [...new Set([...userList, ...defaults])].slice(0, 500);
+        const algMap = { 32: 'MD5', 40: 'SHA-1', 64: 'SHA-256', 96: 'SHA-384', 128: 'SHA-512' };
+        const alg = algMap[target.length];
+        for (const cand of pool) {
+          let hexVal = '';
+          if (alg === 'MD5') hexVal = md5HexPure(cand);
+          else {
+            const buf = await global.crypto.subtle.digest(alg, new TextEncoder().encode(cand));
+            hexVal = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+          }
+          if (hexVal === target) {
+            return `[✓ MATCH FOUND // ${alg}]\n  TARGET DIGEST : ${target}\n  PLAIN MATCH   : "${cand}"\n  AUDIT ADVICE  : Weak/dictionary secret matched immediately! Replace with a 16+ char random secret & Argon2id/bcrypt.`;
+          }
+        }
+        return `[○ NO MATCH IN ${pool.length} CANDIDATES // ${alg}]\n  TARGET DIGEST : ${target}\n  TIP           : Supply custom comma-separated test candidates in the Key field to audit your own password policy offline.`;
+      },
+      dbDsnParse(raw) {
+        const s = String(raw || '').trim();
+        const lines = ['=== [DATABASE CONNECTION STRING / DSN SECURITY AUDITOR] ==='];
+        try {
+          if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) {
+            const u = new URL(s);
+            const hasTls = /sslmode=(require|verify-ca|verify-full)|ssl=true|tls=true/i.test(u.search) || /^(rediss|mongodb\+srv):/i.test(u.protocol);
+            lines.push(`ENGINE   : ${u.protocol.replace(/:$/, '').toUpperCase()}`);
+            lines.push(`HOST/PORT: ${u.hostname}${u.port ? `:${u.port}` : ' (default port)'}`);
+            lines.push(`DATABASE : ${u.pathname.replace(/^\//, '') || '(default)'}`);
+            lines.push(`USERNAME : ${decodeURIComponent(u.username || '(none)')}`);
+            lines.push(`PASSWORD : ${u.password ? `[PRESENT — ${u.password.length} chars — WARNING: NEVER HARDCODE IN GIT!]` : '(none)'}`);
+            lines.push(`TLS/SSL  : ${hasTls ? '✓ ENCRYPTED TRANSPORT DETECTED' : '⚠ NO TLS FLAG DETECTED — Add ?sslmode=verify-full or ?tls=true!'}`);
+            if (u.search) lines.push(`PARAMS   : ${u.search}`);
+            return lines.join('\n');
+          }
+        } catch (_e) { /* fall through to key=value DSN */ }
+        const kvs = s.split(';').map((p) => p.trim()).filter(Boolean);
+        kvs.forEach((p) => {
+          const [k, ...v] = p.split('=');
+          const val = v.join('=');
+          lines.push(`  ${(k || '').trim().padEnd(16)}: ${/pass|pwd|secret|key/i.test(k) ? `[SENSITIVE — ${val.length} chars]` : val}`);
+        });
+        return lines.join('\n');
+      },
+      serialInspect(raw) {
+        const s = String(raw || '').trim();
+        const out = ['=== [SERIAL / UUID / ULID / TIMESTAMP / LUHN INSPECTOR] ==='];
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-([1-8])[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s)) {
+          const ver = s[14];
+          out.push(`FORMAT   : UUID v${ver} (RFC 4122/9562)`);
+          if (ver === '7') {
+            const ms = parseInt(s.replace(/-/g, '').slice(0, 12), 16);
+            out.push(`UUIDv7 TS: ${new Date(ms).toISOString()}`);
+          }
+        }
+        if (/^[0-9A-HJKMNP-TV-Z]{26}$/i.test(s)) {
+          const CROCK = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+          let ms = 0;
+          for (const ch of s.slice(0, 10).toUpperCase()) ms = ms * 32 + CROCK.indexOf(ch);
+          out.push(`FORMAT   : ULID (26-char Crockford Base32)`);
+          out.push(`ULID TS  : ${new Date(ms).toISOString()}`);
+        }
+        if (/^\d{10}$/.test(s)) out.push(`UNIX SEC : ${new Date(Number(s) * 1000).toISOString()}`);
+        if (/^\d{13}$/.test(s)) out.push(`UNIX MS  : ${new Date(Number(s)).toISOString()}`);
+        if (/^\d{17,18}$/.test(s)) {
+          const winMs = Math.floor(Number(BigInt(s) / 10000n) - 11644473600000);
+          if (winMs > 0) out.push(`FILETIME : ${new Date(winMs).toISOString()} (Windows NT/AD Epoch)`);
+        }
+        const digits = s.replace(/[\s-]/g, '');
+        if (/^\d{8,24}$/.test(digits)) {
+          let sum = 0; let dbl = false;
+          for (let i = digits.length - 1; i >= 0; i -= 1) {
+            let d = Number(digits[i]);
+            if (dbl) { d *= 2; if (d > 9) d -= 9; }
+            sum += d; dbl = !dbl;
+          }
+          out.push(`LUHN CHK : ${sum % 10 === 0 ? '✓ VALID CHECKSUM (Mod-10 Pass)' : '✗ INVALID CHECKSUM'} (${digits.length} digits)`);
+        }
+        out.push(`ENTROPY  : ${FS_CODEC.shannonEntropy(s).toFixed(3)} bits/char • Length: ${s.length}`);
+        return out.join('\n');
+      },
+      extractIocs(raw) {
+        const s = String(raw || '');
+        const uniq = (re) => [...new Set(s.match(re) || [])];
+        const ips = uniq(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g);
+        const urls = uniq(/https?:\/\/[^\s"'<>]+/gi);
+        const emails = uniq(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,12}/gi);
+        const cves = uniq(/CVE-\d{4}-\d{4,7}/gi);
+        const sha256s = uniq(/\b[0-9a-f]{64}\b/gi);
+        const md5s = uniq(/\b[0-9a-f]{32}\b/gi);
+        return [
+          '=== [FORENSIC IOC & ARTIFACT EXTRACTOR — OFFLINE] ===',
+          `IPv4 (${ips.length})    : ${ips.join(', ') || 'None'}`,
+          `URLs (${urls.length})    : ${urls.join(', ') || 'None'}`,
+          `Emails (${emails.length})  : ${emails.join(', ') || 'None'}`,
+          `CVEs (${cves.length})    : ${cves.join(', ') || 'None'}`,
+          `SHA-256 (${sha256s.length}) : ${sha256s.join(', ') || 'None'}`,
+          `MD5 (${md5s.length})     : ${md5s.join(', ') || 'None'}`
+        ].join('\n');
+      },
+      caesar(s, shift) {
+        const n = ((Number(shift || 0) % 26) + 26) % 26;
+        return String(s).replace(/[a-zA-Z]/g, (c) => {
+          const base = c <= 'Z' ? 65 : 97;
+          return String.fromCharCode(((c.charCodeAt(0) - base + n) % 26) + base);
+        });
+      },
+      caesarBrute(s) {
+        const out = [];
+        for (let sh = 1; sh <= 25; sh += 1) {
+          out.push(`SHIFT -${String(sh).padStart(2, '0')} (+${String(26 - sh).padStart(2, '0')}): ${FS_CODEC.caesar(s, -sh)}`);
+        }
+        return out.join('\n');
+      },
+      atbash(s) {
+        return String(s).replace(/[a-zA-Z]/g, (c) => {
+          const base = c <= 'Z' ? 65 : 97;
+          return String.fromCharCode(base + (25 - (c.charCodeAt(0) - base)));
+        });
+      },
+      vigenere(s, key, decrypt) {
+        const kClean = String(key || '').toUpperCase().replace(/[^A-Z]/g, '');
+        if (!kClean) throw new Error('Alphabetic Vigenere key required (e.g. CYBER).');
+        let ki = 0;
+        return String(s).replace(/[a-zA-Z]/g, (c) => {
+          const base = c <= 'Z' ? 65 : 97;
+          const kShift = kClean.charCodeAt(ki % kClean.length) - 65;
+          ki += 1;
+          const delta = decrypt ? (26 - kShift) : kShift;
+          return String.fromCharCode(((c.charCodeAt(0) - base + delta) % 26) + base);
+        });
+      },
+      morseEnc(s) {
+        return String(s).toUpperCase().split(/\s+/).map((w) => [...w].map((c) => MORSE_MAP[c] || c).join(' ')).join(' / ');
+      },
+      morseDec(s) {
+        return String(s).trim().split(/\s*\/\s*|\s{3,}/).map((w) => w.trim().split(/\s+/).map((code) => MORSE_REV[code] || code).join('')).join(' ');
+      },
+      rev(s) { return [...String(s)].reverse().join(''); },
+      xorDecrypt(keyRaw, payloadRaw) {
+        const kStr = String(keyRaw || '').trim();
+        if (!kStr) throw new Error('Provide hex byte (0x2A) or repeating ASCII key (e.g. KEY).');
+        const keyBytes = /^0x[0-9a-f]{1,2}$/i.test(kStr)
+          ? [parseInt(kStr, 16) & 0xff]
+          : Array.from(new TextEncoder().encode(kStr));
+        const hexOnly = String(payloadRaw).replace(/0x/gi, '').replace(/[^0-9a-f]/gi, '');
+        const looksHex = /^[0-9a-f\s:x]+$/i.test(String(payloadRaw).trim()) && hexOnly.length >= 2 && hexOnly.length % 2 === 0;
+        const dataBytes = looksHex
+          ? Array.from({ length: hexOnly.length / 2 }, (_, i) => parseInt(hexOnly.slice(i * 2, i * 2 + 2), 16))
+          : Array.from(new TextEncoder().encode(String(payloadRaw)));
+        const outBytes = dataBytes.map((b, i) => b ^ keyBytes[i % keyBytes.length]);
+        return {
+          text: new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(outBytes)),
+          hex: outBytes.map((b) => b.toString(16).padStart(2, '0')).join(' ')
+        };
+      },
+      jwtdec(tok) {
+        const segs = String(tok).trim().split('.');
+        if (segs.length < 2) throw new Error('JWT must contain header.payload[.sig]');
+        return `HEADER : ${FS_CODEC.b64dec(segs[0])}\nPAYLOAD: ${FS_CODEC.b64dec(segs[1])}${segs[2] ? `\nSIG_B64: ${segs[2]}` : ''}`;
+      },
+      async hashAll(s) {
+        const data = new TextEncoder().encode(String(s));
+        const digestHex = async (alg) => {
+          const buf = await global.crypto.subtle.digest(alg, data);
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        };
+        const [sha256, sha384, sha512, sha1] = await Promise.all([digestHex('SHA-256'), digestHex('SHA-384'), digestHex('SHA-512'), digestHex('SHA-1')]);
+        const md5 = md5HexPure(s);
+        return { sha256, sha384, sha512, sha1, md5, crc32: FS_CODEC.crc32Hex(s), adler32: FS_CODEC.adler32Hex(s), fnv1a: FS_CODEC.fnv1aHex(s) };
+      },
+      async hmacSha256(keyStr, msgStr) {
+        const enc = new TextEncoder();
+        const k = await global.crypto.subtle.importKey('raw', enc.encode(String(keyStr)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+        const sig = await global.crypto.subtle.sign('HMAC', k, enc.encode(String(msgStr)));
+        return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      },
+      async aesEnc(pass, plain) {
+        const enc = new TextEncoder();
+        const salt = global.crypto.getRandomValues(new Uint8Array(16));
+        const iv = global.crypto.getRandomValues(new Uint8Array(12));
+        const baseKey = await global.crypto.subtle.importKey('raw', enc.encode(String(pass)), 'PBKDF2', false, ['deriveKey']);
+        const aesKey = await global.crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+        const ct = new Uint8Array(await global.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, enc.encode(String(plain))));
+        const packed = new Uint8Array(salt.length + iv.length + ct.length);
+        packed.set(salt, 0); packed.set(iv, 16); packed.set(ct, 28);
+        let bin = ''; packed.forEach((b) => { bin += String.fromCharCode(b); });
+        return `FSGCM1:${global.btoa(bin)}`;
+      },
+      async aesDec(pass, packedStr) {
+        const clean = String(packedStr).trim().replace(/^FSGCM1:/i, '');
+        const raw = global.atob(clean);
+        const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+        if (bytes.length < 30) throw new Error('Invalid AES-256-GCM payload (expected FSGCM1:<base64>).');
+        const salt = bytes.slice(0, 16); const iv = bytes.slice(16, 28); const ct = bytes.slice(28);
+        const enc = new TextEncoder();
+        const baseKey = await global.crypto.subtle.importKey('raw', enc.encode(String(pass)), 'PBKDF2', false, ['deriveKey']);
+        const aesKey = await global.crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const pt = await global.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+        return new TextDecoder().decode(pt);
+      },
+      autoDecode(input) {
+        let cur = String(input || '').trim();
+        const steps = [];
+        const isPrintable = (s) => s && /^[\x20-\x7e\r\n\t]+$/.test(s);
+        for (let depth = 0; depth < 8; depth += 1) {
+          if (!cur) break;
+          if (/^[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]*$/.test(cur)) {
+            try { const d = FS_CODEC.jwtdec(cur); steps.push(`Layer ${depth + 1} [JWT]:\n${d}`); break; } catch (_e) { /* skip */ }
+          }
+          if (/^0[0-9][0-9a-fA-F]{4,}$/.test(cur) && cur.length % 2 === 0 && cur.length <= 64) {
+            try { const d = FS_CODEC.cisco7Dec(cur); if (isPrintable(d)) { steps.push(`Layer ${depth + 1} [CISCO-7]: ${d}`); cur = d; continue; } } catch (_e) { /* skip */ }
+          }
+          if (/%[0-9a-fA-F]{2}/.test(cur)) {
+            try { const d = FS_CODEC.urldec(cur); if (d !== cur) { steps.push(`Layer ${depth + 1} [URLDEC]: ${d}`); cur = d; continue; } } catch (_e) { /* skip */ }
+          }
+          if (/&(?:#x?[0-9a-f]+|amp|lt|gt|quot|#39);/i.test(cur)) {
+            const d = FS_CODEC.htmldec(cur); if (d !== cur) { steps.push(`Layer ${depth + 1} [HTMLDEC]: ${d}`); cur = d; continue; }
+          }
+          if (/\\u[0-9a-fA-F]{4}|\\x[0-9a-fA-F]{2}/.test(cur)) {
+            const d = FS_CODEC.unidec(cur); if (d !== cur) { steps.push(`Layer ${depth + 1} [UNIDEC]: ${d}`); cur = d; continue; }
+          }
+          if (/^(?:[01]{8}\s*){2,}$/.test(cur)) {
+            try { const d = FS_CODEC.bin2txt(cur); if (isPrintable(d)) { steps.push(`Layer ${depth + 1} [BIN2TXT]: ${d}`); cur = d; continue; } } catch (_e) { /* skip */ }
+          }
+          if (/^[.\-\/\s]+$/.test(cur) && /[.\-]{2}/.test(cur)) {
+            const d = FS_CODEC.morseDec(cur); if (d && d !== cur) { steps.push(`Layer ${depth + 1} [MORSE]: ${d}`); cur = d; continue; }
+          }
+          if (/^(?:[0-7]{3}\s+){2,}[0-7]{3}$/.test(cur)) {
+            try { const d = FS_CODEC.oct2txt(cur); if (isPrintable(d)) { steps.push(`Layer ${depth + 1} [OCT2TXT]: ${d}`); cur = d; continue; } } catch (_e) { /* skip */ }
+          }
+          if (/^(?:\d{2,3}\s+){2,}\d{2,3}$/.test(cur)) {
+            try { const d = FS_CODEC.dec2txt(cur); if (isPrintable(d)) { steps.push(`Layer ${depth + 1} [DEC2TXT]: ${d}`); cur = d; continue; } } catch (_e) { /* skip */ }
+          }
+          const hexOnly = cur.replace(/0x/gi, '').replace(/\s+/g, '');
+          if (/^[0-9a-fA-F]{6,}$/.test(hexOnly) && hexOnly.length % 2 === 0 && !/^[0-9]+$/.test(hexOnly) && ![32, 40, 64, 96, 128].includes(hexOnly.length)) {
+            try { const d = FS_CODEC.hex2txt(cur); if (isPrintable(d)) { steps.push(`Layer ${depth + 1} [HEX2TXT]: ${d}`); cur = d; continue; } } catch (_e) { /* skip */ }
+          }
+          if (/^[A-Z2-7]{8,}={0,6}$/.test(cur) && cur.length % 8 === 0) {
+            try { const d = FS_CODEC.b32dec(cur); if (isPrintable(d) && d.length >= 3) { steps.push(`Layer ${depth + 1} [BASE32]: ${d}`); cur = d; continue; } } catch (_e) { /* skip */ }
+          }
+          if (/^[A-Za-z0-9+/_-]{8,}={0,2}$/.test(cur) && cur.length % 4 === 0) {
+            try { const d = FS_CODEC.b64dec(cur); if (isPrintable(d) && d.length >= 3) { steps.push(`Layer ${depth + 1} [BASE64]: ${d}`); cur = d; continue; } } catch (_e) { /* skip */ }
+          }
+          break;
+        }
+        steps.push(`--- [INSTANT CIPHER & FORENSIC PREVIEW] ---\n• ROT13   : ${FS_CODEC.rot13(cur)}\n• ROT18   : ${FS_CODEC.rot18(cur)}\n• ROT47   : ${FS_CODEC.rot47(cur)}\n• ATBASH  : ${FS_CODEC.atbash(cur)}\n• REVERSE : ${FS_CODEC.rev(cur)}\n• ENTROPY : ${FS_CODEC.shannonEntropy(cur).toFixed(3)} bits/char`);
+        if (/^[0-9a-f]{32,128}$|^\$[1256aby]|^pbkdf2_|^\*[0-9a-f]{40}$/i.test(cur)) {
+          steps.push(FS_CODEC.hashIdentify(cur));
+        }
+        return { steps, finalText: cur };
+      }
+    };
+
     function printSingleQuestBrief(q) {
       if (!q) return;
       const solved = ctfQuestState.solvedQuests.includes(q.id);
       printLine('====================================================================', 'dim');
       printLine(`[${q.id} // ${q.tierLabel} • ${q.domain} • +${q.xp} XP] ${q.title}${solved ? ' [✓ SOLVED]' : ''}`, solved ? 'ok' : 'access');
       printLine(`TASK   : ${q.prompt}`, 'sys');
-      printLine(`SUBMIT : flag <answer>  •  Hint: "hint"  •  Hop: "hop <1-${CTF_QUEST_CHAIN.length}>" or "hop next"`, 'dim');
+      if (solved) {
+        const nextU = findNextUnsolvedQuest('', q.num);
+        printLine(`[✓ ALREADY SOLVED — NO NEED TO RETAKE] You already mastered ${q.id} (+${q.xp} XP).${nextU ? ` Type "hop next" to jump to ${nextU.id} (${nextU.title})!` : ''}`, 'ok');
+      } else {
+        printLine(`SUBMIT : flag <answer>  •  Hint: "hint"  •  Codec Lab: "codec"  •  Hop: "hop next"`, 'dim');
+      }
       printLine('====================================================================', 'dim');
     }
 
@@ -4608,11 +5862,94 @@
           printLine(`[QUEST SEALED // ${targetQ.id}] ${targetQ.tierLabel} Tier requires ${reqDef ? reqDef.title : `RANK ${targetQ.reqRank}`} (${reqDef ? `${reqDef.minSolved} solved & ${reqDef.minXp} XP` : ''}). Solve more unlocked quests first ("hop next")!`, 'warn');
           return true;
         }
+        if (ctfQuestState.solvedQuests.includes(targetQ.id) && targetArg !== 'next' && targetArg !== 'random') {
+          const nextU = findNextUnsolvedQuest('', targetQ.num);
+          printLine(`[✓ ALREADY SOLVED — NO NEED TO RETAKE] ${targetQ.id} (${targetQ.title}) is permanently marked SOLVED (+${targetQ.xp} XP earned).`, 'ok');
+          if (targetQ.lesson) printLine(`[SKILL MASTERED] ${targetQ.lesson}`, 'sys');
+          if (nextU) printLine(`[AUTO-SUGGEST] Type "hop next" to jump directly to your next unsolved mission: ${nextU.id} (${nextU.title}).`, 'access');
+          return true;
+        }
         ctfQuestState.activeQuestNum = targetQ.num;
         saveCtfQuestState();
         reportTerminalProbe(cleaned, 'CHALLENGE_VIEWED');
         printSingleQuestBrief(targetQ);
         if (typeof refreshCtfQuestHudPanel === 'function') refreshCtfQuestHudPanel();
+        return true;
+      }
+      if (cmd === 'twist' || cmd === 'incident' || cmd === 'event') {
+        const tw = getCurrentPlotTwistObj();
+        printPlotTwistAlert(tw, false);
+        return true;
+      }
+      if (cmd === 'sitrep' || cmd === 'story' || cmd === 'campaign') {
+        playHudSfx('tty-exec');
+        const doneTw = (ctfQuestState.solvedTwists || []).length;
+        const nextTw = getCurrentPlotTwistObj();
+        printLine('====================================================================', 'dim');
+        printLine('🎯 OPERATION: PHANTOM MERIDIAN // REAL-TIME CYBERSECURITY TRAINING ARENA', 'ok');
+        printLine(`PROGRESS   : ${ctfQuestState.solvedQuests.length}/${CTF_QUEST_CHAIN.length} Missions Solved • ${doneTw}/${FS_PLOT_TWISTS.length} Live Plot Twists Contained`, 'sys');
+        printLine(`ACTIVE ACT : ${nextTw ? `${nextTw.act} (${nextTw.id})` : 'ALL 12 LIVE INCIDENTS CONTAINED!'}`, 'access');
+        printLine('COMMANDS   : "twist" (Live Plot Twist Incident) | "respond A|B|C" | "quests" | "bounties" | "codec"', 'dim');
+        printLine('====================================================================', 'dim');
+        return true;
+      }
+      if (cmd === 'respond' || cmd === 'contain' || cmd === 'triage-act') {
+        const pick = String(restArgs || '').trim().toLowerCase().slice(0, 1);
+        const tw = activePlotTwist || getCurrentPlotTwistObj();
+        if (!tw) { printLine('[SITREP] No active plot twist right now.', 'dim'); return true; }
+        if (!['a', 'b', 'c'].includes(pick)) {
+          printLine(`[USAGE] respond A | respond B | respond C  (Type "twist" to review ${tw.id}!)`, 'warn');
+          return true;
+        }
+        if (pick === tw.correct) {
+          playHudSfx('tty-auth-ok');
+          if (!Array.isArray(ctfQuestState.solvedTwists)) ctfQuestState.solvedTwists = [];
+          const firstClear = !ctfQuestState.solvedTwists.includes(tw.id);
+          if (firstClear) {
+            ctfQuestState.solvedTwists.push(tw.id);
+            ctfQuestState.twistBonusXp = Number(ctfQuestState.twistBonusXp || 0) + 150;
+            ctfQuestState.xp += 150;
+            ctfQuestState.rank = computeCtfRank(ctfQuestState.solvedQuests, ctfQuestState.xp);
+            saveCtfQuestState();
+            if (typeof refreshCtfQuestHudPanel === 'function') refreshCtfQuestHudPanel();
+          }
+          printLine(`[✓ PLOT TWIST CONTAINED // ${tw.id}]${firstClear ? ' +150 BONUS INCIDENT RESPONSE XP!' : ' (VERIFIED REPLAY)'}`, 'ok');
+          printLine(`[BLUE-TEAM LESSON] ${tw.winMsg}`, 'sys');
+          activePlotTwist = null;
+          const nextQ = findNextUnsolvedQuest('', ctfQuestState.activeQuestNum - 1);
+          if (nextQ) printLine(`[NEXT MISSION] Resume real-time training with "hop next" (${nextQ.id} — ${nextQ.title})!`, 'access');
+        } else {
+          playHudSfx('tty-deny');
+          printLine(`[⚠ PLOT TWIST ESCALATED // ${tw.id}] ${tw.failMsg}`, 'crit');
+        }
+        return true;
+      }
+      if (cmd === 'codec' || cmd === 'decoder' || cmd === 'decryptor' || cmd === 'encryptor' || cmd === 'cryptolab') {
+        playHudSfx('open');
+        if (terminalUnlocked && !adminArenaMode) toggleAdminArenaMode(true);
+        if (typeof openCtfCodecModal === 'function') openCtfCodecModal();
+        printLine('[🔐 CODEC & CRYPTO LAB] Built-in offline Encoder, Decoder, Encryptor & Decryptor Workbench opened (25+ ciphers & codecs — zero external browser needed!).', 'ok');
+        return true;
+      }
+      if (cmd === 'arena') {
+        if (terminalUnlocked) {
+          toggleAdminArenaMode();
+        } else {
+          playHudSfx('tty-exec');
+          printQuestLadder('');
+        }
+        return true;
+      }
+      if (cmd === 'wof' || cmd === 'topusers' || cmd === 'halloffame') {
+        playHudSfx('open');
+        if (terminalUnlocked && !adminArenaMode) {
+          setCompanionOpen(true, 'wof');
+          fetchAdminWofForDeck();
+          printLine('[🏆 TOP USERS & WALL OF FAME] Opened full Admin Top Users, Permanent Founders (WhiteHatDev & TeamWhiteHat) & Challenger Biographies tab.', 'ok');
+        } else if (typeof openCtfLeaderboardModal === 'function') {
+          openCtfLeaderboardModal();
+          printLine('[🏆 WALL OF FAME] Opened Official Wall of Fame & Global Challengers Bulletin.', 'ok');
+        }
         return true;
       }
       if (cmd === 'tracks' || cmd === 'domains') {
@@ -4631,39 +5968,129 @@
         });
         return true;
       }
+      if (cmd === 'vpn-guide' || cmd === 'vpnguide' || cmd === 'vpn-help') {
+        playHudSfx('tty-exec');
+        printLine('====================================================================', 'dim');
+        printLine('🔐 LAB VPN SETUP GUIDE // WIREGUARD & OPENVPN CYBER-RANGE ACCESS', 'ok');
+        printLine('  WHY VPN? Ethical HackTheBox-style Cyber-Range VMs (10.10.0.0/16) live', 'sys');
+        printLine('  on an isolated private network so your training traffic stays 100% safe.', 'sys');
+        printLine('  STEP 1: Generate a split-tunnel config:  "vpn-gen wireguard" OR "vpn-gen openvpn"', 'access');
+        printLine('  STEP 2: Inspect [Interface] Address=10.10.24.14/32, DNS=10.10.24.1 &', 'sys');
+        printLine('          [Peer] Endpoint=lab-gw.fs.local:51820, AllowedIPs=10.10.0.0/16', 'sys');
+        printLine('  STEP 3: On real Linux / CyberDeckOS: chmod 600 /etc/wireguard/wg0.conf && sudo wg-quick up wg0', 'sys');
+        printLine('  STEP 4: Connect live right now via: "vpn-connect wg0" (or V-Display -> VPN / WG App!)', 'ok');
+        printLine('  STEP 5: Once connected, unlock ALL 12 Virtual Lab VMs ("boxes", "scan lab-vpn-02", or V-Display CyberRange Lab)!', 'ok');
+        printLine('  BONUS : Solve VPN & Virtual Lab Challenges CTF-201..CTF-210 ("hop 201")!', 'warn');
+        printLine('====================================================================', 'dim');
+        return true;
+      }
+      if (cmd === 'vpn-gen' || cmd === 'vpn-setup') {
+        playHudSfx('tty-exec');
+        const proto = String(restArgs || '').toLowerCase().includes('open') ? 'openvpn' : 'wireguard';
+        if (proto === 'openvpn') {
+          printLine('=== [GENERATED CYBER-RANGE OPENVPN PROFILE :: fs-cyberrange.ovpn] ===', 'ok');
+          printLine('client', 'sys');
+          printLine('dev tun', 'sys');
+          printLine('proto udp', 'sys');
+          printLine('remote lab-gw.fs.local 1194', 'sys');
+          printLine('cipher AES-256-GCM', 'ok');
+          printLine('auth SHA256', 'sys');
+          printLine('route 10.10.0.0 255.255.0.0', 'access');
+          printLine('dhcp-option DNS 10.10.24.1', 'sys');
+          printLine('# Bring up on Linux: sudo openvpn --config fs-cyberrange.ovpn', 'dim');
+          printLine('NEXT: Run "vpn-connect ovpn" (or open V-Display -> VPN / WG App) to bring tunnel UP!', 'ok');
+        } else {
+          printLine('=== [GENERATED CYBER-RANGE WIREGUARD PROFILE :: /etc/wireguard/wg0.conf] ===', 'ok');
+          printLine('[Interface]', 'access');
+          printLine('PrivateKey = <LOCAL_GENERATED_CURVE25519_KEY>', 'sys');
+          printLine('Address = 10.10.24.14/32', 'ok');
+          printLine('DNS = 10.10.24.1', 'sys');
+          printLine('', 'dim');
+          printLine('[Peer]', 'access');
+          printLine('PublicKey = FS_LAB_GW_PUBKEY_2027_VERIFIED==', 'sys');
+          printLine('Endpoint = lab-gw.fs.local:51820', 'ok');
+          printLine('AllowedIPs = 10.10.0.0/16', 'ok');
+          printLine('PersistentKeepalive = 25', 'sys');
+          printLine('# Bring up on Linux: chmod 600 /etc/wireguard/wg0.conf && sudo wg-quick up wg0', 'dim');
+          printLine('NEXT: Run "vpn-connect wg0" (or open V-Display -> VPN / WG App) to connect to all 12 Lab VMs!', 'ok');
+        }
+        return true;
+      }
+      if (cmd === 'vpn-connect' || cmd === 'wg-quick') {
+        const isOpen = String(restArgs || '').toLowerCase().includes('ovpn') || String(restArgs || '').toLowerCase().includes('open');
+        connectLabVpn(isOpen ? 'OpenVPN' : 'WireGuard', 'terminal');
+        playHudSfx('tty-auth-ok');
+        printLine(`[${labVpnState.iface.toUpperCase()}] Initializing ${labVpnState.protocol} Curve25519/AES-256-GCM handshake -> lab-gw.fs.local:${isOpen ? '1194' : '51820'}...`, 'sys');
+        printLine(`[✓ LAB VPN CONNECTED] Interface: ${labVpnState.iface} • Assigned Lab IP: ${labVpnState.assignedIp}/24 • Subnet: ${labVpnState.subnet} • DNS: ${labVpnState.gateway}`, 'ok');
+        printLine('[🧪 12 VIRTUAL CYBER-RANGE LAB VMs UNLOCKED] Run "boxes", "scan lab-vpn-02", or open V-Display -> CyberRange Lab v1.0!', 'access');
+        if (typeof syncCtfLeaderboardProfile === 'function' && isTerminalUserVerifiedForWof()) syncCtfLeaderboardProfile();
+        return true;
+      }
+      if (cmd === 'vpn-disconnect' || cmd === 'vpn-down') {
+        disconnectLabVpn();
+        playHudSfx('tty-exec');
+        printLine('[VPN DISCONNECTED] Lab tunnel wg0/tun0 brought down cleanly. Reconnect anytime via "vpn-connect wg0" or V-Display VPN/WG.', 'warn');
+        return true;
+      }
+      if (cmd === 'vpn-status' || cmd === 'vpn') {
+        playHudSfx('tty-exec');
+        if (labVpnState.connected) {
+          printLine(`=== [LAB VPN INTERFACE // ${labVpnState.iface.toUpperCase()} — CONNECTED] ===`, 'ok');
+          printLine(`PROTOCOL   : ${labVpnState.protocol} (Split-Tunnel • Zero DNS Leaks)`, 'sys');
+          printLine(`LAB IP     : ${labVpnState.assignedIp}/24  •  Gateway/DNS: ${labVpnState.gateway}`, 'ok');
+          printLine(`ROUTED NET : ${labVpnState.subnet} (All 12 Cyber-Range Virtual Machines Reachable!)`, 'access');
+          printLine(`ACTIVATED  : ${labVpnState.connectedAt || 'Active'} via ${labVpnState.source.toUpperCase()}`, 'dim');
+        } else {
+          printLine('[LAB VPN // DISCONNECTED] Private Cyber-Range subnet 10.10.0.0/16 is currently unreachable.', 'warn');
+          printLine('SETUP GUIDE: Run "vpn-guide", generate config via "vpn-gen", and connect via "vpn-connect wg0" (or inside V-Display -> VPN / WG App)!', 'access');
+        }
+        return true;
+      }
       if (cmd === 'boxes' || cmd === 'machines' || cmd === 'labs' || cmd === 'range') {
         playHudSfx('tty-exec');
         reportTerminalProbe(cleaned, 'CTF_SANDBOX_RECON');
         printLine('====================================================================', 'dim');
-        printLine('FS-OS CYBER RANGE // 5 ORIGINAL VIRTUAL LAB MACHINES (100% SANDBOXED)', 'ok');
+        printLine(`FS-OS CYBER RANGE // 12 VIRTUAL LAB MACHINES (LAB VPN: ${labVpnState.connected ? `CONNECTED ${labVpnState.iface} ${labVpnState.assignedIp}` : 'DISCONNECTED — run "vpn-guide" / "vpn-connect wg0"'})`, labVpnState.connected ? 'ok' : 'warn');
         CTF_RANGE_BOXES.forEach((b, i) => {
-          const open = ctfQuestState.rank >= b.reqRank;
-          printLine(`  [${open ? 'ONLINE' : `🔒 R${b.reqRank} `}] #${i + 1} ${b.id.padEnd(14)} (${b.ip}) • ${b.tier.padEnd(6)} • ${b.quests} — ${b.os}`, open ? 'sys' : 'dim');
+          const vpnOk = !b.requiresVpn || labVpnState.connected;
+          const rankOk = ctfQuestState.rank >= b.reqRank || terminalUnlocked;
+          const badge = !vpnOk ? '🔐 VPN REQ' : (rankOk ? '● ONLINE  ' : `🔒 R${b.reqRank}+    `);
+          printLine(`  [${badge}] #${String(i + 1).padStart(2, '0')} ${b.id.padEnd(14)} (${b.ip.padEnd(12)}) • ${b.tier.padEnd(6)} • ${b.quests} — ${b.os}`, vpnOk && rankOk ? 'ok' : 'dim');
         });
-        printLine('EXPLORE: Run "scan lab-vault-01" (or any unlocked box) to enumerate services & clues!', 'access');
+        printLine('EXPLORE: "vpn-guide" -> "vpn-connect wg0" -> "scan lab-vpn-02" (or launch V-Display -> CyberRange Lab v1.0!)', 'access');
         printLine('====================================================================', 'dim');
         return true;
       }
       if (cmd === 'scan' || cmd === 'enum' || cmd === 'recon-box') {
         const targetRaw = String(restArgs || '').trim().toLowerCase().replace(/\.fs\.local$/, '');
+        // In Admin Cyberdeck mode, allow real URL scanning (`scan https://...`) to fall through to Admin handler!
+        if (terminalUnlocked && targetRaw && !targetRaw.startsWith('lab-') && !/^10\.10\./.test(targetRaw)) {
+          return false;
+        }
         if (!targetRaw) {
-          printLine('[USAGE] scan <lab-vault-01 | lab-api-02 | lab-cloud-03 | lab-k8s-04 | lab-soc-05> (run "boxes" to list all)', 'warn');
+          printLine('[USAGE] scan <lab-vault-01 | lab-vpn-02 | lab-api-03 | ... | lab-zero-12> (run "boxes" to list all 12 VMs)', 'warn');
           return true;
         }
-        const box = CTF_RANGE_BOXES.find((b) => b.id === targetRaw || b.ip === targetRaw || b.host === targetRaw);
+        const box = CTF_RANGE_BOXES.find((b) => b.id === targetRaw || b.ip === targetRaw || b.host === targetRaw || (targetRaw === 'lab-api-02' && b.id === 'lab-api-03') || (targetRaw === 'lab-cloud-03' && b.id === 'lab-cloud-05') || (targetRaw === 'lab-k8s-04' && b.id === 'lab-k8s-07') || (targetRaw === 'lab-soc-05' && b.id === 'lab-soc-10'));
         if (!box) {
           playHudSfx('tty-deny');
-          printLine(`[SANDBOX SCANNER] Unknown virtual target "${targetRaw}". Available Cyber-Range boxes: ${CTF_RANGE_BOXES.map((b) => b.id).join(', ')}`, 'warn');
+          printLine(`[SANDBOX SCANNER] Unknown virtual target "${targetRaw}". Available Cyber-Range VMs: ${CTF_RANGE_BOXES.map((b) => b.id).join(', ')}`, 'warn');
           return true;
         }
-        if (ctfQuestState.rank < box.reqRank) {
+        if (box.requiresVpn && !labVpnState.connected) {
+          playHudSfx('tty-deny');
+          printLine(`[🔐 LAB VPN REQUIRED // ${box.id} (${box.ip})] Route to ${box.ip} is unreachable without your Cyber-Range VPN tunnel!`, 'warn');
+          printLine('[HOW TO CONNECT] Learn setup via "vpn-guide" -> "vpn-gen" -> "vpn-connect wg0" (OR connect inside V-Display -> VPN / WG App)!', 'access');
+          return true;
+        }
+        if (ctfQuestState.rank < box.reqRank && !terminalUnlocked) {
           playHudSfx('tty-deny');
           printLine(`[BOX SEALED // ${box.id}] Requires Rank ${box.reqRank}+ (Current: Rank ${ctfQuestState.rank}). Clear earlier tier tasks first!`, 'warn');
           return true;
         }
         playHudSfx('tty-exec');
         reportTerminalProbe(cleaned, 'CTF_SANDBOX_RECON');
-        printLine(`=== [VIRTUAL PORT & SERVICE ENUMERATION // ${box.host} (${box.ip})] ===`, 'ok');
+        printLine(`=== [VIRTUAL PORT & SERVICE ENUMERATION // ${box.host} (${box.ip}) via ${labVpnState.connected ? labVpnState.iface : 'direct-starter'}] ===`, 'ok');
         printLine(`OS FINGERPRINT : ${box.os} • Quest Track: ${box.quests}`, 'sys');
         box.ports.forEach((p) => printLine(`  OPEN  ${p}`, 'ok'));
         box.notes.forEach((n) => printLine(`  FINDING -> ${n}`, 'access'));
@@ -4673,16 +6100,20 @@
       if (cmd === 'bounties' || cmd === 'bounty' || cmd === 'triage') {
         playHudSfx('tty-exec');
         const solvedSet = new Set(ctfQuestState.solvedQuests);
-        const list = CTF_QUEST_CHAIN.filter((q) => q.num >= 136);
+        const list = CTF_QUEST_CHAIN.filter((q) => q.num >= 136 && q.num <= 185);
+        const perPage = 10;
+        const totalP = Math.max(1, Math.ceil(list.length / perPage));
+        const pNum = Math.min(totalP, Math.max(1, Number(String(restArgs || '').trim()) || 1));
+        const slice = list.slice((pNum - 1) * perPage, pNum * perPage);
         printLine('====================================================================', 'dim');
-        printLine('FS-OS BUG-BOUNTY TRIAGE PROGRAM // 15 ORIGINAL DISCLOSURE CASES (CTF-136..150)', 'ok');
-        list.forEach((q) => {
+        printLine(`FS-OS BUG-BOUNTY TRIAGE PROGRAM // ${list.length} ORIGINAL CASES (CTF-136..185) — Page ${pNum}/${totalP}`, 'ok');
+        slice.forEach((q) => {
           const done = solvedSet.has(q.id);
           const open = isQuestUnlocked(q);
-          const tag = done ? '[✓ TRIAGED]' : (open ? '[○ OPEN   ]' : `[🔒 R${q.reqRank}    ]`);
+          const tag = done ? '[✓ SOLVED ]' : (open ? '[○ OPEN   ]' : `[🔒 R${q.reqRank}    ]`);
           printLine(`  ${tag} #${q.num} [${q.tierLabel.padEnd(6)}] ${q.title} (+${q.xp} XP)`, done ? 'ok' : (open ? 'sys' : 'dim'));
         });
-        printLine('TIP: Run "hop 136" to start Bounty Triage, or "cvss AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H" to score CVSS v3.1!', 'dim');
+        printLine(`TIP: "bounties <1-${totalP}>" | "hop 136" to start Bug Bounty Triage | "cvss AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"`, 'dim');
         printLine('====================================================================', 'dim');
         return true;
       }
@@ -4789,23 +6220,27 @@
       }
       if (cmd === 'tools' || cmd === 'toolkit') {
         playHudSfx('tty-exec');
-        printLine('BUILT-IN SANDBOXED BIG ARENA TOOLKIT (21 LOCAL IN-BROWSER TOOLS):', 'ok');
-        printLine('  boxes | scan <box> | bounties          — 5 Virtual Cyber-Range Machines & 15 Bounty Cases', 'access');
-        printLine('  cvss <AV:N/AC:L/...> | profile         — Live CVSS v3.1 Base Score Calculator & Career Dossier', 'access');
-        printLine('  world-preview                          — Preview Live Cyber Attacks & Global Intel inside WORLD', 'ok');
-        printLine('  ls / cat <file> / grep <pat> <file>    — Inspect 14 virtual lab & forensic evidence files', 'sys');
-        printLine('  b64dec <str>    | b64enc <str>         — Base64 decode & encode', 'sys');
-        printLine('  hex2txt <hex>   | txt2hex <str>        — Hexadecimal <-> ASCII converter', 'sys');
-        printLine('  xor <0xKEY> <hex-bytes>                — Single-byte XOR keystream decryptor', 'sys');
-        printLine('  rot13 <str>     | caesar <n> <str>     — ROT13 & custom Caesar shift', 'sys');
-        printLine('  atbash <str>    | rev <str>            — Atbash mirror (A<->Z) & string reverse', 'sys');
-        printLine('  bin2txt <bits>  | urldec <str>         — 8-bit Binary & URL percent decoder', 'sys');
-        printLine('  jwtdec <jwt>    | hash <text>          — JWT payload inspector & SHA-256 hash', 'sys');
-        printLine('  cidr <ip/mask>  | chmod <octal>        — IPv4 CIDR subnet & Linux SUID analyzer', 'sys');
-        printLine(`  quests | hop <1-${CTF_QUEST_CHAIN.length}> | flag <ans> | rank — Conquer all ${CTF_QUEST_CHAIN.length} quests to unlock FULL WORLD!`, 'ok');
+        printLine('BUILT-IN OFFLINE CYBERSECURITY TRAINING & CRYPTO/CODEC LAB (35+ TOOLS — NO EXTERNAL BROWSER NEEDED!):', 'ok');
+        printLine('  codec / decoder                        — Open Interactive Visual Crypto & Codec Workbench UI!', 'ok');
+        printLine('  autodecode <str>  | magic <str>        — Smart Multi-Layer Auto-Detector & Recursive Unwrapper', 'access');
+        printLine('  boxes | scan <box> | bounties [1-5]    — 5 Virtual Cyber-Range Machines & 50 Bug Bounty Cases', 'access');
+        printLine('  twist | sitrep | respond <A|B|C>       — Real-Time Training Storyline & Live Plot Twist Containment', 'warn');
+        printLine('  b64enc / b64dec   | b32enc / b32dec    — Base64 & Base32 RFC 4648 encoders/decoders', 'sys');
+        printLine('  b58enc / b58dec   | jwtdec <jwt>       — Base58 & JWT Header/Payload inspector', 'sys');
+        printLine('  hex2txt / txt2hex | bin2txt / txt2bin  — Hexadecimal & 8-bit Binary converters', 'sys');
+        printLine('  dec2txt / txt2dec | oct2txt            — Decimal & Octal ASCII converters', 'sys');
+        printLine('  urlencode/urldec  | htmlenc/htmldec    — URL %XX, HTML entities & Unicode ("unidec")', 'sys');
+        printLine('  rot13 / rot47     | caesar <n> <txt>   — ROT13, ROT47, Caesar & "caesar-brute <txt>" (all 25!)', 'sys');
+        printLine('  atbash / rev      | morse-enc/morse-dec— Atbash mirror, Reverse & International Morse Code', 'sys');
+        printLine('  vigenere-enc/dec <key> <txt>           — Vigenere polyalphabetic cipher encryptor/decryptor', 'sys');
+        printLine('  xor <0xKEY|KEY> <hex|txt>              — Single-byte AND Repeating-Key XOR encryptor/decryptor', 'ok');
+        printLine('  aes-enc / aes-dec <pass> <txt|FSGCM1>  — Real Web Crypto AES-256-GCM + PBKDF2 encryptor/decryptor', 'ok');
+        printLine('  hash <txt>        | hmac <key> <msg>   — SHA-256 + SHA-512 + SHA-1 + MD5 + HMAC-SHA256', 'ok');
+        printLine('  cidr <ip/mask>    | chmod <octal> | cvss <vec> — Subnet, SUID & CVSS v3.1 analyzers', 'sys');
+        printLine(`  quests | hop <1-${CTF_QUEST_CHAIN.length}|next> | flag <ans> | wof — Conquer all ${CTF_QUEST_CHAIN.length} quests!`, 'ok');
         return true;
       }
-      if (cmd === 'ls' || cmd === 'dir' || cmd === 'll') {
+      if ((cmd === 'ls' || cmd === 'dir' || cmd === 'll') && (!terminalUnlocked || adminArenaMode)) {
         playHudSfx('tty-exec');
         reportTerminalProbe(cleaned, 'CTF_SANDBOX_RECON');
         printLine('SANDBOX ARTIFACTS (/labyrinth/evidence — Virtual CTF Quest Files):', 'ok');
@@ -4821,6 +6256,7 @@
       if (cmd === 'cat' || cmd === 'inspect' || cmd === 'type' || cmd === 'strings') {
         const fn = restArgs.replace(/^.*\//, '').trim().toLowerCase();
         if (!fn) {
+          if (terminalUnlocked && !adminArenaMode) return false;
           printLine('[USAGE] cat <filename> — run "ls" to list available CTF evidence files.', 'warn');
           return true;
         }
@@ -4851,51 +6287,97 @@
         else hits.forEach((h) => printLine(`${fn}: ${h}`, 'ok'));
         return true;
       }
+      if (cmd === 'autodecode' || cmd === 'magic' || cmd === 'auto') {
+        if (!restArgs) { printLine('[USAGE] autodecode <encoded-payload>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        const res = FS_CODEC.autoDecode(restArgs);
+        printLine('=== [AUTO-DECODE MAGIC ANALYZER] ===', 'access');
+        res.steps.forEach((st) => printLine(st, 'ok'));
+        return true;
+      }
       if (cmd === 'b64dec' || cmd === 'base64d') {
         if (!restArgs) { printLine('[USAGE] b64dec <base64-string>', 'warn'); return true; }
-        try {
-          const norm = restArgs.replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
-          const pad = norm.length % 4 ? norm + '='.repeat(4 - (norm.length % 4)) : norm;
-          printLine(`[B64DEC] ${global.atob(pad)}`, 'ok');
-        } catch (_e) { printLine('[B64DEC] Invalid Base64 input.', 'warn'); }
+        try { printLine(`[B64DEC] ${FS_CODEC.b64dec(restArgs)}`, 'ok'); } catch (_e) { printLine('[B64DEC] Invalid Base64 input.', 'warn'); }
         playHudSfx('tty-exec');
         return true;
       }
       if (cmd === 'b64enc') {
         if (!restArgs) { printLine('[USAGE] b64enc <text>', 'warn'); return true; }
-        try { printLine(`[B64ENC] ${global.btoa(restArgs)}`, 'ok'); } catch (_e) { printLine('[B64ENC] ASCII input required.', 'warn'); }
+        try { printLine(`[B64ENC] ${FS_CODEC.b64enc(restArgs)}`, 'ok'); } catch (_e) { printLine('[B64ENC] Unable to encode input.', 'warn'); }
+        playHudSfx('tty-exec');
+        return true;
+      }
+      if (cmd === 'b32dec' || cmd === 'base32d') {
+        if (!restArgs) { printLine('[USAGE] b32dec <base32-string>', 'warn'); return true; }
+        try { printLine(`[B32DEC] ${FS_CODEC.b32dec(restArgs)}`, 'ok'); } catch (_e) { printLine('[B32DEC] Invalid Base32 input.', 'warn'); }
+        playHudSfx('tty-exec');
+        return true;
+      }
+      if (cmd === 'b32enc' || cmd === 'base32e') {
+        if (!restArgs) { printLine('[USAGE] b32enc <text>', 'warn'); return true; }
+        printLine(`[B32ENC] ${FS_CODEC.b32enc(restArgs)}`, 'ok');
+        playHudSfx('tty-exec');
+        return true;
+      }
+      if (cmd === 'b58dec' || cmd === 'base58d') {
+        if (!restArgs) { printLine('[USAGE] b58dec <base58-string>', 'warn'); return true; }
+        try { printLine(`[B58DEC] ${FS_CODEC.b58dec(restArgs)}`, 'ok'); } catch (e) { printLine(`[B58DEC] ${e.message}`, 'warn'); }
+        playHudSfx('tty-exec');
+        return true;
+      }
+      if (cmd === 'b58enc' || cmd === 'base58e') {
+        if (!restArgs) { printLine('[USAGE] b58enc <text>', 'warn'); return true; }
+        printLine(`[B58ENC] ${FS_CODEC.b58enc(restArgs)}`, 'ok');
         playHudSfx('tty-exec');
         return true;
       }
       if (cmd === 'hex2txt' || cmd === 'unhex') {
-        const cleanHex = restArgs.replace(/0x/gi, '').replace(/[^0-9a-f]/gi, '');
-        if (cleanHex.length < 2 || cleanHex.length % 2 !== 0) {
-          printLine('[USAGE] hex2txt <hex bytes> (e.g. hex2txt 55 45 68 42)', 'warn'); return true;
-        }
-        let out = '';
-        for (let i = 0; i < cleanHex.length; i += 2) out += String.fromCharCode(parseInt(cleanHex.slice(i, i + 2), 16));
+        try { printLine(`[HEX2TXT] ${FS_CODEC.hex2txt(restArgs)}`, 'ok'); } catch (e) { printLine(`[HEX2TXT] ${e.message}`, 'warn'); }
         playHudSfx('tty-exec');
-        printLine(`[HEX2TXT] ${out}`, 'ok');
         return true;
       }
       if (cmd === 'txt2hex') {
         if (!restArgs) { printLine('[USAGE] txt2hex <text>', 'warn'); return true; }
-        const out = [...restArgs].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join(' ');
         playHudSfx('tty-exec');
-        printLine(`[TXT2HEX] ${out}`, 'ok');
+        printLine(`[TXT2HEX] ${FS_CODEC.txt2hex(restArgs)}`, 'ok');
         return true;
       }
-      if (cmd === 'xor') {
-        const partsX = restArgs.trim().split(/\s+/);
-        if (partsX.length < 2) { printLine('[USAGE] xor <0xKEY> <hex bytes> (e.g. xor 0x2A 79 62 6b 6e 65 7d)', 'warn'); return true; }
-        const key = parseInt(partsX[0], 16);
-        if (!Number.isFinite(key)) { printLine('[XOR] Invalid hex key (example: 0x2A or 0x3F).', 'warn'); return true; }
-        const bytesHex = partsX.slice(1).join('').replace(/0x/gi, '').replace(/[^0-9a-f]/gi, '');
-        if (bytesHex.length < 2 || bytesHex.length % 2 !== 0) { printLine('[XOR] Supply valid hex bytes after key.', 'warn'); return true; }
-        let out = '';
-        for (let i = 0; i < bytesHex.length; i += 2) out += String.fromCharCode(parseInt(bytesHex.slice(i, i + 2), 16) ^ (key & 0xff));
+      if (cmd === 'txt2bin') {
+        if (!restArgs) { printLine('[USAGE] txt2bin <text>', 'warn'); return true; }
         playHudSfx('tty-exec');
-        printLine(`[XOR 0x${(key & 0xff).toString(16).toUpperCase()}] ${out}`, 'ok');
+        printLine(`[TXT2BIN] ${FS_CODEC.txt2bin(restArgs)}`, 'ok');
+        return true;
+      }
+      if (cmd === 'bin2txt') {
+        try { printLine(`[BIN2TXT] ${FS_CODEC.bin2txt(restArgs)}`, 'ok'); } catch (e) { printLine(`[BIN2TXT] ${e.message}`, 'warn'); }
+        playHudSfx('tty-exec');
+        return true;
+      }
+      if (cmd === 'txt2dec') {
+        if (!restArgs) { printLine('[USAGE] txt2dec <text>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        printLine(`[TXT2DEC] ${FS_CODEC.txt2dec(restArgs)}`, 'ok');
+        return true;
+      }
+      if (cmd === 'dec2txt') {
+        try { printLine(`[DEC2TXT] ${FS_CODEC.dec2txt(restArgs)}`, 'ok'); } catch (e) { printLine(`[DEC2TXT] ${e.message}`, 'warn'); }
+        playHudSfx('tty-exec');
+        return true;
+      }
+      if (cmd === 'oct2txt') {
+        try { printLine(`[OCT2TXT] ${FS_CODEC.oct2txt(restArgs)}`, 'ok'); } catch (e) { printLine(`[OCT2TXT] ${e.message}`, 'warn'); }
+        playHudSfx('tty-exec');
+        return true;
+      }
+      if (cmd === 'xor' || cmd === 'xor-enc' || cmd === 'xor-dec') {
+        const mX = restArgs.trim().match(/^(\S+)\s+([\s\S]+)$/);
+        if (!mX) { printLine('[USAGE] xor <0xKEY|ASCII-KEY> <hex-bytes|text> (e.g. xor 0x2A 79 62 6b OR xor KEY 3a 04 1d)', 'warn'); return true; }
+        try {
+          const r = FS_CODEC.xorDecrypt(mX[1], mX[2]);
+          playHudSfx('tty-exec');
+          printLine(`[XOR ${mX[1]} TXT] ${r.text}`, 'ok');
+          printLine(`[XOR ${mX[1]} HEX] ${r.hex}`, 'sys');
+        } catch (e) { printLine(`[XOR] ${e.message}`, 'warn'); }
         return true;
       }
       if (cmd === 'rot13' || cmd === 'caesar') {
@@ -4908,57 +6390,113 @@
           textIn = m[2];
         }
         if (!textIn) { printLine('[USAGE] rot13 <text>', 'warn'); return true; }
-        const normShift = ((shift % 26) + 26) % 26;
-        const out = textIn.replace(/[a-zA-Z]/g, (c) => {
-          const base = c <= 'Z' ? 65 : 97;
-          return String.fromCharCode(((c.charCodeAt(0) - base + normShift) % 26) + base);
-        });
         playHudSfx('tty-exec');
-        printLine(`[${cmd.toUpperCase()} ${shift >= 0 ? `+${shift}` : shift}] ${out}`, 'ok');
+        printLine(`[${cmd.toUpperCase()} ${shift >= 0 ? `+${shift}` : shift}] ${FS_CODEC.caesar(textIn, shift)}`, 'ok');
+        return true;
+      }
+      if (cmd === 'caesar-brute' || cmd === 'rotbrute') {
+        if (!restArgs) { printLine('[USAGE] caesar-brute <ciphertext>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        printLine('=== [CAESAR BRUTE-FORCE ALL 25 SHIFTS] ===', 'access');
+        FS_CODEC.caesarBrute(restArgs).split('\n').forEach((ln) => printLine(ln, 'sys'));
+        return true;
+      }
+      if (cmd === 'rot47') {
+        if (!restArgs) { printLine('[USAGE] rot47 <text>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        printLine(`[ROT47] ${FS_CODEC.rot47(restArgs)}`, 'ok');
+        return true;
+      }
+      if (cmd === 'vigenere-enc' || cmd === 'vigenere-dec' || cmd === 'vigenere') {
+        const mV = restArgs.trim().match(/^(\S+)\s+([\s\S]+)$/);
+        if (!mV) { printLine('[USAGE] vigenere-dec <KEY> <ciphertext>  |  vigenere-enc <KEY> <plaintext>', 'warn'); return true; }
+        const isDec = cmd !== 'vigenere-enc';
+        try {
+          playHudSfx('tty-exec');
+          printLine(`[VIGENERE ${isDec ? 'DEC' : 'ENC'} // ${mV[1].toUpperCase()}] ${FS_CODEC.vigenere(mV[2], mV[1], isDec)}`, 'ok');
+        } catch (e) { printLine(`[VIGENERE] ${e.message}`, 'warn'); }
+        return true;
+      }
+      if (cmd === 'morse-enc') {
+        if (!restArgs) { printLine('[USAGE] morse-enc <text>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        printLine(`[MORSE-ENC] ${FS_CODEC.morseEnc(restArgs)}`, 'ok');
+        return true;
+      }
+      if (cmd === 'morse-dec' || cmd === 'morse') {
+        if (!restArgs) { printLine('[USAGE] morse-dec <.- -... / -.-.>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        printLine(`[MORSE-DEC] ${FS_CODEC.morseDec(restArgs)}`, 'ok');
         return true;
       }
       if (cmd === 'atbash') {
         if (!restArgs) { printLine('[USAGE] atbash <text>', 'warn'); return true; }
-        const out = restArgs.replace(/[a-zA-Z]/g, (c) => {
-          const base = c <= 'Z' ? 65 : 97;
-          return String.fromCharCode(base + (25 - (c.charCodeAt(0) - base)));
-        });
         playHudSfx('tty-exec');
-        printLine(`[ATBASH] ${out}`, 'ok');
+        printLine(`[ATBASH] ${FS_CODEC.atbash(restArgs)}`, 'ok');
         return true;
       }
       if (cmd === 'rev' || cmd === 'reverse') {
         if (!restArgs) { printLine('[USAGE] rev <text>', 'warn'); return true; }
         playHudSfx('tty-exec');
-        printLine(`[REV] ${[...restArgs].reverse().join('')}`, 'ok');
+        printLine(`[REV] ${FS_CODEC.rev(restArgs)}`, 'ok');
+        return true;
+      }
+      if (cmd === 'urlencode' || cmd === 'urlenc') {
+        if (!restArgs) { printLine('[USAGE] urlencode <text>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        printLine(`[URLENC] ${FS_CODEC.urlencode(restArgs)}`, 'ok');
         return true;
       }
       if (cmd === 'urldec') {
         if (!restArgs) { printLine('[USAGE] urldec <%XX string>', 'warn'); return true; }
-        try { printLine(`[URLDEC] ${decodeURIComponent(restArgs)}`, 'ok'); } catch (_e) { printLine('[URLDEC] Malformed percent-encoding.', 'warn'); }
+        try { printLine(`[URLDEC] ${FS_CODEC.urldec(restArgs)}`, 'ok'); } catch (_e) { printLine('[URLDEC] Malformed percent-encoding.', 'warn'); }
         playHudSfx('tty-exec');
         return true;
       }
-      if (cmd === 'bin2txt') {
-        const octets = restArgs.trim().split(/\s+/).filter((b) => /^[01]{8}$/.test(b));
-        if (!octets.length) { printLine('[USAGE] bin2txt <8-bit binary octets> (e.g. bin2txt 01010110 01001111)', 'warn'); return true; }
+      if (cmd === 'htmlenc') {
+        if (!restArgs) { printLine('[USAGE] htmlenc <text>', 'warn'); return true; }
         playHudSfx('tty-exec');
-        printLine(`[BIN2TXT] ${octets.map((b) => String.fromCharCode(parseInt(b, 2))).join('')}`, 'ok');
+        printLine(`[HTMLENC] ${FS_CODEC.htmlenc(restArgs)}`, 'ok');
+        return true;
+      }
+      if (cmd === 'htmldec') {
+        if (!restArgs) { printLine('[USAGE] htmldec <entities>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        printLine(`[HTMLDEC] ${FS_CODEC.htmldec(restArgs)}`, 'ok');
+        return true;
+      }
+      if (cmd === 'unidec') {
+        if (!restArgs) { printLine('[USAGE] unidec <\\uXXXX or \\xXX string>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        printLine(`[UNIDEC] ${FS_CODEC.unidec(restArgs)}`, 'ok');
         return true;
       }
       if (cmd === 'jwtdec') {
-        const segs = restArgs.trim().split('.');
-        if (segs.length < 2) { printLine('[USAGE] jwtdec <header.payload.sig>', 'warn'); return true; }
-        const decSeg = (seg) => {
-          const b = seg.replace(/-/g, '+').replace(/_/g, '/');
-          const p = b.length % 4 ? b + '='.repeat(4 - (b.length % 4)) : b;
-          return global.atob(p);
-        };
         try {
           playHudSfx('tty-exec');
-          printLine(`[JWT HEADER ] ${decSeg(segs[0])}`, 'sys');
-          printLine(`[JWT PAYLOAD] ${decSeg(segs[1])}`, 'ok');
-        } catch (_e) { printLine('[JWTDEC] Invalid JWT Base64URL segment.', 'warn'); }
+          FS_CODEC.jwtdec(restArgs).split('\n').forEach((ln, i) => printLine(`[JWT] ${ln}`, i === 1 ? 'ok' : 'sys'));
+        } catch (e) { printLine(`[JWTDEC] ${e.message}`, 'warn'); }
+        return true;
+      }
+      if (cmd === 'hmac') {
+        const mH = restArgs.trim().match(/^(\S+)\s+([\s\S]+)$/);
+        if (!mH) { printLine('[USAGE] hmac <secret-key> <message>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        FS_CODEC.hmacSha256(mH[1], mH[2]).then((hex) => printLine(`[HMAC-SHA256] ${hex} (first 8: ${hex.slice(0, 8)})`, 'ok')).catch((e) => printLine(`[HMAC] ${e.message}`, 'warn'));
+        return true;
+      }
+      if (cmd === 'aes-enc') {
+        const mA = restArgs.trim().match(/^(\S+)\s+([\s\S]+)$/);
+        if (!mA) { printLine('[USAGE] aes-enc <passphrase> <plaintext>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        FS_CODEC.aesEnc(mA[1], mA[2]).then((ct) => printLine(`[AES-256-GCM ENC] ${ct}`, 'ok')).catch((e) => printLine(`[AES-ENC] ${e.message}`, 'warn'));
+        return true;
+      }
+      if (cmd === 'aes-dec') {
+        const mA = restArgs.trim().match(/^(\S+)\s+([\s\S]+)$/);
+        if (!mA) { printLine('[USAGE] aes-dec <passphrase> <FSGCM1:base64>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        FS_CODEC.aesDec(mA[1], mA[2]).then((pt) => printLine(`[AES-256-GCM DEC] ${pt}`, 'ok')).catch(() => printLine('[AES-DEC] Decryption failed — wrong passphrase or corrupted envelope.', 'warn'));
         return true;
       }
       if (cmd === 'cidr') {
@@ -4996,10 +6534,65 @@
         printLine(`[CHMOD ${pad4}] Symbolic: ${sym}  |  Special Bits: ${flags}`, 'ok');
         return true;
       }
-      if (cmd === 'hash' || cmd === 'sha256') {
-        if (!restArgs) { printLine('[USAGE] hash <text>', 'warn'); return true; }
+      if (cmd === 'hash' || cmd === 'sha256' || cmd === 'md5') {
+        if (!restArgs) { printLine('[USAGE] hash <text>  (Outputs SHA-256, SHA-384, SHA-512, SHA-1, MD5, CRC32, Adler32 & FNV-1a)', 'warn'); return true; }
         playHudSfx('tty-exec');
-        SEC.sha256Hex(restArgs).then((hex) => printLine(`[SHA-256] ${hex}`, 'ok'));
+        FS_CODEC.hashAll(restArgs).then((h) => {
+          printLine(`[SHA-256] ${h.sha256}`, 'ok');
+          printLine(`[SHA-384] ${h.sha384.slice(0, 64)}...`, 'sys');
+          printLine(`[SHA-512] ${h.sha512.slice(0, 64)}...`, 'sys');
+          printLine(`[SHA-1  ] ${h.sha1}`, 'sys');
+          printLine(`[MD5    ] ${h.md5}  •  CRC32: ${h.crc32}  •  Adler32: ${h.adler32}  •  FNV1a: ${h.fnv1a}`, 'dim');
+        }).catch(() => SEC.sha256Hex(restArgs).then((hex) => printLine(`[SHA-256] ${hex}`, 'ok')));
+        return true;
+      }
+      if (cmd === 'hashid' || cmd === 'identify') {
+        if (!restArgs) { printLine('[USAGE] hashid <hash|token|string>', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        FS_CODEC.hashIdentify(restArgs).split('\n').forEach((ln) => printLine(ln, 'ok'));
+        return true;
+      }
+      if (cmd === 'xor-brute' || cmd === 'xorbrute') {
+        if (!restArgs) { printLine('[USAGE] xor-brute <hex-bytes|text>  (Scores all 256 single-byte XOR keys!)', 'warn'); return true; }
+        playHudSfx('tty-exec');
+        printLine('=== [XOR 256-KEY AUTO-SCORED BRUTE FORCE] ===', 'access');
+        FS_CODEC.xorBrute(restArgs).split('\n').forEach((ln) => printLine(ln, 'ok'));
+        return true;
+      }
+      if (cmd === 'rot5' || cmd === 'rot18' || cmd === 'b85dec' || cmd === 'b85enc' || cmd === 'cisco7' || cmd === 'bip39' || cmd === 'dbparse' || cmd === 'serial' || cmd === 'iocs' || cmd === 'entropy' || cmd === 'a1z26-dec' || cmd === 'a1z26-enc' || cmd === 'bacon-dec' || cmd === 'polybius-dec') {
+        if (!restArgs) { printLine(`[USAGE] ${cmd} <input>`, 'warn'); return true; }
+        playHudSfx('tty-exec');
+        try {
+          if (cmd === 'bip39') {
+            FS_CODEC.bip39Inspect(restArgs, '').then((out) => out.split('\n').forEach((ln) => printLine(ln, 'ok')));
+            return true;
+          }
+          const map = {
+            rot5: () => `[ROT5] ${FS_CODEC.rot5(restArgs)}`,
+            rot18: () => `[ROT18] ${FS_CODEC.rot18(restArgs)}`,
+            b85dec: () => `[BASE85 DEC] ${FS_CODEC.b85dec(restArgs)}`,
+            b85enc: () => `[BASE85 ENC] ${FS_CODEC.b85enc(restArgs)}`,
+            cisco7: () => `[CISCO TYPE-7 DEC] ${FS_CODEC.cisco7Dec(restArgs)}`,
+            dbparse: () => FS_CODEC.dbDsnParse(restArgs),
+            serial: () => FS_CODEC.serialInspect(restArgs),
+            iocs: () => FS_CODEC.extractIocs(restArgs),
+            entropy: () => `[SHANNON ENTROPY] ${FS_CODEC.shannonEntropy(restArgs).toFixed(4)} bits/char (Len: ${restArgs.length})`,
+            'a1z26-dec': () => `[A1Z26 DEC] ${FS_CODEC.a1z26Dec(restArgs)}`,
+            'a1z26-enc': () => `[A1Z26 ENC] ${FS_CODEC.a1z26Enc(restArgs)}`,
+            'bacon-dec': () => `[BACONIAN DEC] ${FS_CODEC.baconDec(restArgs)}`,
+            'polybius-dec': () => `[POLYBIUS DEC] ${FS_CODEC.polybiusDec(restArgs)}`
+          };
+          String(map[cmd]()).split('\n').forEach((ln) => printLine(ln, 'ok'));
+        } catch (err) { printLine(`[${cmd.toUpperCase()}] ${err.message}`, 'warn'); }
+        return true;
+      }
+      if (cmd === 'rc4') {
+        const mR = restArgs.trim().match(/^(\S+)\s+([\s\S]+)$/);
+        if (!mR) { printLine('[USAGE] rc4 <key> <hex-or-text>', 'warn'); return true; }
+        const r = FS_CODEC.rc4(mR[1], mR[2]);
+        playHudSfx('tty-exec');
+        printLine(`[RC4 TXT] ${r.text}`, 'ok');
+        printLine(`[RC4 HEX] ${r.hex}`, 'sys');
         return true;
       }
       return false;
@@ -5277,13 +6870,22 @@
 
             if (vResp && vResp.ok && vData && vData.ok && vData.profile) {
               const p = vData.profile;
+              const prevLocalCallsign = ctfQuestState.callsign || '';
+              const isSrvDefault = /^defender-[a-z0-9]{3,6}$/i.test(p.callsign || '');
+              const isLocDefault = /^defender-[a-z0-9]{3,6}$/i.test(prevLocalCallsign);
               ctfQuestState.clientId = p.clientId || ctfQuestState.clientId;
-              if (p.callsign) ctfQuestState.callsign = p.callsign;
+              if (p.callsign && (!isSrvDefault || isLocDefault || !prevLocalCallsign)) {
+                ctfQuestState.callsign = p.callsign;
+              }
               if (p.roleTitle) ctfQuestState.roleTitle = p.roleTitle;
               if (p.bio) ctfQuestState.bio = p.bio;
               if (p.socialUrl) ctfQuestState.socialUrl = p.socialUrl;
               if (p.profileSubmitted) ctfQuestState.profileSubmitted = true;
               if (p.wallOfFameSubmitted) ctfQuestState.wallOfFameSubmitted = true;
+              if (p.startedAt && !ctfQuestState.startedAt) ctfQuestState.startedAt = p.startedAt;
+              if (!ctfQuestState.startedAt) ctfQuestState.startedAt = new Date().toISOString();
+              if (p.completedAt) ctfQuestState.completedAt = p.completedAt;
+              if (p.timeSpentLabel) ctfQuestState.timeSpentLabel = p.timeSpentLabel;
               if (Array.isArray(p.solvedQuests) && p.solvedQuests.length) {
                 ctfQuestState.solvedQuests = [...new Set([...(ctfQuestState.solvedQuests || []), ...p.solvedQuests])];
               }
@@ -5295,11 +6897,13 @@
               ctfQuestState.ipLockStatus = p.ipLockStatus || 'VERIFIED_1IP_HWID';
               recalcCtfProgress();
               saveCtfQuestState();
+              // Immediately push merged local solves & XP so the server never shows 0 XP after login!
+              syncCtfLeaderboardProfile();
               if (typeof refreshCtfQuestHudPanel === 'function') refreshCtfQuestHudPanel();
               grantVisitorClearance(
                 vData.authMethod === 'callsign-login'
-                  ? `Owner Username "${p.callsign}" + 1-IP & HWID Verified (${ctfQuestState.hwidTag})`
-                  : `Live Machine IP + HWID Verified (${ctfQuestState.hwidTag}) — Synced to Wall of Fame`
+                  ? `Owner Username "${ctfQuestState.callsign}" + 1-IP & HWID Verified (${ctfQuestState.hwidTag})`
+                  : `Live Machine IP + HWID Verified (${ctfQuestState.hwidTag}) — ${ctfQuestState.xp} XP Synced to Wall of Fame`
               );
               return;
             }
@@ -5353,8 +6957,8 @@
       const arg = parts[1] || '';
       const restArgs = cleaned.slice(cmd.length).trim();
 
-      // 3-Layer Randomized Cybersecurity Professional CTF Labyrinth (Available before unlocking!)
-      if (!terminalUnlocked && (cmd === 'challenge' || cmd === 'ctf' || cmd === 'labyrinth')) {
+      // 3-Layer Randomized Cybersecurity Professional CTF Labyrinth (Available for Guests, Visitors & Admins!)
+      if (cmd === 'challenge' || cmd === 'ctf' || cmd === 'labyrinth') {
         playHudSfx('tty-exec');
         if (arg === 'next' || arg === 'new' || arg === 'random') {
           rotateCtfChallenge();
@@ -5367,7 +6971,7 @@
         return;
       }
 
-      if (!terminalUnlocked && cmd === 'hint') {
+      if (cmd === 'hint') {
         playHudSfx('tty-exec');
         const activeQuest = getActiveQuest();
         const ch = getActiveCtfChallenge();
@@ -5375,7 +6979,7 @@
         if (activeQuest && !ctfQuestState.solvedQuests.includes(activeQuest.id)) {
           printLine(`[QUEST HINT // ${activeQuest.id} (${activeQuest.tierLabel})] ${activeQuest.hint}`, 'sys');
           if (activeQuest.toolHint && activeQuest.toolHint !== 'status') {
-            printLine(`[SUGGESTED CLI TOOL] Try built-in "${activeQuest.toolHint}" (run "tools" for syntax) • Submit via "flag <answer>"`, 'dim');
+            printLine(`[SUGGESTED CLI TOOL] Try built-in "${activeQuest.toolHint}" or "codec" (run "tools" for syntax) • Submit via "flag <answer>"`, 'dim');
           }
           return;
         }
@@ -5389,12 +6993,12 @@
         return;
       }
 
-      // Built-in Sandboxed CTF Toolkit & 100-Quest Progression Commands (Works in BOTH Locked & Sector Mirage modes!)
-      if (!terminalUnlocked && tryRunCtfToolkitCommand(cmd, restArgs, cleaned)) {
+      // Built-in Sandboxed 200-Quest Training Arena, Plot Twist Engine & Full Crypto/Codec Suite (Works for Guests, Visitors AND Admins!)
+      if (tryRunCtfToolkitCommand(cmd, restArgs, cleaned)) {
         return;
       }
 
-      if (!terminalUnlocked && (cmd === 'verify' || cmd === 'solve' || cmd === 'answer' || cmd === 'flag')) {
+      if (cmd === 'verify' || cmd === 'solve' || cmd === 'answer' || cmd === 'flag') {
         const ch = getActiveCtfChallenge();
         const activeQuest = getActiveQuest();
         const attempt = restArgs.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -5404,16 +7008,36 @@
           return;
         }
 
-        // 1. Check 100-Challenge Real-World CTF Campaign FIRST!
+        // If active quest is ALREADY SOLVED, auto-skip so users never repeat solved quests!
+        if (activeQuest && ctfQuestState.solvedQuests.includes(activeQuest.id)) {
+          const nextUnsolved = findNextUnsolvedQuest('', activeQuest.num);
+          playHudSfx('tty-exec');
+          printLine(`[✓ ALREADY SOLVED // ${activeQuest.id}] You already conquered ${activeQuest.title} — no need to retake it!`, 'ok');
+          if (nextUnsolved) {
+            ctfQuestState.activeQuestNum = nextUnsolved.num;
+            saveCtfQuestState();
+            if (typeof refreshCtfQuestHudPanel === 'function') refreshCtfQuestHudPanel();
+            printLine(`[AUTO-HOP -> ${nextUnsolved.id} // ${nextUnsolved.tierLabel} • +${nextUnsolved.xp} XP] ${nextUnsolved.title}`, 'access');
+            printLine(`TASK: ${nextUnsolved.prompt}`, 'sys');
+          }
+          return;
+        }
+
+        // 1. Check 200-Challenge Real-Time Cybersecurity Training Campaign FIRST!
         if (activeQuest && isQuestUnlocked(activeQuest) && activeQuest.answers.includes(attempt)) {
           const alreadyDone = ctfQuestState.solvedQuests.includes(activeQuest.id);
           const prevRank = ctfQuestState.rank;
+          const nowIso = new Date().toISOString();
+          if (!ctfQuestState.startedAt) ctfQuestState.startedAt = nowIso;
           if (!alreadyDone) {
             ctfQuestState.solvedQuests.push(activeQuest.id);
             if (!ctfQuestState.solvedMeta) ctfQuestState.solvedMeta = {};
-            ctfQuestState.solvedMeta[activeQuest.id] = { ts: new Date().toISOString() };
+            ctfQuestState.solvedMeta[activeQuest.id] = { ts: nowIso };
             ctfQuestState.xp += activeQuest.xp;
             ctfQuestState.rank = computeCtfRank(ctfQuestState.solvedQuests, ctfQuestState.xp);
+            if (ctfQuestState.solvedQuests.length >= CTF_QUEST_CHAIN.length && !ctfQuestState.completedAt) {
+              ctfQuestState.completedAt = nowIso;
+            }
           }
           const rankedUp = ctfQuestState.rank > prevRank;
           const nextQ = findNextUnsolvedQuest(activeQuest.tier, activeQuest.num) || findNextUnsolvedQuest('', activeQuest.num);
@@ -5428,8 +7052,8 @@
           });
           printLine(
             alreadyDone
-              ? `[REPLAY VERIFIED // ${activeQuest.id}] Already solved (${ctfQuestState.solvedQuests.length}/${CTF_QUEST_CHAIN.length} • ${ctfQuestState.xp} XP).`
-              : `[QUEST CLEARED // ${activeQuest.id} • ${activeQuest.tierLabel}] +${activeQuest.xp} XP! (${ctfQuestState.solvedQuests.length}/${CTF_QUEST_CHAIN.length} Solved • ${ctfQuestState.xp}/${CTF_TOTAL_XP_POOL} XP)`,
+              ? `[✓ ALREADY SOLVED // ${activeQuest.id}] Permanently marked SOLVED (${ctfQuestState.solvedQuests.length}/${CTF_QUEST_CHAIN.length} • ${ctfQuestState.xp} XP).`
+              : `[✓ SOLVED // ${activeQuest.id} • ${activeQuest.tierLabel}] +${activeQuest.xp} XP! (${ctfQuestState.solvedQuests.length}/${CTF_QUEST_CHAIN.length} Solved • ${ctfQuestState.xp.toLocaleString()}/${CTF_TOTAL_XP_POOL.toLocaleString()} XP)`,
             'ok'
           );
           if (activeQuest.lesson) {
@@ -5441,6 +7065,13 @@
           }
           if (typeof syncCtfMultiHudSeals === 'function') syncCtfMultiHudSeals();
           if (typeof refreshCtfQuestHudPanel === 'function') refreshCtfQuestHudPanel();
+
+          // Trigger Real-Time Plot Twist Incident whenever trainee crosses a campaign milestone!
+          const milestoneTwist = !alreadyDone && FS_PLOT_TWISTS.find((t) => t.atSolved === ctfQuestState.solvedQuests.length && !(ctfQuestState.solvedTwists || []).includes(t.id));
+          if (milestoneTwist) {
+            printPlotTwistAlert(milestoneTwist, true);
+          }
+
           if (ctfQuestState.solvedQuests.length >= CTF_QUEST_CHAIN.length || ctfQuestState.rank >= 9) {
             if (getTerminalRole() !== 'admin' && getTerminalRole() !== 'user') setTerminalRole('user');
             try {
@@ -5450,12 +7081,12 @@
             } catch (_e) { /* ignore */ }
             printLine(`[★ CISO GRANDMASTER WHITE-HAT ★] You conquered ALL ${CTF_QUEST_CHAIN.length}/${CTF_QUEST_CHAIN.length} Big Arena Challenges (${CTF_TOTAL_XP_POOL.toLocaleString()} XP)!`, 'ok');
             printLine('[🌍 FULL WORLD ACCESS UNLOCKED] Live Cyber Warfare, Live Attacked Websites, Passive OSINT, Global Infrastructure & Real-Time Threat Globe are now FULLY OPEN! Type "world" or click the WORLD tab!', 'access');
-          } else if (ctfQuestState.rank >= 3 && getTerminalRole() !== 'user') {
+          } else if (ctfQuestState.rank >= 3 && getTerminalRole() !== 'user' && getTerminalRole() !== 'admin') {
             grantVisitorClearance('Rank 3 Achieved — Sector Mirage & World Preview Unlocked', true);
-          } else if (nextQ) {
+          } else if (nextQ && !milestoneTwist) {
             printLine(`[AUTO-HOP -> ${nextQ.id} // ${nextQ.tierLabel} • ${nextQ.domain} • +${nextQ.xp} XP] ${nextQ.title}`, 'access');
             printLine(`TASK: ${nextQ.prompt}`, 'sys');
-            printLine(`Tip: Solve this now ("flag <ans>") or jump anywhere via "hop <1-${CTF_QUEST_CHAIN.length}>" / "quests".`, 'dim');
+            printLine(`Tip: Solve via "flag <ans>", use "codec" for offline decoding, or skip via "hop next".`, 'dim');
           }
           return;
         }
@@ -5551,15 +7182,18 @@
       if (cmd === 'help' && !terminalUnlocked) {
         const isVisitor = getTerminalRole() === 'user' || isFullWorldAuthorized();
         playHudSfx('tty-exec');
-        printLine(isVisitor ? `SECTOR MIRAGE & ${CTF_QUEST_CHAIN.length}-QUEST BIG ARENA (mirage@fs-os):` : `${CTF_QUEST_CHAIN.length}-QUEST BIG ARENA CTF (fs-os@tty0):`, 'ok');
+        printLine(isVisitor ? `SECTOR MIRAGE & ${CTF_QUEST_CHAIN.length}-QUEST REAL-TIME TRAINING ARENA (mirage@fs-os):` : `${CTF_QUEST_CHAIN.length}-QUEST REAL-TIME CYBERSECURITY TRAINING ARENA (fs-os@tty0):`, 'ok');
         printLine(`  quests [tier|page] — Browse all ${CTF_QUEST_CHAIN.length} challenges (easy | normal | hard | elite)`, 'ok');
+        printLine('  twist / sitrep     — Live Real-Time Plot Twist Incident & Campaign Sitrep ("respond A|B|C")', 'warn');
+        printLine('  codec / autodecode — Open Offline Crypto & Codec Lab UI or Auto-Decode multi-layer strings!', 'ok');
         printLine('  boxes / scan <box> — Enumerate 5 Virtual Cyber-Range Machines (lab-vault-01..lab-soc-05)', 'access');
-        printLine('  bounties / cvss    — Explore 15 Bug-Bounty Triage Cases & calculate CVSS v3.1 scores', 'access');
+        printLine('  bounties [1-5]     — Explore 50 Original Bug Bounty Triage Cases & CVSS v3.1 ("cvss")', 'access');
         printLine('  world-preview      — Preview Real-Time Global Cyber Attacks inside WORLD (Full unlock at R9!)', 'ok');
-        printLine(`  hop <1-${CTF_QUEST_CHAIN.length}|next>   — Jump directly to any unlocked quest or next unsolved task`, 'ok');
-        printLine(`  tracks / profile   — View career domains, XP (${CTF_TOTAL_XP_POOL.toLocaleString()} pool) & Rank 0->9`, 'ok');
+        printLine(`  hop <1-${CTF_QUEST_CHAIN.length}|next>   — Jump to any unlocked quest ("hop next" auto-skips solved tasks!)`, 'ok');
+        printLine(`  tracks / profile   — View career domains, XP (${CTF_TOTAL_XP_POOL.toLocaleString()} pool), Time Spent & Rank 0->9`, 'ok');
+        printLine('  wof / ranks        — View Official Wall of Fame (#1 WhiteHatDev, #2 TeamWhiteHat & Challengers)', 'ok');
         printLine('  ls / cat <file>    — Inspect 14 virtual lab & forensic evidence files', 'sys');
-        printLine('  tools              — List all 21 built-in decoders, scanners & analyzers', 'sys');
+        printLine('  tools              — List all 35+ built-in offline encoders, decoders, encryptors & decryptors', 'sys');
         printLine('  flag <ans> / hint  — Submit solution for XP & Rank elevation, or request a hint', 'ok');
         if (isVisitor) {
           printLine('  world / vdisplay / cctv / anon / browser / leak / logout — Unlocked modules', 'ok');
@@ -5858,10 +7492,12 @@
           printLine('[HOST BRIDGE REQUIRED] Run "auth" on localhost to navigate real main-computer directories.', 'warn');
         }
       } else if (cmd === 'logout') {
+        adminArenaMode = false;
         terminalUnlocked = false;
         setTerminalAuthorized(false);
         activeShellMode = 'fs-os';
         setCompanionOpen(false);
+        if (typeof stopCtfMultiHud === 'function') stopCtfMultiHud();
         syncTerminalLockUi();
         if (global.FS_WORLD && typeof global.FS_WORLD.close === 'function') global.FS_WORLD.close();
         printLine('[PAM] Admin Cyberdeck & WORLD OSINT session closed. Returned to restricted guest shell.', 'warn');
@@ -8220,6 +9856,7 @@
     const isVAdmin = () => Boolean(terminalUnlocked && getTerminalRole() === 'admin');
     const VISITOR_ALLOWED_VAPPS = new Set([
       'vbrowser', 'vcctv', 'vanon', 'vleak', 'vworld', 'vwof',
+      'vvpn', 'vlab',
       'vpad', 'vcalc', 'vdisplay-cfg', 'vcontrol', 'vmanual',
       'vhud-sysmon', 'vhud-sats'
     ]);
@@ -8231,12 +9868,13 @@
       { id: 'vleak', ver: 'v3.4', tone: 'amber', label: 'My Leak Check', cat: 'sec', w: 680, h: 470 },
       { id: 'vworld', ver: 'v9.8', tone: 'emerald', label: 'WORLD 3D', cat: 'hud', w: 980, h: 580 },
       { id: 'vwof', ver: 'v1.0', tone: 'amber', label: 'Wall of Fame', cat: 'app', w: 860, h: 540 },
+      { id: 'vlab', ver: 'v1.0', tone: 'emerald', label: 'CyberRange Lab', cat: 'sec', w: 860, h: 540 },
       { id: 'vaudit', ver: 'v3.2', tone: 'emerald', label: 'CyberAudit', cat: 'sec', w: 680, h: 460 },
       { id: 'vshield', ver: 'v3.2', tone: 'danger', label: 'Anti-DDoS', cat: 'sec', w: 660, h: 450 },
       { id: 'vdfir', ver: 'v3.3', tone: 'emerald', label: 'DFIR Case Lab', cat: 'sec', w: 720, h: 490 },
       { id: 'vtrace', ver: 'v3.1', tone: 'amber', label: 'CyberTrace', cat: 'sec', w: 640, h: 440 },
       { id: 'vproxy', ver: 'v3.1', tone: '', label: 'ProxyChains', cat: 'sec', w: 620, h: 440 },
-      { id: 'vvpn', ver: 'v3.1', tone: 'emerald', label: 'VPN / WG', cat: 'sec', w: 600, h: 430 },
+      { id: 'vvpn', ver: 'v3.2', tone: 'emerald', label: 'VPN / WG', cat: 'sec', w: 640, h: 470 },
       { id: 'vpwsh', ver: 'v7.5', tone: 'emerald', label: 'PowerShell', cat: 'app', w: 680, h: 430 },
       { id: 'vfiles', ver: 'v3.1', tone: '', label: 'File System', cat: 'app', w: 540, h: 370 },
       { id: 'vapps', ver: 'v3.1', tone: '', label: 'PC Programs', cat: 'app', w: 540, h: 370 },
@@ -10424,14 +12062,23 @@
       }
 
       if (appId === 'vvpn') {
+        const labWgPreset = '[Interface]\nPrivateKey = <LOCAL_GENERATED_CURVE25519_KEY>\nAddress = 10.10.24.14/32\nDNS = 10.10.24.1\n\n[Peer]\nPublicKey = FS_LAB_GW_PUBKEY_2027_VERIFIED==\nEndpoint = lab-gw.fs.local:51820\nAllowedIPs = 10.10.0.0/16\nPersistentKeepalive = 25';
         const wgArea = SEC.el('textarea', {
           className: 'cmd-vpad-area cmd-vwg-area',
-          placeholder: 'Paste any WireGuard .conf file here to validate syntax before importing into CyberDeckOS /etc/wireguard/...'
+          placeholder: 'Paste your WireGuard .conf or OpenVPN .ovpn profile here to validate & connect to the 12-VM Cyber-Range Virtual Lab...'
         });
-        wgArea.value = '[Interface]\nPrivateKey = <YOUR_GENERATED_PRIVATE_KEY>\nAddress = 10.66.66.2/32\nDNS = 1.1.1.1, 9.9.9.9\n\n[Peer]\nPublicKey = <SERVER_PUBLIC_KEY>\nEndpoint = vpn.example.com:51820\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25';
+        wgArea.value = labWgPreset;
+        const vpnBanner = SEC.el('div', {
+          className: 'cmd-deck-sec-lbl',
+          text: labVpnState.connected
+            ? `🔐 CYBER-RANGE LAB VPN: CONNECTED (${labVpnState.iface} • ${labVpnState.assignedIp}/24 • 12 LAB VMs UNLOCKED)`
+            : '23 WIREGUARD & CYBER-RANGE LAB VPN HUB // CONNECT TUNNEL TO UNLOCK 12 VIRTUAL LAB VMs'
+        });
         const wgOut = SEC.el('pre', {
           className: 'cmd-vapp-pre cmd-vwg-out',
-          text: '23 CYBERDECK VPN, WIREGUARD & CLOUDWARP HUB v1.2\n• CyberDeckOS v3.1 fixes /etc/wireguard permissions (0750 root:sudo) + ~/WireGuard-Configs/\n• Validates [Interface]/[Peer] blocks so stray raw key lines never break wg-quick!\n• Includes CloudWARP 1.1.1.1 + automatic wgcf WireGuard fallback.'
+          text: labVpnState.connected
+            ? `[✓ LAB VPN ONLINE]\n  INTERFACE : ${labVpnState.iface} (${labVpnState.protocol})\n  LAB IP    : ${labVpnState.assignedIp}/24 • DNS: ${labVpnState.gateway}\n  SUBNET    : ${labVpnState.subnet} -> ALL 12 Virtual Cyber-Range Machines Unlocked!\n  NEXT STEP : Open "CyberRange Lab v1.0" on the V-Display desktop or run "boxes" in TTY0!`
+            : '23 CYBERDECK VPN, WIREGUARD & CYBER-RANGE LAB HUB v3.2\n• Step 1: Review/paste your WireGuard .conf (AllowedIPs = 10.10.0.0/16) or click "LOAD LAB .CONF"\n• Step 2: Click "⚡ CONNECT LAB VPN (wg0)" to bring up 10.10.24.14/24\n• Step 3: Launch "🧪 CyberRange Lab" right inside V-Display to access all 12 Defensive Virtual Machines!'
         });
         const validateWg = () => {
           const txt = wgArea.value.trim();
@@ -10445,23 +12092,137 @@
           if (badLines.length) errs.push(`Unrecognized non-key=value line(s): ${badLines.slice(0, 2).join(' | ')}`);
           wgOut.textContent = errs.length
             ? `[VALIDATION FAILED — ${errs.length} ISSUE(S)]\n` + errs.map((e, i) => `  ${i + 1}. ${e}`).join('\n')
-            : '[VALIDATION PASSED] Clean WireGuard .conf format! Ready for `sudo wg-quick up wg0` or 23 VPN Hub Import.';
+            : '[VALIDATION PASSED] Clean WireGuard .conf format! Ready to click "⚡ CONNECT LAB VPN (wg0)" or run `sudo wg-quick up wg0` on CyberDeckOS.';
+          return errs.length === 0;
         };
+        const toggleLabTunnelBtn = SEC.el('button', {
+          type: 'button',
+          className: `cmd-mini-btn ${labVpnState.connected ? 'cmd-mini-btn--amber' : 'cmd-mini-btn--ok'}`,
+          text: labVpnState.connected ? '⏹ DISCONNECT LAB VPN' : '⚡ CONNECT LAB VPN (wg0)',
+          onClick: () => {
+            if (labVpnState.connected) {
+              disconnectLabVpn();
+              toggleLabTunnelBtn.textContent = '⚡ CONNECT LAB VPN (wg0)';
+              toggleLabTunnelBtn.className = 'cmd-mini-btn cmd-mini-btn--ok';
+              vpnBanner.textContent = '23 WIREGUARD & CYBER-RANGE LAB VPN HUB // DISCONNECTED';
+              wgOut.textContent = '[LAB VPN DISCONNECTED] wg0 tunnel brought down. Reconnect anytime to access VMs #2..#12.';
+              playDeckSfx('tty-exec');
+            } else {
+              if (!validateWg()) { playDeckSfx('tty-deny'); return; }
+              connectLabVpn('WireGuard', 'vdisplay');
+              toggleLabTunnelBtn.textContent = '⏹ DISCONNECT LAB VPN';
+              toggleLabTunnelBtn.className = 'cmd-mini-btn cmd-mini-btn--amber';
+              vpnBanner.textContent = `🔐 CYBER-RANGE LAB VPN: CONNECTED (${labVpnState.iface} • ${labVpnState.assignedIp}/24 • 12 LAB VMs UNLOCKED)`;
+              wgOut.textContent = `[✓ LAB VPN HANDSHAKE VERIFIED]\n  INTERFACE : wg0 (WireGuard Split-Tunnel)\n  ASSIGNED  : 10.10.24.14/24 -> Gateway 10.10.24.1\n  ROUTES    : 10.10.0.0/16 (Zero DNS Leaks)\n  UNLOCKED  : All 12 Virtual Cyber-Range Machines ready inside "🧪 CyberRange Lab"!`;
+              playDeckSfx('tty-auth-ok');
+              showToast('🔐 Lab VPN (wg0) Connected! All 12 Cyber-Range Virtual Machines Unlocked!');
+              if (typeof syncCtfLeaderboardProfile === 'function' && isTerminalUserVerifiedForWof()) syncCtfLeaderboardProfile();
+            }
+          }
+        });
         const checkIp = async () => {
           wgOut.textContent = '[VPN CHECK] Querying live visible exit IP & ISP...';
           try {
             const d = await fetch('https://ipwho.is/').then((r) => r.json());
-            wgOut.textContent = `[LIVE EXIT TELEMETRY]\n  VISIBLE IP : ${d.ip}\n  ISP / ASN  : ${d.connection?.isp || 'N/A'} (AS${d.connection?.asn || '?'})\n  GEO        : ${d.city}, ${d.country}\n  NOTE       : On CyberDeckOS ISO, engage 13 Anonymous Mode or 23 WireGuard/CloudWARP to mask this IP.`;
+            wgOut.textContent = `[LIVE EXIT TELEMETRY]\n  VISIBLE IP : ${d.ip}\n  ISP / ASN  : ${d.connection?.isp || 'N/A'} (AS${d.connection?.asn || '?'})\n  GEO        : ${d.city}, ${d.country}\n  LAB TUNNEL : ${labVpnState.connected ? `ACTIVE (${labVpnState.iface} • ${labVpnState.assignedIp})` : 'DISCONNECTED'}`;
           } catch (_e) { wgOut.textContent = '[VPN CHECK] Network offline.'; }
         };
-        bodyEl.appendChild(SEC.el('div', { className: 'cmd-deck-sec-lbl', text: '23 WIREGUARD & CLOUDWARP HUB // .CONF VALIDATOR & EXIT IP CHECK' }));
+        bodyEl.appendChild(vpnBanner);
         bodyEl.appendChild(wgArea);
         bodyEl.appendChild(SEC.el('div', { className: 'cmd-action-row' }, [
-          SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '✓ VALIDATE .CONF', onClick: validateWg }),
-          SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '🌐 VERIFY LIVE IP', onClick: checkIp }),
-          SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '⬇ SAVE wg0.conf', onClick: () => { const b = new Blob([wgArea.value], { type: 'text/plain;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'wg0.conf'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1200); } })
+          toggleLabTunnelBtn,
+          SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '🧪 OPEN CYBERRANGE LAB', onClick: () => launchVirtualApp('vlab') }),
+          SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '✓ VALIDATE .CONF', onClick: validateWg }),
+          SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '🌐 VERIFY IP', onClick: checkIp }),
+          SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '⬇ SAVE wg0.conf', onClick: () => { const b = new Blob([wgArea.value], { type: 'text/plain;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'fs-cyberrange-wg0.conf'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1200); } })
         ]));
         bodyEl.appendChild(wgOut);
+        return;
+      }
+
+      if (appId === 'vlab') {
+        let labTierFilter = 'ALL';
+        const labListEl = SEC.el('div', { className: 'cmd-data-list' });
+        const labAuditOut = SEC.el('pre', {
+          className: 'cmd-vapp-pre',
+          text: labVpnState.connected
+            ? `[CYBERRANGE LAB v1.0 // VPN CONNECTED: ${labVpnState.iface} (${labVpnState.assignedIp})]\nSelect any of the 12 Virtual Lab Machines below to enumerate ports, inspect defensive hardening blueprints, or hop directly to its quests in TTY0!`
+            : '[🔒 LAB VPN SETUP REQUIRED FOR VMs #2..#12]\nJust like HackTheBox Starting Point, configure & connect your WireGuard Lab VPN first! Click "🔐 SETUP LAB VPN (VPN / WG)" below — or explore Starter VM #01 (lab-vault-01) right now.'
+        });
+        const renderLabMachines = () => {
+          labListEl.textContent = '';
+          const machines = CTF_RANGE_BOXES.filter((b) => labTierFilter === 'ALL' || b.tier === labTierFilter);
+          machines.forEach((b, idx) => {
+            const vpnReady = !b.requiresVpn || labVpnState.connected;
+            const rankReady = ctfQuestState.rank >= b.reqRank || isVAdmin();
+            const canEnter = vpnReady && rankReady;
+            labListEl.appendChild(
+              SEC.el('div', { className: `cmd-data-row${canEnter ? '' : ' cmd-data-row--danger'}` }, [
+                SEC.el('strong', { text: `${canEnter ? '🟢' : (vpnReady ? '🔒' : '🔐')} #${String(idx + 1).padStart(2, '0')} ${b.id} (${b.ip}) — [${b.tier}] ${b.os}` }),
+                SEC.el('span', { text: `QUESTS: ${b.quests} • PORTS: ${b.ports.join(' | ')}` }),
+                SEC.el('div', { className: 'cmd-action-row' }, [
+                  canEnter
+                    ? SEC.el('button', {
+                        type: 'button',
+                        className: 'cmd-mini-btn cmd-mini-btn--ok',
+                        text: '🔍 ENUMERATE & AUDIT VM',
+                        onClick: () => {
+                          playDeckSfx('tty-exec');
+                          labAuditOut.textContent = [
+                            `=== [CYBERRANGE VM ENUMERATION // ${b.host} (${b.ip})] ===`,
+                            `OS / STACK : ${b.os}`,
+                            `TUNNEL     : ${labVpnState.connected ? `${labVpnState.iface} (${labVpnState.assignedIp}) -> ${b.ip}` : 'Direct Starter Lab'}`,
+                            `OPEN PORTS :`,
+                            ...b.ports.map((p) => `  • ${p}`),
+                            `DEFENSIVE BLUE-TEAM FINDINGS & OBJECTIVES (${b.quests}):`,
+                            ...b.notes.map((n) => `  ✓ ${n}`)
+                          ].join('\n');
+                        }
+                      })
+                    : (!vpnReady
+                        ? SEC.el('button', {
+                            type: 'button',
+                            className: 'cmd-mini-btn cmd-mini-btn--amber',
+                            text: '🔐 CONNECT LAB VPN FIRST',
+                            onClick: () => launchVirtualApp('vvpn')
+                          })
+                        : SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `REQUIRES RANK ${b.reqRank}+` })),
+                  SEC.el('button', {
+                    type: 'button',
+                    className: 'cmd-mini-btn',
+                    text: '⚔ OPEN IN TTY0',
+                    onClick: () => {
+                      toggleVirtualDisplay(false);
+                      executeCommand(`scan ${b.id}`);
+                    }
+                  })
+                ])
+              ])
+            );
+          });
+        };
+        const tierBtns = ['ALL', 'EASY', 'NORMAL', 'HARD', 'ELITE'].map((tKey) => SEC.el('button', {
+          type: 'button',
+          className: `cmd-mini-btn${tKey === 'ALL' ? ' cmd-mini-btn--ok' : ''}`,
+          text: tKey,
+          onClick: () => {
+            labTierFilter = tKey;
+            tierBtns.forEach((btn) => btn.classList.toggle('cmd-mini-btn--ok', btn.textContent === tKey));
+            renderLabMachines();
+          }
+        }));
+        bodyEl.appendChild(SEC.el('div', {
+          className: 'cmd-deck-sec-lbl',
+          text: `🧪 CYBERRANGE VIRTUAL LAB v1.0 // 12 DEFENSIVE VMs (VPN: ${labVpnState.connected ? `ONLINE ${labVpnState.assignedIp}` : 'DISCONNECTED'})`
+        }));
+        bodyEl.appendChild(SEC.el('div', { className: 'cmd-action-row' }, [
+          ...tierBtns,
+          SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '🔐 SETUP LAB VPN (VPN / WG)', onClick: () => launchVirtualApp('vvpn') }),
+          SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '↻ REFRESH VPN STATUS', onClick: () => renderLabMachines() })
+        ]));
+        bodyEl.appendChild(labAuditOut);
+        bodyEl.appendChild(labListEl);
+        renderLabMachines();
         return;
       }
 
@@ -10665,11 +12426,14 @@
         }));
 
         const getTierCat = (e) => {
-          if (e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= CTF_QUEST_CHAIN.length || Number(e.rank || 0) >= 9) return 'gm';
+          const totalQ = Number(e.totalQuests || CTF_QUEST_CHAIN.length || 200);
+          if (e.pinnedFounder || e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= totalQ || Number(e.rank || 0) >= 9) return 'gm';
           if (Number(e.rank || 0) >= 4) return 'elite';
           return 'rising';
         };
         const sortProfiles = (arr) => arr.slice().sort((a, b) => {
+          const fpDiff = Number(b.founderPriority || 0) - Number(a.founderPriority || 0);
+          if (fpDiff !== 0) return fpDiff;
           const xa = Number(a.xp || 0); const xb = Number(b.xp || 0);
           const sa = Number(a.solvedCount || 0); const sb = Number(b.solvedCount || 0);
           const ra = Number(a.rank || 0); const rb = Number(b.rank || 0);
@@ -10678,6 +12442,12 @@
           if (vWofSort === 'rank-desc') return (rb - ra) || (xb - xa) || (sb - sa);
           return (xb - xa) || (sb - sa) || (rb - ra);
         });
+        const fmtBioUtc = (iso) => {
+          if (!iso) return '';
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return '';
+          return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`;
+        };
 
         const renderCards = () => {
           listMount.textContent = '';
@@ -10687,7 +12457,7 @@
             if (vWofFilter !== 'all' && getTierCat(e) !== vWofFilter) return false;
             if (!q) return true;
             const hay = [
-              e.callsign, e.roleTitle || '', e.bio || '', e.location || '', e.rankTitle || '',
+              e.callsign, e.roleTitle || '', e.bio || '', e.location || '', e.rankTitle || '', e.timeSpentLabel || '',
               ...(e.skills || []), ...((e.solvedQuests || []).map((s) => `${s.id} ${s.title}`))
             ].join(' ').toLowerCase();
             return hay.includes(q);
@@ -10695,11 +12465,11 @@
 
           if (!list.length) {
             listMount.appendChild(SEC.el('div', { className: 'cmd-vwof-bio-card is-gm' }, [
-              SEC.el('div', { className: 'cmd-vwof-bio-name', text: vWofFilter === 'gm' ? '🏆 #1 Verified CISO Grandmaster Spot Open!' : 'No Challenger Biographies Match Filter' }),
+              SEC.el('div', { className: 'cmd-vwof-bio-name', text: vWofFilter === 'gm' ? '👑 Apex Founders & Verified CISO Grandmasters' : 'No Challenger Biographies Match Filter' }),
               SEC.el('div', {
                 className: 'cmd-vwof-bio-summary',
                 text: vWofFilter === 'gm'
-                  ? `Complete all ${CTF_QUEST_CHAIN.length} Big Arena missions (41,500 XP • Rank 9) inside TerminalDeck, then submit your official Name, Role, Biography & Skills Obtained in "MY PROFILE & FINISHED" — real IPs are NEVER leaked!`
+                  ? `Complete all ${CTF_QUEST_CHAIN.length} Big Arena missions (${CTF_TOTAL_XP_POOL.toLocaleString()} XP • Rank 9) inside TerminalDeck, then submit your official Name, Role, Biography & Skills Obtained in "MY PROFILE & FINISHED" — real IPs are NEVER leaked!`
                   : 'Try clearing your search filter or start solving missions inside TerminalDeck ("hop 1") to appear live on the Wall of Fame Bulletin.'
               })
             ]));
@@ -10707,9 +12477,9 @@
           }
 
           const groups = [
-            { key: 'gm', title: '🏆 TIER 1 // VERIFIED CISO GRANDMASTERS (150/150 • RANK 9)', sepCls: 'cmd-ctf-tier-sep cmd-ctf-tier-sep--gm' },
+            { key: 'gm', title: `👑 TIER 1 // APEX FOUNDERS & CISO GRANDMASTERS (${CTF_QUEST_CHAIN.length}/${CTF_QUEST_CHAIN.length} • RANK 9)`, sepCls: 'cmd-ctf-tier-sep cmd-ctf-tier-sep--gm' },
             { key: 'elite', title: '🔥 TIER 2 // ELITE & HARD SPECIALISTS (RANK 4–8)', sepCls: 'cmd-ctf-tier-sep cmd-ctf-tier-sep--elite' },
-            { key: 'rising', title: '⚡ TIER 3 // RISING DEFENDERS & TRAINEES (RANK 0–3)', sepCls: 'cmd-ctf-tier-sep' }
+            { key: 'rising', title: '⚡ TIER 3 // RISING & LOW-RANK CHALLENGERS (RANK 0–3)', sepCls: 'cmd-ctf-tier-sep' }
           ];
           const dirTag = vWofSort === 'score-asc' ? 'LOW → HIGH SCORE' : 'HIGH → LOW SCORE';
           let rankIdx = 0;
@@ -10723,14 +12493,19 @@
             ]));
             bucket.forEach((e) => {
               rankIdx += 1;
+              const isFounder = Boolean(e.pinnedFounder);
               const isGm = grp.key === 'gm';
+              const totalQ = Number(e.totalQuests || CTF_QUEST_CHAIN.length || 200);
               const solvedArr = Array.isArray(e.solvedQuests) ? e.solvedQuests : [];
               const skillsArr = Array.isArray(e.skills) ? e.skills : [];
               const topIds = solvedArr.slice(0, 6).map((s) => s.id).join(', ');
               const regionLabel = e.location && !/^\d+\.\d+/.test(e.location) ? e.location : 'Global Defender Node';
-              const bioSummary = solvedArr.length
-                ? `Verified Defender Record: ${Number(e.xp || 0).toLocaleString()} XP earned • ${e.solvedCount}/${CTF_QUEST_CHAIN.length} missions completed (${topIds}${solvedArr.length > 6 ? ` +${solvedArr.length - 6} more` : ''}).`
-                : `Entered the 150-Quest Big Arena at ${e.rankTitle} and actively building defensive cybersecurity skills.`;
+              const bioSummary = Number(e.solvedCount || 0) > 0
+                ? `Verified Defender Record: ${Number(e.xp || 0).toLocaleString()} XP earned • ${e.solvedCount}/${totalQ} missions completed${topIds ? ` (${topIds}${Number(e.solvedCount || 0) > 6 ? ` +${Math.max(0, Number(e.solvedCount || 0) - 6)} more` : ''})` : ''}.`
+                : `Entered the ${totalQ}-Quest Real-Time Training Arena at ${e.rankTitle} and actively building defensive cybersecurity skills.`;
+              const sTxt = fmtBioUtc(e.startedAt);
+              const fTxt = fmtBioUtc(e.completedAt);
+              const timeLine = [`⏱ Time Spent: ${e.timeSpentLabel || 'Active Session'}`, sTxt ? `Started: ${sTxt}` : '', fTxt ? `Completed: ${fTxt}` : ''].filter(Boolean).join(' • ');
 
               const missionsDrawer = SEC.el('div', { className: 'cmd-vwof-bio-missions is-hidden' });
               if (solvedArr.length) {
@@ -10747,22 +12522,24 @@
               const toggleBtn = SEC.el('button', {
                 type: 'button',
                 className: 'cmd-mini-btn',
-                text: `📖 BIO & MISSIONS (${solvedArr.length}) ▾`,
+                text: `📖 BIO & MISSIONS (${Number(e.solvedCount || solvedArr.length)}) ▾`,
                 onClick: () => {
                   const hid = missionsDrawer.classList.toggle('is-hidden');
-                  toggleBtn.textContent = hid ? `📖 BIO & MISSIONS (${solvedArr.length}) ▾` : 'HIDE MISSIONS ▴';
+                  toggleBtn.textContent = hid ? `📖 BIO & MISSIONS (${Number(e.solvedCount || solvedArr.length)}) ▾` : 'HIDE MISSIONS ▴';
                 }
               });
 
-              listMount.appendChild(SEC.el('article', { className: `cmd-vwof-bio-card${isGm ? ' is-gm' : ''}` }, [
+              const founderTag = isFounder ? (Number(e.founderPriority) >= 2 ? ' [APEX FOUNDER]' : ' [OFFICIAL COLLECTIVE]') : (e.featured ? ' ★' : '');
+              listMount.appendChild(SEC.el('article', { className: `cmd-vwof-bio-card${isGm ? ' is-gm' : ''}${isFounder ? ' cmd-ctf-wof-card--founder' : ''}` }, [
                 SEC.el('div', { className: 'cmd-vwof-bio-head' }, [
                   SEC.el('div', {}, [
-                    SEC.el('div', { className: 'cmd-vwof-bio-name', text: `${isGm ? '🏆 ' : ''}#${rankIdx} ${e.callsign}${e.featured ? ' ★' : ''}` }),
-                    SEC.el('div', { className: 'cmd-vwof-bio-role', text: e.roleTitle || (isGm ? 'Verified CISO Grandmaster (150/150)' : e.rankTitle) }),
+                    SEC.el('div', { className: 'cmd-vwof-bio-name', text: `${isFounder ? '👑 ' : (isGm ? '🏆 ' : '')}#${rankIdx} ${e.callsign}${founderTag}` }),
+                    SEC.el('div', { className: 'cmd-vwof-bio-role', text: e.roleTitle || (isGm ? `Verified CISO Grandmaster (${totalQ}/${totalQ})` : e.rankTitle) }),
                     SEC.el('div', { className: 'cmd-vwof-bio-priv', text: `🔒 IP PRIVACY PROTECTED • ${regionLabel}` })
                   ]),
                   SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `${Number(e.xp || 0).toLocaleString()} XP` })
                 ]),
+                SEC.el('div', { className: 'cmd-ctf-time-row', text: timeLine }),
                 ...(e.bio ? [SEC.el('div', { className: 'cmd-vwof-bio-quote', text: `"${e.bio}"` })] : []),
                 SEC.el('div', { className: 'cmd-vwof-bio-summary', text: bioSummary }),
                 ...(skillsArr.length
@@ -12142,13 +13919,20 @@
     let ctfExplorerFilter = 'all';
     const ctfExplorerListEl = SEC.el('div', { className: 'cmd-ctf-explorer-list' });
     const ctfExplorerFilterBtns = [];
+    let ctfExplorerHideSolved = false;
     function renderCtfExplorerModal() {
       ctfExplorerListEl.textContent = '';
       const solvedSet = new Set(ctfQuestState.solvedQuests);
       const active = getActiveQuest();
-      const filtered = ctfExplorerFilter === 'all'
-        ? CTF_QUEST_CHAIN
-        : CTF_QUEST_CHAIN.filter((q) => q.tier === ctfExplorerFilter);
+      const filtered = CTF_QUEST_CHAIN.filter((q) => {
+        if (ctfExplorerFilter === 'bounty') {
+          if (q.num < 136 || q.num > 185) return false;
+        } else if (ctfExplorerFilter !== 'all' && q.tier !== ctfExplorerFilter) {
+          return false;
+        }
+        if (ctfExplorerHideSolved && solvedSet.has(q.id)) return false;
+        return true;
+      });
       filtered.forEach((q) => {
         const solved = solvedSet.has(q.id);
         const unlocked = isQuestUnlocked(q);
@@ -12164,7 +13948,9 @@
         }, [
           SEC.el('div', { className: 'cmd-ctf-qitem__top' }, [
             SEC.el('span', { text: `${solved ? '✓' : (unlocked ? (isAct ? '►' : '○') : '🔒')} ${q.id} [${q.tierLabel}]` }),
-            SEC.el('span', { text: unlocked ? `+${q.xp} XP` : `RANK ${q.reqRank}+` })
+            solved
+              ? SEC.el('span', { className: 'cmd-ctf-solved-badge', text: `✓ SOLVED (+${q.xp} XP)` })
+              : SEC.el('span', { text: unlocked ? `+${q.xp} XP` : `RANK ${q.reqRank}+` })
           ]),
           SEC.el('div', { className: 'cmd-ctf-qitem__title', text: q.title }),
           SEC.el('div', { className: 'cmd-ctf-qitem__meta', text: `${q.domain} • Tool: ${q.toolHint || 'analysis'}` })
@@ -12176,12 +13962,12 @@
       });
     }
 
-    ['all', 'easy', 'normal', 'hard', 'elite'].forEach((tierKey) => {
+    ['all', 'easy', 'normal', 'hard', 'elite', 'bounty'].forEach((tierKey) => {
       ctfExplorerFilterBtns.push(SEC.el('button', {
         type: 'button',
         className: `cmd-ctf-dock-btn${tierKey === 'all' ? ' is-on' : ''}`,
         'data-qtier': tierKey,
-        text: tierKey === 'all' ? `ALL ${CTF_QUEST_CHAIN.length}` : tierKey.toUpperCase(),
+        text: tierKey === 'all' ? `ALL ${CTF_QUEST_CHAIN.length}` : (tierKey === 'bounty' ? '🐞 50 BOUNTIES' : tierKey.toUpperCase()),
         onClick: () => {
           ctfExplorerFilter = tierKey;
           renderCtfExplorerModal();
@@ -12189,11 +13975,24 @@
       }));
     });
 
+    const ctfHideSolvedBtn = SEC.el('button', {
+      type: 'button',
+      className: 'cmd-ctf-dock-btn',
+      text: 'HIDE SOLVED',
+      onClick: () => {
+        ctfExplorerHideSolved = !ctfExplorerHideSolved;
+        ctfHideSolvedBtn.classList.toggle('is-on', ctfExplorerHideSolved);
+        ctfHideSolvedBtn.textContent = ctfExplorerHideSolved ? 'SHOW ALL' : 'HIDE SOLVED';
+        renderCtfExplorerModal();
+      }
+    });
+
     const ctfExplorerPopEl = SEC.el('div', { className: 'cmd-ctf-explorer-pop is-hidden', role: 'dialog', 'aria-label': `${CTF_QUEST_CHAIN.length}-Challenge Quest Explorer` }, [
       SEC.el('div', { className: 'cmd-ctf-explorer-head' }, [
-        SEC.el('span', { text: `${CTF_QUEST_CHAIN.length}-CHALLENGE CYBERSECURITY QUEST EXPLORER // CLICK ANY UNLOCKED QUEST TO HOP` }),
+        SEC.el('span', { text: `${CTF_QUEST_CHAIN.length}-CHALLENGE REAL-TIME TRAINING EXPLORER // SOLVED TASKS PERMANENTLY LOCKED` }),
         SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
           ...ctfExplorerFilterBtns,
+          ctfHideSolvedBtn,
           SEC.el('button', {
             type: 'button',
             className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
@@ -12204,6 +14003,264 @@
       ]),
       ctfExplorerListEl
     ]);
+
+    // ==================== BUILT-IN OFFLINE CRYPTO, ENCODER, DECODER, ENCRYPTOR & DECRYPTOR LAB (55+ TOOLS!) ====================
+    const codecOpSel = SEC.el('select', { className: 'cmd-ctf-select', 'aria-label': 'Select Encoder, Decoder, Encryptor, Decryptor or Forensic Analyzer' }, [
+      ['autodecode', '✨ Auto-Decode Magic (8-Layer Recursive + Cipher Preview)'],
+      ['hashid', '🔎 Hash / Cipher / Token / DB / Seed Identifier (25+ Formats)'],
+      ['hash-verify', '🔑 Offline Hash Verifier (MD5/SHA-1/256/384/512 + Key Wordlist)'],
+      ['hash', '♯ Hash All (SHA-256/384/512, SHA-1, MD5, CRC32, Adler32, FNV1a)'],
+      ['hmac', '🔏 HMAC-SHA256 Sign (Secret in Key)'],
+      ['hmac512', '🔏 HMAC-SHA512 Sign (Secret in Key)'],
+      ['rot13', 'ROT13 Cipher (A-Z <-> N-M)'],
+      ['rot5', 'ROT5 Digit Cipher (0-9)'],
+      ['rot18', 'ROT18 Alphanumeric Cipher (ROT13 + ROT5)'],
+      ['rot47', 'ROT47 Full ASCII Cipher (!-~)'],
+      ['caesar', 'Caesar Shift (Key = Shift e.g. -7)'],
+      ['caesar-brute', 'Caesar Brute-Force (All 25 Shifts)'],
+      ['atbash', 'Atbash Mirror Cipher (A <-> Z)'],
+      ['vigenere-dec', 'Vigenere -> Decrypt (Key Required)'],
+      ['vigenere-enc', 'Vigenere -> Encrypt (Key Required)'],
+      ['beaufort', 'Beaufort Polyalphabetic Cipher (Key Required)'],
+      ['affine-dec', 'Affine Cipher -> Decrypt (Key: a,b e.g. 5,8)'],
+      ['affine-enc', 'Affine Cipher -> Encrypt (Key: a,b e.g. 5,8)'],
+      ['railfence-dec', 'Rail Fence -> Decrypt (Key = Rails e.g. 3)'],
+      ['railfence-enc', 'Rail Fence -> Encrypt (Key = Rails e.g. 3)'],
+      ['bacon-dec', 'Baconian Cipher (AAAAA..BABBB) -> Decode'],
+      ['bacon-enc', 'Baconian Cipher -> Encode'],
+      ['polybius-dec', 'Polybius Square (11..55) -> Decode'],
+      ['polybius-enc', 'Polybius Square -> Encode'],
+      ['a1z26-dec', 'A1Z26 (1-26) -> Decode'],
+      ['a1z26-enc', 'A1Z26 -> Encode'],
+      ['morse-dec', 'Morse Code -> Decode'],
+      ['morse-enc', 'Morse Code -> Encode'],
+      ['rev', 'Reverse String'],
+      ['b64dec', 'Base64 / Base64URL -> Decode'],
+      ['b64enc', 'Base64 -> Encode'],
+      ['b32dec', 'Base32 (RFC 4648) -> Decode'],
+      ['b32enc', 'Base32 -> Encode'],
+      ['b58dec', 'Base58 (Bitcoin/Solana) -> Decode'],
+      ['b58enc', 'Base58 -> Encode'],
+      ['b85dec', 'Base85 / ASCII85 -> Decode'],
+      ['b85enc', 'Base85 / ASCII85 -> Encode'],
+      ['hex2txt', 'Hexadecimal -> Text'],
+      ['txt2hex', 'Text -> Hexadecimal'],
+      ['bin2txt', 'Binary (8-bit) -> Text'],
+      ['txt2bin', 'Text -> Binary (8-bit)'],
+      ['dec2txt', 'Decimal ASCII -> Text'],
+      ['txt2dec', 'Text -> Decimal ASCII'],
+      ['oct2txt', 'Octal -> Text'],
+      ['txt2oct', 'Text -> Octal'],
+      ['urldec', 'URL %XX -> Decode'],
+      ['urlencode', 'URL -> Encode'],
+      ['htmldec', 'HTML Entities -> Decode'],
+      ['htmlenc', 'HTML Entities -> Encode'],
+      ['unidec', 'Unicode \\uXXXX / \\xXX -> Decode'],
+      ['unienc', 'Text -> Unicode \\uXXXX'],
+      ['gzip-dec', 'Gzip (Base64) -> Decompress'],
+      ['gzip-enc', 'Text -> Gzip (Base64) Compress'],
+      ['xor', 'XOR Single/Repeating Key (Key: 0x2A or ASCII)'],
+      ['xor-brute', 'XOR Brute-Force All 256 Single-Byte Keys (Auto-Scored!)'],
+      ['rc4', 'RC4 Stream Cipher Encrypt/Decrypt (Key Required)'],
+      ['aes-enc', 'AES-256-GCM Encrypt (Passphrase in Key)'],
+      ['aes-dec', 'AES-256-GCM Decrypt (Passphrase in Key)'],
+      ['aes-cbc-enc', 'AES-256-CBC Encrypt (Passphrase in Key)'],
+      ['aes-cbc-dec', 'AES-256-CBC Decrypt (Passphrase in Key)'],
+      ['cisco7', 'Cisco Type-7 Password -> Decode'],
+      ['jwtdec', 'JWT Token -> Inspect Header & Payload'],
+      ['bip39', '🪙 BIP-39 Mnemonic Seed Phrase -> Offline PBKDF2-SHA512 Inspector'],
+      ['dbparse', '🗄 Database Connection String / DSN Security Auditor'],
+      ['serial', '🔢 Serial / UUID / ULID / Unix-Windows Timestamp / Luhn Inspector'],
+      ['iocs', '🎯 Extract IOCs (IPs, URLs, Emails, CVEs, SHA-256, MD5)'],
+      ['entropy', '📊 Shannon Entropy & Ciphertext Randomness Analyzer']
+    ].map(([v, t]) => SEC.el('option', { value: v, text: t })));
+    const codecKeyIn = SEC.el('input', {
+      type: 'text',
+      className: 'cmd-ctf-input',
+      placeholder: 'Optional Key / Shift / Passphrase / Wordlist (e.g. -7, 0x2A, CYBER, 5,8, secret)...'
+    });
+    const codecInArea = SEC.el('textarea', {
+      className: 'cmd-codec-textarea',
+      placeholder: 'Paste ANY ciphertext, ROT13/ROT47, Base64/32/58/85, Hex, Binary, JWT, Hash, Cisco-7, BIP-39 mnemonic, DB DSN, Serial/UUID, or raw dump here (100% offline in-browser)...'
+    });
+    const codecOutArea = SEC.el('textarea', {
+      className: 'cmd-codec-textarea cmd-codec-textarea--out',
+      readonly: 'readonly',
+      placeholder: 'Decoded / Encrypted / Decrypted / Identified / Verified output appears here instantly...'
+    });
+    async function runCodecWorkbench(forceOp) {
+      const op = forceOp || codecOpSel.value;
+      const inp = codecInArea.value;
+      const k = codecKeyIn.value.trim();
+      if (!inp.trim()) { codecOutArea.value = 'Enter or paste text into Input first.'; return; }
+      try {
+        let out = '';
+        if (op === 'autodecode') out = FS_CODEC.autoDecode(inp).steps.join('\n');
+        else if (op === 'hashid') out = FS_CODEC.hashIdentify(inp);
+        else if (op === 'hash-verify') out = await FS_CODEC.hashVerifyCandidates(inp, k);
+        else if (op === 'b64dec') out = FS_CODEC.b64dec(inp);
+        else if (op === 'b64enc') out = FS_CODEC.b64enc(inp);
+        else if (op === 'b32dec') out = FS_CODEC.b32dec(inp);
+        else if (op === 'b32enc') out = FS_CODEC.b32enc(inp);
+        else if (op === 'b58dec') out = FS_CODEC.b58dec(inp);
+        else if (op === 'b58enc') out = FS_CODEC.b58enc(inp);
+        else if (op === 'b85dec') out = FS_CODEC.b85dec(inp);
+        else if (op === 'b85enc') out = FS_CODEC.b85enc(inp);
+        else if (op === 'hex2txt') out = FS_CODEC.hex2txt(inp);
+        else if (op === 'txt2hex') out = FS_CODEC.txt2hex(inp);
+        else if (op === 'bin2txt') out = FS_CODEC.bin2txt(inp);
+        else if (op === 'txt2bin') out = FS_CODEC.txt2bin(inp);
+        else if (op === 'dec2txt') out = FS_CODEC.dec2txt(inp);
+        else if (op === 'txt2dec') out = FS_CODEC.txt2dec(inp);
+        else if (op === 'oct2txt') out = FS_CODEC.oct2txt(inp);
+        else if (op === 'txt2oct') out = FS_CODEC.txt2oct(inp);
+        else if (op === 'urldec') out = FS_CODEC.urldec(inp);
+        else if (op === 'urlencode') out = FS_CODEC.urlencode(inp);
+        else if (op === 'htmldec') out = FS_CODEC.htmldec(inp);
+        else if (op === 'htmlenc') out = FS_CODEC.htmlenc(inp);
+        else if (op === 'unidec') out = FS_CODEC.unidec(inp);
+        else if (op === 'unienc') out = FS_CODEC.unienc(inp);
+        else if (op === 'gzip-dec') out = await FS_CODEC.gzipDecompressB64(inp);
+        else if (op === 'gzip-enc') out = await FS_CODEC.gzipCompressB64(inp);
+        else if (op === 'jwtdec') out = FS_CODEC.jwtdec(inp);
+        else if (op === 'rot13') out = FS_CODEC.rot13(inp);
+        else if (op === 'rot5') out = FS_CODEC.rot5(inp);
+        else if (op === 'rot18') out = FS_CODEC.rot18(inp);
+        else if (op === 'rot47') out = FS_CODEC.rot47(inp);
+        else if (op === 'caesar') out = FS_CODEC.caesar(inp, Number(k || -3));
+        else if (op === 'caesar-brute') out = FS_CODEC.caesarBrute(inp);
+        else if (op === 'atbash') out = FS_CODEC.atbash(inp);
+        else if (op === 'vigenere-dec') out = FS_CODEC.vigenere(inp, k, true);
+        else if (op === 'vigenere-enc') out = FS_CODEC.vigenere(inp, k, false);
+        else if (op === 'beaufort') out = FS_CODEC.beaufort(inp, k);
+        else if (op === 'affine-dec') out = FS_CODEC.affine(inp, k || '5,8', true);
+        else if (op === 'affine-enc') out = FS_CODEC.affine(inp, k || '5,8', false);
+        else if (op === 'railfence-dec') out = FS_CODEC.railFenceDec(inp, k || '3');
+        else if (op === 'railfence-enc') out = FS_CODEC.railFenceEnc(inp, k || '3');
+        else if (op === 'bacon-dec') out = FS_CODEC.baconDec(inp);
+        else if (op === 'bacon-enc') out = FS_CODEC.baconEnc(inp);
+        else if (op === 'polybius-dec') out = FS_CODEC.polybiusDec(inp);
+        else if (op === 'polybius-enc') out = FS_CODEC.polybiusEnc(inp);
+        else if (op === 'a1z26-dec') out = FS_CODEC.a1z26Dec(inp);
+        else if (op === 'a1z26-enc') out = FS_CODEC.a1z26Enc(inp);
+        else if (op === 'morse-dec') out = FS_CODEC.morseDec(inp);
+        else if (op === 'morse-enc') out = FS_CODEC.morseEnc(inp);
+        else if (op === 'rev') out = FS_CODEC.rev(inp);
+        else if (op === 'xor') {
+          const r = FS_CODEC.xorDecrypt(k || '0x2A', inp);
+          out = `TEXT: ${r.text}\nHEX : ${r.hex}`;
+        } else if (op === 'xor-brute') {
+          out = FS_CODEC.xorBrute(inp);
+        } else if (op === 'rc4') {
+          const r = FS_CODEC.rc4(k, inp);
+          out = `TEXT: ${r.text}\nHEX : ${r.hex}`;
+        } else if (op === 'aes-enc') {
+          if (!k) throw new Error('Enter passphrase in Key field.');
+          out = await FS_CODEC.aesEnc(k, inp);
+        } else if (op === 'aes-dec') {
+          if (!k) throw new Error('Enter passphrase in Key field.');
+          out = await FS_CODEC.aesDec(k, inp);
+        } else if (op === 'aes-cbc-enc') {
+          if (!k) throw new Error('Enter passphrase in Key field.');
+          out = await FS_CODEC.aesCbcEnc(k, inp);
+        } else if (op === 'aes-cbc-dec') {
+          if (!k) throw new Error('Enter passphrase in Key field.');
+          out = await FS_CODEC.aesCbcDec(k, inp);
+        } else if (op === 'cisco7') {
+          out = FS_CODEC.cisco7Dec(inp);
+        } else if (op === 'hash') {
+          const h = await FS_CODEC.hashAll(inp);
+          out = `SHA-256 : ${h.sha256}\nSHA-384 : ${h.sha384}\nSHA-512 : ${h.sha512}\nSHA-1   : ${h.sha1}\nMD5     : ${h.md5}\nCRC32   : ${h.crc32}\nAdler32 : ${h.adler32}\nFNV-1a  : ${h.fnv1a}`;
+        } else if (op === 'hmac') {
+          if (!k) throw new Error('Enter secret key in Key field.');
+          const sig = await FS_CODEC.hmacSha256(k, inp);
+          out = `HMAC-SHA256: ${sig}\nFIRST 8 HEX: ${sig.slice(0, 8)}`;
+        } else if (op === 'hmac512') {
+          if (!k) throw new Error('Enter secret key in Key field.');
+          const sig = await FS_CODEC.hmacSha512(k, inp);
+          out = `HMAC-SHA512: ${sig}`;
+        } else if (op === 'bip39') {
+          out = await FS_CODEC.bip39Inspect(inp, k);
+        } else if (op === 'dbparse') {
+          out = FS_CODEC.dbDsnParse(inp);
+        } else if (op === 'serial') {
+          out = FS_CODEC.serialInspect(inp);
+        } else if (op === 'iocs') {
+          out = FS_CODEC.extractIocs(inp);
+        } else if (op === 'entropy') {
+          const e = FS_CODEC.shannonEntropy(inp);
+          out = `SHANNON ENTROPY: ${e.toFixed(4)} bits/char\nINPUT LENGTH   : ${inp.length} chars\nINTERPRETATION : ${e > 5.8 ? 'High randomness — likely Encrypted, Compressed, or Random Key/Hash' : (e > 4.2 ? 'Medium — likely Base64 / Hex / Code / Structured Token' : 'Low — likely Plaintext / Classical Cipher / Repeating Data')}`;
+        }
+        codecOutArea.value = out;
+        playHudSfx('tty-exec');
+      } catch (err) {
+        codecOutArea.value = `[ERROR] ${err?.message || 'Operation failed — verify input format & key.'}`;
+        playHudSfx('tty-deny');
+      }
+    }
+    const ctfCodecPopEl = SEC.el('div', { className: 'cmd-ctf-explorer-pop is-hidden', role: 'dialog', 'aria-label': 'Built-In Offline Crypto, Encoder, Decoder, Encryptor and Decryptor Lab' }, [
+      SEC.el('div', { className: 'cmd-ctf-explorer-head' }, [
+        SEC.el('span', { text: '🔐 BUILT-IN OFFLINE CODEC & CRYPTO LAB // 55+ ENCODERS, DECODERS, CIPHERS, HASH & FORENSIC ANALYZERS' }),
+        SEC.el('button', {
+          type: 'button',
+          className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
+          text: 'CLOSE ×',
+          onClick: () => ctfCodecPopEl.classList.add('is-hidden')
+        })
+      ]),
+      SEC.el('div', { className: 'cmd-codec-wrap' }, [
+        SEC.el('div', { className: 'cmd-codec-controls' }, [
+          codecOpSel,
+          codecKeyIn,
+          SEC.el('button', { type: 'button', className: 'cmd-ctf-dock-btn is-on', text: '⚡ RUN', onClick: () => runCodecWorkbench() }),
+          SEC.el('button', { type: 'button', className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent', text: '✨ AUTO-DECODE', onClick: () => { codecOpSel.value = 'autodecode'; runCodecWorkbench('autodecode'); } }),
+          SEC.el('button', { type: 'button', className: 'cmd-ctf-dock-btn', text: '⇄ SWAP', onClick: () => { if (codecOutArea.value) { codecInArea.value = codecOutArea.value; codecOutArea.value = ''; } } }),
+          SEC.el('button', {
+            type: 'button',
+            className: 'cmd-ctf-dock-btn',
+            text: '📋 COPY',
+            onClick: () => {
+              if (codecOutArea.value && navigator.clipboard) {
+                navigator.clipboard.writeText(codecOutArea.value).then(() => showToast('📋 Codec output copied!')).catch(() => {});
+              }
+            }
+          })
+        ]),
+        SEC.el('div', { className: 'cmd-codec-grid' }, [
+          SEC.el('div', { className: 'cmd-codec-box' }, [
+            SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: 'INPUT PAYLOAD / CIPHERTEXT / HASH / SEED / DSN' }),
+            codecInArea
+          ]),
+          SEC.el('div', { className: 'cmd-codec-box' }, [
+            SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: 'OUTPUT RESULT (100% OFFLINE — ZERO EXTERNAL SERVERS)' }),
+            codecOutArea
+          ])
+        ]),
+        SEC.el('div', { className: 'cmd-codec-pill-row' }, [
+          ['rot13', 'ROT13'], ['rot47', 'ROT47'], ['caesar-brute', 'Caesar Brute 25'], ['atbash', 'Atbash'],
+          ['vigenere-dec', 'Vigenere Dec'], ['b64dec', 'Base64 Dec'], ['b32dec', 'Base32 Dec'], ['b58dec', 'Base58 Dec'],
+          ['b85dec', 'Base85 Dec'], ['hex2txt', 'Hex -> Txt'], ['bin2txt', 'Bin -> Txt'], ['urldec', 'URL Dec'],
+          ['gzip-dec', 'Gzip Dec'], ['xor-brute', 'XOR Brute 256'], ['rc4', 'RC4'], ['aes-dec', 'AES-256-GCM Dec'],
+          ['cisco7', 'Cisco-7 Dec'], ['jwtdec', 'JWT Inspect'], ['hashid', 'Hash ID'], ['hash-verify', 'Hash Verify'],
+          ['hash', 'SHA/MD5/CRC'], ['hmac', 'HMAC-256'], ['bip39', 'BIP-39 Seed'], ['dbparse', 'DB DSN'],
+          ['serial', 'Serial/UUID'], ['iocs', 'Extract IOCs'], ['entropy', 'Entropy']
+        ].map(([opId, lbl]) => SEC.el('button', {
+          type: 'button',
+          className: 'cmd-ctf-chip-btn',
+          text: lbl,
+          onClick: () => { codecOpSel.value = opId; runCodecWorkbench(opId); }
+        })))
+      ])
+    ]);
+
+    function openCtfCodecModal() {
+      ctfMiniTerms.forEach((p) => p.classList.remove('is-popout'));
+      ctfExplorerPopEl.classList.add('is-hidden');
+      ctfProfilePopEl.classList.add('is-hidden');
+      ctfLeaderboardPopEl.classList.add('is-hidden');
+      ctfCodecPopEl.classList.remove('is-hidden');
+      codecInArea.focus();
+    }
 
     // ==================== PERSONAL CHALLENGER PROFILE & FINISHED QUESTS DASHBOARD ====================
     let profTierFilter = 'all';
@@ -12337,7 +14394,7 @@
       const wofRemaining = Math.max(0, CTF_QUEST_CHAIN.length - solvedList.length);
       const wofBox = SEC.el('div', { className: 'cmd-ctf-wof-box' }, [
         SEC.el('div', { className: 'cmd-ctf-wof-box__head' }, [
-          SEC.el('span', { text: isWofGm ? '🏆 OFFICIAL WALL OF FAME — VERIFIED 150/150 GRANDMASTER PROFILE' : '🏆 SUBMIT PROFILE TO WALL OF FAME & REGISTER YOUR IP-LOCKED USERNAME' }),
+          SEC.el('span', { text: isWofGm ? `🏆 OFFICIAL WALL OF FAME — VERIFIED ${CTF_QUEST_CHAIN.length}/${CTF_QUEST_CHAIN.length} GRANDMASTER PROFILE` : '🏆 SUBMIT PROFILE TO WALL OF FAME & REGISTER YOUR IP-LOCKED USERNAME' }),
           SEC.el('span', { className: 'cmd-ctf-skill-pill', text: ctfQuestState.wallOfFameSubmitted ? '🏆 GRANDMASTER PUBLISHED' : (ctfQuestState.profileSubmitted ? '✓ PROFILE SYNCED & USERNAME BOUND' : `${solvedList.length}/${CTF_QUEST_CHAIN.length} SOLVED`) })
         ])
       ]);
@@ -12355,7 +14412,15 @@
           className: 'cmd-ctf-input',
           value: /^defender-[a-z0-9]{3,6}$/i.test(ctfQuestState.callsign || '') ? '' : (ctfQuestState.callsign || ''),
           maxlength: '28',
-          placeholder: 'Unique Username / Name (becomes your IP-locked login!)'
+          placeholder: 'Unique Username / Name * (becomes your IP-locked login!)'
+        });
+        const wofEmailIn = SEC.el('input', {
+          type: 'email',
+          className: 'cmd-ctf-input',
+          value: ctfQuestState.email || '',
+          maxlength: '120',
+          required: 'required',
+          placeholder: 'Valid Email Address * (Required — Private to Admin Vault, NEVER public!)'
         });
         const wofRoleIn = SEC.el('input', {
           type: 'text',
@@ -12366,7 +14431,7 @@
         });
         const wofUrlIn = SEC.el('input', {
           type: 'url',
-          className: 'cmd-ctf-input cmd-ctf-wof-form__full',
+          className: 'cmd-ctf-input',
           value: ctfQuestState.socialUrl || '',
           maxlength: '180',
           placeholder: 'Optional Public Profile URL (https://github.com/... or https://x.com/...)'
@@ -12381,8 +14446,8 @@
         const wofStatusEl = SEC.el('span', {
           className: 'cmd-ctf-prof-card__sub',
           text: ctfQuestState.profileSubmitted
-            ? `✅ Profile synced! You can now log into TerminalDeck on this locked IP + Hardware ID using your unique username ("${ctfQuestState.callsign}"). ${isWofGm ? 'Tier 1 Grandmaster badge active!' : `${wofRemaining} quests left to earn Tier 1 Grandmaster!`}`
-            : 'Submit your unique username & biography at any rank/XP to sync live to the Wall of Fame Bulletin AND enable IP-locked username login (only your IP + Hardware Machine ID can use it!).'
+            ? `✅ Profile synced! Verified email recorded privately in Admin Vault. Log in on this locked IP + Hardware ID via "login users ${ctfQuestState.callsign}". ${isWofGm ? 'Tier 1 Grandmaster badge active!' : `${wofRemaining} quests left to earn Tier 1 Grandmaster!`}`
+            : 'Provide your unique username & valid email address (stored privately in Admin Vault — NEVER shown publicly!) to join the Official Wall of Fame Bulletin & lock your username to your IP + Hardware Machine ID.'
         });
         const wofSubmitBtn = SEC.el('button', {
           type: 'button',
@@ -12390,8 +14455,14 @@
           text: ctfQuestState.profileSubmitted ? '↻ UPDATE HALL OF FAME PROFILE' : '🏆 SUBMIT TO WALL OF FAME & LOCK USERNAME',
           onClick: async () => {
             const cleanName = wofNameIn.value.replace(/[^a-zA-Z0-9 _.-]/g, '').trim().slice(0, 28);
+            const cleanEmail = wofEmailIn.value.trim().toLowerCase().slice(0, 120);
             if (!cleanName || cleanName.length < 2 || /^defender-[a-z0-9]{3,6}$/i.test(cleanName)) {
               wofStatusEl.textContent = '⚠ Enter a unique personal username/name (at least 2 characters, not default Defender-XXXX).';
+              return;
+            }
+            if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,12}$/i.test(cleanEmail)) {
+              wofStatusEl.textContent = '📧 Please enter a valid email address (required to register your Challenger Profile — kept strictly private in Admin Vault).';
+              wofEmailIn.focus();
               return;
             }
             if (!wofConsentCb.checked) { wofStatusEl.textContent = '⚠ Please check the public Wall of Fame listing consent box first.'; return; }
@@ -12399,14 +14470,16 @@
             if (cleanUrl && !/^https:\/\//i.test(cleanUrl)) { wofStatusEl.textContent = '⚠ Profile link must start with https://'; return; }
             const prevName = ctfQuestState.callsign;
             ctfQuestState.callsign = cleanName;
+            ctfQuestState.email = cleanEmail;
             ctfQuestState.roleTitle = wofRoleIn.value.trim().slice(0, 64);
             ctfQuestState.bio = wofBioIn.value.trim().slice(0, 260);
             ctfQuestState.socialUrl = cleanUrl.slice(0, 180);
             wofSubmitBtn.disabled = true;
-            wofStatusEl.textContent = 'Verifying 1-IP + Hardware ID Lock, Unique Name & syncing to Wall of Fame...';
+            wofStatusEl.textContent = 'Verifying Email, 1-IP + Hardware ID Lock, Unique Name & syncing to Wall of Fame...';
             const res = await syncCtfLeaderboardProfile({
               submitProfile: true,
               submitWallOfFame: isWofGm,
+              email: cleanEmail,
               roleTitle: ctfQuestState.roleTitle,
               bio: ctfQuestState.bio,
               socialUrl: ctfQuestState.socialUrl
@@ -12416,7 +14489,7 @@
               ctfQuestState.profileSubmitted = true;
               if (res.entry.wallOfFameSubmitted) ctfQuestState.wallOfFameSubmitted = true;
               saveCtfQuestState();
-              wofStatusEl.textContent = `✅ SYNCED & IP-LOCKED! "${cleanName}" is live on the Wall of Fame Bulletin and bound exclusively to your IP + Hardware Machine ID!`;
+              wofStatusEl.textContent = `✅ SYNCED & VERIFIED! "${cleanName}" is live on the Wall of Fame Bulletin (Email & IP stored privately in Admin Vault — NEVER exposed publicly)!`;
               showToast(`🏆 "${cleanName}" synced to Wall of Fame & IP-locked!`);
               playHudSfx('unlock');
               renderCtfProfileModal();
@@ -12431,10 +14504,10 @@
             }
           }
         });
-        wofBox.appendChild(SEC.el('div', { className: 'cmd-ctf-wof-form' }, [wofNameIn, wofRoleIn, wofUrlIn, wofBioIn]));
+        wofBox.appendChild(SEC.el('div', { className: 'cmd-ctf-wof-form' }, [wofNameIn, wofEmailIn, wofRoleIn, wofUrlIn, wofBioIn]));
         wofBox.appendChild(SEC.el('label', { className: 'cmd-ctf-wof-consent' }, [
           wofConsentCb,
-          SEC.el('span', { text: 'I consent to publicly publish my Unique Name/Username, Role, Biography, Rank, Finished Quests & Skills on the Wall of Fame Bulletin (my real IP is NEVER leaked publicly, and my username is strictly locked to my IP + Hardware Machine ID).' })
+          SEC.el('span', { text: 'I consent to publicly publish my Unique Name, Role, Biography, Rank, Finished Quests, Skills & Time Spent on the Wall of Fame Bulletin (my email address & real IP are sent privately to the Admin Vault and are NEVER leaked publicly).' })
         ]));
         wofBox.appendChild(SEC.el('div', { className: 'cmd-ctf-dock-group' }, [wofSubmitBtn, wofStatusEl]));
       }
@@ -12528,6 +14601,7 @@
       ctfMiniTerms.forEach((p) => p.classList.remove('is-popout'));
       ctfExplorerPopEl.classList.add('is-hidden');
       ctfLeaderboardPopEl.classList.add('is-hidden');
+      if (ctfCodecPopEl) ctfCodecPopEl.classList.add('is-hidden');
       renderCtfProfileModal();
       ctfProfilePopEl.classList.remove('is-hidden');
     }
@@ -12599,10 +14673,16 @@
           if (Array.isArray(snap.wallOfFame)) wallOfFame = snap.wallOfFame;
         }
       }
-      entries.sort((a, b) => (Number(Boolean(b.featured)) - Number(Boolean(a.featured))) || (b.rank - a.rank) || (b.xp - a.xp) || (b.solvedCount - a.solvedCount));
+      entries.sort((a, b) => (Number(b.founderPriority || 0) - Number(a.founderPriority || 0)) || (Number(Boolean(b.featured)) - Number(Boolean(a.featured))) || (b.rank - a.rank) || (b.xp - a.xp) || (b.solvedCount - a.solvedCount));
       if (!wallOfFame.length) {
-        wallOfFame = entries.filter((e) => e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= CTF_QUEST_CHAIN.length || Number(e.rank || 0) >= 9);
+        wallOfFame = entries.filter((e) => e.pinnedFounder || e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= CTF_QUEST_CHAIN.length || Number(e.rank || 0) >= 9);
       }
+      const fmtLbUtc = (iso) => {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`;
+      };
 
       ctfLbBodyEl.textContent = '';
 
@@ -12613,10 +14693,10 @@
         ]));
       }
 
-      // 1. Official Wall of Fame Grandmasters Spotlight Section
+      // 1. Official Wall of Fame Grandmasters & Permanent Founders Spotlight Section
       const wofSection = SEC.el('div', { className: 'cmd-ctf-wof-spotlight' }, [
         SEC.el('div', { className: 'cmd-ctf-wof-box__head' }, [
-          SEC.el('span', { text: `🌟 OFFICIAL WALL OF FAME — VERIFIED CISO GRANDMASTERS (${wallOfFame.length} INDUCTED)` }),
+          SEC.el('span', { text: `👑 OFFICIAL WALL OF FAME — APEX FOUNDERS & CISO GRANDMASTERS (${wallOfFame.length} INDUCTED)` }),
           SEC.el('button', {
             type: 'button',
             className: 'cmd-ctf-dock-btn is-on',
@@ -12628,22 +14708,29 @@
       if (!wallOfFame.length) {
         wofSection.appendChild(SEC.el('span', {
           className: 'cmd-ctf-prof-card__sub',
-          text: `No Grandmaster has conquered all ${CTF_QUEST_CHAIN.length}/${CTF_QUEST_CHAIN.length} quests yet! Finish every challenge (41,500 XP • Rank 9) and submit your profile in "MY PROFILE & FINISHED" to claim the #1 Verified Grandmaster spot on the public Wall of Fame!`
+          text: `Finish every challenge (${CTF_TOTAL_XP_POOL.toLocaleString()} XP • Rank 9) and submit your profile in "MY PROFILE & FINISHED" to join WhiteHatDev & TeamWhiteHat on the Official Wall of Fame!`
         }));
       } else {
         wallOfFame.forEach((w, wi) => {
           const isSelf = w.clientId === ctfQuestState.clientId;
+          const isFounder = Boolean(w.pinnedFounder);
+          const totalQ = Number(w.totalQuests || CTF_QUEST_CHAIN.length || 200);
           const wofMeta = [w.roleTitle || 'Verified CISO Grandmaster', '🔒 IP Privacy Protected', w.location || 'Global Defender Node'].filter(Boolean).join(' • ');
           const wofSkills = Array.isArray(w.skills) ? w.skills : [];
-          wofSection.appendChild(SEC.el('article', { className: `cmd-ctf-lb-card cmd-ctf-wof-card${isSelf ? ' is-self' : ''}` }, [
+          const wStart = fmtLbUtc(w.startedAt);
+          const wEnd = fmtLbUtc(w.completedAt);
+          const wTimeTxt = [`⏱ Time Spent: ${w.timeSpentLabel || 'Verified'}`, wStart ? `Started: ${wStart}` : '', wEnd ? `Completed: ${wEnd}` : ''].filter(Boolean).join(' • ');
+          const founderLabel = isFounder ? (Number(w.founderPriority) >= 2 ? ' [APEX FOUNDER — UNDEFEATED]' : ' [OFFICIAL COLLECTIVE]') : '';
+          wofSection.appendChild(SEC.el('article', { className: `cmd-ctf-lb-card cmd-ctf-wof-card${isSelf ? ' is-self' : ''}${isFounder ? ' cmd-ctf-wof-card--founder' : ''}` }, [
             SEC.el('div', { className: 'cmd-ctf-lb-top' }, [
               SEC.el('div', { className: 'cmd-ctf-lb-who' }, [
-                SEC.el('span', { className: 'cmd-ctf-lb-ranknum', text: w.featured ? `★ #${wi + 1}` : `🏆 #${wi + 1}` }),
-                SEC.el('span', { text: `${w.callsign}${isSelf ? ' (YOU)' : ''}` }),
+                SEC.el('span', { className: 'cmd-ctf-lb-ranknum', text: isFounder ? `👑 #${wi + 1}` : (w.featured ? `★ #${wi + 1}` : `🏆 #${wi + 1}`) }),
+                SEC.el('span', { text: `${w.callsign}${founderLabel}${isSelf ? ' (YOU)' : ''}` }),
                 SEC.el('span', { className: 'cmd-ctf-lb-ip', text: wofMeta })
               ]),
-              SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `${w.rankTitle} • ${Number(w.xp || 0).toLocaleString()} XP (${w.solvedCount}/${CTF_QUEST_CHAIN.length})` })
+              SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `${w.rankTitle} • ${Number(w.xp || 0).toLocaleString()} XP (${w.solvedCount}/${totalQ})` })
             ]),
+            SEC.el('div', { className: 'cmd-ctf-time-row', text: wTimeTxt }),
             ...(w.bio ? [SEC.el('div', { className: 'cmd-ctf-lb-narrative', text: `"${w.bio}"` })] : []),
             ...(wofSkills.length ? [SEC.el('div', { className: 'cmd-ctf-skill-row' }, wofSkills.map((sk) => SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `✓ ${sk}` })))] : []),
             ...(w.socialUrl && /^https:\/\//i.test(w.socialUrl)
@@ -12657,11 +14744,14 @@
       let lbSortMode = 'score-desc';
       let lbCatFilter = 'all';
       const getLbTier = (e) => {
-        if (e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= CTF_QUEST_CHAIN.length || Number(e.rank || 0) >= 9) return 'gm';
+        const totalQ = Number(e.totalQuests || CTF_QUEST_CHAIN.length || 200);
+        if (e.pinnedFounder || e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= totalQ || Number(e.rank || 0) >= 9) return 'gm';
         if (Number(e.rank || 0) >= 4) return 'elite';
         return 'rising';
       };
       const sortLbEntries = (arr) => arr.slice().sort((a, b) => {
+        const fpDiff = Number(b.founderPriority || 0) - Number(a.founderPriority || 0);
+        if (fpDiff !== 0) return fpDiff;
         const xa = Number(a.xp || 0); const xb = Number(b.xp || 0);
         const sa = Number(a.solvedCount || 0); const sb = Number(b.solvedCount || 0);
         const ra = Number(a.rank || 0); const rb = Number(b.rank || 0);
@@ -12720,9 +14810,9 @@
           return;
         }
         const groups = [
-          { key: 'gm', title: '🏆 TIER 1 // VERIFIED CISO GRANDMASTERS (150/150 • RANK 9)', cls: 'cmd-ctf-tier-sep cmd-ctf-tier-sep--gm' },
+          { key: 'gm', title: `👑 TIER 1 // APEX FOUNDERS & CISO GRANDMASTERS (${CTF_QUEST_CHAIN.length}/${CTF_QUEST_CHAIN.length} • RANK 9)`, cls: 'cmd-ctf-tier-sep cmd-ctf-tier-sep--gm' },
           { key: 'elite', title: '🔥 TIER 2 // ELITE & HARD SPECIALISTS (RANK 4–8)', cls: 'cmd-ctf-tier-sep cmd-ctf-tier-sep--elite' },
-          { key: 'rising', title: '⚡ TIER 3 // RISING DEFENDERS & TRAINEES (RANK 0–3)', cls: 'cmd-ctf-tier-sep' }
+          { key: 'rising', title: '⚡ TIER 3 // RISING & LOW-RANK CHALLENGERS (RANK 0–3)', cls: 'cmd-ctf-tier-sep' }
         ];
         const dirLbl = lbSortMode === 'score-asc' ? 'LOW → HIGH SCORE' : 'HIGH → LOW SCORE';
         let rankCounter = 0;
@@ -12737,13 +14827,18 @@
           bucket.forEach((e) => {
             rankCounter += 1;
             const isSelf = e.clientId === ctfQuestState.clientId;
+            const isFounder = Boolean(e.pinnedFounder);
             const isWof = grp.key === 'gm';
+            const totalQ = Number(e.totalQuests || CTF_QUEST_CHAIN.length || 200);
             const solvedArr = Array.isArray(e.solvedQuests) ? e.solvedQuests : [];
             const topIds = solvedArr.slice(0, 6).map((s) => s.id).join(', ');
             const skillsTxt = Array.isArray(e.skills) && e.skills.length ? e.skills.join(', ') : 'Starting Phase 1 Security Foundations';
-            const narrative = solvedArr.length
-              ? `${e.callsign} gained ${Number(e.xp || 0).toLocaleString()} XP, finished ${e.solvedCount}/${CTF_QUEST_CHAIN.length} challenge(s) (${topIds}${solvedArr.length > 6 ? ` +${solvedArr.length - 6} more` : ''}), and gained skills in: ${skillsTxt}.`
-              : `${e.callsign} entered the 150-Quest Big Arena at ${e.rankTitle} — ready to start solving real-world defensive challenges!`;
+            const narrative = Number(e.solvedCount || 0) > 0
+              ? `${e.callsign} gained ${Number(e.xp || 0).toLocaleString()} XP, finished ${e.solvedCount}/${totalQ} challenge(s)${topIds ? ` (${topIds}${Number(e.solvedCount || 0) > 6 ? ` +${Math.max(0, Number(e.solvedCount || 0) - 6)} more` : ''})` : ''}, and gained skills in: ${skillsTxt}.`
+              : `${e.callsign} entered the ${totalQ}-Quest Real-Time Training Arena at ${e.rankTitle} — ready to start solving real-world defensive challenges!`;
+            const eStart = fmtLbUtc(e.startedAt);
+            const eEnd = fmtLbUtc(e.completedAt);
+            const eTimeTxt = [`⏱ Time Spent: ${e.timeSpentLabel || 'Active Session'}`, eStart ? `Started: ${eStart}` : '', eEnd ? `Completed: ${eEnd}` : ''].filter(Boolean).join(' • ');
 
             const detailBox = SEC.el('div', { className: 'cmd-ctf-lb-details is-hidden' });
             if (solvedArr.length) {
@@ -12765,19 +14860,19 @@
             const toggleBtn = SEC.el('button', {
               type: 'button',
               className: 'cmd-ctf-dock-btn',
-              text: `INSPECT FINISHED QUESTS (${solvedArr.length}) ▾`,
+              text: `INSPECT FINISHED QUESTS (${Number(e.solvedCount || solvedArr.length)}) ▾`,
               onClick: () => {
                 const hiddenNow = detailBox.classList.toggle('is-hidden');
-                toggleBtn.textContent = hiddenNow ? `INSPECT FINISHED QUESTS (${solvedArr.length}) ▾` : `HIDE FINISHED QUESTS ▴`;
+                toggleBtn.textContent = hiddenNow ? `INSPECT FINISHED QUESTS (${Number(e.solvedCount || solvedArr.length)}) ▾` : `HIDE FINISHED QUESTS ▴`;
               }
             });
 
             lbListMount.appendChild(
-              SEC.el('article', { className: `cmd-ctf-lb-card${isSelf ? ' is-self' : ''}${isWof ? ' cmd-ctf-wof-card' : ''}` }, [
+              SEC.el('article', { className: `cmd-ctf-lb-card${isSelf ? ' is-self' : ''}${isWof ? ' cmd-ctf-wof-card' : ''}${isFounder ? ' cmd-ctf-wof-card--founder' : ''}` }, [
                 SEC.el('div', { className: 'cmd-ctf-lb-top' }, [
                   SEC.el('div', { className: 'cmd-ctf-lb-who' }, [
-                    SEC.el('span', { className: 'cmd-ctf-lb-ranknum', text: isWof ? `🏆 #${rankCounter}` : `#${rankCounter}` }),
-                    SEC.el('span', { text: `${e.callsign}${isSelf ? ' (YOU)' : ''}` }),
+                    SEC.el('span', { className: 'cmd-ctf-lb-ranknum', text: isFounder ? `👑 #${rankCounter}` : (isWof ? `🏆 #${rankCounter}` : `#${rankCounter}`) }),
+                    SEC.el('span', { text: `${e.callsign}${isFounder ? (Number(e.founderPriority) >= 2 ? ' [APEX FOUNDER]' : ' [COLLECTIVE]') : ''}${isSelf ? ' (YOU)' : ''}` }),
                     SEC.el('span', { className: 'cmd-ctf-lb-ip', text: `🔒 IP Protected • ${e.location || 'Global Defender Node'}` })
                   ]),
                   SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
@@ -12785,6 +14880,7 @@
                     toggleBtn
                   ])
                 ]),
+                SEC.el('div', { className: 'cmd-ctf-time-row', text: eTimeTxt }),
                 SEC.el('div', { className: 'cmd-ctf-lb-narrative', text: narrative }),
                 ...(Array.isArray(e.skills) && e.skills.length
                   ? [SEC.el('div', { className: 'cmd-ctf-skill-row' }, e.skills.map((sk) => SEC.el('span', { className: 'cmd-ctf-skill-pill', text: sk })))]
@@ -12811,6 +14907,7 @@
       ctfMiniTerms.forEach((p) => p.classList.remove('is-popout'));
       ctfExplorerPopEl.classList.add('is-hidden');
       ctfProfilePopEl.classList.add('is-hidden');
+      if (ctfCodecPopEl) ctfCodecPopEl.classList.add('is-hidden');
       ctfLeaderboardPopEl.classList.remove('is-hidden');
       renderCtfLeaderboardModal();
     }
@@ -12949,11 +15046,32 @@
           SEC.el('button', {
             type: 'button',
             className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
+            text: '🔐 CODEC LAB',
+            onClick: () => {
+              if (ctfCodecPopEl.classList.contains('is-hidden')) {
+                openCtfCodecModal();
+                playHudSfx('open');
+              } else {
+                ctfCodecPopEl.classList.add('is-hidden');
+                playHudSfx('close');
+              }
+            }
+          }),
+          SEC.el('button', {
+            type: 'button',
+            className: 'cmd-ctf-dock-btn',
+            text: '⚡ PLOT TWIST',
+            onClick: () => runFromHudChip('twist')
+          }),
+          SEC.el('button', {
+            type: 'button',
+            className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
             text: `${CTF_QUEST_CHAIN.length}-QUEST EXPLORER ⤢`,
             onClick: () => {
               ctfMiniTerms.forEach((p) => p.classList.remove('is-popout'));
               ctfProfilePopEl.classList.add('is-hidden');
               ctfLeaderboardPopEl.classList.add('is-hidden');
+              ctfCodecPopEl.classList.add('is-hidden');
               renderCtfExplorerModal();
               ctfExplorerPopEl.classList.toggle('is-hidden');
               playHudSfx('open');
@@ -13019,7 +15137,8 @@
       SEC.el('div', { className: 'cmd-ctf-hud-grid' }, ctfMiniTerms),
       ctfExplorerPopEl,
       ctfProfilePopEl,
-      ctfLeaderboardPopEl
+      ctfLeaderboardPopEl,
+      ctfCodecPopEl
     ]);
 
     function toggleMobileCtfHudDrawer(forceOpen) {
@@ -13136,7 +15255,7 @@
 
     function startCtfMultiHud() {
       stopCtfMultiHud();
-      const shouldShow = !terminalUnlocked && !companionVisible && getTerminalRole() !== 'admin';
+      const shouldShow = (!terminalUnlocked && !companionVisible && getTerminalRole() !== 'admin') || (terminalUnlocked && adminArenaMode);
       ctfHudStageEl.classList.toggle('is-hidden', !shouldShow);
       if (!shouldShow) return;
 
@@ -13145,6 +15264,7 @@
       hydrateVisitorIpTelemetry();
       syncDockButtonStates();
       if (ctfExplorerPopEl) ctfExplorerPopEl.classList.add('is-hidden');
+      if (ctfCodecPopEl) ctfCodecPopEl.classList.add('is-hidden');
       [ctfTty1Body, ctfTty2Body, ctfTty3Body, ctfTty4Body, ctfTty5Body, ctfTty6Body].forEach((b) => { b.textContent = ''; });
 
       // Staggered 1-by-1 Sci-Fi 6-Panel Multi-HUD Boot Pop-In (CyberDeckOS style!)
@@ -13156,12 +15276,12 @@
         ctfHudTimers.push(tid);
       });
 
-      // TTY1: Live 120-Quest 4-Tier CTF Ladder & Rank Elevation
+      // TTY1: Live 200-Quest 4-Tier Real-Time Cybersecurity Training Ladder
       const tcBoot = getTierSolvedCounts();
       const ttBoot = CTF_TIER_TOTALS;
       const curBoot = getActiveQuest();
       const tty1Lines = [
-        [`fs-os@tty1:~$ quests --all (${ctfQuestState.solvedQuests.length}/${CTF_QUEST_CHAIN.length} • ${ctfQuestState.xp} XP)`, 'cmd'],
+        [`fs-os@tty1:~$ quests --all (${ctfQuestState.solvedQuests.length}/${CTF_QUEST_CHAIN.length} • ${ctfQuestState.xp.toLocaleString()} XP)`, 'cmd'],
         [`[${tcBoot.easy >= ttBoot.easy ? '✓' : '►'}] EASY   (${tcBoot.easy}/${ttBoot.easy}) +100XP [R0 OPEN]`, 'ok'],
         [`[${ctfQuestState.rank >= 2 ? '►' : '#'}] NORMAL (${tcBoot.normal}/${ttBoot.normal}) +200XP [RANK 2+]`, ctfQuestState.rank >= 2 ? 'sys' : 'dim'],
         [`[${ctfQuestState.rank >= 4 ? '►' : '#'}] HARD   (${tcBoot.hard}/${ttBoot.hard}) +350XP [RANK 4+]`, ctfQuestState.rank >= 4 ? 'sys' : 'dim'],
@@ -13170,21 +15290,21 @@
       ];
       streamMiniTerm(ctfTty1Body, tty1Lines, 140, 65, () => { ctfTty1Body.scrollTop = 0; });
 
-      // TTY2: Interactive Tier Hop, Virtual Cyber-Range Boxes, Bounties & 21-Tool Playbook
+      // TTY2: Interactive Tier Hop, 50 Bug Bounties, Plot Twists & Built-In Crypto/Codec Lab
       streamMiniTerm(ctfTty2Body, [
         [`fs-os@tty2:~$ arena --menu // ${CTF_QUEST_CHAIN.length} TASKS`, 'cmd'],
-        ['  boxes | scan <box> | bounties | cvss <vec>', 'ok'],
-        ['  world-preview | profile | tools | hop next', 'sys']
+        ['  codec | twist | sitrep | bounties | boxes', 'ok'],
+        ['  autodecode | vigenere-dec | aes-dec | hop next', 'sys']
       ], 260, 65, () => {
         const chipRow = SEC.el('div', { className: 'cmd-ctf-chips' }, [
           [`${CTF_QUEST_CHAIN.length} QUESTS`, 'quests', true],
-          ['5 LAB BOXES', 'boxes', true],
-          ['15 BOUNTIES', 'bounties', false],
-          ['WORLD TEASER', 'world-preview', true],
+          ['🔐 VPN SETUP', 'vpn-guide', true],
+          ['🧪 12 LAB VMs', 'boxes', true],
+          ['🐞 50 BOUNTIES', 'bounties', false],
+          ['🔐 CODEC LAB', 'codec', true],
+          ['⚡ PLOT TWIST', 'twist', true],
           ['HOP NEXT', 'hop next', false],
-          ['21 TOOLS', 'tools', false],
-          ['PROFILE', 'profile', false],
-          ['RANK', 'rank', false]
+          ['35+ TOOLS', 'tools', false]
         ].map(([lbl, cmdStr, isPrimary]) => SEC.el('button', {
           type: 'button',
           className: `cmd-ctf-chip-btn${isPrimary ? ' cmd-ctf-chip-btn--primary' : ''}`,
@@ -13195,20 +15315,20 @@
         ctfTty2Body.scrollTop = 0;
       });
 
-      // TTY3: Live Continuous In-World Labyrinth Sensor (ZERO internal/backend/admin mentions!)
+      // TTY3: Live Continuous Real-Time Training & Plot Twist SOC Sensor
       streamMiniTerm(ctfTty3Body, [
         ['fs-os@tty3:~$ tail -f /var/log/arena/sensor.log', 'cmd'],
-        [`[INIT] BIG ARENA armed :: ${CTF_QUEST_CHAIN.length} Quests + 5 Boxes + 21 Tools`, 'ok'],
-        ['[IDS]  Behavioral telemetry ACTIVE (Zero-Trust Mode)', 'sys'],
-        ['[SEAL] 10 Career Ranks -> Unlock FULL WORLD at R9!', 'warn']
+        [`[INIT] TRAINING ARENA armed :: ${CTF_QUEST_CHAIN.length} Quests + 50 Bounties + 12 Plot Twists`, 'ok'],
+        ['[OP]   Operation: Phantom Meridian — Live Incident Storyline ACTIVE', 'warn'],
+        ['[SEAL] Conquer 200/200 -> Unlock FULL WORLD + Wall of Fame!', 'sys']
       ], 390, 75);
 
       const ambientRadarLines = [
-        ['[CRYPTO] Verifying AES-256-GCM sandbox veil ......... [ OK ]', 'dim'],
-        ['[RANGE]  5 Virtual Cyber-Range Machines online ("boxes")', 'ok'],
-        [`[ARENA]  ${CTF_QUEST_CHAIN.length} quests + 15 Bounty Triage cases (${CTF_TOTAL_XP_POOL.toLocaleString()} XP)`, 'sys'],
-        ['[WORLD]  Real-time global attacks globe waiting at Rank 9!', 'warn'],
-        ['[WATCH]  Awaiting next challenger command on TTY0...', 'dim']
+        ['[SOC-TWIST] Tip: Run "twist" anytime for a Live Red-Team Plot Twist drill!', 'warn'],
+        ['[CODEC] Offline Base64/32/58, XOR, Vigenere, AES-256-GCM ready ("codec")', 'ok'],
+        [`[ARENA] ${CTF_QUEST_CHAIN.length} missions + 50 Bug Bounty Triage cases (${CTF_TOTAL_XP_POOL.toLocaleString()} XP)`, 'sys'],
+        ['[INTEL] Operation Phantom Meridian monitoring adversary lateral movement...', 'dim'],
+        ['[WATCH] Awaiting next defensive command on TTY0 ("hop next" skips solved)...', 'dim']
       ];
       ctfRadarInterval = setInterval(() => {
         if (!overlay.classList.contains('is-open') || ctfHudStageEl.classList.contains('is-hidden') || document.hidden) return;
@@ -13259,15 +15379,15 @@
           ['fs-os@tty5:~$ arena --cyber-range', 'cmd'],
           ['$ boxes                 -> List 5 Virtual Lab Machines', 'ok'],
           ['$ scan lab-vault-01     -> Enumerate ports & leaks', 'sys'],
-          ['$ bounties              -> 15 Bug-Bounty Triage Cases', 'sys'],
-          ['$ cvss AV:N/AC:L/...    -> Exact CVSS v3.1 Base Score', 'warn']
+          ['$ bounties [1-5]        -> 50 Bug-Bounty Triage Cases', 'sys'],
+          ['$ twist / sitrep        -> Live Plot Twist Incident Drill', 'warn']
         ],
         () => [
-          ['fs-os@tty5:~$ arena --decoders', 'cmd'],
-          ['$ hex2txt / b64dec      -> Unwrap Hex & Base64 layers', 'sys'],
-          ['$ xor 0x3C <hex>        -> Decrypt XOR keystream', 'ok'],
-          ['$ cidr 192.168.40.64/26 -> Compute subnet & broadcast', 'sys'],
-          ['$ chmod 4755 / jwtdec   -> Audit SUID & JWT tokens', 'warn']
+          ['fs-os@tty5:~$ arena --codec-lab', 'cmd'],
+          ['$ codec / autodecode    -> Visual Crypto Lab & Auto-Unwrap', 'ok'],
+          ['$ b32dec / b58dec / xor -> Multi-base & Repeating-Key XOR', 'sys'],
+          ['$ vigenere-dec / hmac   -> Classical Cipher & HMAC-SHA256', 'sys'],
+          ['$ aes-enc / aes-dec     -> Real Web Crypto AES-256-GCM', 'warn']
         ]
       ];
       streamMiniTerm(ctfTty5Body, dossierFrames[0](), 630, 75, () => { ctfTty5Body.scrollTop = 0; });
@@ -13291,7 +15411,7 @@
     }
 
     function syncCtfMultiHudVisibility() {
-      const shouldShow = !terminalUnlocked && !companionVisible && getTerminalRole() !== 'admin';
+      const shouldShow = (!terminalUnlocked && !companionVisible && getTerminalRole() !== 'admin') || (terminalUnlocked && adminArenaMode);
       ctfHudStageEl.classList.toggle('is-hidden', !shouldShow);
       if (shouldShow && overlay && overlay.classList.contains('is-open')) {
         syncCtfMultiHudSeals();
@@ -13731,18 +15851,32 @@
       payload = await fetch('assets/data/wall-of-fame.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     }
     const allEntries = Array.isArray(payload && payload.entries) ? payload.entries : [];
+    const totalArenaQuests = Number((payload && payload.totalQuests) || 200);
+    const totalArenaXp = Number((payload && payload.totalXpPool) || 54500);
     const grandmasters = Array.isArray(payload && payload.wallOfFame) && payload.wallOfFame.length
       ? payload.wallOfFame
-      : allEntries.filter((e) => e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= 150 || Number(e.rank || 0) >= 9);
+      : allEntries.filter((e) => e.pinnedFounder || e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= totalArenaQuests || Number(e.rank || 0) >= 9);
+
+    const fmtPubUtc = (iso) => {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`;
+    };
 
     const buildCard = (e, idx, isGm) => {
+      const isFounder = Boolean(e.pinnedFounder);
+      const totalQ = Number(e.totalQuests || totalArenaQuests || 200);
       const solvedArr = Array.isArray(e.solvedQuests) ? e.solvedQuests : [];
       const topIds = solvedArr.slice(0, 6).map((s) => s.id).join(', ');
       const skillsArr = Array.isArray(e.skills) ? e.skills : [];
       const skillsStr = skillsArr.length ? skillsArr.join(', ') : 'Cyber Defense Fundamentals';
-      const narrative = solvedArr.length
-        ? `${e.callsign} earned ${Number(e.xp || 0).toLocaleString()} XP across ${e.solvedCount}/150 verified challenges (${topIds}${solvedArr.length > 6 ? ` +${solvedArr.length - 6} more` : ''}) — mastering: ${skillsStr}.`
-        : `${e.callsign} entered the 150-Quest Big Arena (${e.rankTitle}) and started climbing the cybersecurity career ladder.`;
+      const narrative = Number(e.solvedCount || 0) > 0
+        ? `${e.callsign} earned ${Number(e.xp || 0).toLocaleString()} XP across ${e.solvedCount}/${totalQ} verified challenges${topIds ? ` (${topIds}${Number(e.solvedCount || 0) > 6 ? ` +${Math.max(0, Number(e.solvedCount || 0) - 6)} more` : ''})` : ''} — mastering: ${skillsStr}.`
+        : `${e.callsign} entered the ${totalQ}-Quest Real-Time Training Arena (${e.rankTitle}) and started climbing the cybersecurity career ladder.`;
+      const sUtc = fmtPubUtc(e.startedAt);
+      const cUtc = fmtPubUtc(e.completedAt);
+      const timeBits = [`⏱ Time Spent: ${e.timeSpentLabel || 'Active Session'}`, sUtc ? `Started: ${sUtc}` : '', cUtc ? `Completed: ${cUtc}` : ''].filter(Boolean).join(' • ');
 
       const drawer = SEC.el('div', { className: 'wof-quests-drawer is-hidden' });
       if (solvedArr.length) {
@@ -13759,30 +15893,32 @@
       const inspectBtn = SEC.el('button', {
         type: 'button',
         className: 'hud-btn hud-btn--ghost hud-btn--sm',
-        text: `Finished Quests (${solvedArr.length}) ▾`,
+        text: `Finished Quests (${Number(e.solvedCount || solvedArr.length)}) ▾`,
         onClick: () => {
           const h = drawer.classList.toggle('is-hidden');
-          inspectBtn.textContent = h ? `Finished Quests (${solvedArr.length}) ▾` : 'Hide Quests ▴';
+          inspectBtn.textContent = h ? `Finished Quests (${Number(e.solvedCount || solvedArr.length)}) ▾` : 'Hide Quests ▴';
         }
       });
 
-      const cls = `wof-card${isGm ? ' wof-card--grandmaster' : ''}${e.featured ? ' wof-card--featured' : ''}`;
+      const cls = `wof-card${isGm ? ' wof-card--grandmaster' : ''}${e.featured ? ' wof-card--featured' : ''}${isFounder ? ' wof-card--founder' : ''}`;
       return SEC.el('article', { className: cls }, [
         SEC.el('div', { className: 'wof-card__head' }, [
           SEC.el('div', { className: 'wof-card__identity' }, [
-            SEC.el('span', { className: 'wof-card__name', text: `${isGm ? '🏆 ' : ''}#${idx + 1} ${e.callsign}${e.featured ? ' ★' : ''}` }),
+            SEC.el('span', { className: 'wof-card__name', text: `${isFounder ? '👑 ' : (isGm ? '🏆 ' : '')}#${idx + 1} ${e.callsign}${e.featured && !isFounder ? ' ★' : ''}` }),
+            ...(isFounder ? [SEC.el('span', { className: 'wof-card__founder-tag', text: Number(e.founderPriority) >= 2 ? '👑 PERMANENT #1 APEX FOUNDER • UNDEFEATED' : '👑 PERMANENT #2 OFFICIAL COLLECTIVE • UNDEFEATED' })] : []),
             ...(e.roleTitle ? [SEC.el('span', { className: 'wof-card__role', text: e.roleTitle })] : []),
             SEC.el('span', { className: 'wof-card__node', text: `🔒 IP Privacy Protected • ${e.location || 'Global Defender Node'}` })
           ]),
           SEC.el('span', { className: 'wof-card__rank-badge', text: `${Number(e.xp || 0).toLocaleString()} XP` })
         ]),
+        SEC.el('div', { className: 'wof-card__time', text: timeBits }),
         ...(e.bio ? [SEC.el('p', { className: 'wof-card__bio', text: `"${e.bio}"` })] : []),
         SEC.el('p', { className: 'wof-card__narrative', text: narrative }),
         ...(skillsArr.length
           ? [SEC.el('div', { className: 'wof-card__skills' }, skillsArr.slice(0, 6).map((sk) => SEC.el('span', { className: 'wof-card__pill', text: `✓ ${sk}` })))]
           : []),
         SEC.el('div', { className: 'wof-card__foot' }, [
-          SEC.el('span', { text: `${e.rankTitle} • ${e.solvedCount}/150 Solved` }),
+          SEC.el('span', { text: `${e.rankTitle} • ${e.solvedCount}/${totalQ} Solved` }),
           ...(e.socialUrl && /^https:\/\//i.test(e.socialUrl)
             ? [SEC.el('a', { className: 'wof-card__link', href: e.socialUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Profile ↗' })]
             : []),
@@ -13797,11 +15933,14 @@
       let pubCat = 'all';
       let pubSort = 'score-desc';
       const getPubTier = (e) => {
-        if (e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= 150 || Number(e.rank || 0) >= 9) return 'gm';
+        const totalQ = Number(e.totalQuests || totalArenaQuests || 200);
+        if (e.pinnedFounder || e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= totalQ || Number(e.rank || 0) >= 9) return 'gm';
         if (Number(e.rank || 0) >= 4) return 'elite';
         return 'rising';
       };
       const sortPub = (arr) => arr.slice().sort((a, b) => {
+        const fpDiff = Number(b.founderPriority || 0) - Number(a.founderPriority || 0);
+        if (fpDiff !== 0) return fpDiff;
         const xa = Number(a.xp || 0); const xb = Number(b.xp || 0);
         const sa = Number(a.solvedCount || 0); const sb = Number(b.solvedCount || 0);
         const ra = Number(a.rank || 0); const rb = Number(b.rank || 0);
@@ -13859,9 +15998,9 @@
         sectionsSlot.textContent = '';
 
         const tierGroups = [
-          { key: 'gm', title: '🏆 TIER 1 // VERIFIED CISO GRANDMASTERS (150/150 • 41,500 XP)', headCls: 'wof-cat-head wof-cat-head--gm', alwaysShow: pubCat === 'all' || pubCat === 'gm' },
+          { key: 'gm', title: `👑 TIER 1 // APEX FOUNDERS & CISO GRANDMASTERS (${totalArenaQuests}/${totalArenaQuests} • ${totalArenaXp.toLocaleString()} XP)`, headCls: 'wof-cat-head wof-cat-head--gm', alwaysShow: pubCat === 'all' || pubCat === 'gm' },
           { key: 'elite', title: '🔥 TIER 2 // ELITE & HARD SPECIALISTS (RANK 4–8)', headCls: 'wof-cat-head wof-cat-head--elite', alwaysShow: pubCat === 'elite' },
-          { key: 'rising', title: '⚡ TIER 3 // RISING DEFENDERS & TRAINEES (RANK 0–3)', headCls: 'wof-cat-head', alwaysShow: pubCat === 'rising' }
+          { key: 'rising', title: '⚡ TIER 3 // RISING & LOW-RANK CHALLENGERS (RANK 0–3)', headCls: 'wof-cat-head', alwaysShow: pubCat === 'rising' }
         ];
 
         let globalRank = 0;
