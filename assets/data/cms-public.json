@@ -9,9 +9,9 @@
     "telemetryCollectorUrl": "https://isbn-depends-motors-solo.trycloudflare.com/api/public/visit-beacon"
   },
   "telemetrySnapshot": {
-    "totalVisits": 827,
-    "uniqueVisitors": 23,
-    "syncedAt": "2027-01-02T08:35:40.729Z"
+    "totalVisits": 840,
+    "uniqueVisitors": 24,
+    "syncedAt": "2027-01-02T09:03:50.357Z"
   },
   "bioData": {
     "fullName": "Cabin Castle (WhiteHatDev)",

@@ -4294,6 +4294,49 @@
     };
     let cachedHardwareMachineId = '';
     let ctfIdentityLockAlert = null;
+    let stage1GuestHandshakeDone = false;
+
+    async function computeTerminalAuthProof(method, identity) {
+      const cleanMethod = String(method || '').trim().toLowerCase();
+      const cleanId = String(identity || '').trim().toLowerCase();
+      const raw = `FS-TERM-USER-v1|${cleanMethod}|${cleanId}`;
+      try {
+        if (global.crypto && global.crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const buf = await global.crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (_e) { /* fallback */ }
+      return '';
+    }
+
+    function getKnownLiveVisitorIps() {
+      const out = new Set();
+      const addIp = (val) => {
+        const s = String(val || '').trim().replace(/^::ffff:/i, '').toLowerCase();
+        if (/^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-f:]{6,}$/i.test(s)) out.add(s);
+      };
+      if (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.ip) addIp(ctfVisitorNet.ip);
+      try {
+        const holoNet = global.FS_HOLO && typeof global.FS_HOLO.getNetworkState === 'function'
+          ? global.FS_HOLO.getNetworkState()
+          : null;
+        if (holoNet && holoNet.viewerIp) addIp(holoNet.viewerIp);
+      } catch (_e) { /* ignore */ }
+      if (isLocalHostOrigin()) {
+        out.add('127.0.0.1');
+        out.add('::1');
+      }
+      return [...out];
+    }
+
+    function isTerminalUserVerifiedForWof() {
+      return Boolean(
+        ctfQuestState.terminalUserVerified ||
+        getTerminalRole() === 'user' ||
+        getTerminalRole() === 'admin' ||
+        Number(ctfQuestState.rank || 0) >= 3
+      );
+    }
     async function getOrComputeMachineId() {
       if (cachedHardwareMachineId) return cachedHardwareMachineId;
       try {
@@ -4350,9 +4393,23 @@
     async function syncCtfLeaderboardProfile(extraOpts) {
       const apiBase = resolveCtfLeaderboardOrigin();
       if (!apiBase.ok) return null;
+      if (!isTerminalUserVerifiedForWof()) {
+        return {
+          ok: false,
+          code: 'TERMINAL_USER_AUTH_REQUIRED',
+          error: '🔒 TERMINAL USER ACCESS REQUIRED: Crack the TerminalDeck personal operator login inside TTY0 first to earn admission onto the Public Wall of Fame & Challengers Bulletin.'
+        };
+      }
       try {
         const opts = extraOpts && typeof extraOpts === 'object' ? extraOpts : {};
         const machineId = await getOrComputeMachineId();
+        let authMethod = ctfQuestState.terminalAuthMethod || (getTerminalRole() === 'admin' ? 'admin' : (Number(ctfQuestState.rank || 0) >= 3 ? 'ctf-rank3' : ''));
+        let authProof = ctfQuestState.terminalAuthProof || '';
+        if (!authProof && authMethod === 'ip-login' && ctfQuestState.terminalAuthIdentity) {
+          authProof = await computeTerminalAuthProof('ip-login', ctfQuestState.terminalAuthIdentity);
+        } else if (!authProof && authMethod === 'callsign-login' && ctfQuestState.callsign) {
+          authProof = await computeTerminalAuthProof('callsign-login', ctfQuestState.callsign);
+        }
         const payload = {
           clientId: ctfQuestState.clientId,
           machineId,
@@ -4365,7 +4422,10 @@
           roleTitle: opts.roleTitle != null ? opts.roleTitle : (ctfQuestState.roleTitle || ''),
           bio: opts.bio != null ? opts.bio : (ctfQuestState.bio || ''),
           socialUrl: opts.socialUrl != null ? opts.socialUrl : (ctfQuestState.socialUrl || ''),
-          submitWallOfFame: Boolean(opts.submitWallOfFame)
+          submitWallOfFame: Boolean(opts.submitWallOfFame),
+          terminalUserVerified: true,
+          terminalAuthMethod: authMethod,
+          terminalAuthProof: authProof
         };
         const resp = await fetch(`${apiBase.base}/api/public/ctf-leaderboard`, {
           method: 'POST',
@@ -4981,10 +5041,18 @@
         printLine('[FS-LABYRINTH] Prove your skills legally through the 5-Quest Campaign: type "quests" or "tools".', 'sys');
         return true;
       }
+      if (/^(myip|ifconfig|ip\s+a|ip\s+addr|ipconfig)\b/i.test(low)) {
+        const knownIps = getKnownLiveVisitorIps();
+        const liveIpTxt = knownIps[0] || (ctfVisitorNet && ctfVisitorNet.ip) || 'Resolving...';
+        printLine(`eth0 // ACTIVE SESSION ENDPOINT: inet ${liveIpTxt} (${(ctfVisitorNet && ctfVisitorNet.loc) || 'Global Node'})`, 'ok');
+        printLine(`CALLSIGN // ${ctfQuestState.callsign} • NODE LOCK: 1-IP & HARDWARE MACHINE ID ACTIVE`, 'sys');
+        return true;
+      }
       if (/^(whoami|id|uname|hostname|pwd|ps|netstat|ss|env|printenv|set)\b/i.test(low)) {
+        const knownIps = getKnownLiveVisitorIps();
         printLine(`NODE     : PH-MIRAGE-09 // FS-OS CTF LABYRINTH (${CTF_RANKS[ctfQuestState.rank] || CTF_RANKS[0]})`, 'sys');
-        printLine(`IDENTITY : uid=1000(challenger) xp=${ctfQuestState.xp} quests=${ctfQuestState.solvedQuests.length}/5`, 'dim');
-        printLine('[RECON RECORDED] Want to elevate your clearance rank? Type "quests", "ls", or "challenge".', 'warn');
+        printLine(`IDENTITY : uid=1000(${ctfQuestState.callsign}) endpoint=${knownIps[0] || 'resolving'} xp=${ctfQuestState.xp} quests=${ctfQuestState.solvedQuests.length}/${CTF_QUEST_CHAIN.length}`, 'dim');
+        printLine('[RECON RECORDED] Want to elevate your clearance rank? Type "quests", "ls", "myip", or "challenge".', 'warn');
         return true;
       }
       if (/^(nmap|nikto|sqlmap|gobuster|ffuf|hydra|john|hashcat|metasploit|burp|zap|curl|wget|ssh|scan|probe)\b/i.test(low)) {
@@ -5003,7 +5071,13 @@
     function grantVisitorClearance(sourceLabel, viaCtf = false) {
       playHudSfx('tty-auth-ok');
       setTerminalRole('user');
+      if (viaCtf && !ctfQuestState.terminalUserVerified) {
+        ctfQuestState.terminalUserVerified = true;
+        ctfQuestState.terminalAuthMethod = 'ctf-rank3';
+        saveCtfQuestState();
+      }
       syncTerminalLockUi();
+      syncCtfLeaderboardProfile();
       const lines = [
         [`[PAM] ${sourceLabel} .... [ OK ]`, 'sys'],
         ...(viaCtf
@@ -5108,57 +5182,109 @@
 
       const normalized = cleaned.toLowerCase().replace(/\s+/g, ' ').trim();
 
-      // Two-Tier Role Gate: Sealed Credential Gate (SHA-256 verified — ZERO public hints!) + Automated Attack Telemetry
+      // Two-Tier Role Gate: Sealed Admin Gate + Dynamic 2-Stage Personal Operator Login (login users <your-live-ip|registered-name>)
       if (normalized === 'login' || normalized.startsWith('login ')) {
         printLine(`${promptPrefixEl.textContent} ********`, 'user');
         const matchedRole = await verifyTerminalRole(normalized);
-        if (!matchedRole) {
-          reportTerminalProbe(cleaned, 'FAILED_AUTH');
-          playHudSfx('tty-deny');
-          printLine('[GATE DENIED] Sequence rejected by FS-SHIELD. Probe recorded.', 'warn');
-          printLine('[QUEST] Earn clearance rank through real skill — type "quests", "ls", or "challenge" to begin.', 'sys');
-          return;
-        }
-        if (matchedRole === 'user') {
-          reportTerminalProbe(cleaned, 'VISITOR_UNLOCKED');
+
+        // 1. Sealed Developer/Admin Credential (SHA-256 verified — ZERO public hints!)
+        if (matchedRole === 'admin') {
+          reportTerminalProbe('[ADMIN CLEARANCE VERIFIED — MASKED]', 'ADMIN_UNLOCKED');
+          ctfQuestState.terminalUserVerified = true;
+          ctfQuestState.terminalAuthMethod = 'admin';
+          saveCtfQuestState();
           if (terminalUnlocked) {
             playHudSfx('tty-exec');
-            printLine('[TTY0] Developer/Admin full session is already active (higher clearance than Visitor role).', 'ok');
+            setCompanionOpen(true);
+            printLine('[TTY0] Admin Cyberdeck & WORLD OSINT session is already active.', 'ok');
             return;
           }
-          grantVisitorClearance('Sector Mirage Session Activated');
+          playHudSfx('tty-auth-ok');
+          terminalUnlocked = true;
+          setTerminalRole('admin');
+          syncTerminalLockUi();
+          streamLines([
+            ['[PAM] Verifying operator cyberdeck token ............. [ OK ]', 'sys'],
+            ['[WORLD] God\'s Eye 3D Earth & Full Cyber OSINT ......... [ ADMIN UNLOCKED ]', 'ok'],
+            ['[HUD] Spawning Full-Screen 5-Panel Cyberdeck OS ...... [ OK ]', 'sys'],
+            ['[SYS] Probing localhost Admin Vault & PowerShell 7 ... [ OK ]', 'sys'],
+            ['[TTY] Welcome, Team White Hat — Full Developer/Admin Clearance Active.', 'ok']
+          ], 50, () => {
+            introPlayedThisPage = true;
+            playCyberdeckIntro(async () => {
+              setCompanionOpen(true, 'shell');
+              const linked = await checkHostVaultSession(false);
+              if (isLocalHostOrigin() && !linked) {
+                hostAuthState.showAuthBox = true;
+                renderCompanionBody();
+              }
+              runDeckUpdate(true);
+            }, true);
+          });
           return;
         }
-        // Admin match: NEVER log plaintext admin credential!
-        reportTerminalProbe('[ADMIN CLEARANCE VERIFIED — MASKED]', 'ADMIN_UNLOCKED');
-        if (terminalUnlocked) {
+
+        // 2. Stage 1 Shared Guest Handshake ("login users fs") -> Challenges user to bind THEIR OWN live IP or verified personal handle!
+        if (matchedRole === 'user' || normalized === 'login users') {
+          stage1GuestHandshakeDone = true;
+          reportTerminalProbe(cleaned, 'STAGE1_GUEST_HANDSHAKE');
           playHudSfx('tty-exec');
-          setCompanionOpen(true);
-          printLine('[TTY0] Admin Cyberdeck & WORLD OSINT session is already active.', 'ok');
+          streamLines([
+            ['[FS-AUTH // STAGE 1 HANDSHAKE ACCEPTED] Shared guest gateway acknowledged.', 'ok'],
+            ['[STAGE 2 // PERSONAL NODE BINDING REQUIRED] Generic shared tokens cannot unlock Terminal User clearance or Wall of Fame admission!', 'warn'],
+            ['[CHALLENGE] Re-authenticate by replacing the generic suffix with YOUR OWN live session endpoint IP address (or your unique registered challenger name).', 'sys'],
+            ['[RECON TIP] Use Linux network recon commands ("myip", "ifconfig", "whoami") or check your live node telemetry to identify your own bound endpoint.', 'dim']
+          ], 45);
           return;
         }
-        playHudSfx('tty-auth-ok');
-        terminalUnlocked = true;
-        setTerminalRole('admin');
-        syncTerminalLockUi();
-        streamLines([
-          ['[PAM] Verifying operator cyberdeck token ............. [ OK ]', 'sys'],
-          ['[WORLD] God\'s Eye 3D Earth & Full Cyber OSINT ......... [ ADMIN UNLOCKED ]', 'ok'],
-          ['[HUD] Spawning Full-Screen 5-Panel Cyberdeck OS ...... [ OK ]', 'sys'],
-          ['[SYS] Probing localhost Admin Vault & PowerShell 7 ... [ OK ]', 'sys'],
-          ['[TTY] Welcome, Team White Hat — Full Developer/Admin Clearance Active.', 'ok']
-        ], 50, () => {
-          introPlayedThisPage = true;
-          playCyberdeckIntro(async () => {
-            setCompanionOpen(true, 'shell');
-            const linked = await checkHostVaultSession(false);
-            if (isLocalHostOrigin() && !linked) {
-              hostAuthState.showAuthBox = true;
-              renderCompanionBody();
+
+        // 3. Stage 2 Dynamic Personal User Login: "login users <your-real-live-IP-address | your-unique-callsign>"
+        if (normalized.startsWith('login users ')) {
+          const suppliedIdentity = cleaned.trim().replace(/^login\s+users\s+/i, '').trim();
+          const suppliedLow = suppliedIdentity.toLowerCase();
+          const liveIps = getKnownLiveVisitorIps();
+          const isIpMatch = Boolean(suppliedLow && liveIps.includes(suppliedLow));
+          const curCallsign = String(ctfQuestState.callsign || '').trim();
+          const isCustomCallsign = Boolean(curCallsign && !/^defender-[a-z0-9]{3,6}$/i.test(curCallsign));
+          const isCallsignMatch = Boolean(
+            isCustomCallsign &&
+            suppliedLow === curCallsign.toLowerCase() &&
+            (stage1GuestHandshakeDone || (ctfQuestState.solvedQuests && ctfQuestState.solvedQuests.length >= 1))
+          );
+
+          if (isIpMatch || isCallsignMatch) {
+            if (terminalUnlocked) {
+              playHudSfx('tty-exec');
+              printLine('[TTY0] Developer/Admin full session is already active (higher clearance than Terminal User role).', 'ok');
+              return;
             }
-            runDeckUpdate(true);
-          }, true);
-        });
+            const method = isIpMatch ? 'ip-login' : 'callsign-login';
+            const proof = await computeTerminalAuthProof(method, suppliedLow);
+            ctfQuestState.terminalUserVerified = true;
+            ctfQuestState.terminalAuthMethod = method;
+            ctfQuestState.terminalAuthIdentity = suppliedLow;
+            ctfQuestState.terminalAuthProof = proof;
+            saveCtfQuestState();
+            reportTerminalProbe(`login users [${method === 'ip-login' ? 'VERIFIED_LIVE_IP' : 'VERIFIED_CALLSIGN'}]`, 'VISITOR_UNLOCKED');
+            grantVisitorClearance(
+              method === 'ip-login'
+                ? 'Stage 2 Personal IP Endpoint Verified — Terminal User & Wall of Fame Admitted'
+                : `Stage 2 Challenger Identity "${curCallsign}" Verified — Terminal User & Wall of Fame Admitted`
+            );
+            return;
+          }
+
+          reportTerminalProbe(cleaned, 'FAILED_NODE_BIND_AUTH');
+          playHudSfx('tty-deny');
+          printLine('[FS-AUTH // IDENTITY MISMATCH] Supplied parameter does not match your active live IP endpoint or registered personal challenger name.', 'warn');
+          printLine('[RECON HINT] Inspect your real active endpoint via "myip" / "ifconfig" / "whoami", then retry personal binding.', 'sys');
+          return;
+        }
+
+        reportTerminalProbe(cleaned, 'FAILED_AUTH');
+        playHudSfx('tty-deny');
+        printLine('[GATE DENIED] Sequence rejected by FS-SHIELD. Probe recorded.', 'warn');
+        printLine('[QUEST] Crack the operator login sequence or earn clearance rank through real skill — type "quests", "ls", "myip", or "challenge".', 'sys');
         return;
       }
 
@@ -12087,6 +12213,12 @@
         }
       });
 
+      if (!isTerminalUserVerifiedForWof()) {
+        ctfProfileBodyEl.appendChild(SEC.el('div', { className: 'cmd-ctf-wof-box' }, [
+          SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: '🔒 WALL OF FAME ADMISSION SEALED — TERMINAL USER ACCESS REQUIRED' }),
+          SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'Unauthenticated guests are NOT added to the Public Wall of Fame or Challengers Bulletin. Crack the TerminalDeck personal user login challenge inside TTY0 (binding your own live IP endpoint or personal handle) to unlock live public ranking!' })
+        ]));
+      }
       if (ctfIdentityLockAlert) {
         const alertChildren = [
           SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: `🔒 1-IP • HARDWARE MACHINE ID • UNIQUE NAME RULE (${ctfIdentityLockAlert.code})` }),
@@ -12382,7 +12514,7 @@
       let wallOfFame = [];
       let liveLoaded = false;
       if (apiBase.ok) {
-        await syncCtfLeaderboardProfile();
+        if (isTerminalUserVerifiedForWof()) await syncCtfLeaderboardProfile();
         const data = await fetch(`${apiBase.base}/api/public/ctf-leaderboard`, { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null);
@@ -12400,30 +12532,6 @@
           if (Array.isArray(snap.entries)) entries = snap.entries;
           if (Array.isArray(snap.wallOfFame)) wallOfFame = snap.wallOfFame;
         }
-        // Offline local fallback: include current challenger locally so progress is always visible
-        if (!entries.some((e) => e.clientId === ctfQuestState.clientId)) {
-          const solvedSet = new Set(ctfQuestState.solvedQuests);
-          const mySolved = CTF_QUEST_CHAIN.filter((q) => solvedSet.has(q.id));
-          const curDef = CTF_RANK_DEFS[ctfQuestState.rank] || CTF_RANK_DEFS[0];
-          entries.push({
-            clientId: ctfQuestState.clientId,
-            callsign: ctfQuestState.callsign,
-            maskedIp: maskLocalIpForPublic(vAnonState.active ? vAnonState.maskedIp : ctfVisitorNet.ip),
-            location: vAnonState.active ? `${vAnonState.city}, ${vAnonState.country}` : (ctfVisitorNet.loc || 'Global Node'),
-            isp: vAnonState.active ? 'Cyber Anon Shield' : (ctfVisitorNet.isp || 'Public Node'),
-            rank: ctfQuestState.rank,
-            rankTitle: curDef.title,
-            xp: ctfQuestState.xp,
-            solvedCount: mySolved.length,
-            skills: [...new Set(mySolved.map((q) => q.domain))].slice(0, 6),
-            solvedQuests: mySolved.map((q) => ({ id: q.id, title: q.title, tier: q.tier, domain: q.domain, xp: q.xp, lesson: q.lesson })),
-            roleTitle: ctfQuestState.roleTitle || '',
-            bio: ctfQuestState.bio || '',
-            socialUrl: ctfQuestState.socialUrl || '',
-            wallOfFameSubmitted: Boolean(ctfQuestState.wallOfFameSubmitted),
-            updatedAt: new Date().toISOString()
-          });
-        }
       }
       entries.sort((a, b) => (Number(Boolean(b.featured)) - Number(Boolean(a.featured))) || (b.rank - a.rank) || (b.xp - a.xp) || (b.solvedCount - a.solvedCount));
       if (!wallOfFame.length) {
@@ -12431,6 +12539,13 @@
       }
 
       ctfLbBodyEl.textContent = '';
+
+      if (!isTerminalUserVerifiedForWof()) {
+        ctfLbBodyEl.appendChild(SEC.el('div', { className: 'cmd-ctf-wof-box' }, [
+          SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: '🔒 TERMINAL USER ACCESS REQUIRED TO APPEAR ON WALL OF FAME' }),
+          SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'Only challengers who crack the TerminalDeck personal user login challenge inside TTY0 (binding their own live IP endpoint or personal challenger handle) are listed publicly below.' })
+        ]));
+      }
 
       // 1. Official Wall of Fame Grandmasters Spotlight Section
       const wofSection = SEC.el('div', { className: 'cmd-ctf-wof-spotlight' }, [

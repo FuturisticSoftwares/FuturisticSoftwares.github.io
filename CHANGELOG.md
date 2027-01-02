@@ -5,6 +5,20 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.20.1] — 2027-01-02 17:04:00 +08:00
+
+**Headline:** **2-Stage Dynamic Terminal User Login Challenge (`login users <your-live-IP | personal-handle>`) + Strict Wall of Fame Terminal-User Admission Gate (Zero Unauthenticated Guests Listed)**
+
+### Added, Upgraded & Verified
+- **Dynamic 2-Stage Personal Operator Login Challenge (`assets/js/hud-shell.js?v=13201`):**
+  - Generic shared guest login (`login users fs`) now triggers **Stage 1 Handshake** only and challenges challengers to deduce and bind **their own personal live IP endpoint** (`login users <your-live-IP>`) or **their own custom registered Challenger Name** using real terminal recon skills (`myip`, `ifconfig`, `whoami`, live telemetry).
+  - Wrong IP/handle guesses are rejected with `FAILED_NODE_BIND_AUTH` and logged in FS-VAULT Studio Terminal Attack & Method Logs; sealed admin login remains 100% separate and hidden.
+- **Strict Wall of Fame Admission Gate (`backend/server.mjs`, `assets/js/hud-shell.js?v=13201`):**
+  - Unauthenticated guests who have NOT cracked TerminalDeck User Access are **never** posted or listed on the Public Wall of Fame or Challengers Bulletin.
+  - `POST /api/public/ctf-leaderboard` cryptographically validates `SHA-256("FS-TERM-USER-v1|<method>|<matched-live-ip-or-handle>")` (`HTTP 403 TERMINAL_USER_AUTH_REQUIRED` for unauthenticated or forged requests), and `GET /api/public/ctf-leaderboard` + `assets/data/wall-of-fame.json` strictly return `terminalUserVerified === true` profiles only.
+
+---
+
 ## [13.20.0] — 2027-01-02 16:34:00 +08:00
 
 **Headline:** **Anti-Cheat 1-IP + Hardware Machine ID Locking & Globally Unique Profile Name Rules for TerminalDeck & Official Wall of Fame Bulletin + FS-VAULT Studio Deduplication & IP-Lock Reset Controls + `CyberDeckOS.iso v3.6.0` Hybrid BIOS+UEFI Build Verified**
