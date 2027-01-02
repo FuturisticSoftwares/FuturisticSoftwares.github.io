@@ -5,6 +5,20 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.18.1] — 2027-01-02 15:20:00 +08:00
+
+**Headline:** **V-Display CyberBrowser v4.0 (Built-In YouTube HD Search & Video Player, Full Page Image Galleries, Direct Photo/Video Viewer & Smart Interactive App Window Launcher) + Real-Time CyberConky v3.5.2 Fix for Visitor & Admin + Synced CyberDeckOS.iso v3.6.0 (App #38 CyberWeb Server Studio)**
+
+### Added, Upgraded & Verified
+- **CyberBrowser v4.0 Inside Virtual Display (ssets/js/hud-shell.js?v=13196, ssets/css/components.css?v=13196, ackend/server.mjs):**
+  - **Built-In YouTube HD Media Hub & Live Search (cyber://youtube / youtube.com):** Added **▶ YouTube HD** quick bookmark + live YouTube search (/api/public/web-reader?yt=<query>) with real video thumbnails (i.ytimg.com), instant YouTube URL/ID paste player, curated 24/7 HD streams, and smooth embedded youtube-nocookie.com/embed playback inside V-Display.
+  - **Full Page Image Galleries & Direct Media Playback:** Upgraded both the backend /api/public/web-reader and client parseJinaMarkdown to extract up to **16 real page images** (images[]) and embedded YouTube videos (ideos[]) per webpage, plus native direct .jpg/.png/.webp/.gif image and .mp4/.webm HTML5 video viewing right inside CyberBrowser.
+  - **Zero Broken Gray 🚫 Screens:** Detects strict X-Frame-Options: DENY platforms (acebook.com, instagram.com, x.com, google.com, 	iktok.com, linkedin.com) and bot-walls cleanly, presenting a 1-click **Floating Interactive App Window** launcher alongside Live Public Web & YouTube Search.
+  - **Static-to-Tunnel Auto-Wiring:** Fixed esolveReaderBase() to read site.telemetryCollectorUrl so uturisticsoftwares.github.io automatically taps the live tunnel's YouTube Search & Visual Image Reader with full static fallback.
+- **Fixed CyberConky v3.5.2 Real-Time Telemetry in Visitor & Admin V-Display (ssets/js/hud-shell.js?v=13196):**
+  - Fixed the V-Display open lifecycle (	oggleVirtualDisplay) to always initialize startDeckCanvasLoop(), immediately render live local/UTC clock, uptime, CPU/RAM bars, and hydrate real public IPv4/IPv6 + ISP (respecting Cyber Anonymous Mode masking) instead of stalling on --:--:-- / --%.
+
+---
 ## [13.18.0] — 2027-01-02 15:10:00 +08:00
 
 **Headline:** **TerminalDeck 150-Quest BIG ARENA (5 Original Virtual Cyber-Range Boxes + 15 Bug-Bounty Triage Cases + Live CVSS v3.1 Calculator + 21 Tools + Multi-HUD Layout Stability Fix) + Full Unrestricted WORLD Unlock at Rank 9 + User-Friendly Real-Data WORLD Guide & Live Cyber Attacks Explorer + Synced CyberDeckOS.iso v3.6.0 (App #37 CyberWeb Server Studio)**

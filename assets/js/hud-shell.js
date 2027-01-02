@@ -7907,7 +7907,7 @@
     ]);
 
     const V_APP_DEFS = [
-      { id: 'vbrowser', ver: 'v3.5', tone: 'emerald', label: 'CyberBrowser', cat: 'app', w: 940, h: 560 },
+      { id: 'vbrowser', ver: 'v4.0', tone: 'emerald', label: 'CyberBrowser', cat: 'app', w: 940, h: 560 },
       { id: 'vcctv', ver: 'v3.6', tone: 'emerald', label: 'Cyber CCTV', cat: 'sec', w: 920, h: 570 },
       { id: 'vanon', ver: 'v3.8', tone: 'amber', label: 'Anon Shield', cat: 'sec', w: 620, h: 450 },
       { id: 'vleak', ver: 'v3.4', tone: 'amber', label: 'My Leak Check', cat: 'sec', w: 680, h: 470 },
@@ -8739,23 +8739,33 @@
 
       if (appId === 'vbrowser') {
         bodyEl.classList.add('cmd-vwin__body--browser');
-        const BM_KEY = 'fs_vbrowser_bookmarks_v35';
+        const BM_KEY = 'fs_vbrowser_bookmarks_v40';
         const DEFAULT_BM = [
           { title: 'Home Hub', url: 'cyber://home' },
+          { title: '▶ YouTube HD', url: 'cyber://youtube' },
           { title: 'FuturisticSoftwares', url: 'index.html' },
           { title: 'CyberDeckOS', url: 'cyberdeckos.html' },
+          { title: 'News Wire', url: 'news.html' },
           { title: 'Wikipedia', url: 'https://en.m.wikipedia.org/' },
           { title: 'GitHub FS', url: 'https://github.com/FuturisticSoftwares' },
           { title: 'Hacker News', url: 'https://news.ycombinator.com/' },
           { title: 'BBC News', url: 'https://www.bbc.com/news' },
-          { title: 'OpenStreetMap', url: 'https://www.openstreetmap.org/export/embed.html?bbox=120.85,14.35,121.20,14.78&layer=mapnik' },
-          { title: 'WhiteHatDev', url: 'https://x.com/TeamWhiteHatDev' }
+          { title: 'OpenStreetMap', url: 'https://www.openstreetmap.org/export/embed.html?bbox=120.85,14.35,121.20,14.78&layer=mapnik' }
         ];
-        const EMBED_FRIENDLY_HOSTS = /(^|\.)(en\.m\.wikipedia\.org|wikipedia\.org|openstreetmap\.org|github\.io|example\.com|example\.org|archive\.org|youtube-nocookie\.com|spoofingbrowser\.vercel\.app)$/i;
+        const EMBED_FRIENDLY_HOSTS = /(^|\.)(en\.m\.wikipedia\.org|wikipedia\.org|openstreetmap\.org|github\.io|example\.com|example\.org|archive\.org|youtube-nocookie\.com|vimeo\.com|dailymotion\.com|spoofingbrowser\.vercel\.app)$/i;
+        const STRICT_FRAME_DENY_HOSTS = /(^|\.)(facebook\.com|fb\.com|instagram\.com|x\.com|twitter\.com|google\.com|tiktok\.com|linkedin\.com|discord\.com|reddit\.com|netflix\.com)$/i;
+        const CURATED_YT_VIDEOS = [
+          { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio 📚 beats to relax/study/code to (24/7 LIVE)', channel: 'Lofi Girl', duration: 'LIVE' },
+          { id: 'xRPjKQtRXR8', title: 'NASA Live: Official Stream of Earth from the ISS (HD)', channel: 'NASA', duration: 'LIVE' },
+          { id: '4xDzrJKXOOY', title: 'synthwave radio 🌌 beats to chill/game/code to (24/7 LIVE)', channel: 'Lofi Girl Synthwave', duration: 'LIVE' },
+          { id: '9Auq9mYxFEE', title: 'Sky News Live — Global Breaking News Stream (24/7 HD)', channel: 'Sky News', duration: 'LIVE' },
+          { id: 'YDvsBbKfLPA', title: 'Al Jazeera English | Live Global News Stream (HD)', channel: 'Al Jazeera', duration: 'LIVE' },
+          { id: 'fEvM-OUbaKs', title: 'Cybersecurity & Linux Terminal Ambience — Deep Focus Mix', channel: 'Cyber Focus', duration: 'HD' }
+        ];
         const resolveReaderBase = () => {
           if (isLocalHostOrigin() || /\.trycloudflare\.com$/i.test(global.location.hostname || '')) return { available: true, base: '' };
           const pubCfg = global.FS_CMS_PUBLISHED || {};
-          const beacon = String(pubCfg.publicBeaconUrl || '').trim();
+          const beacon = String((pubCfg.site && pubCfg.site.telemetryCollectorUrl) || pubCfg.publicBeaconUrl || '').trim();
           if (beacon && /^https:\/\/[^/]+/i.test(beacon)) {
             try { return { available: true, base: new URL(beacon).origin }; } catch (_e) { return { available: false, base: '' }; }
           }
@@ -8763,13 +8773,15 @@
         };
         const extractYouTubeId = (rawUrl) => {
           try {
-            const u = new URL(rawUrl);
+            const s = String(rawUrl || '').trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+            const u = new URL(s);
             const h = u.hostname.replace(/^www\./, '').toLowerCase();
             if (h === 'youtu.be') {
               const id = u.pathname.replace(/^\/+/, '').split('/')[0];
               return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : '';
             }
-            if (h === 'youtube.com' || h === 'm.youtube.com') {
+            if (h === 'youtube.com' || h === 'm.youtube.com' || h === 'youtube-nocookie.com') {
               const v = u.searchParams.get('v');
               if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
               const m = u.pathname.match(/^\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
@@ -8777,6 +8789,14 @@
             }
           } catch (_e) { /* ignore */ }
           return '';
+        };
+        const isYouTubePortalUrl = (rawUrl) => {
+          if (/^cyber:\/\/youtube/i.test(rawUrl)) return true;
+          try {
+            const u = new URL(rawUrl);
+            const h = u.hostname.replace(/^(www|m)\./, '').toLowerCase();
+            return h === 'youtube.com' && !extractYouTubeId(rawUrl);
+          } catch (_e) { return false; }
         };
         const parseJinaMarkdown = (mdText, targetUrl) => {
           const raw = String(mdText || '').trim();
@@ -8794,13 +8814,28 @@
           const headings = [];
           const paragraphs = [];
           const links = [];
+          const images = [];
+          const videos = [];
           const seenLinks = new Set();
-          let heroImg = '';
+          const seenImgs = new Set();
+          const seenVids = new Set();
 
-          const imgRe = /!\[[^\]]*\]\((https:\/\/[^)\s]+)\)/g;
+          const imgRe = /!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)/g;
           let im;
-          while ((im = imgRe.exec(bodyStr)) !== null && !heroImg) {
-            if (!/\.(svg|ico)(\?|$)/i.test(im[1])) heroImg = im[1];
+          while ((im = imgRe.exec(bodyStr)) !== null && images.length < 16) {
+            const src = im[2];
+            if (!/\.(svg|ico)(\?|$)/i.test(src) && !/spacer|1x1|pixel/i.test(src) && !seenImgs.has(src)) {
+              seenImgs.add(src);
+              images.push({ src, alt: (im[1] || '').slice(0, 80) });
+            }
+          }
+          const ytRe = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/gi;
+          let ym;
+          while ((ym = ytRe.exec(bodyStr)) !== null && videos.length < 8) {
+            if (!seenVids.has(ym[1])) {
+              seenVids.add(ym[1]);
+              videos.push({ id: ym[1], thumb: `https://i.ytimg.com/vi/${ym[1]}/hqdefault.jpg`, url: `https://www.youtube.com/watch?v=${ym[1]}` });
+            }
           }
           const lnkRe = /(?<!!)\[([^\]]{2,80})\]\((https?:\/\/[^)\s]+)\)/g;
           let lm;
@@ -8832,15 +8867,19 @@
             }
           });
           if (!title && headings.length) title = headings[0];
-          if (!paragraphs.length && !links.length) return null;
+          const botWall = /^(error|just a moment|attention required|access denied|log in or sign up)$/i.test(title.trim())
+            || paragraphs.some((p) => /sorry, something went wrong|we're working on getting this fixed|enable javascript and cookies to continue/i.test(p));
+          if (botWall || (!paragraphs.length && !links.length && !images.length)) return null;
           return {
             ok: true,
-            source: 'REAL-TIME LIVE WEB ENGINE',
+            source: 'VISUAL MEDIA WEB ENGINE v4.0',
             finalUrl,
             xFrameBlocked: true,
             title: title || finalUrl,
             description: paragraphs[0] ? paragraphs[0].slice(0, 200) : '',
-            image: heroImg,
+            image: images[0] ? images[0].src : '',
+            images,
+            videos,
             headings,
             paragraphs,
             links
@@ -8901,14 +8940,16 @@
         const normalizeUrl = (raw) => {
           const s = String(raw || '').trim();
           if (!s || /^cyber:\/\/home$/i.test(s)) return 'cyber://home';
+          if (/^cyber:\/\/youtube/i.test(s)) return s;
           if (/^cyber:\/\/search\?/i.test(s)) return s;
-          if (/^(index|gallery|store|about|security|cyberdeckos|cyberdeckos-guide|privacy-policy|terms)\.html(\?.*)?$/i.test(s)) return s;
+          if (/^(index|gallery|store|about|security|news|stats|defense|terminal|contact|cyberdeckos|cyberdeckos-guide|privacy-policy|terms)\.html(\?.*)?$/i.test(s)) return s;
           if (/^https?:\/\//i.test(s)) return s;
           if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(s)) return `https://${s}`;
           return `cyber://search?q=${encodeURIComponent(s)}`;
         };
         const shortLabel = (u) => {
           if (u === 'cyber://home') return 'CyberBrowser Home';
+          if (/^cyber:\/\/youtube/i.test(u)) return '▶ YouTube HD';
           if (u.startsWith('cyber://search?q=')) {
             try { return `Search: ${decodeURIComponent(u.slice(17)).slice(0, 16)}`; } catch (_e) { return 'Web Search'; }
           }
@@ -9228,19 +9269,30 @@
 
           wrap.textContent = '';
           if (!data || !data.ok) {
-            // Tier 4: Automatic Real-Time Domain Intelligence + Instant Live Frame Option (Zero Dead-End!)
+            // Tier 4: Zero Dead-End Interactive App Window Launcher + Live Public Search (NEVER show broken gray blocked icon!)
             const hostTopic = shortLabel(tab.url);
+            const strictSite = (() => { try { return STRICT_FRAME_DENY_HOSTS.test(new URL(tab.url).hostname); } catch (_e) { return false; } })();
             wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__head' }, [
-              SEC.el('div', { className: 'cmd-vbr-reader__title', text: `${hostTopic} — LIVE WEB VIEW` }),
-              SEC.el('div', { className: 'cmd-vbr-reader__meta', text: `Target ${tab.url} uses strict bot protection. Choose instant Live Frame, Retry Live Reader, or Live Topic Intelligence:` })
+              SEC.el('div', { className: 'cmd-vbr-reader__title', text: `${hostTopic.toUpperCase()} — DIRECT INTERACTIVE LAUNCHER` }),
+              SEC.el('div', {
+                className: 'cmd-vbr-reader__meta',
+                text: strictSite
+                  ? `${hostTopic} sends strict browser security headers (X-Frame-Options: DENY) and bot protection that block third-party iframes. Launch it cleanly in a Floating Interactive App Window (full login, images & video) or explore live public web intelligence below:`
+                  : `Target ${tab.url} uses anti-bot protection. Launch it cleanly in a Floating Interactive Window or retry below:`
+              })
             ]));
             wrap.appendChild(SEC.el('div', { className: 'cmd-action-row' }, [
-              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '⚡ OPEN LIVE FRAME', onClick: () => navigateTab(tab.url, false, 'frame') }),
-              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '↻ RETRY LIVE READER', onClick: () => navigateTab(tab.url, false, 'reader') }),
+              SEC.el('button', {
+                type: 'button',
+                className: 'cmd-mini-btn cmd-mini-btn--ok',
+                text: `🚀 LAUNCH ${hostTopic.toUpperCase()} FLOATING WINDOW`,
+                onClick: () => global.open(tab.url, 'fs_cyberbrowser_popup', 'width=1120,height=740,menubar=no,toolbar=yes,location=yes,scrollbars=yes,resizable=yes')
+              }),
               SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '🔍 LIVE WEB SEARCH', onClick: () => navigateTab(`cyber://search?q=${encodeURIComponent(hostTopic)}`, true) }),
-              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '↗ EXTERNAL TAB', onClick: () => global.open(tab.url, '_blank', 'noopener,noreferrer') })
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '▶ SEARCH ON YOUTUBE', onClick: () => navigateTab(`cyber://youtube?q=${encodeURIComponent(hostTopic)}`, true) }),
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '↻ RETRY READER', onClick: () => navigateTab(tab.url, false, 'reader') })
             ]));
-            statusLeft.textContent = `CONNECTED OPTIONS: ${tab.url}`;
+            statusLeft.textContent = `READY TO LAUNCH: ${tab.url}`;
             return;
           }
 
@@ -9249,16 +9301,40 @@
           const liveStamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__head' }, [
             SEC.el('div', { className: 'cmd-vbr-reader__title', text: data.title || shortLabel(tab.url) }),
-            SEC.el('div', { className: 'cmd-vbr-reader__meta', text: `${data.finalUrl || tab.url} • ${data.source || 'LIVE READER ENGINE'} • LIVE ${liveStamp}` }),
+            SEC.el('div', { className: 'cmd-vbr-reader__meta', text: `${data.finalUrl || tab.url} • ${data.source || 'VISUAL MEDIA WEB ENGINE v4.0'} • LIVE ${liveStamp}` }),
             ...(data.description ? [SEC.el('p', { className: 'cmd-vbr-reader__desc', text: data.description })] : []),
             SEC.el('div', { className: 'cmd-action-row' }, [
-              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '⚡ SWITCH TO LIVE FRAME', onClick: () => navigateTab(tab.url, false, 'frame') }),
-              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '↻ REFRESH LIVE', onClick: () => navigateTab(tab.url, false, 'reader') }),
-              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '↗ OPEN NATIVE TAB', onClick: () => global.open(data.finalUrl || tab.url, '_blank', 'noopener,noreferrer') })
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '🚀 FLOATING WINDOW', onClick: () => global.open(data.finalUrl || tab.url, 'fs_cyberbrowser_popup', 'width=1120,height=740,scrollbars=yes,resizable=yes') }),
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '⚡ LIVE FRAME', onClick: () => navigateTab(tab.url, false, 'frame') }),
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '↻ REFRESH LIVE', onClick: () => navigateTab(tab.url, false, 'reader') })
             ])
           ]));
           if (data.image && /^https:\/\//i.test(data.image)) {
             wrap.appendChild(SEC.el('img', { src: data.image, alt: data.title || 'Preview', className: 'cmd-vbr-reader__hero', referrerpolicy: 'no-referrer' }));
+          }
+          if (Array.isArray(data.images) && data.images.length > 1) {
+            wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__sec', text: `PAGE IMAGES & MEDIA (${data.images.length} — CLICK TO VIEW FULL IMAGE)` }));
+            wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-media-grid' }, data.images.slice(0, 12).map((imgObj) => {
+              const srcUrl = typeof imgObj === 'string' ? imgObj : imgObj.src;
+              const altTxt = typeof imgObj === 'string' ? 'Page media' : (imgObj.alt || 'Page media');
+              return SEC.el('button', {
+                type: 'button',
+                className: 'cmd-vbr-media-thumb',
+                title: altTxt,
+                onClick: () => navigateTab(srcUrl, true)
+              }, [SEC.el('img', { src: srcUrl, alt: altTxt, loading: 'lazy', referrerpolicy: 'no-referrer' })]);
+            })));
+          }
+          if (Array.isArray(data.videos) && data.videos.length) {
+            wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__sec', text: `EMBEDDED VIDEOS DETECTED (${data.videos.length} — CLICK TO PLAY IN HD)` }));
+            wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-media-grid' }, data.videos.slice(0, 6).map((vidObj) =>
+              SEC.el('button', {
+                type: 'button',
+                className: 'cmd-vbr-media-thumb',
+                title: `Play YouTube Video ${vidObj.id}`,
+                onClick: () => navigateTab(vidObj.url, true)
+              }, [SEC.el('img', { src: vidObj.thumb, alt: `Video ${vidObj.id}`, loading: 'lazy', referrerpolicy: 'no-referrer' })])
+            )));
           }
           if (Array.isArray(data.headings) && data.headings.length) {
             wrap.appendChild(SEC.el('div', { className: 'cmd-vbr-reader__sec', text: 'PAGE SECTIONS' }));
@@ -9283,6 +9359,93 @@
           statusLeft.textContent = `LIVE CONNECTED (${liveStamp}): ${data.finalUrl || tab.url}`;
         };
 
+        const renderYouTubeHub = async (initialQuery) => {
+          const hub = SEC.el('div', { className: 'cmd-vbr-yt-hub' });
+          const playerSlot = SEC.el('div', { className: 'cmd-vbr-yt-player-wrap' });
+          const playVideoInHub = (vid, titleTxt) => {
+            playerSlot.textContent = '';
+            playerSlot.appendChild(SEC.el('iframe', {
+              src: `https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0`,
+              title: titleTxt || `YouTube HD — ${vid}`,
+              referrerpolicy: 'strict-origin-when-cross-origin',
+              allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen',
+              allowfullscreen: 'true'
+            }));
+            statusLeft.textContent = `▶ PLAYING YOUTUBE HD: ${titleTxt || vid}`;
+          };
+
+          const ytInput = SEC.el('input', {
+            type: 'text',
+            className: 'cmd-vbr-url',
+            value: initialQuery || '',
+            placeholder: 'Search ANY YouTube video OR paste a YouTube link/ID (watch?v=... or youtu.be/...) to play HD inside V-Display...'
+          });
+          const ytGrid = SEC.el('div', { className: 'cmd-vbr-yt-grid' });
+          const ytMeta = SEC.el('div', { className: 'cmd-vbr-reader__meta', text: '▶ YOUTUBE HD MEDIA HUB // Click any video below to play smoothly inside V-Display, or search live!' });
+
+          const renderVideoCards = (list) => {
+            ytGrid.textContent = '';
+            list.forEach((v) => {
+              ytGrid.appendChild(SEC.el('button', {
+                type: 'button',
+                className: 'cmd-vbr-yt-card',
+                onClick: () => playVideoInHub(v.id, v.title)
+              }, [
+                SEC.el('img', { className: 'cmd-vbr-yt-card__thumb', src: v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`, alt: v.title, loading: 'lazy', referrerpolicy: 'no-referrer' }),
+                SEC.el('div', { className: 'cmd-vbr-yt-card__meta' }, [
+                  SEC.el('span', { className: 'cmd-vbr-yt-card__title', text: v.title }),
+                  SEC.el('span', { className: 'cmd-vbr-yt-card__sub', text: `${v.channel || 'YouTube'} • ${v.duration || 'HD'}` })
+                ])
+              ]));
+            });
+          };
+
+          const runYtSearch = async (queryStr) => {
+            const q = String(queryStr || '').trim();
+            if (!q) { renderVideoCards(CURATED_YT_VIDEOS); return; }
+            const directId = extractYouTubeId(q);
+            if (directId) { playVideoInHub(directId, q); return; }
+            ytMeta.textContent = `🔍 Searching live YouTube videos for "${q}"...`;
+            statusLeft.textContent = `YOUTUBE LIVE SEARCH: "${q}"`;
+            const rb = resolveReaderBase();
+            let vids = [];
+            if (rb.available) {
+              const r = await fetch(`${rb.base}/api/public/web-reader?yt=${encodeURIComponent(q)}`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+              if (r && r.ok && Array.isArray(r.videos)) vids = r.videos;
+            }
+            if (vids.length) {
+              ytMeta.textContent = `▶ Found ${vids.length} live YouTube HD videos for "${q}" — click any thumbnail to watch right here!`;
+              renderVideoCards(vids);
+              playVideoInHub(vids[0].id, vids[0].title);
+            } else {
+              ytMeta.textContent = `Showing featured HD streams — paste any YouTube video URL/ID above or launch YouTube search window!`;
+              renderVideoCards(CURATED_YT_VIDEOS);
+            }
+          };
+
+          const ytForm = SEC.el('form', {
+            className: 'cmd-action-row',
+            onSubmit: (e) => { e.preventDefault(); runYtSearch(ytInput.value); }
+          }, [
+            ytInput,
+            SEC.el('button', { type: 'submit', className: 'cmd-mini-btn cmd-mini-btn--ok', text: '▶ SEARCH / PLAY' }),
+            SEC.el('button', { type: 'button', className: 'cmd-mini-btn cmd-mini-btn--amber', text: '🚀 YOUTUBE WINDOW', onClick: () => global.open(ytInput.value.trim() ? `https://www.youtube.com/results?search_query=${encodeURIComponent(ytInput.value.trim())}` : 'https://www.youtube.com', 'fs_cyberbrowser_popup', 'width=1120,height=740,scrollbars=yes,resizable=yes') })
+          ]);
+
+          hub.appendChild(ytForm);
+          hub.appendChild(ytMeta);
+          hub.appendChild(playerSlot);
+          hub.appendChild(ytGrid);
+          stageEl.appendChild(hub);
+
+          if (initialQuery) {
+            runYtSearch(initialQuery);
+          } else {
+            playVideoInHub(CURATED_YT_VIDEOS[0].id, CURATED_YT_VIDEOS[0].title);
+            renderVideoCards(CURATED_YT_VIDEOS);
+          }
+        };
+
         const renderViewport = () => {
           const tab = getActiveTab();
           urlInput.value = tab.url.startsWith('cyber://search?q=') ? decodeURIComponent(tab.url.slice(17)) : tab.url;
@@ -9293,19 +9456,19 @@
           modeBtn.classList.toggle('cmd-mini-btn--ok', usingReader);
 
           if (tab.url === 'cyber://home') {
-            statusLeft.textContent = `CYBERBROWSER v3.5 // REAL-TIME UNIVERSAL WEB ENGINE • ${shieldOn ? 'PRIVACY SHIELD ON' : 'STANDARD'}`;
+            statusLeft.textContent = `CYBERBROWSER v4.0 // VISUAL MEDIA & YOUTUBE HD ENGINE • ${shieldOn ? 'PRIVACY SHIELD ON' : 'STANDARD'}`;
             const homeSearch = SEC.el('input', {
               type: 'text',
               className: 'cmd-vbr-url',
-              placeholder: 'Browse ANY website (bbc.com, github.com, youtube.com) or search live...'
+              placeholder: 'Browse ANY website, watch YouTube (youtube.com), view images, or search live...'
             });
             const homeForm = SEC.el('form', {
               className: 'cmd-action-row',
               onSubmit: (e) => { e.preventDefault(); if (homeSearch.value.trim()) navigateTab(homeSearch.value, true); }
             }, [homeSearch, SEC.el('button', { type: 'submit', className: 'cmd-mini-btn cmd-mini-btn--ok', text: 'BROWSE / SEARCH ↵' })]);
             stageEl.appendChild(SEC.el('div', { className: 'cmd-vbr-home' }, [
-              SEC.el('div', { className: 'cmd-vbr-home__title', text: 'CYBERBROWSER v3.5 // REAL-TIME UNIVERSAL WEB ENGINE' }),
-              SEC.el('div', { className: 'cmd-vbr-home__sub', text: 'Browse ANY Website Real-Time • Live Search • Native YouTube Player • Mobile Portrait & Landscape Ready' }),
+              SEC.el('div', { className: 'cmd-vbr-home__title', text: 'CYBERBROWSER v4.0 // VISUAL WEB & YOUTUBE HD ENGINE' }),
+              SEC.el('div', { className: 'cmd-vbr-home__sub', text: 'Live YouTube HD Player & Search • Full Visual Page Images • Direct Video/Photo Viewer • Floating App Launcher' }),
               homeForm,
               SEC.el('div', { className: 'cmd-vbr-home__grid' }, DEFAULT_BM.filter((b) => b.url !== 'cyber://home').map((b) =>
                 SEC.el('button', {
@@ -9321,6 +9484,16 @@
             return;
           }
 
+          if (isYouTubePortalUrl(tab.url)) {
+            let initQ = '';
+            try {
+              const u = new URL(tab.url.replace(/^cyber:\/\//i, 'https://'));
+              initQ = u.searchParams.get('q') || u.searchParams.get('search_query') || '';
+            } catch (_e) { /* empty */ }
+            renderYouTubeHub(initQ);
+            return;
+          }
+
           if (tab.url.startsWith('cyber://search?q=')) {
             const qText = decodeURIComponent(tab.url.slice(17));
             renderLiveSearch(qText);
@@ -9328,16 +9501,43 @@
           }
 
           if (ytId) {
-            statusLeft.textContent = `YOUTUBE LIVE PLAYER: ${tab.url}`;
+            statusLeft.textContent = `▶ YOUTUBE HD PLAYER: ${tab.url}`;
             stageEl.appendChild(SEC.el('iframe', {
               className: 'cmd-vbr-frame',
-              src: `https://www.youtube-nocookie.com/embed/${ytId}?rel=0`,
+              src: `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`,
               title: `YouTube Video — ${ytId}`,
               referrerpolicy: 'strict-origin-when-cross-origin',
               allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen',
               allowfullscreen: 'true'
             }));
             return;
+          }
+
+          // Native Direct Image / Video Media Viewer (.jpg/.png/.webp/.gif/.mp4/.webm)
+          if (/^https?:\/\/.+\.(png|jpe?g|webp|gif|avif)(\?.*)?$/i.test(tab.url)) {
+            statusLeft.textContent = `IMAGE VIEWER: ${tab.url}`;
+            stageEl.appendChild(SEC.el('div', { className: 'cmd-vbr-direct-media' }, [
+              SEC.el('img', { src: tab.url, alt: tab.title, referrerpolicy: 'no-referrer' })
+            ]));
+            return;
+          }
+          if (/^https?:\/\/.+\.(mp4|webm|ogg)(\?.*)?$/i.test(tab.url)) {
+            statusLeft.textContent = `VIDEO PLAYER: ${tab.url}`;
+            stageEl.appendChild(SEC.el('div', { className: 'cmd-vbr-direct-media' }, [
+              SEC.el('video', { src: tab.url, controls: true, autoplay: true, playsinline: true })
+            ]));
+            return;
+          }
+
+          // Prevent dead gray X-Frame-Options blocked screen when user hits FRAME on known DENY platforms
+          if (!usingReader && /^https?:\/\//i.test(tab.url)) {
+            try {
+              const hostChk = new URL(tab.url).hostname;
+              if (STRICT_FRAME_DENY_HOSTS.test(hostChk)) {
+                renderLiveReader(tab);
+                return;
+              }
+            } catch (_e) { /* continue */ }
           }
 
           if (usingReader) {
@@ -10963,12 +11163,18 @@
       vConkyWifiVal.textContent = vAnonState.active
         ? `ANON SHIELD [${vAnonState.code}]`
         : (navigator.onLine ? (primaryNic ? `${primaryNic.name}` : 'ONLINE') : 'OFFLINE');
+      const livePubIp = (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.ip && /^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-f:]{6,}$/i.test(ctfVisitorNet.ip))
+        ? ctfVisitorNet.ip
+        : (/^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-f:]{6,}$/i.test(String(net.viewerIp || '')) ? net.viewerIp : '');
+      const livePubIsp = (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.isp)
+        ? `${ctfVisitorNet.isp}${ctfVisitorNet.loc ? ` (${ctfVisitorNet.loc})` : ''}`
+        : (net.viewerIsp || (lastScanResult?.network?.isp) || 'DIRECT ISP');
       vConkyLanIpVal.textContent = vAnonState.active
         ? `${vAnonState.maskedIp} [MASK]`
-        : (primaryNic ? primaryNic.address : (net.viewerIp || '127.0.0.1'));
+        : (primaryNic ? primaryNic.address : (livePubIp || 'SYNCING...'));
       vConkyIspVal.textContent = vAnonState.active
         ? `CYBER ANON // ${vAnonState.exitLabel}`
-        : (net.viewerIsp || (lastScanResult?.network?.isp) || 'DIRECT ISP');
+        : livePubIsp;
       const satsCount = (Array.isArray(cachedSatFeed) && cachedSatFeed.length) ? cachedSatFeed.length : 322;
       const iocCount = cachedThreatFeed?.liveAttacks?.length || 109;
       vConkySatsVal.textContent = `${satsCount} LIVE`;
@@ -11190,6 +11396,10 @@
       }
       vDisplayVisible = true;
       topVDisplayBtn.classList.add('is-active');
+      startDeckCanvasLoop();
+      const nowD = new Date();
+      syncVDisplayTray(`${String(nowD.getHours()).padStart(2, '0')}:${String(nowD.getMinutes()).padStart(2, '0')}:${String(nowD.getSeconds()).padStart(2, '0')}`, nowD);
+      if (typeof hydrateVisitorIpTelemetry === 'function') hydrateVisitorIpTelemetry();
       const isVisitorOnly = !isVAdmin();
       const autoMobileFull = Boolean(forceFull) || isVisitorOnly || isCompactViewport();
       if (!isVisitorOnly) {
