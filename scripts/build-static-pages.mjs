@@ -334,12 +334,12 @@ function renderStandaloneNewsHtml(post, allPosts) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
-  <link rel="stylesheet" href="../assets/css/tokens.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13205">
   <link rel="stylesheet" href="../assets/css/base.css?v=13174">
-  <link rel="stylesheet" href="../assets/css/hud.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13205">
   <link rel="stylesheet" href="../assets/css/components.css?v=13186">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=13204">
-  <link rel="stylesheet" href="../assets/css/news.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13205">
   <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
   <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13174">
 </head>
@@ -449,10 +449,10 @@ ${buildSharedFooterHtml('../')}
 
   <script src="../assets/data/site-config.js" defer></script>
   <script src="../assets/data/cms-published.js?v=13186" defer></script>
-  <script src="../assets/data/ctf-curriculum-100.js?v=13204" defer></script>
-  <script src="../assets/js/security-core.js?v=13204" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13205" defer></script>
+  <script src="../assets/js/security-core.js?v=13205" defer></script>
   <script src="../assets/js/holo-engine.js" defer></script>
-  <script src="../assets/js/hud-shell.js?v=13204" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13205" defer></script>
   <script src="../assets/js/source-guard.js" defer></script>
 </body>
 </html>
@@ -499,12 +499,12 @@ function renderCraftDetailHtml(craft, allCrafts) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
-  <link rel="stylesheet" href="../assets/css/tokens.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13205">
   <link rel="stylesheet" href="../assets/css/base.css?v=13174">
-  <link rel="stylesheet" href="../assets/css/hud.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13205">
   <link rel="stylesheet" href="../assets/css/components.css?v=13186">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=13204">
-  <link rel="stylesheet" href="../assets/css/news.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13205">
   <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
   <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13174">
 </head>
@@ -613,10 +613,10 @@ ${buildSharedFooterHtml('../')}
 
   <script src="../assets/data/site-config.js" defer></script>
   <script src="../assets/data/cms-published.js?v=13186" defer></script>
-  <script src="../assets/data/ctf-curriculum-100.js?v=13204" defer></script>
-  <script src="../assets/js/security-core.js?v=13204" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13205" defer></script>
+  <script src="../assets/js/security-core.js?v=13205" defer></script>
   <script src="../assets/js/holo-engine.js" defer></script>
-  <script src="../assets/js/hud-shell.js?v=13204" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13205" defer></script>
   <script src="../assets/js/source-guard.js" defer></script>
 </body>
 </html>
@@ -661,11 +661,11 @@ function renderCraftsIndexHtml(crafts) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
-  <link rel="stylesheet" href="../assets/css/tokens.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13205">
   <link rel="stylesheet" href="../assets/css/base.css?v=13174">
-  <link rel="stylesheet" href="../assets/css/hud.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13205">
   <link rel="stylesheet" href="../assets/css/components.css?v=13186">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13205">
   <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
   <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13174">
 </head>
@@ -703,10 +703,10 @@ ${buildSharedFooterHtml('../')}
 
   <script src="../assets/data/site-config.js" defer></script>
   <script src="../assets/data/cms-published.js?v=13186" defer></script>
-  <script src="../assets/data/ctf-curriculum-100.js?v=13204" defer></script>
-  <script src="../assets/js/security-core.js?v=13204" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13205" defer></script>
+  <script src="../assets/js/security-core.js?v=13205" defer></script>
   <script src="../assets/js/holo-engine.js" defer></script>
-  <script src="../assets/js/hud-shell.js?v=13204" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13205" defer></script>
   <script src="../assets/js/source-guard.js" defer></script>
 </body>
 </html>
@@ -813,14 +813,14 @@ function renderGuideDetailHtml(guide, allGuides) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
-  <link rel="stylesheet" href="../assets/css/tokens.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13205">
   <link rel="stylesheet" href="../assets/css/base.css?v=13174">
-  <link rel="stylesheet" href="../assets/css/hud.css?v=13204">
-  <link rel="stylesheet" href="../assets/css/components.css?v=13204">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=13204">
-  <link rel="stylesheet" href="../assets/css/news.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13205">
   <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
-  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13205">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to guide content</a>
@@ -914,11 +914,11 @@ ${buildSharedFooterHtml('../')}
 
   <script src="../assets/data/site-config.js" defer></script>
   <script src="../assets/data/cms-published.js?v=13186" defer></script>
-  <script src="../assets/data/ctf-curriculum-100.js?v=13204" defer></script>
-  <script src="../assets/js/security-core.js?v=13204" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13205" defer></script>
+  <script src="../assets/js/security-core.js?v=13205" defer></script>
   <script src="../assets/js/holo-engine.js" defer></script>
-  <script src="../assets/js/hud-shell.js?v=13204" defer></script>
-  <script src="../assets/js/network-telemetry.js?v=13204" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13205" defer></script>
+  <script src="../assets/js/network-telemetry.js?v=13205" defer></script>
   <script src="../assets/js/source-guard.js" defer></script>
 </body>
 </html>
@@ -983,14 +983,14 @@ function renderGuidesIndexHtml(allGuides) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
-  <link rel="stylesheet" href="../assets/css/tokens.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=13205">
   <link rel="stylesheet" href="../assets/css/base.css?v=13174">
-  <link rel="stylesheet" href="../assets/css/hud.css?v=13204">
-  <link rel="stylesheet" href="../assets/css/components.css?v=13204">
-  <link rel="stylesheet" href="../assets/css/pages.css?v=13204">
-  <link rel="stylesheet" href="../assets/css/news.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/hud.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/components.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/pages.css?v=13205">
+  <link rel="stylesheet" href="../assets/css/news.css?v=13205">
   <link rel="stylesheet" href="../assets/css/universal-devices.css?v=13174">
-  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13204">
+  <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13205">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to ${allGuides.length} Original Defense Guides</a>
@@ -1030,11 +1030,11 @@ ${buildSharedFooterHtml('../')}
 
   <script src="../assets/data/site-config.js" defer></script>
   <script src="../assets/data/cms-published.js?v=13186" defer></script>
-  <script src="../assets/data/ctf-curriculum-100.js?v=13204" defer></script>
-  <script src="../assets/js/security-core.js?v=13204" defer></script>
+  <script src="../assets/data/ctf-curriculum-100.js?v=13205" defer></script>
+  <script src="../assets/js/security-core.js?v=13205" defer></script>
   <script src="../assets/js/holo-engine.js" defer></script>
-  <script src="../assets/js/hud-shell.js?v=13204" defer></script>
-  <script src="../assets/js/network-telemetry.js?v=13204" defer></script>
+  <script src="../assets/js/hud-shell.js?v=13205" defer></script>
+  <script src="../assets/js/network-telemetry.js?v=13205" defer></script>
   <script src="../assets/js/source-guard.js" defer></script>
 </body>
 </html>

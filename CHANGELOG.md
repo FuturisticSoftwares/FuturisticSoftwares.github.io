@@ -5,6 +5,24 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.23.0] — 2027-01-03 00:12:00 +08:00
+
+**Headline:** **Fixed TerminalDeck Operator & Admin Login Flows (`login users fs` Instant Sector Mirage Unlock + Zero-Leak SHA-256 Admin Alias Support) + Expanded to 300 Ethical Real-World Defensive Cybersecurity Missions (`82,800 XP` • `140` Direct Live-Action Ops) Adding Anti-Scam Email Forensics (`mail-inspect`), Systemd Persistence (`systemctl`), Rootkit/Webshell Eradication, Ransomware T1490 Defense, SBOM CVE Triage & Sovereign DNS/eBPF Defense + Complete Private 6-Phase Methodology & 300-Mission Study Guide (Strictly Local/Gitignored/HTTP-Blocked)**
+
+### Added, Fixed & Live-Verified
+- **Fixed TerminalDeck Login Flows Without Exposing Any Plaintext Credentials (`assets/js/hud-shell.js?v=13205`):**
+  - Fixed `login users fs` so it now immediately unlocks **Sector Mirage (Visitor User Clearance — V-Display, CyberBrowser, Public CCTV, Anon Shield, Leak Check & WORLD Preview)** while automatically attempting silent background 1-IP + Hardware Machine ID vault binding for Wall of Fame tracking (and keeping `login users <your-live-IP>` & `login users <registered-username>` 100% protected by server-side 1-IP + HWID anti-impersonation lock).
+  - Added salted SHA-256 alias verification (`TTY_ADMIN_ALIAS_SHA256`) alongside `TTY_UNLOCK_SHA256` inside `verifyTerminalRole()` so both admin prefix variants unlock Developer/Admin Clearance immediately with **zero plaintext secrets** in public JS (`PUBLIC_SECRET_LEAKS=0`).
+- **+50 Ethical Real-World Citizen, Enterprise & National Defense Missions (`CTF-251` .. `CTF-300` — Total `300` Missions | `82,800 XP` | `140` Direct Live-Action Ops):**
+  - **Anti-Scam & Citizen Protection (`CTF-251..260`, Easy):** Added `mail-inspect` email header forensics lab (`phishing_gov.eml`, `scam_bank.eml`, `bec_wire.eml`) covering Punycode `xn--` lookalikes, SPF/DKIM/DMARC failures, OTP scam trackers, DNS sinkholing, lookalike mail filtering, IOC extraction, and lawful CERT SHA-256 evidence sealing.
+  - **National Portal, Defacement & Linux Persistence Defense (`CTF-261..272`, Normal/Medium):** Added `systemctl` timer auditing (`rogue-sync.timer`), hidden webshell eradication (`/var/www/html/.shell.php`), `/etc/ld.so.preload` rootkit cleanup, `/etc/sudoers.d/ops` privilege remediation, Layer-7 DDoS flood blocking (`/var/log/nginx/ddos.log`, SYN cookies, edge rate zones), File Integrity Monitoring (`fim-lock`), and `gov-portal.fs.local` CAA certificate locks.
+  - **Enterprise SOC, Ransomware Pre-Impact, SBOM & CloudTrail (`CTF-273..286`, Hard):** Added `/var/log/ransomware_edr.log` (`T1490` snapshot wiper detection + `isolate pos-store-01` + offline backup verification), `/opt/app/sbom.json` CycloneDX CVE triage, `/opt/cloud/cloudtrail.json` IAM escalation containment, `/var/log/canary.log` honeypot tripwires, short-lived mTLS CA rotation, and Sigstore Cosign container signature enforcement.
+  - **Sovereign Cyber Defense & Lawful Attribution (`CTF-287..300`, Elite):** DNSSEC zone verification/signing, eBPF runtime syscall policies, post-quantum hybrid VPNs, HSTS Preload, hardware-only passkey admin locks, multi-log correlation seals, and the **300/300 White-Hat Defender Capstone**.
+- **Private Local-Only Study Methodology & Reference Manual (Strictly Local — Gitignored & HTTP-Blocked):**
+  - Generated the complete offline 6-Phase Flag-Hunting Methodology, 100+ Terminal Command Learning Manual, and verified explanations strictly inside local gitignored/HTTP-blocked folders (never tracked or exposed publicly).
+
+---
+
 ## [13.22.0] — 2027-01-02 22:55:00 +08:00
 
 **Headline:** **TerminalDeck 250-Mission Un-Googleable 9-Category Hands-On CTF Arena (`67,500 XP` • `114` Direct Live-Action Terminal Operations + `136` Multi-Step Virtual Lab CTFs) + Full Interactive Virtual Linux, Network, Forensics, OSINT, Reversing, Binary Defense (Pwn), Stego & Mobile/Hardware Sandbox (`95+` CLI Tools) + Built-In Beginner Path & Investigation Notebook (`path`, `notes`) + 100% Original FS-OS Branding & Live Browser QA Verified (`0` Console Errors, `0` CSP Violations)**

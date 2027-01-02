@@ -598,6 +598,7 @@
   /* ---------- 6. FS-OS Agentic Dual-Pane Sci-Fi Cyberdeck Terminal (Ctrl+K) ---------- */
   // Salted SHA-256 verification for hidden Terminal Deck & WORLD Admin/Visitor gates (zero plaintext admin phrase in client JS)
   const TTY_UNLOCK_SHA256 = '63983ccd641e9e9ee359163892f437df948469c232a65e391030a0177d0b426c';
+  const TTY_ADMIN_ALIAS_SHA256 = '865c455b22c1b227e9e88228186c0ca4a154da80bf7c950bd00f7cde1ce4481e';
   const TTY_USER_UNLOCK_SHA256 = '90c1a01602f2fdd14ffa51bc6cf210ef43d35497a10627bc036f113551ff695f';
   const TTY_CLEARANCE_KEY = 'fs_tty_clearance_v9';
   const TTY_ROLE_KEY = 'fs_tty_role_v9';
@@ -688,7 +689,7 @@
       const hex = Array.from(new Uint8Array(digestBuf))
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('');
-      if (hex === TTY_UNLOCK_SHA256) return 'admin';
+      if (hex === TTY_UNLOCK_SHA256 || hex === TTY_ADMIN_ALIAS_SHA256) return 'admin';
       if (hex === TTY_USER_UNLOCK_SHA256) return 'user';
       return '';
     } catch (_e) {
@@ -4511,6 +4512,7 @@
         files: clonedFiles,
         procs: (src.procs || []).map((p) => ({ ...p })),
         sockets: (src.sockets || []).map((s) => ({ ...s })),
+        systemdTimers: (src.systemdTimers || []).map((t) => ({ ...t })),
         blockedIps: new Set(),
         patched: new Set(),
         isolatedHosts: new Set(),
@@ -6459,7 +6461,7 @@
         playHudSfx('tty-exec');
         printLine('FS-OS 9-CATEGORY INTERACTIVE CYBER-RANGE & OFFLINE CODEC LAB (95+ CLI TOOLS):', 'ok');
         printLine('  [WEB]         nmap | dirb <ip> | curl [-i] <url> | patch <svc> <fix> | bounties | cvss', 'access');
-        printLine('  [FORENSICS]   ls [-la] | cd | pwd | find | cat | grep | strings | ps aux | ss -tulnp | pcap <file>', 'access');
+        printLine('  [FORENSICS]   ls [-la] | cd | pwd | find | cat | grep | strings | ps aux | ss -tulnp | pcap | mail-inspect | systemctl', 'access');
         printLine('  [LIVE OPS]    chmod <mode> <file> | kill -9 <pid> | rm <file> | ufw deny from <ip> | isolate <vm>', 'ok');
         printLine('  [OSINT]       dig <domain> | tls-cert <host> | whois-lab <ip> | git-log', 'sys');
         printLine('  [REVERSING]   objdump <bin> | decompile <bin> | strings <file> | xxd <file>', 'sys');
@@ -6923,6 +6925,37 @@
         const isGdb = cmd !== 'checksec';
         printLine(`=== [${isGdb ? 'GDB STACK/MEMORY AUDIT' : 'CHECKSEC MITIGATION AUDIT'} // ${fn}] ===`, 'ok');
         (isGdb ? art.gdb : art.checksec).forEach((l) => printLine(`  ${l}`, /VULNERABLE|WEAK|BUG/i.test(l) ? 'warn' : 'sys'));
+        return true;
+      }
+      if (cmd === 'mail-inspect' || cmd === 'eml' || cmd === 'phish-audit') {
+        const sb = global.FS_VLAB_SANDBOX || {};
+        const mails = sb.emails || {};
+        const fn = restArgs.trim().replace(/^.*\//, '').toLowerCase();
+        if (!fn || fn === 'list' || !mails[fn]) {
+          playHudSfx('tty-exec');
+          printLine('=== [ANTI-SCAM & PHISHING EMAIL HEADER FORENSICS LAB] ===', 'ok');
+          Object.keys(mails).forEach((k) => printLine(`  • ${k.padEnd(22)} -> mail-inspect ${k}`, 'access'));
+          return true;
+        }
+        playHudSfx('tty-exec');
+        mails[fn].forEach((l) => printLine(l, /CRITICAL|fail/i.test(l) ? 'warn' : 'sys'));
+        return true;
+      }
+      if (cmd === 'systemctl' && (!terminalUnlocked || adminArenaMode)) {
+        const sub = restArgs.trim().toLowerCase();
+        playHudSfx('tty-exec');
+        if (/^(disable|stop|mask)\b/.test(sub) && sub.includes('rogue-sync')) {
+          vlabState.systemdTimers = (vlabState.systemdTimers || []).filter((t) => t.unit !== 'rogue-sync.timer');
+          playHudSfx('tty-auth-ok');
+          printLine('[✓ SYSTEMD PERSISTENCE NEUTRALIZED] Stopped, disabled & masked rogue-sync.timer cleanly!', 'ok');
+          tryAutoVerifyLiveAction(cleaned);
+          return true;
+        }
+        printLine('=== [SYSTEMD TIMERS & PERSISTENCE AUDIT // systemctl list-timers] ===', 'ok');
+        (vlabState.systemdTimers || []).forEach((t) => {
+          printLine(`  [${t.state.toUpperCase()}] ${t.unit.padEnd(20)} — ${t.desc}`, t.rogue ? 'crit' : 'sys');
+        });
+        printLine('Tip: Disable rogue persistence units live via "systemctl disable <unit>"!', 'dim');
         return true;
       }
       if (cmd === 'apk-inspect' || cmd === 'plist-inspect' || cmd === 'firmware-inspect') {
@@ -7512,17 +7545,57 @@
           return;
         }
 
-        // 2. Stage 1 Shared Guest Handshake ("login users fs") -> Challenges user to bind THEIR OWN live IP or verified personal handle!
-        if (matchedRole === 'user' || normalized === 'login users') {
+        // 2. Shared Guest / Operator Gateway ("login users fs") -> Immediately unlocks Sector Mirage (Visitor Clearance)
+        // AND silently binds caller's real live IP + Hardware Machine ID for Wall of Fame tracking!
+        if (matchedRole === 'user') {
+          stage1GuestHandshakeDone = true;
+          reportTerminalProbe('login users [GATEWAY_OK]', 'VISITOR_UNLOCKED');
+          if (terminalUnlocked) {
+            playHudSfx('tty-exec');
+            printLine('[TTY0] Developer/Admin full session is already active (higher clearance than Terminal User role).', 'ok');
+            return;
+          }
+          const liveIps = getKnownLiveVisitorIps();
+          const liveIp = liveIps[0] || (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.ip) || '';
+          const proof = await computeTerminalAuthProof('ip-login', liveIp || ctfQuestState.clientId);
+          ctfQuestState.terminalUserVerified = true;
+          ctfQuestState.terminalAuthMethod = liveIp ? 'ip-login' : 'user-gateway';
+          ctfQuestState.terminalAuthIdentity = liveIp || ctfQuestState.callsign;
+          ctfQuestState.terminalAuthProof = proof;
+          if (!ctfQuestState.startedAt) ctfQuestState.startedAt = new Date().toISOString();
+          saveCtfQuestState();
+          // Attempt silent 1-IP + HWID vault binding in background when live IP is present
+          const apiBase = resolveCtfLeaderboardOrigin();
+          if (apiBase.ok && liveIp) {
+            getOrComputeMachineId().then((machineId) => fetch(`${apiBase.base}/api/public/ctf-login-verify`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                identity: liveIp,
+                machineId,
+                clientId: ctfQuestState.clientId,
+                publicIp: liveIp,
+                isp: (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.isp) ? ctfVisitorNet.isp : '',
+                location: (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.loc) ? ctfVisitorNet.loc : 'Global Node',
+                device: typeof getVisitorDeviceLabel === 'function' ? getVisitorDeviceLabel() : ''
+              })
+            }).then((r) => r.json().catch(() => null)).then((vData) => {
+              if (vData && vData.ok && vData.authProof) {
+                ctfQuestState.terminalAuthProof = vData.authProof;
+                if (vData.profile && vData.profile.hwidTag) ctfQuestState.hwidTag = vData.profile.hwidTag;
+                saveCtfQuestState();
+                syncCtfLeaderboardProfile();
+              }
+            }).catch(() => { /* silent */ })).catch(() => { /* silent */ });
+          }
+          grantVisitorClearance('Operator Gateway Verified — Sector Mirage, V-Display & World Preview Active');
+          return;
+        }
+        if (normalized === 'login users') {
           stage1GuestHandshakeDone = true;
           reportTerminalProbe(cleaned, 'STAGE1_GUEST_HANDSHAKE');
           playHudSfx('tty-exec');
-          streamLines([
-            ['[FS-AUTH // STAGE 1 HANDSHAKE ACCEPTED] Shared guest gateway acknowledged.', 'ok'],
-            ['[STAGE 2 // PERSONAL NODE BINDING REQUIRED] Generic shared tokens cannot unlock Terminal User clearance or Wall of Fame admission!', 'warn'],
-            ['[CHALLENGE] Re-authenticate by replacing the generic suffix with YOUR OWN live session endpoint IP address (or your unique registered challenger name).', 'sys'],
-            ['[RECON TIP] Use Linux network recon commands ("myip", "ifconfig", "whoami") or check your live node telemetry to identify your own bound endpoint.', 'dim']
-          ], 45);
+          printLine('[FS-AUTH] Specify your live node IP ("myip") or registered challenger username: login users <ip|username>', 'sys');
           return;
         }
 
