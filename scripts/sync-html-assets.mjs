@@ -12,30 +12,30 @@ let updated = 0;
 for (const f of rootHtmls) {
   if (!fs.existsSync(f)) continue;
   let c = fs.readFileSync(f, 'utf8');
-  c = c.replace(/tokens\.css(\?v=\d+)?/g, 'tokens.css?v=13193');
-  c = c.replace(/hud\.css(\?v=\d+)?/g, 'hud.css?v=13193');
-  c = c.replace(/pages\.css(\?v=\d+)?/g, 'pages.css?v=13193');
-  c = c.replace(/news\.css(\?v=\d+)?/g, 'news.css?v=13193');
-  c = c.replace(/security-core\.js(\?v=\d+)?/g, 'security-core.js?v=13193');
-  c = c.replace(/hud-shell\.js(\?v=\d+)?/g, 'hud-shell.js?v=13193');
-  c = c.replace(/ctf-curriculum-100\.js(\?v=\d+)?/g, 'ctf-curriculum-100.js?v=13193');
-  c = c.replace(/evergreen-tutorials\.js(\?v=\d+)?/g, 'evergreen-tutorials.js?v=13193');
-  c = c.replace(/news-app\.js(\?v=\d+)?/g, 'news-app.js?v=13193');
-  c = c.replace(/gallery-app\.js(\?v=\d+)?/g, 'gallery-app.js?v=13193');
+  c = c.replace(/tokens\.css(\?v=\d+)?/g, 'tokens.css?v=13194');
+  c = c.replace(/hud\.css(\?v=\d+)?/g, 'hud.css?v=13194');
+  c = c.replace(/pages\.css(\?v=\d+)?/g, 'pages.css?v=13194');
+  c = c.replace(/news\.css(\?v=\d+)?/g, 'news.css?v=13194');
+  c = c.replace(/security-core\.js(\?v=\d+)?/g, 'security-core.js?v=13194');
+  c = c.replace(/hud-shell\.js(\?v=\d+)?/g, 'hud-shell.js?v=13194');
+  c = c.replace(/ctf-curriculum-100\.js(\?v=\d+)?/g, 'ctf-curriculum-100.js?v=13194');
+  c = c.replace(/evergreen-tutorials\.js(\?v=\d+)?/g, 'evergreen-tutorials.js?v=13194');
+  c = c.replace(/news-app\.js(\?v=\d+)?/g, 'news-app.js?v=13194');
+  c = c.replace(/gallery-app\.js(\?v=\d+)?/g, 'gallery-app.js?v=13194');
   c = c.replace(/href="about\.html#contact-sector">Contact/g, 'href="contact.html">Contact');
 
   if (!c.includes('ctf-curriculum-100.js') && c.includes('assets/js/hud-shell.js')) {
     c = c.replace(
-      /(<script\s+src="assets\/js\/hud-shell\.js\?v=13193"\s+defer><\/script>)/,
-      '<script src="assets/data/ctf-curriculum-100.js?v=13193" defer></script>\n  $1'
+      /(<script\s+src="assets\/js\/hud-shell\.js\?v=13194"\s+defer><\/script>)/,
+      '<script src="assets/data/ctf-curriculum-100.js?v=13194" defer></script>\n  $1'
     );
   }
 
   if (f === 'news.html') {
     if (!c.includes('evergreen-tutorials.js') && c.includes('assets/js/news-app.js')) {
       c = c.replace(
-        /(<script\s+src="assets\/js\/news-app\.js\?v=13193"\s+defer><\/script>)/,
-        '<script src="assets/data/evergreen-tutorials.js?v=13193" defer></script>\n  $1'
+        /(<script\s+src="assets\/js\/news-app\.js\?v=13194"\s+defer><\/script>)/,
+        '<script src="assets/data/evergreen-tutorials.js?v=13194" defer></script>\n  $1'
       );
     }
     if (!c.includes('rss.xml') && c.includes('manifest.webmanifest')) {

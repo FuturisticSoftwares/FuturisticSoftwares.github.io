@@ -175,6 +175,7 @@
       'Linux Tutorials',
       'Tool Guides',
       'AI Security',
+      'Future Tech',
       ...((pub && Array.isArray(pub.categories) && pub.categories.length)
         ? pub.categories
         : ['Tech Leaders', 'Cyber Attacks', 'Cyber Crime', 'Zero-Day & Advisories', 'AI & Software', 'Tech News', 'Micro-Blog'])

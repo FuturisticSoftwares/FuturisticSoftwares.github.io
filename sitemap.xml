@@ -139,16 +139,64 @@
     <priority>0.86</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/news/how-to-harden-postgresql-and-mysql-databases-against-breaches.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/hardening-nginx-and-apache-webservers-against-ddos-and-rce.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/how-to-protect-social-media-and-personal-accounts-from-hijacking.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news/auto-tech-intelligence-microsoft-fixes-nearly-1-100-security-9364f9.html</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/news/defending-your-family-and-company-against-online-scammers-and-fraudsters.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news/how-to-harden-ubuntu-debian-workstation-after-install.html</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/zero-trust-system-architecture-for-startups-and-solo-developers.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/how-to-build-a-blue-team-and-defensive-cybersecurity-career-roadmap.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/essential-free-defensive-cybersecurity-tools-every-defender-must-master.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/post-quantum-cryptography-explained-for-developers-ml-kem-ml-dsa.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-lawmakers-probe-data-security-a-90ac76.html</loc>
@@ -163,6 +211,12 @@
     <priority>0.92</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/news/edge-ai-and-arm64-computing-future-of-private-off-grid-tech.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-anthropic-admits-sharing-claude-0897ee.html</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
@@ -173,6 +227,12 @@
     <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/webassembly-ebpf-and-memory-safe-systems-future-of-secure-software.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/news/securing-ssh-with-ed25519-keys-and-fail2ban.html</loc>

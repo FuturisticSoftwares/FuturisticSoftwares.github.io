@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>TerminalDeck Defensive CTF Arena &amp; Blue-Team Skills Lab — FuturisticSoftwares</title>
-  <meta name="description" content="Explore TerminalDeck: a browser-sandboxed educational cybersecurity CTF arena featuring 5 progressive defensive quests, 14 built-in cryptographic and networking utilities, and 18 blue-team forensic drills.">
+  <meta name="description" content="Explore TerminalDeck: a browser-sandboxed educational defensive cybersecurity CTF arena featuring 120 progressive quests (33,000 XP), strict 10-rank career leveling, and 14 built-in cryptographic and networking utilities.">
   <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
   <meta name="theme-color" content="#03070e">
   <link rel="canonical" href="https://futuristicsoftwares.github.io/terminal.html">
@@ -18,11 +18,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 
-  <link rel="stylesheet" href="assets/css/tokens.css?v=13193">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=13194">
   <link rel="stylesheet" href="assets/css/base.css?v=13174">
-  <link rel="stylesheet" href="assets/css/hud.css?v=13193">
+  <link rel="stylesheet" href="assets/css/hud.css?v=13194">
   <link rel="stylesheet" href="assets/css/components.css?v=13186">
-  <link rel="stylesheet" href="assets/css/pages.css?v=13193">
+  <link rel="stylesheet" href="assets/css/pages.css?v=13194">
   <link rel="stylesheet" href="assets/css/universal-devices.css?v=13174">
   <link rel="stylesheet" href="assets/css/hud-widgets.css?v=13174">
 </head>
@@ -78,12 +78,12 @@
     <section class="page-banner">
       <div class="container">
         <div class="page-banner__box">
-          <div class="hud-eyebrow">Educational Blue-Team Lab // 5 Quests • 14 Built-In Decoders • 18 Forensic Drills</div>
-          <h1>TerminalDeck <span class="text-prism">CTF Skills Arena</span></h1>
+          <div class="hud-eyebrow">Educational Blue-Team Career Lab // 120 Defensive Quests • 10 Career Ranks • 14 Built-In Decoders</div>
+          <h1>TerminalDeck <span class="text-prism">120-Quest CTF Arena</span></h1>
           <p class="hud-section-desc">
-            Practice real defensive analytical skills directly inside a 100% browser-sandboxed command interface —
-            covering multi-layer encoding inspection, CIDR subnet math, Linux SUID permission auditing, JWT token
-            verification, and log forensics with zero risk to external systems.
+            Practice real-world defensive cybersecurity skills directly inside a 100% browser-sandboxed command interface —
+            covering server, database, webserver, social-media account, anti-scam, Zero-Trust, and future-tech defense
+            alongside CIDR math, Linux SUID auditing, JWT verification, and log forensics with zero risk to external systems.
           </p>
           <div class="hud-btn-row mt-md">
             <button type="button" class="hud-btn hud-btn--primary" data-open-command>Launch Interactive TerminalDeck [Ctrl+K] →</button>
@@ -97,8 +97,8 @@
       <div class="container">
         <article class="hud-panel prose-hud">
           <div class="hud-panel__bar">
-            <span>TRAINING CURRICULUM // RANK 0 TO RANK 5 PROGRESSION</span>
-            <span class="hud-tag hud-tag--amber">100% BROWSER SANDBOXED</span>
+            <span>TRAINING CURRICULUM // RANK 0 TRAINEE TO RANK 9 CISO GRANDMASTER (33,000 XP)</span>
+            <span class="hud-tag hud-tag--amber">120 DEFENSIVE QUESTS • 100% BROWSER SANDBOXED</span>
           </div>
 
           <h2>1. Why Hands-On Defensive Labs Beat Passive Reading</h2>
@@ -115,13 +115,17 @@
             defensive engineering fundamentals.
           </p>
 
-          <h2>2. The 5-Quest Progressive Elevation Path (0 → 1500 XP)</h2>
+          <h2>2. The 120-Quest Strict Tier-Completion Career Path (0 → 33,000 XP)</h2>
+          <p>
+            Unlike casual quizzes that skip fundamentals, TerminalDeck enforces realistic cybersecurity career
+            progression: defenders must complete every challenge in their current tier before unlocking the next
+            operational phase:
+          </p>
           <ul>
-            <li><strong>OP-01 — Signal Unwrap (Rank 1, Cipher Analyst):</strong> Inspect the virtual evidence artifact <code>signal_01.hex</code> and unwrap chained hexadecimal and Base64 telemetry layers using <code>hex2txt</code> and <code>b64dec</code>.</li>
-            <li><strong>OP-02 — CIDR Boundary Forensics (Rank 2, Network Hunter):</strong> Analyze an intercepted firewall alert log (<code>waf_alert.log</code>) and calculate the exact IPv4 broadcast address for an isolated subnet using the built-in <code>cidr</code> utility.</li>
-            <li><strong>OP-03 — Shadow Persistence Audit (Rank 3, Sector Mirage):</strong> Review <code>crontab.bak</code> to recognize risky Linux SUID octal modes (<code>chmod 4755</code>) that defenders audit during privilege-escalation hardening.</li>
-            <li><strong>OP-04 — Token Keystream Analysis (Rank 4, Phantom Architect):</strong> Decode a Base64URL JWT payload from <code>auth_jwt.tok</code> via <code>jwtdec</code> and recover an obfuscated XOR forensic string with <code>xor</code>.</li>
-            <li><strong>OP-05 — Final Artifact Synthesis (Rank 5, Labyrinth Master):</strong> Combine Base64 decoding, string reversal, and Atbash transformation on <code>apex_shard.enc</code> to complete all 1,500 campaign XP.</li>
+            <li><strong>Phase 1 — EASY Tier (30 Quests • +100 XP each • Rank 0–2):</strong> SOC log triage, Base64/Hex/URL/ROT13 decoding, HTTP security headers (HSTS, CSP), FIDO2/Passkey social-account protection, SIM-swap &amp; anti-scam verification, and Linux permissions.</li>
+            <li><strong>Phase 2 — NORMAL Tier (35 Quests • +200 XP each • Rank 2–4):</strong> CIDR subnet boundary math, chained decoders, PostgreSQL/MySQL/Redis database hardening, Nginx/Apache webserver security, OWASP Top 10 (SSRF, CORS, SQLi, IDOR), Cloud IAM, and unlocking <strong>Sector Mirage</strong> at Rank 3.</li>
+            <li><strong>Phase 3 — HARD Tier (30 Quests • +350 XP each • Rank 4–6):</strong> XOR keystream extraction, ELF/PE magic-byte carving, Linux SUID/cron persistence, auditd/firewall shadowing, SSH key-only Bastion hardening, MITRE ATT&amp;CK mapping, and container defense.</li>
+            <li><strong>Phase 4 — ELITE Tier (25 Quests • +500 XP each • Rank 6–9 CISO Grandmaster):</strong> Triple-chained cryptographic artifacts, Post-Quantum Cryptography (ML-KEM / ML-DSA), Authenticated Origin Pulls (mTLS), Just-In-Time (JIT) Zero-Trust elevation, Rust memory safety, and NIST SP 800-61 incident containment.</li>
           </ul>
 
           <h2>3. 14 Pure-Client Built-In Security Utilities</h2>
@@ -131,13 +135,14 @@
           </p>
           <figure>
             <figcaption id="terminal-cmd-caption">Quick-start workflow inside TerminalDeck (press Ctrl+K anywhere on the site):</figcaption>
-            <pre role="region" aria-labelledby="terminal-cmd-caption" tabindex="0"><code>quests                     # View your 5-Quest Rank Ladder &amp; active objective
+            <pre role="region" aria-labelledby="terminal-cmd-caption" tabindex="0"><code>quests                     # View your 120-Quest Career Ladder &amp; active tier
+hop 1                      # Jump to any unlocked quest (1-120) or "hop next"
 ls                         # List sandboxed virtual evidence files
 cat signal_01.hex          # Inspect raw artifact contents
 tools                      # Display all 14 built-in decoders &amp; calculators
 cidr 192.168.40.64/26      # Compute network, mask, usable host range &amp; broadcast
 chmod 4755                 # Inspect symbolic rwx &amp; special SUID/SGID/Sticky bits
-challenge                  # Launch 18 randomized hard defensive drills</code></pre>
+rank                       # Inspect strict tier-completion progress (Rank 0 -> 9)</code></pre>
           </figure>
 
           <h2>4. Responsible Training Charter</h2>
@@ -215,10 +220,10 @@ challenge                  # Launch 18 randomized hard defensive drills</code></
 
   <script src="assets/data/site-config.js" defer></script>
   <script src="assets/data/cms-published.js?v=13186" defer></script>
-  <script src="assets/js/security-core.js?v=13193" defer></script>
+  <script src="assets/js/security-core.js?v=13194" defer></script>
   <script src="assets/js/holo-engine.js" defer></script>
-  <script src="assets/data/ctf-curriculum-100.js?v=13193" defer></script>
-  <script src="assets/js/hud-shell.js?v=13193" defer></script>
+  <script src="assets/data/ctf-curriculum-100.js?v=13194" defer></script>
+  <script src="assets/js/hud-shell.js?v=13194" defer></script>
   <script src="assets/js/source-guard.js" defer></script>
 </body>
 </html>

@@ -5,6 +5,26 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.17.1] — 2027-01-02 14:52:00 +08:00
+
+**Headline:** **TerminalDeck 120-Challenge Defensive Cybersecurity CTF Arena (33,000 XP • Strict 10-Rank Career Leveling) + Private Admin & Developer-Only Localhost CTF Master Solutions Guide (Zero Public/GitHub Exposure) + 25 Original Defensive & Future-Tech Evergreen Tutorials (48 Standalone /news/*.html • 71 Sitemap URLs) + Full Sync Across GitHub Pages, Localhost FS-VAULT Studio & Live Cloudflare Quick Tunnel**
+
+### Added, Upgraded & Verified
+- **TerminalDeck Expanded from 100 → 120 Real-World Defensive Cybersecurity CTF Challenges (33,000 Total XP, ssets/data/ctf-curriculum-100.js?v=13194, ssets/js/hud-shell.js?v=13194, index.html, 	erminal.html):**
+  - Added **20 new defensive challenges (CTF-101..CTF-120)** spanning **Server Hardening**, **PostgreSQL/MySQL/Redis Database Defense**, **Nginx/Apache Webserver Security**, **Social Media & Personal Account Protection (FIDO2/Passkeys, SIM-Swap, OAuth Revocation)**, **Anti-Scam & Fraud Verification**, **Zero-Trust Architecture (Authenticated Origin Pulls, Just-In-Time Elevation)**, **Blue-Team SOC Operations (NIST SP 800-61 Containment)**, and **Future-Tech Defense (Post-Quantum ML-KEM/ML-DSA, Rust Memory Safety)**.
+  - Enforced strict tier-completion career leveling across **EASY (30 tasks)** → **NORMAL (35 tasks)** → **HARD (30 tasks)** → **ELITE (25 tasks)** from **Rank 0 Security Trainee** up to **Rank 9 CISO Grandmaster White-Hat (33,000 XP)**.
+- **Private Admin & Developer-Only CTF 120 Master Solutions & Walkthrough Guide (ackend/.vault/ADMIN-ONLY-CTF-120-MASTER-GUIDE.md, GET /api/admin/ctf-master-guide, FS-VAULT Studio UI):**
+  - Auto-generated full documented solutions, accepted flags, CLI tool walkthroughs, 10-Rank unlock matrix, and defensive takeaways strictly inside .gitignored ackend/.vault/.
+  - Exposed ONLY inside authenticated localhost **FS-VAULT Studio** (http://127.0.0.1:8765/fs-command-vault → Terminal Attack Logs tab) with live tier filtering, search, 1-click Copy Flag, and .MD download — verified **HTTP 401** unauthenticated on localhost, **HTTP 404** on public Cloudflare tunnels, and **100% excluded from GitHub**.
+- **Expanded Evergreen Tutorial Library from 15 → 25 Long-Form Original Guides (ssets/data/evergreen-tutorials.{json,js}, 
+ews/*.html, sitemap.xml, ss.xml):**
+  - Added **7 Defensive Guides** covering PostgreSQL/MySQL/Redis hardening, Nginx/Apache webserver hardening, social media & personal account protection, stopping phishing/BEC/crypto scammers, Zero-Trust defense-in-depth architecture, launching a defensive blue-team security career, and 12 free open-source defensive security tools.
+  - Added **3 Future Tech Innovation Briefings (Future Tech category)** covering Post-Quantum Cryptography (ML-KEM / ML-DSA), Edge AI + ARM64 + Meshtastic off-grid resilient tech, and WebAssembly + eBPF + Rust memory-safe infrastructure.
+  - Rebuilt all static pages via scripts/build-static-pages.mjs → **48 standalone /news/*.html pages**, **9 /crafts/*.html pages**, **71 indexable URLs in sitemap.xml**, and updated **ss.xml**.
+- **Full Multi-Origin Synchronization & Live Collector Beacon Verified:**
+  - Verified live HTTP 200 synchronization across GitHub Pages (https://futuristicsoftwares.github.io/), localhost (http://127.0.0.1:8765), and the active Cloudflare Quick Tunnel (https://isbn-depends-motors-solo.trycloudflare.com, collector /api/public/visit-beacon), ready for https://futuristicsoftwares.dev cutover.
+
+---
 ## [13.17.0] — 2027-01-02 14:32:00 +08:00
 
 **Headline:** **Google AdSense Multi-Page Architecture (61 Sitemap URLs • 15 Original Evergreen Defensive Tutorials • 38 Standalone `/news/*.html` • 9 `/crafts/*.html` • Standalone `/contact.html`, `/stats.html`, `/defense.html`, `/terminal.html` • RSS 2.0) + TerminalDeck 100-Quest Strict Career CTF Arena & Interactive Collapsible/Pop-Out Multi-HUD + 16 Website Themes & 9 Glitch Sound FX Profiles + `WhiteHatDev` Brand Privacy Scrub + `CyberDeckOS.iso v3.5.0` Live Sync**

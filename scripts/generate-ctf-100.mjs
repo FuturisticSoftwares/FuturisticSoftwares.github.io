@@ -37,23 +37,23 @@ const b64url = (obj) => Buffer.from(JSON.stringify(obj), 'utf8').toString('base6
 const urlEnc = (s) => Array.from(s).map((ch) => '%' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')).join('');
 
 const RANKS = [
-  { rank: 0, title: 'RANK 0 // SECURITY TRAINEE', minSolved: 0, minXp: 0, reqEasy: 0, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 1: EASY Tier (All 25/25 tasks CTF-001..025) + 14 CLI Tools' },
-  { rank: 1, title: 'RANK 1 // TIER-1 SOC ANALYST', minSolved: 10, minXp: 1000, reqEasy: 10, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'SOC Analyst Badge + Sandbox Evidence Lab' },
-  { rank: 2, title: 'RANK 2 // CYBER FOUNDATIONS SPECIALIST', minSolved: 25, minXp: 2500, reqEasy: 25, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 2 UNLOCKED: NORMAL Tier (CTF-026..055) + auth_jwt.tok' },
-  { rank: 3, title: 'RANK 3 // NETWORK & WEB DEFENDER (MIRAGE)', minSolved: 40, minXp: 5500, reqEasy: 25, reqNormal: 15, reqHard: 0, reqElite: 0, unlock: 'SECTOR MIRAGE (V-Display, CyberBrowser, Anon, 6 CCTV, 3D Earth) + apex_shard.enc' },
-  { rank: 4, title: 'RANK 4 // BLUE-TEAM SECURITY ENGINEER', minSolved: 55, minXp: 8500, reqEasy: 25, reqNormal: 30, reqHard: 0, reqElite: 0, unlock: 'PHASE 3 UNLOCKED: HARD Tier (CTF-056..080)' },
-  { rank: 5, title: 'RANK 5 // DFIR INCIDENT RESPONDER', minSolved: 67, minXp: 12700, reqEasy: 25, reqNormal: 30, reqHard: 12, reqElite: 0, unlock: 'DFIR Forensics & Kernel Hardening Seal' },
-  { rank: 6, title: 'RANK 6 // SENIOR THREAT HUNTER', minSolved: 80, minXp: 17250, reqEasy: 25, reqNormal: 30, reqHard: 25, reqElite: 0, unlock: 'PHASE 4 UNLOCKED: ELITE Tier (CTF-081..100)' },
-  { rank: 7, title: 'RANK 7 // ADVERSARY EMULATION SPECIALIST', minSolved: 87, minXp: 20750, reqEasy: 25, reqNormal: 30, reqHard: 25, reqElite: 7, unlock: 'Red/Blue Adversary Defense Seal' },
-  { rank: 8, title: 'RANK 8 // PRINCIPAL SECURITY ARCHITECT', minSolved: 94, minXp: 24250, reqEasy: 25, reqNormal: 30, reqHard: 25, reqElite: 14, unlock: 'Zero-Trust Enterprise Architect Seal' },
-  { rank: 9, title: 'RANK 9 // CISO GRANDMASTER WHITE-HAT', minSolved: 100, minXp: 27250, reqEasy: 25, reqNormal: 30, reqHard: 25, reqElite: 20, unlock: 'ALL 100/100 REAL-WORLD CHALLENGES MASTERED!' }
+  { rank: 0, title: 'RANK 0 // SECURITY TRAINEE', minSolved: 0, minXp: 0, reqEasy: 0, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 1: EASY Tier (All 30/30 tasks CTF-001..030) + 14 CLI Tools' },
+  { rank: 1, title: 'RANK 1 // TIER-1 SOC ANALYST', minSolved: 12, minXp: 1200, reqEasy: 12, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'SOC Analyst Badge + Sandbox Evidence Lab' },
+  { rank: 2, title: 'RANK 2 // CYBER FOUNDATIONS SPECIALIST', minSolved: 30, minXp: 3000, reqEasy: 30, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 2 UNLOCKED: NORMAL Tier (35 tasks) + auth_jwt.tok' },
+  { rank: 3, title: 'RANK 3 // NETWORK & WEB DEFENDER (MIRAGE)', minSolved: 48, minXp: 6600, reqEasy: 30, reqNormal: 18, reqHard: 0, reqElite: 0, unlock: 'SECTOR MIRAGE (V-Display, CyberBrowser, Anon, 6 CCTV, 3D Earth) + apex_shard.enc' },
+  { rank: 4, title: 'RANK 4 // BLUE-TEAM SECURITY ENGINEER', minSolved: 65, minXp: 10000, reqEasy: 30, reqNormal: 35, reqHard: 0, reqElite: 0, unlock: 'PHASE 3 UNLOCKED: HARD Tier (30 tasks)' },
+  { rank: 5, title: 'RANK 5 // DFIR INCIDENT RESPONDER', minSolved: 80, minXp: 15250, reqEasy: 30, reqNormal: 35, reqHard: 15, reqElite: 0, unlock: 'DFIR Forensics & Kernel Hardening Seal' },
+  { rank: 6, title: 'RANK 6 // SENIOR THREAT HUNTER', minSolved: 95, minXp: 20500, reqEasy: 30, reqNormal: 35, reqHard: 30, reqElite: 0, unlock: 'PHASE 4 UNLOCKED: ELITE Tier (25 tasks)' },
+  { rank: 7, title: 'RANK 7 // ADVERSARY EMULATION SPECIALIST', minSolved: 103, minXp: 24500, reqEasy: 30, reqNormal: 35, reqHard: 30, reqElite: 8, unlock: 'Red/Blue Adversary Defense Seal' },
+  { rank: 8, title: 'RANK 8 // PRINCIPAL SECURITY ARCHITECT', minSolved: 111, minXp: 28500, reqEasy: 30, reqNormal: 35, reqHard: 30, reqElite: 16, unlock: 'Zero-Trust Enterprise Architect Seal' },
+  { rank: 9, title: 'RANK 9 // CISO GRANDMASTER WHITE-HAT', minSolved: 120, minXp: 33000, reqEasy: 30, reqNormal: 35, reqHard: 30, reqElite: 25, unlock: 'ALL 120/120 REAL-WORLD DEFENSIVE CHALLENGES MASTERED!' }
 ];
 
 const TIER_META = {
-  easy:   { label: 'EASY',   xp: 100, reqRank: 0, range: '001-025' },
-  normal: { label: 'NORMAL', xp: 200, reqRank: 2, range: '026-055' },
-  hard:   { label: 'HARD',   xp: 350, reqRank: 4, range: '056-080' },
-  elite:  { label: 'ELITE',  xp: 500, reqRank: 6, range: '081-100' }
+  easy:   { label: 'EASY',   xp: 100, reqRank: 0, range: '30 Tasks' },
+  normal: { label: 'NORMAL', xp: 200, reqRank: 2, range: '35 Tasks' },
+  hard:   { label: 'HARD',   xp: 350, reqRank: 4, range: '30 Tasks' },
+  elite:  { label: 'ELITE',  xp: 500, reqRank: 6, range: '25 Tasks' }
 };
 
 function makeQuest(num, tier, domain, title, prompt, answers, hint, toolHint, lesson) {
@@ -678,7 +678,128 @@ const QUESTS = [
     `FINAL BOSS (CTF-100) -> Combine 4 tools on this live artifact! JWT: "${b64url({ alg: 'EdDSA', tier: 'ELITE' })}.${b64url({ op: 'CTF-100', payload: xorHex(rev(b64('GRANDMASTER_WHITEHAT')), 0x2F) })}.verified". Decode JWT -> xor 0x2F <payload> -> rev -> b64dec!`,
     ['grandmaster_whitehat', 'fs{grandmaster_whitehat}'],
     'Chain: jwtdec <tok> -> xor 0x2F <payload> -> rev <out> -> b64dec <out>', 'jwtdec',
-    'CONGRATULATIONS! You mastered all 100 real-world cybersecurity scenarios across SOC, Crypto, Network, Web, Linux, DFIR, Cloud, AD, Containers, and AI Defense!')
+    'Multi-stage cryptographic recovery proves disciplined end-to-end blue-team analytical skill!'),
+
+  /* ==================== +20 DEFENSIVE STRATEGY CHALLENGES (101 - 120) ==================== */
+  makeQuest(101, 'easy', 'Account Defense', 'Phishing-Resistant Hardware MFA',
+    'Scammers use AiTM phishing proxies to steal 6-digit SMS and app OTP codes. Which 5-character open authentication standard (used by YubiKey & Passkeys) binds login cryptographically to the real domain?',
+    ['fido2', 'webauthn', 'passkey', 'u2f'],
+    'Starts with FIDO... (or WebAuthn).', 'status',
+    'FIDO2 / WebAuthn passkeys verify the exact TLS origin domain in hardware, neutralizing phishing proxies completely.'),
+
+  makeQuest(102, 'easy', 'Database Defense', 'Loopback-Only Database Binding',
+    'You deploy PostgreSQL or Redis for a local web server and must prevent external internet scanners from reaching the DB port. Which exact IPv4 loopback address should you bind it to?',
+    ['127.0.0.1', 'localhost'],
+    'Standard IPv4 loopback address starting with 127.', 'status',
+    'Binding databases strictly to 127.0.0.1 or a private WireGuard interface eliminates direct internet DB attacks.'),
+
+  makeQuest(103, 'easy', 'Webserver Defense', 'Disable Nginx Directory Listing',
+    'Misconfigured webservers expose raw directory listings of /backups/ or /uploads/. Which 9-letter Nginx directive must be set to "off" to stop directory browsing?',
+    ['autoindex', 'autoindex off'],
+    'Single word combining auto + index.', 'status',
+    'Setting "autoindex off;" and "server_tokens off;" hides file listings and exact version banners from scanners.'),
+
+  makeQuest(104, 'easy', 'Account Defense', 'SIM-Swap Account Hijack Defense',
+    'Fraudsters bribe or trick mobile carriers into transferring a victim\'s phone number to a rogue SIM card to intercept text-message login codes. Name this 2-word attack (___ Swap).',
+    ['sim swap', 'sim-swap', 'sim swapping', 'sim jacking'],
+    'Two words: SIM ____.', 'status',
+    'Never use SMS as your primary 2FA on email, banking, or social media — switch to TOTP authenticator apps or FIDO2 hardware keys.'),
+
+  makeQuest(105, 'easy', 'Backup Defense', 'Ransomware-Proof 3-2-1 Backup Rule',
+    'In the classic 3-2-1 backup strategy (3 copies, 2 media types, 1 offsite), what crucial 4th property ensures even a compromised admin account cannot delete or encrypt your offsite backup?',
+    ['immutable', 'air-gapped', 'offline', 'immutability', 'worm'],
+    'Read-only / unchangeable backups (starts with immut... or offline).', 'status',
+    'Immutable object-lock or offline air-gapped backups guarantee clean recovery from ransomware without ever paying extortion.'),
+
+  makeQuest(106, 'normal', 'Database Defense', 'PostgreSQL Modern Password Hash',
+    'In PostgreSQL pg_hba.conf, legacy "md5" password auth is deprecated. Which modern salted challenge-response method (scram-___-___) should defenders enforce?',
+    ['scram-sha-256', 'scram-sha256', 'scram'],
+    'SCRAM paired with SHA-256 (hyphenated).', 'status',
+    'Enforcing scram-sha-256 plus hostssl in pg_hba.conf protects database credentials in transit and at rest.'),
+
+  makeQuest(107, 'normal', 'Webserver Defense', 'Nginx Request Rate-Limiting Directive',
+    'To stop brute-force login floods and Layer-7 scraper abuse at the webserver edge, which Nginx http-block directive defines a shared per-IP rate zone (limit_req_____)?',
+    ['limit_req_zone', 'limit_req'],
+    'limit_req_ + 4-letter word for area.', 'status',
+    'Pairing limit_req_zone with burst/nodelay stops automated credential stuffing before requests ever hit your app or database.'),
+
+  makeQuest(108, 'normal', 'Account Defense', 'Rogue Third-Party Social App Cleanup',
+    'Attackers trick creators into approving malicious "Analytics Booster" social media integrations that keep access even after a password change. Which 5-letter authorization protocol tokens must you revoke in Connected Apps?',
+    ['oauth', 'oauth2', 'oauth 2.0'],
+    'Open Authorization standard (5 letters).', 'status',
+    'After any suspected account compromise, change passwords, log out all sessions, AND revoke every suspicious OAuth connected app!'),
+
+  makeQuest(109, 'normal', 'Anti-Scam Defense', 'Business Email Compromise Acronym',
+    'Scammers spoof a CEO or vendor email requesting an urgent bank wire change. Name this 3-letter financial cybercrime category (mitigated via out-of-band phone callback verification).',
+    ['bec', 'business email compromise'],
+    '3-letter acronym: Business Email Compromise.', 'status',
+    'Never authorize wire transfers or gift-card purchases from email alone — always verify on a previously known phone number.'),
+
+  makeQuest(110, 'normal', 'Blue Team Tools', 'Open-Source Linux Security Auditor',
+    'Which popular 5-letter open-source Linux auditing CLI tool ("sudo <tool> audit system") scans Debian/Ubuntu servers for weak SSH configs, missing firewalls, kernel settings, and gives a hardening score?',
+    ['lynis'],
+    '5-letter security auditing tool by CISOfy starting with Ly...', 'status',
+    'Running "sudo lynis audit system" quarterly gives solo defenders and blue teams an instant prioritized hardening checklist.'),
+
+  makeQuest(111, 'hard', 'Webserver Defense', 'Stop Webshell Execution in Uploads',
+    'A classic website compromise lets an attacker upload evil.php into /var/www/uploads/ and visit it to gain RCE. Besides validating magic bytes, what must your webserver block inside /uploads/? (Two words: script _____ or PHP execution).',
+    ['script execution', 'php execution', 'code execution', 'execution'],
+    'Never allow the webserver to execute uploaded files (______ execution).', 'status',
+    'Store user uploads outside webroot or serve /uploads/ strictly as static downloads with execution disabled and random filenames.'),
+
+  makeQuest(112, 'hard', 'Database Defense', 'Redis Authentication Directive',
+    'Unauthenticated Redis instances exposed on TCP/6379 are hijacked within minutes by cryptominers and SSH-key writers. Which 11-letter redis.conf directive enforces password authentication (and pairs with ACLs)?',
+    ['requirepass', 'acl'],
+    'Combines require + pass.', 'status',
+    'Always bind Redis to 127.0.0.1, enable ACL/requirepass, and rename or disable dangerous commands like FLUSHALL and CONFIG.'),
+
+  makeQuest(113, 'hard', 'Account Defense', 'Infostealer Session Hijack Response',
+    'A creator ran a trojanized "sponsor PDF/EXE" that stole browser cookies, bypassing 2FA on YouTube/X/Facebook. Changing the password alone sometimes fails — what active browser artifacts must be revoked immediately?',
+    ['sessions', 'session cookies', 'cookies', 'tokens', 'active sessions'],
+    'Sign out all active ________ / revoke stolen ________.', 'status',
+    'Infostealers hijack live session cookies; immediately clean/reinstall the infected OS, then use "Sign out of all devices" + rotate passwords from a clean device!'),
+
+  makeQuest(114, 'hard', 'Blue Team Tools', 'Open-Source SIEM & Host EDR Platform',
+    'Which 5-letter open-source XDR/SIEM platform (agent + manager + dashboard) provides free real-time File Integrity Monitoring (FIM), vulnerability detection, and log alerting for blue teams?',
+    ['wazuh'],
+    '5-letter open-source SIEM/FIM tool starting with W.', 'status',
+    'Wazuh deploys lightweight agents across Linux and Windows hosts so even small companies get enterprise-grade FIM and intrusion alerting for free.'),
+
+  makeQuest(115, 'hard', 'Blue Team Tools', 'High-Speed Network IDS/IPS Engine',
+    'Which 8-letter multi-threaded open-source Network IDS/IPS engine inspects live PCAP/interface traffic against Emerging Threats rules to alert or drop malicious payloads in real time?',
+    ['suricata', 'snort'],
+    '8-letter IDS named after the meerkat species.', 'status',
+    'Pairing Suricata network inspection with host-level auditd/Wazuh gives defenders full visibility from wire to syscall.'),
+
+  makeQuest(116, 'elite', 'Database Defense', 'Defense-in-Depth Data-at-Rest Protection',
+    'If an attacker steals a raw cloud volume snapshot or physical backup drive, what 3-letter database/storage encryption capability (Transparent Data Encryption) keeps raw disk pages unreadable without the separate KMS key?',
+    ['tde', 'kms', 'transparent data encryption', 'luks'],
+    '3-letter acronym: Transparent Data Encryption (or LUKS/KMS).', 'status',
+    'Always separate encryption keys (managed via KMS/HSM) from encrypted database backups so stolen storage files remain mathematically useless.'),
+
+  makeQuest(117, 'elite', 'Webserver Defense', 'Authenticated Origin Pulls Defense',
+    'Attackers discover your real origin server IP via historical DNS records and send DDoS/WAF-bypass traffic directly to your VPS, skipping Cloudflare. Which Cloudflare TLS feature makes your origin reject any request not signed by Cloudflare\'s client certificate?',
+    ['authenticated origin pulls', 'origin pulls', 'mtls', 'aop'],
+    'Authenticated ______ Pulls (or mTLS).', 'status',
+    'Combine Authenticated Origin Pulls + firewalling TCP/443 strictly to Cloudflare IP ranges so origin-bypass attacks hit a brick wall.'),
+
+  makeQuest(118, 'elite', 'Architecture Defense', 'Eliminating Standing Admin Privileges',
+    'Instead of leaving root or Cloud Admin roles assigned 24/7 (where one stolen laptop compromises everything), mature security teams grant temporary elevated roles only during approved windows. Name this 3-letter model (___ Access).',
+    ['jit', 'just-in-time', 'just in time', 'zsp'],
+    'Just-In-Time (3 letters).', 'status',
+    'Just-In-Time (JIT) elevation shrinks the window of administrative exposure from 365 days/year down to minutes.'),
+
+  makeQuest(119, 'elite', 'Future Tech Defense', 'Memory-Safe Systems Programming Language',
+    'CISA and NSA urge teams building new security-critical parsers, proxies, and system tools to eliminate buffer overflows and use-after-free bugs at compile time using which 4-letter memory-safe language?',
+    ['rust'],
+    '4-letter systems language famous for its borrow checker.', 'status',
+    'Memory-safety vulnerabilities cause ~70% of historical high-severity CVEs — adopting Rust and WebAssembly sandboxes kills entire bug classes by design.'),
+
+  makeQuest(120, 'elite', 'Blue Team Ops', 'Incident Response 6-Phase Standard',
+    'In NIST SP 800-61 incident response (Preparation -> Detection & Analysis -> Containment, Eradication & Recovery -> Post-Incident Activity), which critical phase stops active bleeding BEFORE you wipe/eradicate or recover systems?',
+    ['containment'],
+    '11-letter phase isolating affected hosts before eradication.', 'status',
+    'CONGRATULATIONS! You mastered ALL 120 Real-World Defensive Cybersecurity Challenges — from SOC triage and database/webserver hardening to social-account protection, anti-scam defense, and Zero-Trust architecture!')
 ];
 
 /* Compute exact SHA-256 prefix for Quest 50 dynamically so it can NEVER drift! */
@@ -688,9 +809,9 @@ const q50 = QUESTS.find((q) => q.num === 50);
 q50.answers = [q50Hash, crypto.createHash('sha256').update('cyberdeck').digest('hex')];
 q50.lesson = `Cryptographic SHA-256 hashes (starting with ${q50Hash} for "cyberdeck") prove digital evidence was not altered during DFIR chain-of-custody.`;
 
-/* Verify strictly 100 unique numbered quests & zero internal/admin leaks */
-if (QUESTS.length !== 100) {
-  throw new Error(`Expected 100 quests, got ${QUESTS.length}`);
+/* Verify strictly 120 unique numbered quests & zero internal/admin leaks */
+if (QUESTS.length !== 120) {
+  throw new Error(`Expected 120 quests, got ${QUESTS.length}`);
 }
 const counts = { easy: 0, normal: 0, hard: 0, elite: 0 };
 let totalXp = 0;
@@ -702,7 +823,7 @@ QUESTS.forEach((q, idx) => {
 });
 
 const payload = {
-  version: '2.0.0',
+  version: '3.0.0',
   totalQuests: QUESTS.length,
   totalXp,
   tierCounts: counts,
@@ -713,7 +834,7 @@ const payload = {
 
 const jsOut = [
   '/* ============================================================================',
-  ' * FuturisticSoftwares — TerminalDeck 100-Challenge Real-World CTF Curriculum',
+  ' * FuturisticSoftwares — TerminalDeck 120-Challenge Real-World CTF Curriculum',
   ' * Auto-generated & mathematically verified by scripts/generate-ctf-100.mjs',
   ` * Total: ${QUESTS.length} Challenges (Easy: ${counts.easy}, Normal: ${counts.normal}, Hard: ${counts.hard}, Elite: ${counts.elite}) | ${totalXp} Total XP`,
   ' * 100% Ethical, Defensive & Career-Upskilling — Zero backend/admin disclosure.',
@@ -726,4 +847,51 @@ const jsOut = [
 ].join('\n');
 
 fs.writeFileSync(OUT_PATH, jsOut, 'utf8');
-console.log(`GENERATED_CTF_100=OK TOTAL=${QUESTS.length} XP=${totalXp} TIERS=${JSON.stringify(counts)} Q50_HASH=${q50Hash}`);
+
+/* ---------- PRIVATE ADMIN & DEVELOPER-ONLY MASTER GUIDE (STRICTLY IN backend/.vault/ — GITIGNORED & NEVER PUBLIC!) ---------- */
+const VAULT_DIR = path.resolve(__dirname, '..', 'backend', '.vault');
+fs.mkdirSync(VAULT_DIR, { recursive: true });
+const mdLines = [
+  '# CONFIDENTIAL // ADMIN & DEVELOPER ONLY — TerminalDeck 120-Challenge Master Solutions & Teaching Guide',
+  '',
+  '> **STRICT ZERO-EXPOSURE NOTICE:** This document lives strictly inside `backend/.vault/` (gitignored and blocked from all public HTTP routes and Cloudflare tunnels). **NEVER commit or copy this file into public folders!**',
+  '',
+  `- **Total Challenges:** ${QUESTS.length} (Easy: ${counts.easy}, Normal: ${counts.normal}, Hard: ${counts.hard}, Elite: ${counts.elite})`,
+  `- **Total XP Pool:** ${totalXp.toLocaleString()} XP`,
+  '- **Progression Model:** Strict Tier-Completion Career Ladder (Rank 0 Security Trainee → Rank 9 CISO Grandmaster White-Hat)',
+  '',
+  '## 10-Rank Career Unlock Matrix',
+  '',
+  '| Rank | Title | Min Solved | Min XP | Strict Tier Gate | Unlocks |',
+  '|---:|---|---:|---:|---|---|',
+  ...RANKS.map((r) => `| ${r.rank} | **${r.title}** | ${r.minSolved} | ${r.minXp.toLocaleString()} | E:${r.reqEasy} / N:${r.reqNormal} / H:${r.reqHard} / El:${r.reqElite} | ${r.unlock} |`),
+  '',
+  '## Complete 120-Challenge Answer Key, CLI Walkthroughs & Defensive Lessons',
+  ''
+];
+for (const tierKey of ['easy', 'normal', 'hard', 'elite']) {
+  const list = QUESTS.filter((q) => q.tier === tierKey);
+  mdLines.push(`### ${tierKey.toUpperCase()} TIER (${list.length} Challenges • +${TIER_META[tierKey].xp} XP each • Requires Rank ${TIER_META[tierKey].reqRank}+)`);
+  mdLines.push('');
+  for (const q of list) {
+    mdLines.push(`#### ${q.id} — ${q.title} (\`${q.domain}\` • +${q.xp} XP)`);
+    mdLines.push(`- **Challenge Prompt:** ${q.prompt}`);
+    mdLines.push(`- **Verified Accepted Flag(s):** \`${q.answers.join('` | `')}\``);
+    mdLines.push(`- **CLI Walkthrough / Tool Hint:** ${q.hint} *(Tool: \`${q.toolHint}\`)*`);
+    mdLines.push(`- **Defensive Career Takeaway:** ${q.lesson}`);
+    mdLines.push('');
+  }
+}
+fs.writeFileSync(path.join(VAULT_DIR, 'ADMIN-ONLY-CTF-120-MASTER-GUIDE.md'), mdLines.join('\n'), 'utf8');
+fs.writeFileSync(path.join(VAULT_DIR, 'admin-ctf-120-guide.json'), JSON.stringify({
+  confidential: true,
+  adminOnly: true,
+  generatedAt: new Date().toISOString(),
+  totalQuests: QUESTS.length,
+  totalXp,
+  tierCounts: counts,
+  ranks: RANKS,
+  quests: QUESTS
+}, null, 2), 'utf8');
+
+console.log(`GENERATED_CTF_120=OK TOTAL=${QUESTS.length} XP=${totalXp} TIERS=${JSON.stringify(counts)} Q50_HASH=${q50Hash} PRIVATE_ADMIN_GUIDE=SAVED_IN_VAULT`);
