@@ -136,8 +136,15 @@ add_header Permissions-Policy &quot;camera=(), microphone=(), geolocation=()&quo
 <li><strong>Never Forget <code>object-src &#39;none&#39;</code> and <code>base-uri &#39;self&#39;</code>:</strong> Omitting <code>base-uri &#39;self&#39;</code> lets an HTML injection insert <code>&lt;base href=&quot;https://attacker.tld/&quot;&gt;</code>, hijacking every relative script tag on the page!</li>
 <li><strong>Clickjacking Defense (<code>frame-ancestors &#39;none&#39;</code>):</strong> Prevents phishing sites from embedding your admin panel or checkout form inside an invisible transparent <code>&lt;iframe&gt;</code> to trick users into clicking hidden buttons.</li>
 </ol>
+          <h2>4. Rolling Out Strict CSP Safely With Report-Only Mode</h2>
+          <p>Deploying a strict Content-Security-Policy on an existing website without testing can accidentally block fonts, analytics, or widget scripts. The safest production rollout follows a two-week staged workflow:</p>
+          <ol>
+<li><strong>Week 1 — Deploy <code>Content-Security-Policy-Report-Only</code>:</strong> Mirror your target policy in report-only mode first so browsers log every blocked inline script or unexpected third-party host in DevTools without breaking visitor functionality.</li>
+<li><strong>Eliminate Legacy Inline Handlers:</strong> Replace <code>onclick=&quot;...&quot;</code> attributes with <code>addEventListener()</code> inside external <code>.js</code> bundles, replace raw <code>innerHTML</code> assignments with <code>textContent</code> or safe DOM builders, and move inline <code>style=&quot;...&quot;</code> rules into clean CSS classes.</li>
+<li><strong>Week 2 — Switch to Enforcing Mode + HSTS:</strong> Promote the header to enforcing <code>Content-Security-Policy</code>, verify zero console CSP errors across desktop and mobile viewports, and lock HTTPS with <code>Strict-Transport-Security</code>.</li>
+</ol>
           <h2>Auditing Any Authorized Domain in 3 Seconds</h2>
-          <p>Run <code>curl -sI https://your-site.dev | grep -iE &#39;content-security|strict-transport|x-frame|x-content-type|referrer|permissions&#39;</code> from Linux or CyberDeckOS, and practice real CSP bypass auditing inside TerminalDeck&#39;s Web &amp; OWASP challenges.</p>
+          <p>Run <code>curl -sI https://your-site.dev | grep -iE &#39;content-security|strict-transport|x-frame|x-content-type|referrer|permissions&#39;</code> from Linux or CyberDeckOS to inspect every response header in seconds, and practice real CSP header hardening and Zero-XSS verification safely inside TerminalDeck&#39;s Web &amp; OWASP sandbox labs.</p>
             </div>
 
             <div class="wp-article-tags mt-md">

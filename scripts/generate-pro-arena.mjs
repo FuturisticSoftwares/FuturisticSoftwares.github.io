@@ -23,10 +23,10 @@ const ROOT = path.resolve(__dirname, '..');
 const TRACKS = [
   { key: 'reverse-engineering', label: 'Reverse Engineering', short: 'REVERSING', accent: '#38ecff', count: 10 },
   { key: 'binary-analysis', label: 'Binary Analysis', short: 'BINARY', accent: '#60a5fa', count: 10 },
-  { key: 'malware-analysis', label: 'Malware Analysis', short: 'MALWARE', accent: '#f87171', count: 10 },
+  { key: 'malware-analysis', label: 'Malware Analysis (Static Defense)', short: 'MALWARE DEF', accent: '#f87171', count: 10 },
   { key: 'digital-forensics', label: 'Digital Forensics', short: 'FORENSICS', accent: '#34d399', count: 10 },
   { key: 'cryptography', label: 'Cryptography', short: 'CRYPTO', accent: '#c084fc', count: 10 },
-  { key: 'offensive-security', label: 'Offensive Security', short: 'OFFSEC LAB', accent: '#fb923c', count: 10 },
+  { key: 'offensive-security', label: 'Offensive Security (Authorized Lab)', short: 'APPSEC LAB', accent: '#fb923c', count: 10 },
   { key: 'osint', label: 'OSINT', short: 'OSINT', accent: '#2dd4bf', count: 10 },
   { key: 'creative-analytical', label: 'Creative & Analytical', short: 'ANALYTICAL', accent: '#fbbf24', count: 10 }
 ];

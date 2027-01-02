@@ -38,7 +38,8 @@ for (const f of rootHtmls) {
       '<script src="assets/data/pro-competition-arena.js?v=13206" defer></script>\n  $1'
     );
   }
-  c = c.replace(/pro-competition-arena\.js(\?v=\d+)?/g, 'pro-competition-arena.js?v=13206');
+  c = c.replace(/pro-competition-arena\.js(\?v=\d+)?/g, 'pro-competition-arena.js?v=13207');
+  c = c.replace(/brand-ads\.js(\?v=\d+)?/g, 'brand-ads.js?v=13207');
 
   if (!c.includes('ctf-curriculum-100.js') && c.includes('assets/js/hud-shell.js')) {
     c = c.replace(

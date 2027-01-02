@@ -131,14 +131,18 @@
           <pre class="wp-article-code" role="region" aria-label="text code example" tabindex="0"><code>/hardened-api | Priv=false | RO=true | User=10001:10001 | CapDrop=[ALL]</code></pre>
           <h3>Command 3 — Pin Base Images by Immutable SHA-256 Digest</h3>
           <p>Never deploy floating tags like <code>node:latest</code> in production. Pin exact immutable digests (<code>node:22-alpine@sha256:...</code>) and verify container health with read-only healthchecks so an upstream compromised tag cannot silently slip into your server.</p>
-          <h2>3. Verification Checklist</h2>
+          <h2>3. Verification Checklist &amp; Network Isolation Hardening</h2>
           <ol>
 <li>Exec into the running container (<code>docker exec hardened-api id</code>) and confirm <code>uid=10001</code> (never <code>uid=0(root)</code>).</li>
 <li>Attempt <code>docker exec hardened-api touch /etc/test</code> and verify it fails cleanly with <code>Read-only file system</code>.</li>
 <li>Confirm <code>ss -tulpn</code> binds port <code>8080</code> strictly to <code>127.0.0.1</code> behind your TLS reverse proxy—never <code>0.0.0.0</code>.</li>
+<li>Place backend databases and caches on an <code>--internal</code> Docker bridge network (<code>docker network create --internal backend-net</code>) so compromised web containers cannot make arbitrary outbound HTTP or DNS connections to download second-stage scripts.</li>
+<li>Enable rootless Docker daemon mode (<code>dockerd-rootless-setuptool.sh install</code>) on single-host Linux servers so even the container engine itself runs inside an unprivileged user namespace rather than as host root.</li>
 </ol>
+          <h3>Understanding Why <code>--cap-drop=ALL</code> Matters</h3>
+          <p>By default, Docker grants every container Linux capabilities such as <code>CAP_NET_RAW</code> (raw packet crafting), <code>CAP_CHOWN</code>, <code>CAP_SETUID</code>, and <code>CAP_MKNOD</code>. Nearly all Node.js, Python, Go, and PHP web APIs need <strong>zero</strong> kernel capabilities once listening on a high port like <code>8080</code>. Dropping every capability first and selectively adding back only what a service provably requires shrinks the Linux kernel attack surface dramatically while keeping deployments portable across Debian, Ubuntu, and CyberDeckOS labs.</p>
           <h2>4. Logging Container Security Policies in CYBERNOTES</h2>
-          <p>Store every service&#39;s approved <code>docker-compose.yml</code> hardening flags, pinned image digest, and network isolation matrix inside <strong>CYBERNOTES</strong> so security reviews take seconds instead of hours.</p>
+          <p>Store every service&#39;s approved <code>docker-compose.yml</code> hardening flags, pinned image digest, resource ceilings (<code>--memory</code>, <code>--cpus</code>, <code>--pids-limit</code>), and network isolation matrix inside <strong>CYBERNOTES</strong> so security reviews and production drift checks take seconds instead of hours.</p>
             </div>
 
             <div class="wp-article-tags mt-md">

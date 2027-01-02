@@ -298,15 +298,21 @@ docker ps -q | xargs -r docker inspect --format '{{.Name}} | Priv={{.HostConfig.
 
 Never deploy floating tags like \`node:latest\` in production. Pin exact immutable digests (\`node:22-alpine@sha256:...\`) and verify container health with read-only healthchecks so an upstream compromised tag cannot silently slip into your server.
 
-## 3. Verification Checklist
+## 3. Verification Checklist & Network Isolation Hardening
 
 1. Exec into the running container (\`docker exec hardened-api id\`) and confirm \`uid=10001\` (never \`uid=0(root)\`).
 2. Attempt \`docker exec hardened-api touch /etc/test\` and verify it fails cleanly with \`Read-only file system\`.
 3. Confirm \`ss -tulpn\` binds port \`8080\` strictly to \`127.0.0.1\` behind your TLS reverse proxy—never \`0.0.0.0\`.
+4. Place backend databases and caches on an \`--internal\` Docker bridge network (\`docker network create --internal backend-net\`) so compromised web containers cannot make arbitrary outbound HTTP or DNS connections to download second-stage scripts.
+5. Enable rootless Docker daemon mode (\`dockerd-rootless-setuptool.sh install\`) on single-host Linux servers so even the container engine itself runs inside an unprivileged user namespace rather than as host root.
+
+### Understanding Why \`--cap-drop=ALL\` Matters
+
+By default, Docker grants every container Linux capabilities such as \`CAP_NET_RAW\` (raw packet crafting), \`CAP_CHOWN\`, \`CAP_SETUID\`, and \`CAP_MKNOD\`. Nearly all Node.js, Python, Go, and PHP web APIs need **zero** kernel capabilities once listening on a high port like \`8080\`. Dropping every capability first and selectively adding back only what a service provably requires shrinks the Linux kernel attack surface dramatically while keeping deployments portable across Debian, Ubuntu, and CyberDeckOS labs.
 
 ## 4. Logging Container Security Policies in CYBERNOTES
 
-Store every service's approved \`docker-compose.yml\` hardening flags, pinned image digest, and network isolation matrix inside **CYBERNOTES** so security reviews take seconds instead of hours.`
+Store every service's approved \`docker-compose.yml\` hardening flags, pinned image digest, resource ceilings (\`--memory\`, \`--cpus\`, \`--pids-limit\`), and network isolation matrix inside **CYBERNOTES** so security reviews and production drift checks take seconds instead of hours.`
   },
   {
     slug: 'offline-encrypted-threat-notes-incident-runbooks-cybernotes',
@@ -362,8 +368,8 @@ sha256sum cybernotes-vault-2027-0102.tar.gz.gpg
 1. Disconnect Wi-Fi/Ethernet on your analyst workstation and confirm you can open every containment checklist, firewall template, and contact escalation tree in under three seconds.
 2. Verify your offline backup archive decrypts cleanly on a second trusted recovery machine once per month.
 
-## 4. Pair With TerminalDeck's 210-Quest Real-Time Training Arena
+## 4. Pair With TerminalDeck's 300-Quest Real-Time Training Arena
 
-Ready to sharpen your incident-triage speed? Press \`Ctrl+K\` anywhere on FuturisticSoftwares, run \`twist\` to face live mid-session red-team plot twists, and document your defensive takeaways inside CYBERNOTES.`
+Ready to sharpen your incident-triage speed? Press \`Ctrl+K\` anywhere on FuturisticSoftwares, run \`twist\` to face live mid-session defensive incident drills, or launch the Separated 8-Track Pro Competition Arena (\`pro\`) and document your defensive takeaways inside CYBERNOTES.`
   }
 ];

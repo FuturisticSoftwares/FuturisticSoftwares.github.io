@@ -138,9 +138,17 @@ add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 2. **Never Forget \`object-src 'none'\` and \`base-uri 'self'\`:** Omitting \`base-uri 'self'\` lets an HTML injection insert \`<base href="https://attacker.tld/">\`, hijacking every relative script tag on the page!
 3. **Clickjacking Defense (\`frame-ancestors 'none'\`):** Prevents phishing sites from embedding your admin panel or checkout form inside an invisible transparent \`<iframe>\` to trick users into clicking hidden buttons.
 
+## 4. Rolling Out Strict CSP Safely With Report-Only Mode
+
+Deploying a strict Content-Security-Policy on an existing website without testing can accidentally block fonts, analytics, or widget scripts. The safest production rollout follows a two-week staged workflow:
+
+1. **Week 1 — Deploy \`Content-Security-Policy-Report-Only\`:** Mirror your target policy in report-only mode first so browsers log every blocked inline script or unexpected third-party host in DevTools without breaking visitor functionality.
+2. **Eliminate Legacy Inline Handlers:** Replace \`onclick="..."\` attributes with \`addEventListener()\` inside external \`.js\` bundles, replace raw \`innerHTML\` assignments with \`textContent\` or safe DOM builders, and move inline \`style="..."\` rules into clean CSS classes.
+3. **Week 2 — Switch to Enforcing Mode + HSTS:** Promote the header to enforcing \`Content-Security-Policy\`, verify zero console CSP errors across desktop and mobile viewports, and lock HTTPS with \`Strict-Transport-Security\`.
+
 ## Auditing Any Authorized Domain in 3 Seconds
 
-Run \`curl -sI https://your-site.dev | grep -iE 'content-security|strict-transport|x-frame|x-content-type|referrer|permissions'\` from Linux or CyberDeckOS, and practice real CSP bypass auditing inside TerminalDeck's Web & OWASP challenges.`
+Run \`curl -sI https://your-site.dev | grep -iE 'content-security|strict-transport|x-frame|x-content-type|referrer|permissions'\` from Linux or CyberDeckOS to inspect every response header in seconds, and practice real CSP header hardening and Zero-XSS verification safely inside TerminalDeck's Web & OWASP sandbox labs.`
   },
   {
     slug: 'terminaldeck-email-spf-dkim-dmarc-anti-spoofing',

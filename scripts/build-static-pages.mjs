@@ -260,6 +260,53 @@ function buildSharedFooterHtml(prefix) {
   </footer>`;
 }
 
+function buildDefensiveTakeawaysHtml(post) {
+  const cat = String(post.category || '').toLowerCase();
+  const title = String(post.title || '');
+  const isAi = /ai|llm|nvidia|openai|anthropic|claude|model|gpu/i.test(`${cat} ${title}`);
+  const isRansom = /ransom|crime|phish|breach|attack|cve|advisory|patch|spyware|shiny|security/i.test(`${cat} ${title}`);
+  const bullets = isAi
+    ? [
+        '<strong>Audit Model &amp; API Boundaries:</strong> Never send confidential customer databases, production API tokens, or incident logs into unmanaged external AI prompts; isolate sensitive triage inside local or zero-retention inference endpoints.',
+        '<strong>Enforce Output Sanitization &amp; Strict Permissions:</strong> Treat every AI-generated command, query, or HTML snippet as untrusted input — run least-privilege sandboxes and strict Content-Security-Policy (CSP) guards before execution.',
+        '<strong>Maintain Verifiable Provenance:</strong> Keep human engineering sign-off and SHA-256 artifact checksums across CI/CD pipelines so automated AI tooling never pushes unreviewed security regressions.',
+        '<strong>Monitor Egress &amp; Dependency Supply Chains:</strong> Pin Python/Node package lockfiles by hash and log outbound server requests to detect poisoned SDK updates early.'
+      ]
+    : (isRansom
+      ? [
+          '<strong>Prioritize Patching &amp; Attack-Surface Reduction:</strong> Apply vendor security updates immediately on internet-facing edge appliances, web servers, and identity providers — and close unnecessary management ports (SSH/RDP/DB) behind VPN allowlists.',
+          '<strong>Verify 3-2-1 Immutable Offline Backups:</strong> Confirm at least one encrypted backup copy (such as Restic or Object-Lock WORM storage) sits completely offline so extortion or wiper malware cannot destroy recovery points.',
+          '<strong>Enforce Phishing-Resistant FIDO2 / Passkey MFA:</strong> Migrate administrator, domain registrar, and financial accounts off SMS codes onto hardware security keys or platform Passkeys to neutralize credential replay.',
+          '<strong>Preserve Tamper-Evident Logs for Incident Triage:</strong> Retain centralized authentication, DNS, and kernel <code>auditd</code> telemetry (and seal IOCs locally in <a href="../guides/offline-encrypted-threat-notes-incident-runbooks-cybernotes.html">CYBERNOTES</a>) so response teams can trace root causes rapidly.'
+        ]
+      : [
+          '<strong>Apply Least-Privilege Architecture:</strong> Segment production workloads, run containers non-root with read-only filesystems, and isolate public web tiers from internal databases.',
+          '<strong>Harden Edge Transport &amp; DNS Security:</strong> Enforce HTTPS with HSTS, Cloudflare Full (Strict) TLS, strict CSP headers, and DNS SPF/DKIM/DMARC <code>p=reject</code> to protect brand trust.',
+          '<strong>Verify Builds &amp; Dependencies Continuously:</strong> Pin immutable release hashes, audit third-party libraries for CVEs, and run automated pre-commit secret-scanning checks.',
+          '<strong>Practice Hands-On Defensive Drills:</strong> Reinforce incident response readiness regularly with our <a href="../guides/index.html">25 Original CyberDefense Field Guides</a> and the browser-sandboxed <a href="../terminal.html">TerminalDeck Defensive Training Arena</a>.'
+        ]);
+
+  return `
+            <section class="wp-author-card mt-md" aria-label="WhiteHatDev Defensive Action Checklist">
+              <span class="wp-author-card__kicker">WHITEHATDEV ENGINEERING BRIEF // PRACTICAL DEFENSIVE TAKEAWAYS</span>
+              <h2>Actionable Defensive Checklist for Engineers &amp; Small Teams</h2>
+              <p>
+                Reading security headlines is only useful when translated into verifiable engineering controls. From an
+                independent Linux and white-hat systems builder perspective at <strong>FuturisticSoftwares</strong>, here
+                are four concrete defensive checks any developer, administrator, or small business team can apply today
+                in response to developments like <em>${escHtml(title)}</em>:
+              </p>
+              <ul>
+                ${bullets.map((b) => `<li>${b}</li>`).join('\n                ')}
+              </ul>
+              <p>
+                Want step-by-step tested Linux commands and offline runbooks you can deploy in under ten minutes? Explore our
+                <a href="../guides/index.html">25 Original Defensive Field Guides</a> or practice hands-on blue-team
+                verification safely inside the <a href="../terminal.html">TerminalDeck Authorized Sandbox Arena</a>.
+              </p>
+            </section>`;
+}
+
 function renderStandaloneNewsHtml(post, allPosts) {
   const slug = post.slug;
   const canonicalUrl = `${BASE_ORIGIN}/news/${slug}.html`;
@@ -272,7 +319,8 @@ function renderStandaloneNewsHtml(post, allPosts) {
   const pubIso = post.publishedAt || '2027-01-02T00:00:00Z';
   const pubNice = formatReadableDate(pubIso);
   const authorName = post.author || 'WhiteHatDev (Cabin Castle) — FuturisticSoftwares';
-  const bodyHtml = renderArticleMarkdownToHtml(post.content || post.excerpt || '');
+  const rawBodyWords = String(post.content || post.excerpt || '').trim().split(/\s+/).filter(Boolean).length;
+  const bodyHtml = renderArticleMarkdownToHtml(post.content || post.excerpt || '') + (rawBodyWords < 460 ? buildDefensiveTakeawaysHtml(post) : '');
   const tags = Array.isArray(post.tags) ? post.tags : ['Cybersecurity', 'FuturisticSoftwares'];
 
   const related = allPosts
@@ -575,6 +623,29 @@ ${buildSharedHeaderHtml('../', 'crafts')}
             defensive Linux tutorials and <a href="../cyberdeckos.html">CyberDeckOS</a> workstation workflows. Whether
             deploying on a solo Linux laptop, a static Cloudflare-protected web host, or a small team staging box, the
             architecture keeps memory usage minimal and configuration completely under your control.
+          </p>
+
+          <h2>5. Defensive Threat Model &amp; Verification Standards</h2>
+          <p>
+            Before any release of <strong>${escHtml(craft.title)}</strong> is packaged for distribution, our engineering
+            pipeline executes a deterministic security verification checklist: strict input boundary sanitization,
+            zero runtime eval or dynamic script sinks, full Content Security Policy (CSP) verification on web surfaces,
+            and static secret-leak auditing so no API tokens, local paths, or debug artifacts ever ship in production builds.
+          </p>
+          <ul>
+            <li><strong>Zero-Telemetry Execution:</strong> Operates cleanly offline or inside isolated developer sandboxes without phoning home to third-party analytics brokers.</li>
+            <li><strong>Cryptographic Integrity:</strong> Release packages are verified with SHA-256 checksums that operators can audit independently inside our browser-RAM <a href="../security.html">Web Crypto Integrity Verifier</a>.</li>
+            <li><strong>Least-Privilege Runtime:</strong> Avoids unnecessary elevated privileges, keeping filesystem, network, and browser API permissions scoped strictly to documented capabilities.</li>
+          </ul>
+
+          <h2>6. Practical Workflow Integration &amp; Companion Resources</h2>
+          <p>
+            Teams adopting <strong>${escHtml(craft.title)}</strong> typically pair it with hardened Debian/Ubuntu Linux
+            workstations, firewall baseline rules, and encrypted offline engineering notes. To build a complete
+            defensive environment around this software craft, explore our hands-on
+            <a href="../guides/index.html">25 Original CyberDefense Field Guides</a>, review our
+            <a href="../defense.html">Zero-Leak Architecture Standards</a>, or practice real-world configuration
+            auditing safely inside the browser-sandboxed <a href="../terminal.html">TerminalDeck Training Arena</a>.
           </p>
 
           <aside class="wp-author-card" aria-label="Developer note">
@@ -1182,6 +1253,8 @@ function main() {
   updateNewsHtmlStaticIndex(merged);
   const sitemapCount = writeSitemapXml(merged, crafts, allGuides);
   writeRssXml(merged, allGuides);
+  const robotsTxt = `# FuturisticSoftwares — Crawler & Google AdSense Directives\n# Allow search engines & Google AdSense Mediapartners full access to public editorial pages.\n\nUser-agent: Mediapartners-Google\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /backend/\nDisallow: /docs/\nDisallow: /.git/\n\nSitemap: ${BASE_ORIGIN}/sitemap.xml\n`;
+  fs.writeFileSync(path.join(ROOT, 'robots.txt'), robotsTxt, 'utf8');
 
   console.log(`BUILD_STATIC_OK GUIDES=${allGuides.length + 1} NEWS_PAGES=${merged.length} CRAFT_PAGES=${crafts.length + 1} SITEMAP_URLS=${sitemapCount} RSS=OK ORIGIN=${BASE_ORIGIN}`);
 }

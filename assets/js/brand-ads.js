@@ -955,7 +955,8 @@
   function mountGoogleAdsenseZones(gaCfg, mainEl, sections, pathLower) {
     cleanupGoogleAdsenseZones();
     if (!gaCfg || typeof gaCfg !== 'object' || !mainEl || !sections.length) return;
-    if (gaCfg.excludeLegalPages !== false && /\/(404|privacy-policy|terms|contact)\.html$/i.test(pathLower)) {
+    // Google AdSense Policy Compliance: NEVER mount ads on legal, error, release-gate, or interactive terminal/utility screens!
+    if (/\/(404|privacy-policy|terms|contact|terminal|cyberdeckos-release|stats)\.html$/i.test(pathLower)) {
       return;
     }
 
@@ -964,6 +965,17 @@
     const isLiveActive = Boolean(gaCfg.enabled) && isRealPub;
     const isLocalHost = /^(127\.0\.0\.1|localhost)$/i.test(global.location.hostname || '');
     const showPreview = !isLiveActive && isLocalHost && Boolean(gaCfg.previewZonesOnLocalhost);
+
+    // Strictly prevent empty/placeholder AdSense slots from ever rendering on public sites prior to approval
+    if (!isLiveActive && !showPreview) {
+      return;
+    }
+
+    // Only mount Google AdSense zones on rich publisher editorial content pages (Guides, News, Crafts, Defense, About)
+    const isEditorialArticle = /\/(guides|news|crafts)\//i.test(pathLower) || /\/(news|defense|about)\.html$/i.test(pathLower);
+    if (!isEditorialArticle) {
+      return;
+    }
 
     const zones = gaCfg.zones || {};
     const isAbout = /\/about\.html$/i.test(pathLower);
@@ -1067,9 +1079,9 @@
     // Mount the collapsed PARTNER ADS tab cleanly next to DEFENSE (zero on-screen clutter until clicked!)
     mountRightPanelAdColumn(cfg);
 
-    // Google AdSense Policy Compliance: NEVER inject inline ads on 404, Privacy Policy, Terms, or Contact screens!
+    // Google AdSense Policy Compliance: NEVER inject inline ads on 404, Privacy Policy, Terms, Contact, Terminal Arena, or Release Gate screens!
     const pathLower = String(global.location.pathname || '').toLowerCase();
-    if (/\/(404|privacy-policy|terms|contact)\.html$/i.test(pathLower)) {
+    if (/\/(404|privacy-policy|terms|contact|terminal|cyberdeckos-release)\.html$/i.test(pathLower)) {
       return;
     }
 

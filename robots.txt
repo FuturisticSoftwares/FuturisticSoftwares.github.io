@@ -1,5 +1,5 @@
-# FuturisticSoftwares.github.io — Crawler & AdSense Directives
-# Allow search engines & Google AdSense Mediapartners full access to public pages.
+# FuturisticSoftwares — Crawler & Google AdSense Directives
+# Allow search engines & Google AdSense Mediapartners full access to public editorial pages.
 
 User-agent: Mediapartners-Google
 Allow: /
@@ -10,6 +10,8 @@ Allow: /
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /backend/
+Disallow: /docs/
 Disallow: /.git/
 
 Sitemap: https://futuristicsoftwares.github.io/sitemap.xml
