@@ -37,23 +37,23 @@ const b64url = (obj) => Buffer.from(JSON.stringify(obj), 'utf8').toString('base6
 const urlEnc = (s) => Array.from(s).map((ch) => '%' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')).join('');
 
 const RANKS = [
-  { rank: 0, title: 'RANK 0 // SECURITY TRAINEE', minSolved: 0, minXp: 0, reqEasy: 0, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 1: EASY Tier (All 30/30 tasks CTF-001..030) + 14 CLI Tools' },
-  { rank: 1, title: 'RANK 1 // TIER-1 SOC ANALYST', minSolved: 12, minXp: 1200, reqEasy: 12, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'SOC Analyst Badge + Sandbox Evidence Lab' },
-  { rank: 2, title: 'RANK 2 // CYBER FOUNDATIONS SPECIALIST', minSolved: 30, minXp: 3000, reqEasy: 30, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 2 UNLOCKED: NORMAL Tier (35 tasks) + auth_jwt.tok' },
-  { rank: 3, title: 'RANK 3 // NETWORK & WEB DEFENDER (MIRAGE)', minSolved: 48, minXp: 6600, reqEasy: 30, reqNormal: 18, reqHard: 0, reqElite: 0, unlock: 'SECTOR MIRAGE (V-Display, CyberBrowser, Anon, 6 CCTV, 3D Earth) + apex_shard.enc' },
-  { rank: 4, title: 'RANK 4 // BLUE-TEAM SECURITY ENGINEER', minSolved: 65, minXp: 10000, reqEasy: 30, reqNormal: 35, reqHard: 0, reqElite: 0, unlock: 'PHASE 3 UNLOCKED: HARD Tier (30 tasks)' },
-  { rank: 5, title: 'RANK 5 // DFIR INCIDENT RESPONDER', minSolved: 80, minXp: 15250, reqEasy: 30, reqNormal: 35, reqHard: 15, reqElite: 0, unlock: 'DFIR Forensics & Kernel Hardening Seal' },
-  { rank: 6, title: 'RANK 6 // SENIOR THREAT HUNTER', minSolved: 95, minXp: 20500, reqEasy: 30, reqNormal: 35, reqHard: 30, reqElite: 0, unlock: 'PHASE 4 UNLOCKED: ELITE Tier (25 tasks)' },
-  { rank: 7, title: 'RANK 7 // ADVERSARY EMULATION SPECIALIST', minSolved: 103, minXp: 24500, reqEasy: 30, reqNormal: 35, reqHard: 30, reqElite: 8, unlock: 'Red/Blue Adversary Defense Seal' },
-  { rank: 8, title: 'RANK 8 // PRINCIPAL SECURITY ARCHITECT', minSolved: 111, minXp: 28500, reqEasy: 30, reqNormal: 35, reqHard: 30, reqElite: 16, unlock: 'Zero-Trust Enterprise Architect Seal' },
-  { rank: 9, title: 'RANK 9 // CISO GRANDMASTER WHITE-HAT', minSolved: 120, minXp: 33000, reqEasy: 30, reqNormal: 35, reqHard: 30, reqElite: 25, unlock: 'ALL 120/120 REAL-WORLD DEFENSIVE CHALLENGES MASTERED!' }
+  { rank: 0, title: 'RANK 0 // SECURITY TRAINEE', minSolved: 0, minXp: 0, reqEasy: 0, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 1: EASY Tier (35 tasks) + 21 CLI Tools + lab-vault-01 Cyber Range' },
+  { rank: 1, title: 'RANK 1 // TIER-1 SOC ANALYST', minSolved: 15, minXp: 1500, reqEasy: 15, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'SOC Analyst Badge + 14-File Sandbox Evidence Lab' },
+  { rank: 2, title: 'RANK 2 // CYBER FOUNDATIONS SPECIALIST', minSolved: 35, minXp: 3500, reqEasy: 35, reqNormal: 0, reqHard: 0, reqElite: 0, unlock: 'PHASE 2 UNLOCKED: NORMAL Tier (45 tasks) + lab-api-02 + Bounty Triage Queue' },
+  { rank: 3, title: 'RANK 3 // NETWORK & WEB DEFENDER (MIRAGE)', minSolved: 58, minXp: 8100, reqEasy: 35, reqNormal: 23, reqHard: 0, reqElite: 0, unlock: 'SECTOR MIRAGE (V-Display, CyberBrowser, Anon, 6 CCTV, World Preview)' },
+  { rank: 4, title: 'RANK 4 // BLUE-TEAM SECURITY ENGINEER', minSolved: 80, minXp: 12500, reqEasy: 35, reqNormal: 45, reqHard: 0, reqElite: 0, unlock: 'PHASE 3 UNLOCKED: HARD Tier (40 tasks) + lab-cloud-03 & lab-k8s-04' },
+  { rank: 5, title: 'RANK 5 // DFIR INCIDENT RESPONDER', minSolved: 100, minXp: 19500, reqEasy: 35, reqNormal: 45, reqHard: 20, reqElite: 0, unlock: 'DFIR Forensics & Cloud Hardening Seal' },
+  { rank: 6, title: 'RANK 6 // SENIOR THREAT HUNTER', minSolved: 120, minXp: 26500, reqEasy: 35, reqNormal: 45, reqHard: 40, reqElite: 0, unlock: 'PHASE 4 UNLOCKED: ELITE Tier (30 tasks) + lab-soc-05 & Executive Bounty Triage' },
+  { rank: 7, title: 'RANK 7 // ADVERSARY EMULATION SPECIALIST', minSolved: 130, minXp: 31500, reqEasy: 35, reqNormal: 45, reqHard: 40, reqElite: 10, unlock: 'Red/Blue Adversary Defense Seal' },
+  { rank: 8, title: 'RANK 8 // PRINCIPAL SECURITY ARCHITECT', minSolved: 140, minXp: 36500, reqEasy: 35, reqNormal: 45, reqHard: 40, reqElite: 20, unlock: 'Zero-Trust Enterprise Architect Seal' },
+  { rank: 9, title: 'RANK 9 // CISO GRANDMASTER WHITE-HAT', minSolved: 150, minXp: 41500, reqEasy: 35, reqNormal: 45, reqHard: 40, reqElite: 30, unlock: 'ALL 150/150 CONQUERED — FULL UNRESTRICTED WORLD CYBER-INTEL UNLOCKED!' }
 ];
 
 const TIER_META = {
-  easy:   { label: 'EASY',   xp: 100, reqRank: 0, range: '30 Tasks' },
-  normal: { label: 'NORMAL', xp: 200, reqRank: 2, range: '35 Tasks' },
-  hard:   { label: 'HARD',   xp: 350, reqRank: 4, range: '30 Tasks' },
-  elite:  { label: 'ELITE',  xp: 500, reqRank: 6, range: '25 Tasks' }
+  easy:   { label: 'EASY',   xp: 100, reqRank: 0, range: '35 Tasks' },
+  normal: { label: 'NORMAL', xp: 200, reqRank: 2, range: '45 Tasks' },
+  hard:   { label: 'HARD',   xp: 350, reqRank: 4, range: '40 Tasks' },
+  elite:  { label: 'ELITE',  xp: 500, reqRank: 6, range: '30 Tasks' }
 };
 
 function makeQuest(num, tier, domain, title, prompt, answers, hint, toolHint, lesson) {
@@ -799,7 +799,189 @@ const QUESTS = [
     'In NIST SP 800-61 incident response (Preparation -> Detection & Analysis -> Containment, Eradication & Recovery -> Post-Incident Activity), which critical phase stops active bleeding BEFORE you wipe/eradicate or recover systems?',
     ['containment'],
     '11-letter phase isolating affected hosts before eradication.', 'status',
-    'CONGRATULATIONS! You mastered ALL 120 Real-World Defensive Cybersecurity Challenges — from SOC triage and database/webserver hardening to social-account protection, anti-scam defense, and Zero-Trust architecture!')
+    'Immediate containment preserves forensic evidence while halting lateral movement before clean eradication and recovery.'),
+
+  /* ==================== BIG ARENA EXPANSION: ORIGINAL VIRTUAL CYBER-RANGE BOXES (121 - 135) ==================== */
+  makeQuest(121, 'easy', 'Cyber Range // lab-vault-01', 'Box #1 Stage 1: Service & Path Enumeration',
+    'Cyber-Range Target [lab-vault-01.fs.local]: Run "scan lab-vault-01" to enumerate open services and uncover the hidden backup directory accidentally listed in robots.txt. Submit the disallowed backup filename.',
+    ['lab_vault_env.bak', '/backup/lab_vault_env.bak'],
+    'Run: scan lab-vault-01 — check the robots.txt disallow entry.', 'scan',
+    'Never list sensitive backup paths in robots.txt; attackers read robots.txt first during passive reconnaissance.'),
+
+  makeQuest(122, 'easy', 'Cyber Range // lab-vault-01', 'Box #1 Stage 2: Leaked Backup Artifact Extraction',
+    `Cyber-Range Target [lab-vault-01.fs.local]: Inspect the exposed backup file using "cat lab_vault_env.bak" and decode the Base64 token "${b64('FS{VAULT_FOOTHOLD_01}')}" to capture the user flag.`,
+    ['fs{vault_foothold_01}', 'vault_foothold_01'],
+    'Run: cat lab_vault_env.bak -> b64dec <token>', 'b64dec',
+    'Backup files (.bak, .old, .swp) left inside webroots bypass server-side execution and download raw secrets as plain text.'),
+
+  makeQuest(123, 'easy', 'Cyber Range // lab-vault-01', 'Box #1 Stage 3: Secret File Permission Remediation',
+    'Cyber-Range Target [lab-vault-01.fs.local]: Remediation Audit — Before sealing this box, what strict 3-digit Linux chmod mode locks an application .env file so ONLY the service owner can read it (r--------)?',
+    ['400', '0400'],
+    'Test with built-in tool: chmod 400 (read-only for owner).', 'chmod',
+    'Moving secrets outside the webroot and enforcing chmod 400/600 prevents accidental disclosure and non-owner reads.'),
+
+  makeQuest(124, 'normal', 'Cyber Range // lab-api-02', 'Box #2 Stage 1: Exposed API Schema Recon',
+    'Cyber-Range Target [lab-api-02.fs.local]: Run "scan lab-api-02" and inspect "cat lab_api_swagger.json". Which unauthenticated internal endpoint exposes billing invoice records?',
+    ['/api/v1/internal/invoices', 'api/v1/internal/invoices'],
+    'Run: scan lab-api-02 -> cat lab_api_swagger.json', 'scan',
+    'Disable public Swagger/OpenAPI docs in production or put them behind authenticated internal VPN access.'),
+
+  makeQuest(125, 'normal', 'Cyber Range // lab-api-02', 'Box #2 Stage 2: BOLA / IDOR Trace Analysis',
+    `Cyber-Range Target [lab-api-02.fs.local]: Inspect "cat lab_api_trace.http" — a user with ID 1042 queried invoice #1001 and received hex-tagged response "${hex('FS{API_BOLA_PATCHED}')}". Decode the hex flag.`,
+    ['fs{api_bola_patched}', 'api_bola_patched'],
+    'Run: cat lab_api_trace.http -> hex2txt <hex>', 'hex2txt',
+    'Broken Object Level Authorization (OWASP API1) is stopped by enforcing server-side ownership checks (WHERE id=? AND owner_id=session.uid).'),
+
+  makeQuest(126, 'normal', 'Cyber Range // lab-api-02', 'Box #2 Stage 3: JWT Audience Claim Pinning',
+    'Cyber-Range Target [lab-api-02.fs.local]: Remediation — Which standard 3-letter JWT claim must an API microservice verify alongside signature & exp so tokens issued for a different app cannot be replayed against billing?',
+    ['aud', 'audience'],
+    '3-letter RFC 7519 claim standing for Audience.', 'jwtdec',
+    'Always validate iss, aud, exp, and pinned algorithms (RS256/EdDSA) to prevent cross-service JWT token confusion.'),
+
+  makeQuest(127, 'normal', 'Cyber Range // lab-cloud-03', 'Box #3 Stage 1: Cloud IAM Over-Permission Audit',
+    'Cyber-Range Target [lab-cloud-03.fs.local]: Run "scan lab-cloud-03" and inspect "cat lab_cloud_iam.json". Which overly permissive wildcard action + resource pattern grants full bucket exfiltration risk?',
+    ['s3:*', 's3:getobject', '*'],
+    'Run: cat lab_cloud_iam.json and inspect the Action field.', 'cat',
+    'Replace wildcard IAM permissions like s3:* on Resource:* with explicit least-privilege bucket/prefix ARNs.'),
+
+  makeQuest(128, 'hard', 'Cyber Range // lab-cloud-03', 'Box #3 Stage 2: Cloud Metadata SSRF Hardening',
+    'Cyber-Range Target [lab-cloud-03.fs.local]: An SSRF flaw tries to fetch 169.254.169.254/latest/meta-data/ without custom headers. Enforcing which AWS Instance Metadata Service version requires a session PUT token and blocks simple GET SSRF?',
+    ['imdsv2', 'v2'],
+    '6-character name: IMDS + version 2.', 'status',
+    'Enforcing IMDSv2 (HttpTokens=required) with hop-limit=1 eliminates classic single-GET SSRF credential theft in cloud VMs.'),
+
+  makeQuest(129, 'hard', 'Cyber Range // lab-cloud-03', 'Box #3 Stage 3: XOR Cloud Keystream Extraction',
+    `Cyber-Range Target [lab-cloud-03.fs.local]: Recovered obfuscated IAM recovery token XORed with single byte 0x3C -> "${xorHex('FS{CLOUD_ZERO_TRUST}', 0x3c)}". Decrypt using built-in "xor" tool.`,
+    ['fs{cloud_zero_trust}', 'cloud_zero_trust'],
+    'Run: xor 0x3c <hex bytes>', 'xor',
+    'Single-byte XOR is trivially reversible; store cloud recovery secrets inside hardware-backed KMS/HSM envelopes only.'),
+
+  makeQuest(130, 'hard', 'Cyber Range // lab-k8s-04', 'Box #4 Stage 1: Container Escape Manifest Audit',
+    'Cyber-Range Target [lab-k8s-04.fs.local]: Run "scan lab-k8s-04" and read "cat lab_k8s_pod.yaml". Which boolean securityContext field allows the container full root capabilities and host device access?',
+    ['privileged', 'privileged: true'],
+    'Run: cat lab_k8s_pod.yaml and look under securityContext.', 'cat',
+    'Running Kubernetes pods with privileged:true allows trivial container-to-node escapes; enforce Pod Security Standards (Restricted).'),
+
+  makeQuest(131, 'hard', 'Cyber Range // lab-k8s-04', 'Box #4 Stage 2: Host Filesystem Volume Exposure',
+    'Cyber-Range Target [lab-k8s-04.fs.local]: Inside "lab_k8s_pod.yaml", which Kubernetes volume type mounts the underlying worker node\'s root filesystem ("/") directly into the container?',
+    ['hostpath', 'hostpath:'],
+    '8-letter camelCase Kubernetes volume key (host____).', 'cat',
+    'Block hostPath mounts via OPA Gatekeeper / Kyverno admission policies so compromised pods cannot read node /etc or kubelet keys.'),
+
+  makeQuest(132, 'hard', 'Cyber Range // lab-k8s-04', 'Box #4 Stage 3: Immutable Container Rootfs Flag',
+    'Cyber-Range Target [lab-k8s-04.fs.local]: Which Kubernetes securityContext boolean prevents attackers from dropping webshells or modifying binaries inside a running container filesystem?',
+    ['readonlyrootfilesystem', 'readonlyrootfilesystem: true'],
+    'CamelCase flag combining readOnly + Root + Filesystem.', 'status',
+    'Setting readOnlyRootFilesystem:true + allowPrivilegeEscalation:false + runAsNonRoot:true breaks most post-exploitation droppers.'),
+
+  makeQuest(133, 'elite', 'Cyber Range // lab-soc-05', 'Box #5 Stage 1: EDR Living-off-the-Land Hunt',
+    'Cyber-Range Target [lab-soc-05.fs.local]: Run "scan lab-soc-05" and inspect "cat lab_soc_edr.log". Which native Windows binary abused to download a remote payload represents a classic LOLBin alert?',
+    ['certutil', 'certutil.exe'],
+    'Run: cat lab_soc_edr.log — check the suspicious parent-child process.', 'cat',
+    'Monitoring LOLBins (certutil, bitsadmin, mshta, curl/wget spawned by web workers) catches fileless staging before encryption begins.'),
+
+  makeQuest(134, 'elite', 'Cyber Range // lab-soc-05', 'Box #5 Stage 2: Multi-Layer Exfil Artifact Unwrap',
+    `Cyber-Range Target [lab-soc-05.fs.local]: The EDR log captured a reversed Base64-in-Hex exfil beacon: "${hex(rev(b64('FS{SOC_APEX_HUNT}')))}". Chain hex2txt -> rev -> b64dec to extract the flag!`,
+    ['fs{soc_apex_hunt}', 'soc_apex_hunt'],
+    'Chain 3 built-in tools: hex2txt <hex> -> rev <out> -> b64dec <out>', 'hex2txt',
+    'Real adversaries layer trivial encodings to evade regex SIEM alerts; analysts chain CLI transforms cleanly without leaking data to external sites.'),
+
+  makeQuest(135, 'elite', 'Cyber Range // lab-soc-05', 'Box #5 Stage 3: Active Lateral Movement Containment',
+    'Cyber-Range Target [lab-soc-05.fs.local]: After confirming host compromise via EDR telemetry, what immediate network-level action isolates the infected endpoint while keeping the EDR management channel alive for forensic triage?',
+    ['host isolation', 'network isolation', 'edr isolation', 'quarantine', 'isolate'],
+    'Two words: Host _________ (or quarantine).', 'status',
+    'EDR host isolation cuts attacker C2 and lateral SMB/SSH spread instantly without rebooting volatile RAM evidence.'),
+
+  /* ==================== BIG ARENA EXPANSION: ORIGINAL BUG-BOUNTY TRIAGE OPS (136 - 150) ==================== */
+  makeQuest(136, 'easy', 'Bounty Triage Ops', 'Bounty #01: Recognizing IDOR vs Intended Access',
+    'Bounty Report #B-01: A researcher changes "/profile?user=500" to "/profile?user=501" and views another customer\'s private tax ID & address without authorization. What 4-letter vulnerability acronym classifies this report?',
+    ['idor', 'bola'],
+    'Insecure Direct Object Reference (4 letters, or OWASP BOLA).', 'bounties',
+    'Always verify object ownership server-side from the authenticated session token, never trusting client-supplied IDs.'),
+
+  makeQuest(137, 'easy', 'Bounty Triage Ops', 'Bounty #02: OAuth Open Redirect Token Theft',
+    'Bounty Report #B-02: An OAuth login flow accepts any domain in "?redirect_uri=https://attacker.example" and sends the authorization code there. What strict allowlist control fixes this flaw?',
+    ['exact match', 'allowlist', 'whitelist', 'strict allowlist', 'exact redirect_uri'],
+    'Enforce an _____ match allowlist of registered callback URIs.', 'bounties',
+    'OAuth providers must enforce exact string matching on registered redirect_uri values and require PKCE (S256).'),
+
+  makeQuest(138, 'normal', 'Bounty Triage Ops', 'Bounty #03: Dangling CNAME Subdomain Takeover',
+    'Bounty Report #B-03: "promo.company.example" has a DNS CNAME pointing to a deleted cloud hosting app, letting anyone claim that cloud app and serve phishing under company.example. Name this 2-word vulnerability.',
+    ['subdomain takeover'],
+    'Two words: Subdomain ________.', 'bounties',
+    'Always remove DNS CNAME/A records BEFORE decommissioning external SaaS, GitHub Pages, or cloud storage buckets.'),
+
+  makeQuest(139, 'normal', 'Bounty Triage Ops', 'Bounty #04: GraphQL Schema Exposure Triage',
+    'Bounty Report #B-04: Sending "{ __schema { types { name } } }" to /graphql in production dumps every internal mutation and hidden admin query. What GraphQL feature must be disabled in production?',
+    ['introspection', 'graphql introspection'],
+    '13-letter GraphQL schema discovery feature.', 'bounties',
+    'Disable GraphQL introspection, enforce query depth/cost limits, and apply field-level authorization resolvers.'),
+
+  makeQuest(140, 'normal', 'Bounty Triage Ops', 'Bounty #05: Client-Side JS Secret Exposure',
+    'Bounty Report #B-05: Automated triage spotted a live cloud storage secret key embedded inside "/static/app.bundle.js". What is the FIRST mandatory incident action BEFORE pushing a code cleanup commit?',
+    ['revoke', 'rotate', 'revoke and rotate', 'rotate key', 'revoke key'],
+    '6-letter word: Immediately ______ / rotate the exposed key.', 'bounties',
+    'Git history and CDN caches preserve leaked keys forever — always revoke and rotate credentials first, then remove from code & move server-side.'),
+
+  makeQuest(141, 'normal', 'Bounty Triage Ops', 'Bounty #06: Web Cache Poisoning Header Audit',
+    'Bounty Report #B-06: A CDN caches a page keyed only by URL path, while the backend reflects unkeyed header "X-Forwarded-Host" into a <script src> tag, poisoning every visitor. What is this 3-word attack class?',
+    ['web cache poisoning', 'cache poisoning'],
+    'Three words: Web _____ Poisoning.', 'bounties',
+    'Ignore unkeyed forwarding headers in HTML link generation or include them explicitly in the CDN cache key.'),
+
+  makeQuest(142, 'normal', 'Bounty Triage Ops', 'Bounty #07: Race Condition (TOCTOU) Double-Spend',
+    'Bounty Report #B-07: Sending 20 concurrent HTTP/2 POST requests to "/redeem-giftcard" succeeds 6 times before the database updates "used=true". What database locking / concurrency control stops this TOCTOU race?',
+    ['atomic transaction', 'row lock', 'select for update', 'unique constraint', 'transaction', 'optimistic locking', 'mutex'],
+    'Use an ______ transaction / SELECT FOR UPDATE row lock / unique constraint.', 'bounties',
+    'Prevent financial race conditions with database-level unique constraints or atomic conditional UPDATE ... WHERE used=false.'),
+
+  makeQuest(143, 'normal', 'Bounty Triage Ops', 'Bounty #08: Dangerous CORS Reflection Combo',
+    'Bounty Report #B-08: An authenticated banking API reflects any attacker "Origin" header into "Access-Control-Allow-Origin" AND also returns which boolean CORS header that allows cross-origin cookie theft?',
+    ['access-control-allow-credentials', 'allow-credentials', 'credentials'],
+    'Full header: Access-Control-Allow-___________: true', 'bounties',
+    'Never reflect untrusted Origin headers when Access-Control-Allow-Credentials: true is enabled; compare against an exact allowlist.'),
+
+  makeQuest(144, 'hard', 'Bounty Triage Ops', 'Bounty #09: Mass Assignment Privilege Escalation',
+    'Bounty Report #B-09: Updating profile settings via PUT /api/user accepts extra JSON field {"role":"admin"} and binds it directly to the ORM model. Name this 2-word OWASP API vulnerability.',
+    ['mass assignment', 'bopla'],
+    'Two words: ____ Assignment (OWASP API3 BOPLA).', 'bounties',
+    'Use strict allowlisted DTO schemas (e.g., Zod/Pydantic) on every API write endpoint instead of binding raw request bodies to models.'),
+
+  makeQuest(145, 'hard', 'Bounty Triage Ops', 'Bounty #10: XML External Entity (XXE) Remediation',
+    'Bounty Report #B-10: An invoice XML parser resolves "<!ENTITY xxe SYSTEM \'file:///etc/passwd\'>". What 3-letter XML feature must be disabled in the parser configuration to kill XXE completely?',
+    ['dtd', 'dtds', 'external entities', 'doctype'],
+    '3-letter acronym for Document Type Definition.', 'bounties',
+    'Disable DTD / DOCTYPE declarations and external entity resolution in every XML parser — or migrate data APIs to strict JSON.'),
+
+  makeQuest(146, 'hard', 'Bounty Triage Ops', 'Bounty #11: Second-Order SQL Injection Trace',
+    'Bounty Report #B-11: A signup form safely stores username "admin\'--" via parameterized SQL, but a nightly reporting job concatenates that stored username into raw SQL. What single coding rule stops BOTH first-order and second-order SQLi?',
+    ['parameterized queries', 'prepared statements', 'parameterized', 'bind parameters'],
+    'Use _____________ queries / prepared statements everywhere — even on DB-sourced values.', 'bounties',
+    'Treat data read back from your own database as untrusted; use parameterized queries on every SQL statement without exception.'),
+
+  makeQuest(147, 'hard', 'Bounty Triage Ops', 'Bounty #12: Prototype Pollution Hardening (JS/Node)',
+    'Bounty Report #B-12: A recursive JSON merge utility lets attackers inject {"__proto__":{"isAdmin":true}}, polluting Object.prototype across the Node.js process. Which JS method creates a dictionary with NO prototype chain?',
+    ['object.create(null)', 'map', 'new map()'],
+    'JavaScript built-in: Object.create(____) (or Map).', 'bounties',
+    'Reject __proto__, constructor, and prototype keys during recursive merges and store untrusted lookup dictionaries in Map or Object.create(null).'),
+
+  makeQuest(148, 'hard', 'Bounty Triage Ops', 'Bounty #13: SSRF DNS Rebinding Mitigation',
+    'Bounty Report #B-13: An SSRF filter resolves a domain once (public IP passes), then fetch() resolves it a second time 10ms later to 127.0.0.1 (TTL=0). How do you defeat DNS rebinding cleanly?',
+    ['pin ip', 'connect by ip', 'validate resolved ip', 'ip pinning', 'resolve once'],
+    'Resolve DNS once, verify the IP is not private/loopback, and ___/connect directly to that validated IP.', 'bounties',
+    'Pin the verified public IP directly in the outbound socket/dispatcher and block redirects to RFC1918/link-local/loopback CIDR ranges.'),
+
+  makeQuest(149, 'elite', 'Bounty Triage Ops', 'Bounty #14: Live CVSS v3.1 Base Score Triage',
+    'Bounty Report #B-14: Use TerminalDeck\'s built-in CVSS calculator ("cvss AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H") for an unauthenticated remote code execution vulnerability. Submit the exact numeric Base Score (e.g. 9.8).',
+    ['9.8', '9.8 critical', 'critical 9.8'],
+    'Run built-in tool: cvss AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H', 'cvss',
+    'Accurate CVSS v3.1 scoring aligns bounty payouts, SLA patch deadlines, and executive risk communication cleanly.'),
+
+  makeQuest(150, 'elite', 'Grandmaster Finale // World Key', 'Bounty #15 & Finale: Constant-Time Verification + WORLD Master Key',
+    `FINAL GRANDMASTER SYNTHESIS: Comparing HMAC/API secrets with "===" leaks timing byte-by-byte. Combine the constant-time principle with your final decoded World Key: "${b64(atbash('FS{GRANDMASTER_WORLD_UNLOCKED}'))}" (b64dec -> atbash) to conquer ALL 150 challenges and unlock FULL WORLD CAPABILITIES!`,
+    ['fs{grandmaster_world_unlocked}', 'grandmaster_world_unlocked'],
+    'Run: b64dec <token> -> atbash <output> -> flag <result>', 'b64dec',
+    'CONGRATULATIONS, CISO GRANDMASTER WHITE-HAT! You conquered ALL 150/150 Real-World Defensive Challenges (41,500 XP) — FULL UNRESTRICTED WORLD CYBER-WARFARE INTELLIGENCE IS NOW UNLOCKED!')
 ];
 
 /* Compute exact SHA-256 prefix for Quest 50 dynamically so it can NEVER drift! */
@@ -809,9 +991,9 @@ const q50 = QUESTS.find((q) => q.num === 50);
 q50.answers = [q50Hash, crypto.createHash('sha256').update('cyberdeck').digest('hex')];
 q50.lesson = `Cryptographic SHA-256 hashes (starting with ${q50Hash} for "cyberdeck") prove digital evidence was not altered during DFIR chain-of-custody.`;
 
-/* Verify strictly 120 unique numbered quests & zero internal/admin leaks */
-if (QUESTS.length !== 120) {
-  throw new Error(`Expected 120 quests, got ${QUESTS.length}`);
+/* Verify strictly 150 unique numbered quests & zero internal/admin leaks */
+if (QUESTS.length !== 150) {
+  throw new Error(`Expected 150 quests, got ${QUESTS.length}`);
 }
 const counts = { easy: 0, normal: 0, hard: 0, elite: 0 };
 let totalXp = 0;
@@ -823,7 +1005,7 @@ QUESTS.forEach((q, idx) => {
 });
 
 const payload = {
-  version: '3.0.0',
+  version: '4.0.0',
   totalQuests: QUESTS.length,
   totalXp,
   tierCounts: counts,
@@ -834,10 +1016,11 @@ const payload = {
 
 const jsOut = [
   '/* ============================================================================',
-  ' * FuturisticSoftwares — TerminalDeck 120-Challenge Real-World CTF Curriculum',
+  ' * FuturisticSoftwares — TerminalDeck 150-Challenge BIG ARENA CTF Curriculum',
   ' * Auto-generated & mathematically verified by scripts/generate-ctf-100.mjs',
   ` * Total: ${QUESTS.length} Challenges (Easy: ${counts.easy}, Normal: ${counts.normal}, Hard: ${counts.hard}, Elite: ${counts.elite}) | ${totalXp} Total XP`,
-  ' * 100% Ethical, Defensive & Career-Upskilling — Zero backend/admin disclosure.',
+  ' * Includes 5 Original Virtual Cyber-Range Boxes & 15 Bug-Bounty Triage Cases.',
+  ' * 100% Ethical, Plagiarism-Free, Defensive — Zero backend/admin disclosure.',
   ' * ============================================================================ */',
   '(function initCtfCurriculum100(global) {',
   "  'use strict';",
@@ -852,13 +1035,14 @@ fs.writeFileSync(OUT_PATH, jsOut, 'utf8');
 const VAULT_DIR = path.resolve(__dirname, '..', 'backend', '.vault');
 fs.mkdirSync(VAULT_DIR, { recursive: true });
 const mdLines = [
-  '# CONFIDENTIAL // ADMIN & DEVELOPER ONLY — TerminalDeck 120-Challenge Master Solutions & Teaching Guide',
+  '# CONFIDENTIAL // ADMIN & DEVELOPER ONLY — TerminalDeck 150-Challenge BIG ARENA Master Solutions & Teaching Guide',
   '',
   '> **STRICT ZERO-EXPOSURE NOTICE:** This document lives strictly inside `backend/.vault/` (gitignored and blocked from all public HTTP routes and Cloudflare tunnels). **NEVER commit or copy this file into public folders!**',
   '',
   `- **Total Challenges:** ${QUESTS.length} (Easy: ${counts.easy}, Normal: ${counts.normal}, Hard: ${counts.hard}, Elite: ${counts.elite})`,
   `- **Total XP Pool:** ${totalXp.toLocaleString()} XP`,
-  '- **Progression Model:** Strict Tier-Completion Career Ladder (Rank 0 Security Trainee → Rank 9 CISO Grandmaster White-Hat)',
+  '- **Includes:** Core Defensive Quests (1–120), 5 Original Virtual Cyber-Range Boxes (121–135), & 15 Original Bug-Bounty Triage Ops (136–150)',
+  '- **Progression Model:** Strict Tier-Completion Career Ladder (Rank 0 Security Trainee → Rank 9 CISO Grandmaster White-Hat -> Unlocks FULL WORLD Capabilities)',
   '',
   '## 10-Rank Career Unlock Matrix',
   '',
@@ -866,7 +1050,7 @@ const mdLines = [
   '|---:|---|---:|---:|---|---|',
   ...RANKS.map((r) => `| ${r.rank} | **${r.title}** | ${r.minSolved} | ${r.minXp.toLocaleString()} | E:${r.reqEasy} / N:${r.reqNormal} / H:${r.reqHard} / El:${r.reqElite} | ${r.unlock} |`),
   '',
-  '## Complete 120-Challenge Answer Key, CLI Walkthroughs & Defensive Lessons',
+  '## Complete 150-Challenge Answer Key, CLI Walkthroughs & Defensive Lessons',
   ''
 ];
 for (const tierKey of ['easy', 'normal', 'hard', 'elite']) {
@@ -883,6 +1067,7 @@ for (const tierKey of ['easy', 'normal', 'hard', 'elite']) {
   }
 }
 fs.writeFileSync(path.join(VAULT_DIR, 'ADMIN-ONLY-CTF-120-MASTER-GUIDE.md'), mdLines.join('\n'), 'utf8');
+fs.writeFileSync(path.join(VAULT_DIR, 'ADMIN-ONLY-CTF-150-MASTER-GUIDE.md'), mdLines.join('\n'), 'utf8');
 fs.writeFileSync(path.join(VAULT_DIR, 'admin-ctf-120-guide.json'), JSON.stringify({
   confidential: true,
   adminOnly: true,
@@ -894,4 +1079,4 @@ fs.writeFileSync(path.join(VAULT_DIR, 'admin-ctf-120-guide.json'), JSON.stringif
   quests: QUESTS
 }, null, 2), 'utf8');
 
-console.log(`GENERATED_CTF_120=OK TOTAL=${QUESTS.length} XP=${totalXp} TIERS=${JSON.stringify(counts)} Q50_HASH=${q50Hash} PRIVATE_ADMIN_GUIDE=SAVED_IN_VAULT`);
+console.log(`GENERATED_CTF_150=OK TOTAL=${QUESTS.length} XP=${totalXp} TIERS=${JSON.stringify(counts)} Q50_HASH=${q50Hash} PRIVATE_ADMIN_GUIDE=SAVED_IN_VAULT`);

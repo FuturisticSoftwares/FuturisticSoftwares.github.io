@@ -5,6 +5,23 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.18.0] — 2027-01-02 15:10:00 +08:00
+
+**Headline:** **TerminalDeck 150-Quest BIG ARENA (5 Original Virtual Cyber-Range Boxes + 15 Bug-Bounty Triage Cases + Live CVSS v3.1 Calculator + 21 Tools + Multi-HUD Layout Stability Fix) + Full Unrestricted WORLD Unlock at Rank 9 + User-Friendly Real-Data WORLD Guide & Live Cyber Attacks Explorer + Synced CyberDeckOS.iso v3.6.0 (App #37 CyberWeb Server Studio)**
+
+### Added, Upgraded & Verified
+- **TerminalDeck 150-Quest BIG ARENA (41,500 Total XP, ssets/data/ctf-curriculum-100.js?v=13195, ssets/js/hud-shell.js?v=13195, ssets/css/hud.css?v=13195, index.html, 	erminal.html):**
+  - Added **30 brand-new, 100% original plagiarism-free challenges (CTF-121..CTF-150)**: **5 Virtual Cyber-Range Lab Machines** (lab-vault-01, lab-api-02, lab-cloud-03, lab-k8s-04, lab-soc-05 with hands-on oxes & scan <box> enumeration + 6 new clickable lab evidence artifacts in TTY4 = 14 total files!) and **15 Bug-Bounty Triage & Responsible Disclosure Cases** (ounties, IDOR/BOLA, OAuth open redirect, dangling CNAME subdomain takeover, GraphQL introspection, web cache poisoning, TOCTOU race conditions, CORS credential reflection, mass assignment, XXE, second-order SQLi, prototype pollution, SSRF DNS rebinding, live CVSS v3.1 scoring).
+  - Added **7 new interactive CLI exploration commands** (**21 total in-browser tools**): oxes, scan <box>, ounties, cvss <vector> (exact CVSS v3.1 Base Score + severity), profile, world-preview / world-teaser, plus updated 	racks, ank, 	ools, and help.
+  - **Multi-HUD Layout Stability Fix:** Eliminated vertical titlebar text wrapping across TTY1–TTY6 (.cmd-ctf-mini-term__title single-line ellipsis, compact headers, balanced grid row minimums, clean top-anchored scrolling on static ladder/roadmap panels) and unified TTY0 with the active quest & WORLD unlock teaser.
+  - Updated Private Admin & Developer-Only Master Solutions Guide (ackend/.vault/ADMIN-ONLY-CTF-150-MASTER-GUIDE.md, strictly gitignored and localhost-only via FS-VAULT Studio GET /api/admin/ctf-master-guide).
+- **User-Friendly Real-Data WORLD Explorer & Rank 9 Full WORLD Unlock (ssets/js/world-ops.js?v=13195, ssets/css/hud-widgets.css?v=13195):**
+  - Conquering all **150/150 Big Arena challenges (Rank 9 // CISO GRANDMASTER WHITE-HAT)** now automatically unlocks **FULL UNRESTRICTED WORLD CAPABILITIES** (isFullWorldAuthorized()) — opening Live Cyber Warfare, Live Attacked Websites, Live Sites Monitor, Cyber Archive, Passive OSINT, and full 3D Globe layers (without ever exposing backend/admin controls).
+  - Added a clean **📘 GUIDE ("Start Here — World Real-Data Cyber Guide")** drawer inside WORLD with a live verified public-source counter strip (SANS ISC, Abuse.ch Feodo C2, CIRCL RansomLook, DeFiLlama Exploits, CISA KEV, CelesTrak NORAD, USGS), plain-English 3D Globe color legend, and 5 1-click "Explore & Learn" cards — 100% real public data, zero simulated attacks.
+- **Synced CyberDeckOS.iso v3.6.0 (NEW Built-In App 37 CyberWeb Server Studio):**
+  - Added local webserver & website hosting suite inside CyberDeckOS.iso alongside the synced v13.18.0 150-Quest Big Arena & Real-Data WORLD offline bundle.
+
+---
 ## [13.17.1] — 2027-01-02 14:52:00 +08:00
 
 **Headline:** **TerminalDeck 120-Challenge Defensive Cybersecurity CTF Arena (33,000 XP • Strict 10-Rank Career Leveling) + Private Admin & Developer-Only Localhost CTF Master Solutions Guide (Zero Public/GitHub Exposure) + 25 Original Defensive & Future-Tech Evergreen Tutorials (48 Standalone /news/*.html • 71 Sitemap URLs) + Full Sync Across GitHub Pages, Localhost FS-VAULT Studio & Live Cloudflare Quick Tunnel**

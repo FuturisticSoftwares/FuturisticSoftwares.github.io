@@ -1,45 +1,46 @@
 /* ============================================================================
- * FuturisticSoftwares — TerminalDeck 120-Challenge Real-World CTF Curriculum
+ * FuturisticSoftwares — TerminalDeck 150-Challenge BIG ARENA CTF Curriculum
  * Auto-generated & mathematically verified by scripts/generate-ctf-100.mjs
- * Total: 120 Challenges (Easy: 30, Normal: 35, Hard: 30, Elite: 25) | 33000 Total XP
- * 100% Ethical, Defensive & Career-Upskilling — Zero backend/admin disclosure.
+ * Total: 150 Challenges (Easy: 35, Normal: 45, Hard: 40, Elite: 30) | 41500 Total XP
+ * Includes 5 Original Virtual Cyber-Range Boxes & 15 Bug-Bounty Triage Cases.
+ * 100% Ethical, Plagiarism-Free, Defensive — Zero backend/admin disclosure.
  * ============================================================================ */
 (function initCtfCurriculum100(global) {
   'use strict';
   global.FS_CTF_CURRICULUM_100 = {
-  "version": "3.0.0",
-  "totalQuests": 120,
-  "totalXp": 33000,
+  "version": "4.0.0",
+  "totalQuests": 150,
+  "totalXp": 41500,
   "tierCounts": {
-    "easy": 30,
-    "normal": 35,
-    "hard": 30,
-    "elite": 25
+    "easy": 35,
+    "normal": 45,
+    "hard": 40,
+    "elite": 30
   },
   "tiers": {
     "easy": {
       "label": "EASY",
       "xp": 100,
       "reqRank": 0,
-      "range": "30 Tasks"
+      "range": "35 Tasks"
     },
     "normal": {
       "label": "NORMAL",
       "xp": 200,
       "reqRank": 2,
-      "range": "35 Tasks"
+      "range": "45 Tasks"
     },
     "hard": {
       "label": "HARD",
       "xp": 350,
       "reqRank": 4,
-      "range": "30 Tasks"
+      "range": "40 Tasks"
     },
     "elite": {
       "label": "ELITE",
       "xp": 500,
       "reqRank": 6,
-      "range": "25 Tasks"
+      "range": "30 Tasks"
     }
   },
   "ranks": [
@@ -52,106 +53,106 @@
       "reqNormal": 0,
       "reqHard": 0,
       "reqElite": 0,
-      "unlock": "PHASE 1: EASY Tier (All 30/30 tasks CTF-001..030) + 14 CLI Tools"
+      "unlock": "PHASE 1: EASY Tier (35 tasks) + 21 CLI Tools + lab-vault-01 Cyber Range"
     },
     {
       "rank": 1,
       "title": "RANK 1 // TIER-1 SOC ANALYST",
-      "minSolved": 12,
-      "minXp": 1200,
-      "reqEasy": 12,
+      "minSolved": 15,
+      "minXp": 1500,
+      "reqEasy": 15,
       "reqNormal": 0,
       "reqHard": 0,
       "reqElite": 0,
-      "unlock": "SOC Analyst Badge + Sandbox Evidence Lab"
+      "unlock": "SOC Analyst Badge + 14-File Sandbox Evidence Lab"
     },
     {
       "rank": 2,
       "title": "RANK 2 // CYBER FOUNDATIONS SPECIALIST",
-      "minSolved": 30,
-      "minXp": 3000,
-      "reqEasy": 30,
+      "minSolved": 35,
+      "minXp": 3500,
+      "reqEasy": 35,
       "reqNormal": 0,
       "reqHard": 0,
       "reqElite": 0,
-      "unlock": "PHASE 2 UNLOCKED: NORMAL Tier (35 tasks) + auth_jwt.tok"
+      "unlock": "PHASE 2 UNLOCKED: NORMAL Tier (45 tasks) + lab-api-02 + Bounty Triage Queue"
     },
     {
       "rank": 3,
       "title": "RANK 3 // NETWORK & WEB DEFENDER (MIRAGE)",
-      "minSolved": 48,
-      "minXp": 6600,
-      "reqEasy": 30,
-      "reqNormal": 18,
+      "minSolved": 58,
+      "minXp": 8100,
+      "reqEasy": 35,
+      "reqNormal": 23,
       "reqHard": 0,
       "reqElite": 0,
-      "unlock": "SECTOR MIRAGE (V-Display, CyberBrowser, Anon, 6 CCTV, 3D Earth) + apex_shard.enc"
+      "unlock": "SECTOR MIRAGE (V-Display, CyberBrowser, Anon, 6 CCTV, World Preview)"
     },
     {
       "rank": 4,
       "title": "RANK 4 // BLUE-TEAM SECURITY ENGINEER",
-      "minSolved": 65,
-      "minXp": 10000,
-      "reqEasy": 30,
-      "reqNormal": 35,
+      "minSolved": 80,
+      "minXp": 12500,
+      "reqEasy": 35,
+      "reqNormal": 45,
       "reqHard": 0,
       "reqElite": 0,
-      "unlock": "PHASE 3 UNLOCKED: HARD Tier (30 tasks)"
+      "unlock": "PHASE 3 UNLOCKED: HARD Tier (40 tasks) + lab-cloud-03 & lab-k8s-04"
     },
     {
       "rank": 5,
       "title": "RANK 5 // DFIR INCIDENT RESPONDER",
-      "minSolved": 80,
-      "minXp": 15250,
-      "reqEasy": 30,
-      "reqNormal": 35,
-      "reqHard": 15,
+      "minSolved": 100,
+      "minXp": 19500,
+      "reqEasy": 35,
+      "reqNormal": 45,
+      "reqHard": 20,
       "reqElite": 0,
-      "unlock": "DFIR Forensics & Kernel Hardening Seal"
+      "unlock": "DFIR Forensics & Cloud Hardening Seal"
     },
     {
       "rank": 6,
       "title": "RANK 6 // SENIOR THREAT HUNTER",
-      "minSolved": 95,
-      "minXp": 20500,
-      "reqEasy": 30,
-      "reqNormal": 35,
-      "reqHard": 30,
+      "minSolved": 120,
+      "minXp": 26500,
+      "reqEasy": 35,
+      "reqNormal": 45,
+      "reqHard": 40,
       "reqElite": 0,
-      "unlock": "PHASE 4 UNLOCKED: ELITE Tier (25 tasks)"
+      "unlock": "PHASE 4 UNLOCKED: ELITE Tier (30 tasks) + lab-soc-05 & Executive Bounty Triage"
     },
     {
       "rank": 7,
       "title": "RANK 7 // ADVERSARY EMULATION SPECIALIST",
-      "minSolved": 103,
-      "minXp": 24500,
-      "reqEasy": 30,
-      "reqNormal": 35,
-      "reqHard": 30,
-      "reqElite": 8,
+      "minSolved": 130,
+      "minXp": 31500,
+      "reqEasy": 35,
+      "reqNormal": 45,
+      "reqHard": 40,
+      "reqElite": 10,
       "unlock": "Red/Blue Adversary Defense Seal"
     },
     {
       "rank": 8,
       "title": "RANK 8 // PRINCIPAL SECURITY ARCHITECT",
-      "minSolved": 111,
-      "minXp": 28500,
-      "reqEasy": 30,
-      "reqNormal": 35,
-      "reqHard": 30,
-      "reqElite": 16,
+      "minSolved": 140,
+      "minXp": 36500,
+      "reqEasy": 35,
+      "reqNormal": 45,
+      "reqHard": 40,
+      "reqElite": 20,
       "unlock": "Zero-Trust Enterprise Architect Seal"
     },
     {
       "rank": 9,
       "title": "RANK 9 // CISO GRANDMASTER WHITE-HAT",
-      "minSolved": 120,
-      "minXp": 33000,
-      "reqEasy": 30,
-      "reqNormal": 35,
-      "reqHard": 30,
-      "reqElite": 25,
-      "unlock": "ALL 120/120 REAL-WORLD DEFENSIVE CHALLENGES MASTERED!"
+      "minSolved": 150,
+      "minXp": 41500,
+      "reqEasy": 35,
+      "reqNormal": 45,
+      "reqHard": 40,
+      "reqElite": 30,
+      "unlock": "ALL 150/150 CONQUERED — FULL UNRESTRICTED WORLD CYBER-INTEL UNLOCKED!"
     }
   ],
   "quests": [
@@ -2335,7 +2336,571 @@
       ],
       "hint": "11-letter phase isolating affected hosts before eradication.",
       "toolHint": "status",
-      "lesson": "CONGRATULATIONS! You mastered ALL 120 Real-World Defensive Cybersecurity Challenges — from SOC triage and database/webserver hardening to social-account protection, anti-scam defense, and Zero-Trust architecture!"
+      "lesson": "Immediate containment preserves forensic evidence while halting lateral movement before clean eradication and recovery."
+    },
+    {
+      "num": 121,
+      "id": "CTF-121",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Cyber Range // lab-vault-01",
+      "title": "Box #1 Stage 1: Service & Path Enumeration",
+      "prompt": "Cyber-Range Target [lab-vault-01.fs.local]: Run \"scan lab-vault-01\" to enumerate open services and uncover the hidden backup directory accidentally listed in robots.txt. Submit the disallowed backup filename.",
+      "answers": [
+        "lab_vault_env.bak",
+        "/backup/lab_vault_env.bak"
+      ],
+      "hint": "Run: scan lab-vault-01 — check the robots.txt disallow entry.",
+      "toolHint": "scan",
+      "lesson": "Never list sensitive backup paths in robots.txt; attackers read robots.txt first during passive reconnaissance."
+    },
+    {
+      "num": 122,
+      "id": "CTF-122",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Cyber Range // lab-vault-01",
+      "title": "Box #1 Stage 2: Leaked Backup Artifact Extraction",
+      "prompt": "Cyber-Range Target [lab-vault-01.fs.local]: Inspect the exposed backup file using \"cat lab_vault_env.bak\" and decode the Base64 token \"RlN7VkFVTFRfRk9PVEhPTERfMDF9\" to capture the user flag.",
+      "answers": [
+        "fs{vault_foothold_01}",
+        "vault_foothold_01"
+      ],
+      "hint": "Run: cat lab_vault_env.bak -> b64dec <token>",
+      "toolHint": "b64dec",
+      "lesson": "Backup files (.bak, .old, .swp) left inside webroots bypass server-side execution and download raw secrets as plain text."
+    },
+    {
+      "num": 123,
+      "id": "CTF-123",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Cyber Range // lab-vault-01",
+      "title": "Box #1 Stage 3: Secret File Permission Remediation",
+      "prompt": "Cyber-Range Target [lab-vault-01.fs.local]: Remediation Audit — Before sealing this box, what strict 3-digit Linux chmod mode locks an application .env file so ONLY the service owner can read it (r--------)?",
+      "answers": [
+        "400",
+        "0400"
+      ],
+      "hint": "Test with built-in tool: chmod 400 (read-only for owner).",
+      "toolHint": "chmod",
+      "lesson": "Moving secrets outside the webroot and enforcing chmod 400/600 prevents accidental disclosure and non-owner reads."
+    },
+    {
+      "num": 124,
+      "id": "CTF-124",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Cyber Range // lab-api-02",
+      "title": "Box #2 Stage 1: Exposed API Schema Recon",
+      "prompt": "Cyber-Range Target [lab-api-02.fs.local]: Run \"scan lab-api-02\" and inspect \"cat lab_api_swagger.json\". Which unauthenticated internal endpoint exposes billing invoice records?",
+      "answers": [
+        "/api/v1/internal/invoices",
+        "api/v1/internal/invoices"
+      ],
+      "hint": "Run: scan lab-api-02 -> cat lab_api_swagger.json",
+      "toolHint": "scan",
+      "lesson": "Disable public Swagger/OpenAPI docs in production or put them behind authenticated internal VPN access."
+    },
+    {
+      "num": 125,
+      "id": "CTF-125",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Cyber Range // lab-api-02",
+      "title": "Box #2 Stage 2: BOLA / IDOR Trace Analysis",
+      "prompt": "Cyber-Range Target [lab-api-02.fs.local]: Inspect \"cat lab_api_trace.http\" — a user with ID 1042 queried invoice #1001 and received hex-tagged response \"46537b4150495f424f4c415f504154434845447d\". Decode the hex flag.",
+      "answers": [
+        "fs{api_bola_patched}",
+        "api_bola_patched"
+      ],
+      "hint": "Run: cat lab_api_trace.http -> hex2txt <hex>",
+      "toolHint": "hex2txt",
+      "lesson": "Broken Object Level Authorization (OWASP API1) is stopped by enforcing server-side ownership checks (WHERE id=? AND owner_id=session.uid)."
+    },
+    {
+      "num": 126,
+      "id": "CTF-126",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Cyber Range // lab-api-02",
+      "title": "Box #2 Stage 3: JWT Audience Claim Pinning",
+      "prompt": "Cyber-Range Target [lab-api-02.fs.local]: Remediation — Which standard 3-letter JWT claim must an API microservice verify alongside signature & exp so tokens issued for a different app cannot be replayed against billing?",
+      "answers": [
+        "aud",
+        "audience"
+      ],
+      "hint": "3-letter RFC 7519 claim standing for Audience.",
+      "toolHint": "jwtdec",
+      "lesson": "Always validate iss, aud, exp, and pinned algorithms (RS256/EdDSA) to prevent cross-service JWT token confusion."
+    },
+    {
+      "num": 127,
+      "id": "CTF-127",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Cyber Range // lab-cloud-03",
+      "title": "Box #3 Stage 1: Cloud IAM Over-Permission Audit",
+      "prompt": "Cyber-Range Target [lab-cloud-03.fs.local]: Run \"scan lab-cloud-03\" and inspect \"cat lab_cloud_iam.json\". Which overly permissive wildcard action + resource pattern grants full bucket exfiltration risk?",
+      "answers": [
+        "s3:*",
+        "s3:getobject",
+        "*"
+      ],
+      "hint": "Run: cat lab_cloud_iam.json and inspect the Action field.",
+      "toolHint": "cat",
+      "lesson": "Replace wildcard IAM permissions like s3:* on Resource:* with explicit least-privilege bucket/prefix ARNs."
+    },
+    {
+      "num": 128,
+      "id": "CTF-128",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Cyber Range // lab-cloud-03",
+      "title": "Box #3 Stage 2: Cloud Metadata SSRF Hardening",
+      "prompt": "Cyber-Range Target [lab-cloud-03.fs.local]: An SSRF flaw tries to fetch 169.254.169.254/latest/meta-data/ without custom headers. Enforcing which AWS Instance Metadata Service version requires a session PUT token and blocks simple GET SSRF?",
+      "answers": [
+        "imdsv2",
+        "v2"
+      ],
+      "hint": "6-character name: IMDS + version 2.",
+      "toolHint": "status",
+      "lesson": "Enforcing IMDSv2 (HttpTokens=required) with hop-limit=1 eliminates classic single-GET SSRF credential theft in cloud VMs."
+    },
+    {
+      "num": 129,
+      "id": "CTF-129",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Cyber Range // lab-cloud-03",
+      "title": "Box #3 Stage 3: XOR Cloud Keystream Extraction",
+      "prompt": "Cyber-Range Target [lab-cloud-03.fs.local]: Recovered obfuscated IAM recovery token XORed with single byte 0x3C -> \"7a 6f 47 7f 70 73 69 78 63 66 79 6e 73 63 68 6e 69 6f 68 41\". Decrypt using built-in \"xor\" tool.",
+      "answers": [
+        "fs{cloud_zero_trust}",
+        "cloud_zero_trust"
+      ],
+      "hint": "Run: xor 0x3c <hex bytes>",
+      "toolHint": "xor",
+      "lesson": "Single-byte XOR is trivially reversible; store cloud recovery secrets inside hardware-backed KMS/HSM envelopes only."
+    },
+    {
+      "num": 130,
+      "id": "CTF-130",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Cyber Range // lab-k8s-04",
+      "title": "Box #4 Stage 1: Container Escape Manifest Audit",
+      "prompt": "Cyber-Range Target [lab-k8s-04.fs.local]: Run \"scan lab-k8s-04\" and read \"cat lab_k8s_pod.yaml\". Which boolean securityContext field allows the container full root capabilities and host device access?",
+      "answers": [
+        "privileged",
+        "privileged: true"
+      ],
+      "hint": "Run: cat lab_k8s_pod.yaml and look under securityContext.",
+      "toolHint": "cat",
+      "lesson": "Running Kubernetes pods with privileged:true allows trivial container-to-node escapes; enforce Pod Security Standards (Restricted)."
+    },
+    {
+      "num": 131,
+      "id": "CTF-131",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Cyber Range // lab-k8s-04",
+      "title": "Box #4 Stage 2: Host Filesystem Volume Exposure",
+      "prompt": "Cyber-Range Target [lab-k8s-04.fs.local]: Inside \"lab_k8s_pod.yaml\", which Kubernetes volume type mounts the underlying worker node's root filesystem (\"/\") directly into the container?",
+      "answers": [
+        "hostpath",
+        "hostpath:"
+      ],
+      "hint": "8-letter camelCase Kubernetes volume key (host____).",
+      "toolHint": "cat",
+      "lesson": "Block hostPath mounts via OPA Gatekeeper / Kyverno admission policies so compromised pods cannot read node /etc or kubelet keys."
+    },
+    {
+      "num": 132,
+      "id": "CTF-132",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Cyber Range // lab-k8s-04",
+      "title": "Box #4 Stage 3: Immutable Container Rootfs Flag",
+      "prompt": "Cyber-Range Target [lab-k8s-04.fs.local]: Which Kubernetes securityContext boolean prevents attackers from dropping webshells or modifying binaries inside a running container filesystem?",
+      "answers": [
+        "readonlyrootfilesystem",
+        "readonlyrootfilesystem: true"
+      ],
+      "hint": "CamelCase flag combining readOnly + Root + Filesystem.",
+      "toolHint": "status",
+      "lesson": "Setting readOnlyRootFilesystem:true + allowPrivilegeEscalation:false + runAsNonRoot:true breaks most post-exploitation droppers."
+    },
+    {
+      "num": 133,
+      "id": "CTF-133",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Cyber Range // lab-soc-05",
+      "title": "Box #5 Stage 1: EDR Living-off-the-Land Hunt",
+      "prompt": "Cyber-Range Target [lab-soc-05.fs.local]: Run \"scan lab-soc-05\" and inspect \"cat lab_soc_edr.log\". Which native Windows binary abused to download a remote payload represents a classic LOLBin alert?",
+      "answers": [
+        "certutil",
+        "certutil.exe"
+      ],
+      "hint": "Run: cat lab_soc_edr.log — check the suspicious parent-child process.",
+      "toolHint": "cat",
+      "lesson": "Monitoring LOLBins (certutil, bitsadmin, mshta, curl/wget spawned by web workers) catches fileless staging before encryption begins."
+    },
+    {
+      "num": 134,
+      "id": "CTF-134",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Cyber Range // lab-soc-05",
+      "title": "Box #5 Stage 2: Multi-Layer Exfil Artifact Unwrap",
+      "prompt": "Cyber-Range Target [lab-soc-05.fs.local]: The EDR log captured a reversed Base64-in-Hex exfil beacon: \"3d3048564f564653666856525146305844393055374e6c52\". Chain hex2txt -> rev -> b64dec to extract the flag!",
+      "answers": [
+        "fs{soc_apex_hunt}",
+        "soc_apex_hunt"
+      ],
+      "hint": "Chain 3 built-in tools: hex2txt <hex> -> rev <out> -> b64dec <out>",
+      "toolHint": "hex2txt",
+      "lesson": "Real adversaries layer trivial encodings to evade regex SIEM alerts; analysts chain CLI transforms cleanly without leaking data to external sites."
+    },
+    {
+      "num": 135,
+      "id": "CTF-135",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Cyber Range // lab-soc-05",
+      "title": "Box #5 Stage 3: Active Lateral Movement Containment",
+      "prompt": "Cyber-Range Target [lab-soc-05.fs.local]: After confirming host compromise via EDR telemetry, what immediate network-level action isolates the infected endpoint while keeping the EDR management channel alive for forensic triage?",
+      "answers": [
+        "host isolation",
+        "network isolation",
+        "edr isolation",
+        "quarantine",
+        "isolate"
+      ],
+      "hint": "Two words: Host _________ (or quarantine).",
+      "toolHint": "status",
+      "lesson": "EDR host isolation cuts attacker C2 and lateral SMB/SSH spread instantly without rebooting volatile RAM evidence."
+    },
+    {
+      "num": 136,
+      "id": "CTF-136",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #01: Recognizing IDOR vs Intended Access",
+      "prompt": "Bounty Report #B-01: A researcher changes \"/profile?user=500\" to \"/profile?user=501\" and views another customer's private tax ID & address without authorization. What 4-letter vulnerability acronym classifies this report?",
+      "answers": [
+        "idor",
+        "bola"
+      ],
+      "hint": "Insecure Direct Object Reference (4 letters, or OWASP BOLA).",
+      "toolHint": "bounties",
+      "lesson": "Always verify object ownership server-side from the authenticated session token, never trusting client-supplied IDs."
+    },
+    {
+      "num": 137,
+      "id": "CTF-137",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #02: OAuth Open Redirect Token Theft",
+      "prompt": "Bounty Report #B-02: An OAuth login flow accepts any domain in \"?redirect_uri=https://attacker.example\" and sends the authorization code there. What strict allowlist control fixes this flaw?",
+      "answers": [
+        "exact match",
+        "allowlist",
+        "whitelist",
+        "strict allowlist",
+        "exact redirect_uri"
+      ],
+      "hint": "Enforce an _____ match allowlist of registered callback URIs.",
+      "toolHint": "bounties",
+      "lesson": "OAuth providers must enforce exact string matching on registered redirect_uri values and require PKCE (S256)."
+    },
+    {
+      "num": 138,
+      "id": "CTF-138",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #03: Dangling CNAME Subdomain Takeover",
+      "prompt": "Bounty Report #B-03: \"promo.company.example\" has a DNS CNAME pointing to a deleted cloud hosting app, letting anyone claim that cloud app and serve phishing under company.example. Name this 2-word vulnerability.",
+      "answers": [
+        "subdomain takeover"
+      ],
+      "hint": "Two words: Subdomain ________.",
+      "toolHint": "bounties",
+      "lesson": "Always remove DNS CNAME/A records BEFORE decommissioning external SaaS, GitHub Pages, or cloud storage buckets."
+    },
+    {
+      "num": 139,
+      "id": "CTF-139",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #04: GraphQL Schema Exposure Triage",
+      "prompt": "Bounty Report #B-04: Sending \"{ __schema { types { name } } }\" to /graphql in production dumps every internal mutation and hidden admin query. What GraphQL feature must be disabled in production?",
+      "answers": [
+        "introspection",
+        "graphql introspection"
+      ],
+      "hint": "13-letter GraphQL schema discovery feature.",
+      "toolHint": "bounties",
+      "lesson": "Disable GraphQL introspection, enforce query depth/cost limits, and apply field-level authorization resolvers."
+    },
+    {
+      "num": 140,
+      "id": "CTF-140",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #05: Client-Side JS Secret Exposure",
+      "prompt": "Bounty Report #B-05: Automated triage spotted a live cloud storage secret key embedded inside \"/static/app.bundle.js\". What is the FIRST mandatory incident action BEFORE pushing a code cleanup commit?",
+      "answers": [
+        "revoke",
+        "rotate",
+        "revoke and rotate",
+        "rotate key",
+        "revoke key"
+      ],
+      "hint": "6-letter word: Immediately ______ / rotate the exposed key.",
+      "toolHint": "bounties",
+      "lesson": "Git history and CDN caches preserve leaked keys forever — always revoke and rotate credentials first, then remove from code & move server-side."
+    },
+    {
+      "num": 141,
+      "id": "CTF-141",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #06: Web Cache Poisoning Header Audit",
+      "prompt": "Bounty Report #B-06: A CDN caches a page keyed only by URL path, while the backend reflects unkeyed header \"X-Forwarded-Host\" into a <script src> tag, poisoning every visitor. What is this 3-word attack class?",
+      "answers": [
+        "web cache poisoning",
+        "cache poisoning"
+      ],
+      "hint": "Three words: Web _____ Poisoning.",
+      "toolHint": "bounties",
+      "lesson": "Ignore unkeyed forwarding headers in HTML link generation or include them explicitly in the CDN cache key."
+    },
+    {
+      "num": 142,
+      "id": "CTF-142",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #07: Race Condition (TOCTOU) Double-Spend",
+      "prompt": "Bounty Report #B-07: Sending 20 concurrent HTTP/2 POST requests to \"/redeem-giftcard\" succeeds 6 times before the database updates \"used=true\". What database locking / concurrency control stops this TOCTOU race?",
+      "answers": [
+        "atomic transaction",
+        "row lock",
+        "select for update",
+        "unique constraint",
+        "transaction",
+        "optimistic locking",
+        "mutex"
+      ],
+      "hint": "Use an ______ transaction / SELECT FOR UPDATE row lock / unique constraint.",
+      "toolHint": "bounties",
+      "lesson": "Prevent financial race conditions with database-level unique constraints or atomic conditional UPDATE ... WHERE used=false."
+    },
+    {
+      "num": 143,
+      "id": "CTF-143",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #08: Dangerous CORS Reflection Combo",
+      "prompt": "Bounty Report #B-08: An authenticated banking API reflects any attacker \"Origin\" header into \"Access-Control-Allow-Origin\" AND also returns which boolean CORS header that allows cross-origin cookie theft?",
+      "answers": [
+        "access-control-allow-credentials",
+        "allow-credentials",
+        "credentials"
+      ],
+      "hint": "Full header: Access-Control-Allow-___________: true",
+      "toolHint": "bounties",
+      "lesson": "Never reflect untrusted Origin headers when Access-Control-Allow-Credentials: true is enabled; compare against an exact allowlist."
+    },
+    {
+      "num": 144,
+      "id": "CTF-144",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #09: Mass Assignment Privilege Escalation",
+      "prompt": "Bounty Report #B-09: Updating profile settings via PUT /api/user accepts extra JSON field {\"role\":\"admin\"} and binds it directly to the ORM model. Name this 2-word OWASP API vulnerability.",
+      "answers": [
+        "mass assignment",
+        "bopla"
+      ],
+      "hint": "Two words: ____ Assignment (OWASP API3 BOPLA).",
+      "toolHint": "bounties",
+      "lesson": "Use strict allowlisted DTO schemas (e.g., Zod/Pydantic) on every API write endpoint instead of binding raw request bodies to models."
+    },
+    {
+      "num": 145,
+      "id": "CTF-145",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #10: XML External Entity (XXE) Remediation",
+      "prompt": "Bounty Report #B-10: An invoice XML parser resolves \"<!ENTITY xxe SYSTEM 'file:///etc/passwd'>\". What 3-letter XML feature must be disabled in the parser configuration to kill XXE completely?",
+      "answers": [
+        "dtd",
+        "dtds",
+        "external entities",
+        "doctype"
+      ],
+      "hint": "3-letter acronym for Document Type Definition.",
+      "toolHint": "bounties",
+      "lesson": "Disable DTD / DOCTYPE declarations and external entity resolution in every XML parser — or migrate data APIs to strict JSON."
+    },
+    {
+      "num": 146,
+      "id": "CTF-146",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #11: Second-Order SQL Injection Trace",
+      "prompt": "Bounty Report #B-11: A signup form safely stores username \"admin'--\" via parameterized SQL, but a nightly reporting job concatenates that stored username into raw SQL. What single coding rule stops BOTH first-order and second-order SQLi?",
+      "answers": [
+        "parameterized queries",
+        "prepared statements",
+        "parameterized",
+        "bind parameters"
+      ],
+      "hint": "Use _____________ queries / prepared statements everywhere — even on DB-sourced values.",
+      "toolHint": "bounties",
+      "lesson": "Treat data read back from your own database as untrusted; use parameterized queries on every SQL statement without exception."
+    },
+    {
+      "num": 147,
+      "id": "CTF-147",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #12: Prototype Pollution Hardening (JS/Node)",
+      "prompt": "Bounty Report #B-12: A recursive JSON merge utility lets attackers inject {\"__proto__\":{\"isAdmin\":true}}, polluting Object.prototype across the Node.js process. Which JS method creates a dictionary with NO prototype chain?",
+      "answers": [
+        "object.create(null)",
+        "map",
+        "new map()"
+      ],
+      "hint": "JavaScript built-in: Object.create(____) (or Map).",
+      "toolHint": "bounties",
+      "lesson": "Reject __proto__, constructor, and prototype keys during recursive merges and store untrusted lookup dictionaries in Map or Object.create(null)."
+    },
+    {
+      "num": 148,
+      "id": "CTF-148",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #13: SSRF DNS Rebinding Mitigation",
+      "prompt": "Bounty Report #B-13: An SSRF filter resolves a domain once (public IP passes), then fetch() resolves it a second time 10ms later to 127.0.0.1 (TTL=0). How do you defeat DNS rebinding cleanly?",
+      "answers": [
+        "pin ip",
+        "connect by ip",
+        "validate resolved ip",
+        "ip pinning",
+        "resolve once"
+      ],
+      "hint": "Resolve DNS once, verify the IP is not private/loopback, and ___/connect directly to that validated IP.",
+      "toolHint": "bounties",
+      "lesson": "Pin the verified public IP directly in the outbound socket/dispatcher and block redirects to RFC1918/link-local/loopback CIDR ranges."
+    },
+    {
+      "num": 149,
+      "id": "CTF-149",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Bounty Triage Ops",
+      "title": "Bounty #14: Live CVSS v3.1 Base Score Triage",
+      "prompt": "Bounty Report #B-14: Use TerminalDeck's built-in CVSS calculator (\"cvss AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H\") for an unauthenticated remote code execution vulnerability. Submit the exact numeric Base Score (e.g. 9.8).",
+      "answers": [
+        "9.8",
+        "9.8 critical",
+        "critical 9.8"
+      ],
+      "hint": "Run built-in tool: cvss AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "toolHint": "cvss",
+      "lesson": "Accurate CVSS v3.1 scoring aligns bounty payouts, SLA patch deadlines, and executive risk communication cleanly."
+    },
+    {
+      "num": 150,
+      "id": "CTF-150",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Grandmaster Finale // World Key",
+      "title": "Bounty #15 & Finale: Constant-Time Verification + WORLD Master Key",
+      "prompt": "FINAL GRANDMASTER SYNTHESIS: Comparing HMAC/API secrets with \"===\" leaks timing byte-by-byte. Combine the constant-time principle with your final decoded World Key: \"VUh7VElaTVdOWkhHVklfRExJT1dfRk1PTFhQVld9\" (b64dec -> atbash) to conquer ALL 150 challenges and unlock FULL WORLD CAPABILITIES!",
+      "answers": [
+        "fs{grandmaster_world_unlocked}",
+        "grandmaster_world_unlocked"
+      ],
+      "hint": "Run: b64dec <token> -> atbash <output> -> flag <result>",
+      "toolHint": "b64dec",
+      "lesson": "CONGRATULATIONS, CISO GRANDMASTER WHITE-HAT! You conquered ALL 150/150 Real-World Defensive Challenges (41,500 XP) — FULL UNRESTRICTED WORLD CYBER-WARFARE INTELLIGENCE IS NOW UNLOCKED!"
     }
   ]
 };

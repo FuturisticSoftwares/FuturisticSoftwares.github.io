@@ -3071,7 +3071,7 @@
                 type: 'button',
                 className: `world-mini-btn${navState.simActive ? ' world-mini-btn--danger' : ''}`,
                 text: navState.simActive ? '■ STOP PREVIEW' : '▶ VOICE PREVIEW',
-                title: 'Simulate driving along the exact road route with live spoken turn-by-turn voice directions',
+                title: 'Preview turn-by-turn voice directions along the real road route',
                 onClick: () => toggleRouteSimulation()
               })
             ])
@@ -11499,7 +11499,7 @@
       });
     }
 
-    // LAYER 13: Simultaneous Glowing Multi-Branch / Category Search Results Pins on Map!
+    // LAYER 13: Multi-Branch / Category Search Results Pins on Map!
     const activeSearchHits = getFilteredSearchResults();
     if (activeSearchHits.length) {
       drawClusteredPointSet(activeSearchHits, {
@@ -12512,6 +12512,7 @@
       ['world-search-drawer', 'world-search-btn'],
       ['world-gov-drawer', 'world-gov-btn'],
       ['world-archive-drawer', 'world-archive-btn'],
+      ['world-guide-drawer', 'world-guide-btn'],
       ['world-nav-drawer', 'world-nav-btn']
     ];
     map.forEach(([dId, bId]) => {
@@ -14095,7 +14096,7 @@
       );
     }
 
-    // 6. Scrollable Clickable Branch Cards (All Plotted Simultaneously on 3D Map!)
+    // 6. Scrollable Clickable Branch Cards (Plotted Together on 3D Map!)
     body.appendChild(SEC.el('div', { className: 'world-drawer-section-lbl', text: `PLOTTED BRANCHES & LOCATIONS (${filteredRows.length}) — CLICK ANY BRANCH TO FLY` }));
     if (!filteredRows.length) {
       body.appendChild(SEC.el('div', { className: 'breach-table-card' }, [
@@ -14670,7 +14671,7 @@
       body.appendChild(
         SEC.el('div', { className: 'intel-row intel-row--ok' }, [
           SEC.el('strong', { text: `★ LIVE CLIENT: ${net.viewerIp} (${net.viewerDevice || 'CLIENT'})` }),
-          SEC.el('span', { text: `SANS INFOCON: ${ct.infocon || 'SYNCING'} • SYNCED: ${syncUtc} UTC • ZERO SIMULATED DATA` })
+          SEC.el('span', { text: `SANS INFOCON: ${ct.infocon || 'SYNCING'} • SYNCED: ${syncUtc} UTC • 100% VERIFIED LIVE FEEDS` })
         ])
       );
 
@@ -15373,6 +15374,7 @@
     const searchDrawer = SEC.el('div', { id: 'world-search-drawer', className: 'world-search-drawer is-collapsed' });
     const govDrawer = SEC.el('div', { id: 'world-gov-drawer', className: 'world-gov-drawer is-collapsed' });
     const archiveDrawer = SEC.el('div', { id: 'world-archive-drawer', className: 'world-archive-drawer is-collapsed' });
+    const guideDrawer = SEC.el('div', { id: 'world-guide-drawer', className: 'world-guide-drawer is-collapsed' });
     const navDrawer = SEC.el('div', { id: 'world-nav-drawer', className: 'world-nav-drawer is-collapsed' });
     const incidentsDrawer = SEC.el('div', { id: 'world-incidents-drawer', className: 'world-incidents-drawer is-collapsed' });
 
@@ -15535,6 +15537,16 @@
       }
     });
 
+    const guideToggleBtn = SEC.el('button', {
+      type: 'button', id: 'world-guide-btn', className: 'world-mini-btn world-mini-btn--ok', text: '📘 GUIDE',
+      title: 'User-Friendly Guide: Understand Live Cyber Attacks, Real Data Sources & How to Explore WORLD',
+      onClick: () => {
+        const willOpen = guideDrawer.classList.contains('is-collapsed');
+        openLeftDrawerExclusive(willOpen ? 'world-guide-drawer' : '');
+        if (willOpen) renderWorldGuideDrawerBody();
+      }
+    });
+
     const titleBar = SEC.el('div', { className: 'world-float-win__bar' }, [
       SEC.el('div', { className: 'world-float-win__title' }, [
         SEC.el('span', { className: 'world-live-dot', 'aria-hidden': 'true' }),
@@ -15545,6 +15557,7 @@
         publicNavQuickBtn,
         publicRailQuickBtn,
         publicShareQuickBtn,
+        guideToggleBtn,
         warfareToggleBtn,
         incidentsToggleBtn,
         govToggleBtn,
@@ -16023,11 +16036,150 @@
     // Transparent 2K Main Map HUD Border Frame (Background Removed!)
     stage.appendChild(SEC.el('img', { src: 'assets/hud-pack/world-map-border-hud.png', alt: '', className: 'world-map-hud-frame', 'aria-hidden': 'true' }));
     stage.appendChild(SEC.el('img', { src: 'assets/hud-pack/reticle_dial_01.svg', alt: '', className: 'world-reticle-overlay', 'aria-hidden': 'true' }));
+    // 1F. User-Friendly WORLD INTEL GUIDE Drawer (Plain-English Explorer & 100% Real-Data Source Verification!)
+    guideDrawer.appendChild(
+      SEC.el('div', { className: 'world-guide-drawer__head' }, [
+        SEC.el('span', { text: '📘 START HERE // WORLD REAL-DATA CYBER GUIDE' }),
+        SEC.el('button', { type: 'button', className: 'world-mini-btn world-mini-btn--danger', text: '×', onClick: () => openLeftDrawerExclusive('') })
+      ])
+    );
+    guideDrawer.appendChild(SEC.el('div', { id: 'world-guide-body', className: 'world-guide-drawer__body' }));
+
+    function renderWorldGuideDrawerBody() {
+      const body = document.getElementById('world-guide-body');
+      if (!body) return;
+      body.textContent = '';
+
+      const fullAccess = isWorldAdminUnlocked();
+      const ct = liveData.cyberThreats || {};
+      const liveAtksCount = Array.isArray(ct.liveAttacks) ? ct.liveAttacks.length : 0;
+      const ransomCount = Array.isArray(ct.liveRansomwareBreaches) ? ct.liveRansomwareBreaches.length : 0;
+      const kevCount = Array.isArray(ct.cisaKev) ? ct.cisaKev.length : 0;
+      const satCount = Array.isArray(ORBITAL_SATS) ? ORBITAL_SATS.length : 0;
+      const eqCount = Array.isArray(liveData.earthquakes) ? liveData.earthquakes.length : 0;
+      const syncUtc = ct.syncedAt ? ct.syncedAt.slice(11, 19) + ' UTC' : 'SYNCING LIVE';
+
+      body.appendChild(
+        SEC.el('div', { className: 'world-guide-hero' }, [
+          SEC.el('div', { className: 'world-guide-pill', text: fullAccess ? '★ FULL WORLD CAPABILITIES ACTIVE • 100% REAL PUBLIC DATA' : 'VISITOR PREVIEW • CONQUER ALL 150 ARENA QUESTS FOR FULL WORLD' }),
+          SEC.el('h3', { text: 'Welcome to WORLD — Live Global Cyber-Defense Observatory' }),
+          SEC.el('p', { text: 'Every cyber incident, attacked website, ransomware group, botnet C2 node, satellite orbit, and earthquake shown here comes from verified public real-time intelligence APIs — never fake or fabricated numbers.' })
+        ])
+      );
+
+      // Live Real-Data Telemetry Verification Strip
+      body.appendChild(
+        SEC.el('div', { className: 'world-guide-sources' }, [
+          SEC.el('div', { className: 'world-guide-section-lbl', text: `VERIFIED LIVE PUBLIC SOURCES (${syncUtc})` }),
+          SEC.el('div', { className: 'world-guide-stats-grid' }, [
+            ['Live Cyber Incidents', `${liveAtksCount}`, 'SANS ISC • Feodo C2 • DeFiLlama'],
+            ['Ransomware Disclosures', `${ransomCount}`, 'CIRCL RansomLook Live Feed'],
+            ['CISA Exploited CVEs', `${kevCount}`, 'CISA KEV Official Catalog'],
+            ['Satellites & Seismic', `${satCount} / ${eqCount}`, 'CelesTrak NORAD • USGS Live']
+          ].map(([lbl, val, src]) => SEC.el('div', { className: 'world-guide-stat' }, [
+            SEC.el('strong', { text: val }),
+            SEC.el('span', { text: lbl }),
+            SEC.el('small', { text: src })
+          ])))
+        ])
+      );
+
+      // Plain-English Map Color Legend
+      body.appendChild(
+        SEC.el('div', { className: 'world-guide-legend' }, [
+          SEC.el('div', { className: 'world-guide-section-lbl', text: 'WHAT YOU ARE SEEING ON THE 3D GLOBE' }),
+          SEC.el('ul', { className: 'world-guide-legend-list' }, [
+            ['🔴 Red / Magenta Arcs', 'Real active cyber attacks, botnet C2 traffic, phishing hosts & DDoS origins from SANS ISC & Abuse.ch.'],
+            ['🟠 Amber Markers', 'Ransomware victim disclosures, CISA KEV critical advisories, and live USGS earthquakes / NASA hazards.'],
+            ['🔵 Cyan Markers', 'Live orbital satellites (ISS / weather / GPS), public traffic webcams, and ADS-B aircraft.'],
+            ['🟢 Green Lines & Pins', 'Subsea fiber backbones, MeshCore/Meshtastic radio nodes, and public rail/road networks.']
+          ].map(([k, desc]) => SEC.el('li', {}, [SEC.el('strong', { text: `${k}: ` }), document.createTextNode(desc)])))
+        ])
+      );
+
+      // 1-Click Guided Exploration & Learning Cards
+      body.appendChild(SEC.el('div', { className: 'world-guide-section-lbl', text: 'EXPLORE & LEARN — 1-CLICK LAUNCH MODULES' }));
+      const cards = [
+        {
+          icon: '⚔', title: '1. Live Cyber Warfare & Ransomware Groups',
+          what: 'See active ransomware syndicates, DeFi/crypto exploits, MITRE ATT&CK methods, and live attack statistics.',
+          learn: 'Learn how threat groups gain initial access and which defensive controls block them.',
+          btn: fullAccess ? 'Open ⚔ WARFARE + Dark 3D Map →' : '🔒 Unlocks at Rank 9 (150/150)',
+          locked: !fullAccess,
+          action: () => {
+            initOrSwitchMapMode('cyber-warfare-3d');
+            warfareToggleBtn.click();
+          }
+        },
+        {
+          icon: '⚡', title: '2. Live Attacked Websites & Incident Checker',
+          what: 'Inspect real reported victim websites, domains & attacking IPs — or enter any domain/IP to run a live passive check.',
+          learn: 'Learn passive OSINT triage (IP/ASN/ISP, Tor exit checks, Shodan InternetDB, RDAP & defensive remediation).',
+          btn: fullAccess ? 'Open ⚡ LIVE INCIDENTS →' : '🔒 Unlocks at Rank 9 (150/150)',
+          locked: !fullAccess,
+          action: () => {
+            openLeftDrawerExclusive('');
+            toggleIncidentsDrawer(true);
+          }
+        },
+        {
+          icon: '🌐', title: '3. Live Attacked Sites & Infrastructure Monitor',
+          what: 'Track live status telemetry across monitored public portals, government sites, and regional infrastructure.',
+          learn: 'Understand uptime verification, WAF/edge protection, and rapid incident escalation workflows.',
+          btn: fullAccess ? 'Open 🌐 LIVE SITES →' : '🔒 Unlocks at Rank 9 (150/150)',
+          locked: !fullAccess,
+          action: () => govToggleBtn.click()
+        },
+        {
+          icon: '📜', title: '4. Real Cyber Attacks Archive & Defense Lessons',
+          what: 'Browse verified historical cyber attacks, major data breaches, leaks, and security advisories.',
+          learn: 'Study root causes of past breaches so you can harden your own servers, databases, and accounts.',
+          btn: fullAccess ? 'Open 📜 CYBER ARCHIVE →' : '🔒 Unlocks at Rank 9 (150/150)',
+          locked: !fullAccess,
+          action: () => archiveToggleBtn.click()
+        },
+        {
+          icon: '🔍', title: '5. Search Any Website HQ, Landmark, IP or City',
+          what: 'Fly the 3D Earth straight to any website data center, city, GPS coordinate, or saved pin.',
+          learn: 'Map physical infrastructure locations and explore public transit, mesh radios & live weather.',
+          btn: 'Open 🔍 GLOBAL SEARCH →',
+          locked: false,
+          action: () => searchToggleBtn.click()
+        }
+      ];
+
+      cards.forEach((c) => {
+        body.appendChild(
+          SEC.el('div', { className: 'world-guide-card' }, [
+            SEC.el('div', { className: 'world-guide-card__title', text: `${c.icon} ${c.title}` }),
+            SEC.el('p', { className: 'world-guide-card__desc', text: c.what }),
+            SEC.el('div', { className: 'world-guide-card__learn', text: `DEFENSIVE TAKEAWAY: ${c.learn}` }),
+            SEC.el('button', {
+              type: 'button',
+              className: `world-mini-btn ${c.locked ? 'world-mini-btn--danger' : 'world-mini-btn--ok'}`,
+              text: c.btn,
+              onClick: () => {
+                if (c.locked) {
+                  toggleWorldWindow(false);
+                  if (global.FS_HUD && typeof global.FS_HUD.openCommandDeck === 'function') {
+                    global.FS_HUD.openCommandDeck();
+                  }
+                  return;
+                }
+                c.action();
+              }
+            })
+          ])
+        );
+      });
+    }
+
     stage.appendChild(layersDrawer);
     stage.appendChild(warfareDrawer);
     stage.appendChild(searchDrawer);
     stage.appendChild(govDrawer);
     stage.appendChild(archiveDrawer);
+    stage.appendChild(guideDrawer);
     stage.appendChild(navDrawer);
     stage.appendChild(SEC.el('div', { id: 'world-gmaps-nav-banner', className: 'world-gmaps-banner', hidden: true, 'aria-live': 'polite' }));
     stage.appendChild(incidentsDrawer);
@@ -16139,9 +16291,10 @@
   function isWorldAdminUnlocked() {
     if (sharedLinkSessionActive) return true;
     return Boolean(
-      global.FS_HUD &&
-      typeof global.FS_HUD.isTerminalAuthorized === 'function' &&
-      global.FS_HUD.isTerminalAuthorized()
+      global.FS_HUD && (
+        (typeof global.FS_HUD.isTerminalAuthorized === 'function' && global.FS_HUD.isTerminalAuthorized()) ||
+        (typeof global.FS_HUD.isFullWorldAuthorized === 'function' && global.FS_HUD.isFullWorldAuthorized())
+      )
     );
   }
 
@@ -16404,9 +16557,12 @@
     syncModeSelectOptions(false);
     const titleEl = document.getElementById('world-win-title-text');
     if (titleEl) {
-      titleEl.textContent = adminClearance
+      const isTrueAdmin = Boolean(global.FS_HUD && typeof global.FS_HUD.isTerminalAuthorized === 'function' && global.FS_HUD.isTerminalAuthorized());
+      titleEl.textContent = isTrueAdmin
         ? "GOD'S EYE // CYBER WARFARE OSINT & REAL 3D EARTH"
-        : "GOD'S EYE // REAL 3D EARTH (VISITOR VIEW — RESTRICTED ACCESS)";
+        : (adminClearance
+          ? "GOD'S EYE // FULL REAL-DATA CYBER INTELLIGENCE (GRANDMASTER ACCESS)"
+          : "GOD'S EYE // REAL 3D EARTH (PREVIEW — CONQUER 150 QUESTS FOR FULL ACCESS)");
     }
     win.classList.add('is-open');
     if (tab) tab.classList.add('is-active');
@@ -16541,16 +16697,19 @@
     global.addEventListener('fs:terminal-auth-changed', (ev) => {
       syncWorldEdgeLockUi();
       const det = (ev && ev.detail) || {};
-      const anyWorldAuth = Boolean(det.unlocked || det.viewerUnlocked);
+      const anyWorldAuth = Boolean(det.unlocked || det.fullWorldUnlocked || det.viewerUnlocked);
+      const fullWorldNow = Boolean(det.unlocked || det.fullWorldUnlocked || isWorldAdminUnlocked());
       if (!anyWorldAuth && worldWin && worldWin.classList.contains('is-open') && !publicNavModeActive) {
         toggleWorldWindow(false);
       } else if (worldWin && worldWin.classList.contains('is-open') && !publicNavModeActive) {
-        worldWin.classList.toggle('is-world-visitor-mode', !det.unlocked);
+        worldWin.classList.toggle('is-world-visitor-mode', !fullWorldNow);
         const titleEl = document.getElementById('world-win-title-text');
         if (titleEl) {
           titleEl.textContent = det.unlocked
             ? "GOD'S EYE // CYBER WARFARE OSINT & REAL 3D EARTH"
-            : "GOD'S EYE // REAL 3D EARTH (VISITOR VIEW — RESTRICTED ACCESS)";
+            : (fullWorldNow
+              ? "GOD'S EYE // FULL REAL-DATA CYBER INTELLIGENCE (GRANDMASTER ACCESS)"
+              : "GOD'S EYE // REAL 3D EARTH (PREVIEW — CONQUER 150 QUESTS FOR FULL ACCESS)");
         }
         setTimeout(() => {
           if (mapInstance && !offlineCanvasFallback) {
