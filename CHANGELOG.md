@@ -5,6 +5,19 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.19.1] — 2027-01-02 16:23:00 +08:00
+
+**Headline:** **Categorized High-Score → Low-Score Wall of Fame Bulletin Sorting Across All UIs + Minimal Tabbed `[STATS]` Edge UI Panel (`📡 NETWORK STATS` | `🏆 WALL OF FAME` Biographies & Solved Skills) + `stats.html` Wall of Fame Integration**
+
+### Added, Upgraded & Verified
+- **Minimal & Informative `[STATS]` Right-Edge UI Panel (`assets/js/network-telemetry.js?v=13199`, `assets/css/hud-widgets.css?v=13199`, `stats.html`):**
+  - Upgraded the collapsible **`[STATS]`** right-edge drawer on every page with a sleek 2-tab switcher (**`📡 NETWORK STATS`** | **`🏆 WALL OF FAME`**) plus a top Wall of Fame leader preview strip.
+  - Inside the **`🏆 WALL OF FAME`** tab (and directly on `stats.html`), visitors can explore verified challenger biographies ranked **High Score → Low Score** (`XP DESC`), separated into clear career tiers, displaying each defender's Role/Biography, **`🔒 IP Protected • Region`** (zero raw IP leak), mastered cybersecurity skill pills, and an expandable **`📖 Bio & Solved Quests`** breakdown explaining every task completed and defensive skill obtained.
+- **Professional Career-Tier Categorization & High → Low Score Sorting Across Every Wall of Fame Surface (`assets/js/hud-shell.js?v=13199`, `assets/css/pages.css?v=13199`, `assets/css/hud.css?v=13199`):**
+  - Unified all 4 Wall of Fame surfaces (Public Bulletin on `index.html`/`terminal.html`/`stats.html`, Floating `[STATS]` UI Panel, TerminalDeck `🏆 WALL OF FAME & RANKS` Modal, and V-Display `Wall of Fame v1.0` Biography App) with clean tier separation (**🏆 Tier 1: Verified CISO Grandmasters 150/150 • Rank 9**, **🔥 Tier 2: Elite & Hard Specialists Rank 4–8**, **⚡ Tier 3: Rising Defenders & Trainees Rank 0–3**), strict **High Score → Low Score (XP)** default ordering, interactive Sort dropdown (`Score: High → Low`, `Most Quests Solved`, `Rank: High → Low`, `Score: Low → High`), Category filter buttons, and zero raw IP exposure.
+
+---
+
 ## [13.19.0] — 2027-01-02 15:56:00 +08:00
 
 **Headline:** **Public Cybersecurity Professionals Wall of Fame Bulletin (`index.html`, `terminal.html`, TerminalDeck & NEW V-Display `Wall of Fame v1.0` Biography App with Zero Real-IP Leak) + Compact Minimal Search Bar Fix + Admin 1-Click Hide / Unhide / Feature Moderation in Localhost FS-VAULT Studio + `CyberDeckOS.iso v3.6.0` (NEW App `#38 38 CyberWeb Server Studio`)**

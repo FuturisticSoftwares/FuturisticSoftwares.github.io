@@ -1,6 +1,104 @@
 {
-  "updatedAt": "2027-01-02T07:50:00.000Z",
-  "totalVisible": 0,
+  "updatedAt": "2027-01-02T08:21:50.734Z",
+  "totalVisible": 3,
   "wallOfFame": [],
-  "entries": []
+  "entries": [
+    {
+      "clientId": "fs-0jubhs317vw6",
+      "callsign": "pinoyunknown",
+      "maskedIp": "2001:4455:xxxx::",
+      "location": "Lipa City, PH",
+      "isp": "Philippine Long Distance T",
+      "device": "Windows • Edge • 1366×657",
+      "rank": 0,
+      "rankTitle": "RANK 0 // SECURITY TRAINEE",
+      "xp": 200,
+      "solvedCount": 2,
+      "tierCounts": {
+        "easy": 2,
+        "normal": 0,
+        "hard": 0,
+        "elite": 0
+      },
+      "skills": [
+        "SOC & Crypto",
+        "Web & OWASP"
+      ],
+      "solvedQuests": [
+        {
+          "id": "CTF-002",
+          "title": "Hex-Encoded C2 Beacon Tag",
+          "tier": "easy",
+          "domain": "SOC & Crypto",
+          "xp": 100,
+          "lesson": "Attackers frequently hex-encode short beacon markers to bypass naive ASCII string rules."
+        },
+        {
+          "id": "CTF-003",
+          "title": "URL-Encoded Directory Probe",
+          "tier": "easy",
+          "domain": "Web & OWASP",
+          "xp": 100,
+          "lesson": "WAF bypass attempts often percent-encode slashes and filenames; normalize logs before matching signatures."
+        }
+      ],
+      "updatedAt": "2027-01-02T07:47:10.514Z"
+    },
+    {
+      "clientId": "fs-3ahrvnscviwr",
+      "callsign": "Defender-VIWR",
+      "maskedIp": "2001:4455:xxxx::",
+      "location": "Lipa City, PH",
+      "isp": "Philippine Long Distance T",
+      "device": "Windows • Chrome • 1022×627",
+      "rank": 0,
+      "rankTitle": "RANK 0 // SECURITY TRAINEE",
+      "xp": 0,
+      "solvedCount": 0,
+      "tierCounts": {
+        "easy": 0,
+        "normal": 0,
+        "hard": 0,
+        "elite": 0
+      },
+      "skills": [],
+      "solvedQuests": [],
+      "roleTitle": "",
+      "bio": "",
+      "socialUrl": "",
+      "wallOfFameSubmitted": false,
+      "wallOfFameSubmittedAt": "",
+      "hidden": false,
+      "featured": false,
+      "updatedAt": "2027-01-02T08:02:21.573Z"
+    },
+    {
+      "clientId": "fs-6r1rgklnkor6",
+      "callsign": "Defender-KOR6",
+      "maskedIp": "Edge-Node",
+      "location": "Asia/Manila",
+      "isp": "Online Node",
+      "device": "Windows • Edge • 1517×730",
+      "rank": 0,
+      "rankTitle": "RANK 0 // SECURITY TRAINEE",
+      "xp": 0,
+      "solvedCount": 0,
+      "tierCounts": {
+        "easy": 0,
+        "normal": 0,
+        "hard": 0,
+        "elite": 0
+      },
+      "skills": [],
+      "solvedQuests": [],
+      "roleTitle": "",
+      "bio": "",
+      "socialUrl": "",
+      "wallOfFameSubmitted": false,
+      "wallOfFameSubmittedAt": "",
+      "hidden": false,
+      "featured": false,
+      "updatedAt": "2027-01-02T08:21:50.734Z"
+    }
+  ]
 }

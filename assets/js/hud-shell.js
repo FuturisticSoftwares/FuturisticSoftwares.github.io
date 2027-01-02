@@ -10370,6 +10370,7 @@
 
       if (appId === 'vwof') {
         let vWofFilter = 'all';
+        let vWofSort = 'score-desc';
         let vWofQuery = '';
         let vWofData = { wallOfFame: [], entries: [] };
 
@@ -10380,38 +10381,56 @@
           className: 'cmd-vwof-search',
           placeholder: 'Search name, role, skill, quest...'
         });
+        const sortSel = SEC.el('select', {
+          className: 'cmd-ctf-select',
+          'aria-label': 'Sort Wall of Fame by score',
+          onChange: (e) => { vWofSort = e.target.value; renderCards(); playDeckSfx('tty-key'); }
+        }, [
+          SEC.el('option', { value: 'score-desc', text: 'Score: High → Low' }),
+          SEC.el('option', { value: 'solved-desc', text: 'Most Solved' }),
+          SEC.el('option', { value: 'rank-desc', text: 'Rank: High → Low' }),
+          SEC.el('option', { value: 'score-asc', text: 'Score: Low → High' })
+        ]);
 
+        const catKeys = ['all', 'gm', 'elite', 'rising'];
         const tabBtns = [
-          ['all', '🌟 ALL PROFILES'],
-          ['gm', '🏆 150/150 GRANDMASTERS'],
-          ['active', '⚡ ACTIVE RANKS']
-        ].map(([key, label]) => {
-          const btn = SEC.el('button', {
-            type: 'button',
-            className: `cmd-mini-btn${key === 'all' ? ' cmd-mini-btn--ok' : ''}`,
-            text: label,
-            onClick: () => {
-              vWofFilter = key;
-              tabBtns.forEach((b, i) => b.classList.toggle('cmd-mini-btn--ok', ['all', 'gm', 'active'][i] === key));
-              renderCards();
-              playDeckSfx('tty-key');
-            }
-          });
-          return btn;
+          ['all', '🌟 ALL TIERS'],
+          ['gm', '🏆 GRANDMASTERS'],
+          ['elite', '🔥 ELITE (R4-8)'],
+          ['rising', '⚡ RISING (R0-3)']
+        ].map(([key, label]) => SEC.el('button', {
+          type: 'button',
+          className: `cmd-mini-btn${key === 'all' ? ' cmd-mini-btn--ok' : ''}`,
+          text: label,
+          onClick: () => {
+            vWofFilter = key;
+            tabBtns.forEach((b, i) => b.classList.toggle('cmd-mini-btn--ok', catKeys[i] === key));
+            renderCards();
+            playDeckSfx('tty-key');
+          }
+        }));
+
+        const getTierCat = (e) => {
+          if (e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= CTF_QUEST_CHAIN.length || Number(e.rank || 0) >= 9) return 'gm';
+          if (Number(e.rank || 0) >= 4) return 'elite';
+          return 'rising';
+        };
+        const sortProfiles = (arr) => arr.slice().sort((a, b) => {
+          const xa = Number(a.xp || 0); const xb = Number(b.xp || 0);
+          const sa = Number(a.solvedCount || 0); const sb = Number(b.solvedCount || 0);
+          const ra = Number(a.rank || 0); const rb = Number(b.rank || 0);
+          if (vWofSort === 'score-asc') return (xa - xb) || (sa - sb) || (ra - rb);
+          if (vWofSort === 'solved-desc') return (sb - sa) || (xb - xa) || (rb - ra);
+          if (vWofSort === 'rank-desc') return (rb - ra) || (xb - xa) || (sb - sa);
+          return (xb - xa) || (sb - sa) || (rb - ra);
         });
 
         const renderCards = () => {
           listMount.textContent = '';
-          const gmArr = Array.isArray(vWofData.wallOfFame) ? vWofData.wallOfFame : [];
-          const allArr = Array.isArray(vWofData.entries) ? vWofData.entries : [];
-          const source = vWofFilter === 'gm'
-            ? gmArr
-            : (vWofFilter === 'active'
-              ? allArr.filter((e) => !(e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= CTF_QUEST_CHAIN.length || Number(e.rank || 0) >= 9))
-              : allArr);
-
+          const allArr = sortProfiles(Array.isArray(vWofData.entries) ? vWofData.entries : []);
           const q = String(vWofQuery || '').trim().toLowerCase();
-          const list = source.filter((e) => {
+          const list = allArr.filter((e) => {
+            if (vWofFilter !== 'all' && getTierCat(e) !== vWofFilter) return false;
             if (!q) return true;
             const hay = [
               e.callsign, e.roleTitle || '', e.bio || '', e.location || '', e.rankTitle || '',
@@ -10433,60 +10452,77 @@
             return;
           }
 
-          list.forEach((e, idx) => {
-            const isGm = Boolean(e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= CTF_QUEST_CHAIN.length || Number(e.rank || 0) >= 9);
-            const solvedArr = Array.isArray(e.solvedQuests) ? e.solvedQuests : [];
-            const skillsArr = Array.isArray(e.skills) ? e.skills : [];
-            const topIds = solvedArr.slice(0, 6).map((s) => s.id).join(', ');
-            const regionLabel = e.location && !/^\d+\.\d+/.test(e.location) ? e.location : 'Global Defender Node';
-            const bioSummary = solvedArr.length
-              ? `Verified Defender Record: ${Number(e.xp || 0).toLocaleString()} XP earned • ${e.solvedCount}/${CTF_QUEST_CHAIN.length} missions completed (${topIds}${solvedArr.length > 6 ? ` +${solvedArr.length - 6} more` : ''}).`
-              : `Entered the 150-Quest Big Arena at ${e.rankTitle} and actively building defensive cybersecurity skills.`;
+          const groups = [
+            { key: 'gm', title: '🏆 TIER 1 // VERIFIED CISO GRANDMASTERS (150/150 • RANK 9)', sepCls: 'cmd-ctf-tier-sep cmd-ctf-tier-sep--gm' },
+            { key: 'elite', title: '🔥 TIER 2 // ELITE & HARD SPECIALISTS (RANK 4–8)', sepCls: 'cmd-ctf-tier-sep cmd-ctf-tier-sep--elite' },
+            { key: 'rising', title: '⚡ TIER 3 // RISING DEFENDERS & TRAINEES (RANK 0–3)', sepCls: 'cmd-ctf-tier-sep' }
+          ];
+          const dirTag = vWofSort === 'score-asc' ? 'LOW → HIGH SCORE' : 'HIGH → LOW SCORE';
+          let rankIdx = 0;
 
-            const missionsDrawer = SEC.el('div', { className: 'cmd-vwof-bio-missions is-hidden' });
-            if (solvedArr.length) {
-              solvedArr.slice(0, 30).forEach((sq) => {
-                missionsDrawer.appendChild(SEC.el('div', {}, [
-                  SEC.el('strong', { text: `✓ ${sq.id} [${String(sq.tier || 'easy').toUpperCase()}] — ${sq.title || sq.id} (+${sq.xp || 100} XP)` }),
-                  SEC.el('div', { text: `🎓 Skill: ${sq.domain || 'Cyber Defense'}${sq.lesson ? ` • ${sq.lesson}` : ''}` })
-                ]));
-              });
-            } else {
-              missionsDrawer.appendChild(SEC.el('div', { text: 'No finished missions recorded yet.' }));
-            }
-
-            const toggleBtn = SEC.el('button', {
-              type: 'button',
-              className: 'cmd-mini-btn',
-              text: `📖 BIO & MISSIONS (${solvedArr.length}) ▾`,
-              onClick: () => {
-                const hid = missionsDrawer.classList.toggle('is-hidden');
-                toggleBtn.textContent = hid ? `📖 BIO & MISSIONS (${solvedArr.length}) ▾` : 'HIDE MISSIONS ▴';
-              }
-            });
-
-            listMount.appendChild(SEC.el('article', { className: `cmd-vwof-bio-card${isGm ? ' is-gm' : ''}` }, [
-              SEC.el('div', { className: 'cmd-vwof-bio-head' }, [
-                SEC.el('div', {}, [
-                  SEC.el('div', { className: 'cmd-vwof-bio-name', text: `${isGm ? '🏆 ' : ''}#${idx + 1} ${e.callsign}${e.featured ? ' ★' : ''}` }),
-                  SEC.el('div', { className: 'cmd-vwof-bio-role', text: e.roleTitle || (isGm ? 'Verified CISO Grandmaster (150/150)' : e.rankTitle) }),
-                  SEC.el('div', { className: 'cmd-vwof-bio-priv', text: `🔒 IP PRIVACY PROTECTED • ${regionLabel}` })
-                ]),
-                SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `${Number(e.xp || 0).toLocaleString()} XP` })
-              ]),
-              ...(e.bio ? [SEC.el('div', { className: 'cmd-vwof-bio-quote', text: `"${e.bio}"` })] : []),
-              SEC.el('div', { className: 'cmd-vwof-bio-summary', text: bioSummary }),
-              ...(skillsArr.length
-                ? [SEC.el('div', { className: 'cmd-ctf-skill-row' }, skillsArr.slice(0, 6).map((sk) => SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `✓ ${sk}` })))]
-                : []),
-              SEC.el('div', { className: 'cmd-action-row' }, [
-                toggleBtn,
-                ...(e.socialUrl && /^https:\/\//i.test(e.socialUrl)
-                  ? [SEC.el('a', { className: 'cmd-ctf-wof-link', href: e.socialUrl, target: '_blank', rel: 'noopener noreferrer', text: '↗ Verified Link' })]
-                  : [])
-              ]),
-              missionsDrawer
+          groups.forEach((grp) => {
+            const bucket = list.filter((e) => getTierCat(e) === grp.key);
+            if (!bucket.length) return;
+            listMount.appendChild(SEC.el('div', { className: grp.sepCls }, [
+              SEC.el('span', { text: grp.title }),
+              SEC.el('span', { text: `${bucket.length} PROFILE(S) • ${dirTag}` })
             ]));
+            bucket.forEach((e) => {
+              rankIdx += 1;
+              const isGm = grp.key === 'gm';
+              const solvedArr = Array.isArray(e.solvedQuests) ? e.solvedQuests : [];
+              const skillsArr = Array.isArray(e.skills) ? e.skills : [];
+              const topIds = solvedArr.slice(0, 6).map((s) => s.id).join(', ');
+              const regionLabel = e.location && !/^\d+\.\d+/.test(e.location) ? e.location : 'Global Defender Node';
+              const bioSummary = solvedArr.length
+                ? `Verified Defender Record: ${Number(e.xp || 0).toLocaleString()} XP earned • ${e.solvedCount}/${CTF_QUEST_CHAIN.length} missions completed (${topIds}${solvedArr.length > 6 ? ` +${solvedArr.length - 6} more` : ''}).`
+                : `Entered the 150-Quest Big Arena at ${e.rankTitle} and actively building defensive cybersecurity skills.`;
+
+              const missionsDrawer = SEC.el('div', { className: 'cmd-vwof-bio-missions is-hidden' });
+              if (solvedArr.length) {
+                solvedArr.slice(0, 30).forEach((sq) => {
+                  missionsDrawer.appendChild(SEC.el('div', {}, [
+                    SEC.el('strong', { text: `✓ ${sq.id} [${String(sq.tier || 'easy').toUpperCase()}] — ${sq.title || sq.id} (+${sq.xp || 100} XP)` }),
+                    SEC.el('div', { text: `🎓 Skill: ${sq.domain || 'Cyber Defense'}${sq.lesson ? ` • ${sq.lesson}` : ''}` })
+                  ]));
+                });
+              } else {
+                missionsDrawer.appendChild(SEC.el('div', { text: 'No finished missions recorded yet.' }));
+              }
+
+              const toggleBtn = SEC.el('button', {
+                type: 'button',
+                className: 'cmd-mini-btn',
+                text: `📖 BIO & MISSIONS (${solvedArr.length}) ▾`,
+                onClick: () => {
+                  const hid = missionsDrawer.classList.toggle('is-hidden');
+                  toggleBtn.textContent = hid ? `📖 BIO & MISSIONS (${solvedArr.length}) ▾` : 'HIDE MISSIONS ▴';
+                }
+              });
+
+              listMount.appendChild(SEC.el('article', { className: `cmd-vwof-bio-card${isGm ? ' is-gm' : ''}` }, [
+                SEC.el('div', { className: 'cmd-vwof-bio-head' }, [
+                  SEC.el('div', {}, [
+                    SEC.el('div', { className: 'cmd-vwof-bio-name', text: `${isGm ? '🏆 ' : ''}#${rankIdx} ${e.callsign}${e.featured ? ' ★' : ''}` }),
+                    SEC.el('div', { className: 'cmd-vwof-bio-role', text: e.roleTitle || (isGm ? 'Verified CISO Grandmaster (150/150)' : e.rankTitle) }),
+                    SEC.el('div', { className: 'cmd-vwof-bio-priv', text: `🔒 IP PRIVACY PROTECTED • ${regionLabel}` })
+                  ]),
+                  SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `${Number(e.xp || 0).toLocaleString()} XP` })
+                ]),
+                ...(e.bio ? [SEC.el('div', { className: 'cmd-vwof-bio-quote', text: `"${e.bio}"` })] : []),
+                SEC.el('div', { className: 'cmd-vwof-bio-summary', text: bioSummary }),
+                ...(skillsArr.length
+                  ? [SEC.el('div', { className: 'cmd-ctf-skill-row' }, skillsArr.slice(0, 6).map((sk) => SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `✓ ${sk}` })))]
+                  : []),
+                SEC.el('div', { className: 'cmd-action-row' }, [
+                  toggleBtn,
+                  ...(e.socialUrl && /^https:\/\//i.test(e.socialUrl)
+                    ? [SEC.el('a', { className: 'cmd-ctf-wof-link', href: e.socialUrl, target: '_blank', rel: 'noopener noreferrer', text: '↗ Verified Link' })]
+                    : [])
+                ]),
+                missionsDrawer
+              ]));
+            });
           });
         };
 
@@ -10509,22 +10545,23 @@
             ? data.wallOfFame
             : entries.filter((e) => e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= CTF_QUEST_CHAIN.length || Number(e.rank || 0) >= 9);
           vWofData = { wallOfFame: wof, entries };
-          statusBadge.textContent = `🏆 ${wof.length} Grandmasters • ${entries.length} Live Defenders • 🔒 Zero Real IP Leak (Privacy Protected)`;
+          statusBadge.textContent = `🏆 ${wof.length} Grandmasters • ${entries.length} Live Defenders • Sorted High → Low • 🔒 Zero Real IP Leak`;
           renderCards();
         };
 
         searchIn.addEventListener('input', () => { vWofQuery = searchIn.value; renderCards(); });
 
         const wrap = SEC.el('div', { className: 'cmd-vwof-wrap' }, [
-          SEC.el('div', { className: 'cmd-deck-sec-lbl', text: '🏆 WALL OF FAME // CYBERSECURITY PROFESSIONALS BIOGRAPHY & RANKING BULLETIN' }),
+          SEC.el('div', { className: 'cmd-deck-sec-lbl', text: '🏆 WALL OF FAME // CATEGORIZED HIGH → LOW RANKING & CHALLENGER BIOGRAPHIES' }),
           SEC.el('div', { className: 'cmd-vwof-bar' }, [
             SEC.el('div', { className: 'cmd-vwof-tabs' }, [
               ...tabBtns,
-              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '↻ REFRESH', onClick: () => loadLiveWall() }),
+              sortSel,
+              SEC.el('button', { type: 'button', className: 'cmd-mini-btn', text: '↻', title: 'Refresh Live Wall of Fame', onClick: () => loadLiveWall() }),
               SEC.el('button', {
                 type: 'button',
                 className: 'cmd-mini-btn cmd-mini-btn--amber',
-                text: '👤 SUBMIT MY BIO',
+                text: '👤 SUBMIT BIO',
                 onClick: () => { toggleVirtualDisplay(false); openCtfProfileModal(); }
               })
             ]),
@@ -12327,91 +12364,153 @@
       }
       ctfLbBodyEl.appendChild(wofSection);
 
+      let lbSortMode = 'score-desc';
+      let lbCatFilter = 'all';
+      const getLbTier = (e) => {
+        if (e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= CTF_QUEST_CHAIN.length || Number(e.rank || 0) >= 9) return 'gm';
+        if (Number(e.rank || 0) >= 4) return 'elite';
+        return 'rising';
+      };
+      const sortLbEntries = (arr) => arr.slice().sort((a, b) => {
+        const xa = Number(a.xp || 0); const xb = Number(b.xp || 0);
+        const sa = Number(a.solvedCount || 0); const sb = Number(b.solvedCount || 0);
+        const ra = Number(a.rank || 0); const rb = Number(b.rank || 0);
+        if (lbSortMode === 'score-asc') return (xa - xb) || (sa - sb) || (ra - rb);
+        if (lbSortMode === 'solved-desc') return (sb - sa) || (xb - xa) || (rb - ra);
+        if (lbSortMode === 'rank-desc') return (rb - ra) || (xb - xa) || (sb - sa);
+        return (xb - xa) || (sb - sa) || (rb - ra);
+      });
+
       const lbSearch = SEC.el('input', {
         type: 'search',
         className: 'cmd-ctf-search-input',
         placeholder: 'Search callsign, region, rank, skill...'
       });
+      const lbSortSel = SEC.el('select', {
+        className: 'cmd-ctf-select',
+        'aria-label': 'Sort challengers by score',
+        onChange: (e) => { lbSortMode = e.target.value; drawEntries(lbSearch.value); }
+      }, [
+        SEC.el('option', { value: 'score-desc', text: 'Score: High → Low' }),
+        SEC.el('option', { value: 'solved-desc', text: 'Most Solved' }),
+        SEC.el('option', { value: 'rank-desc', text: 'Rank: High → Low' }),
+        SEC.el('option', { value: 'score-asc', text: 'Score: Low → High' })
+      ]);
+      const lbCatKeys = ['all', 'gm', 'elite', 'rising'];
+      const lbCatBtns = [
+        ['all', 'ALL TIERS'],
+        ['gm', '🏆 GRANDMASTERS'],
+        ['elite', '🔥 ELITE (R4-8)'],
+        ['rising', '⚡ RISING (R0-3)']
+      ].map(([ck, lbl]) => SEC.el('button', {
+        type: 'button',
+        className: `cmd-ctf-dock-btn${ck === 'all' ? ' is-on' : ''}`,
+        text: lbl,
+        onClick: () => {
+          lbCatFilter = ck;
+          lbCatBtns.forEach((b, i) => b.classList.toggle('is-on', lbCatKeys[i] === ck));
+          drawEntries(lbSearch.value);
+        }
+      }));
+
       const lbListMount = SEC.el('div', { className: 'cmd-ctf-lb-list' });
       const drawEntries = (filterTxt) => {
         const q = String(filterTxt || '').trim().toLowerCase();
         lbListMount.textContent = '';
-        const list = entries.filter((e) => {
+        const list = sortLbEntries(entries).filter((e) => {
+          if (lbCatFilter !== 'all' && getLbTier(e) !== lbCatFilter) return false;
           if (!q) return true;
-          const hay = [e.callsign, e.roleTitle || '', e.maskedIp, e.location, e.isp, e.rankTitle, ...(e.skills || []), ...((e.solvedQuests || []).map((s) => `${s.id} ${s.title}`))].join(' ').toLowerCase();
+          const hay = [e.callsign, e.roleTitle || '', e.location, e.rankTitle, ...(e.skills || []), ...((e.solvedQuests || []).map((s) => `${s.id} ${s.title}`))].join(' ').toLowerCase();
           return hay.includes(q);
         });
         if (!list.length) {
           lbListMount.appendChild(SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
-            SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'No challengers match that search filter.' })
+            SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'No challengers match that category or search filter.' })
           ]));
           return;
         }
-        list.forEach((e, idx) => {
-          const isSelf = e.clientId === ctfQuestState.clientId;
-          const isWof = Boolean(e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= CTF_QUEST_CHAIN.length || Number(e.rank || 0) >= 9);
-          const solvedArr = Array.isArray(e.solvedQuests) ? e.solvedQuests : [];
-          const topIds = solvedArr.slice(0, 6).map((s) => s.id).join(', ');
-          const skillsTxt = Array.isArray(e.skills) && e.skills.length ? e.skills.join(', ') : 'Starting Phase 1 Security Foundations';
-          const narrative = solvedArr.length
-            ? `${e.callsign} gained ${Number(e.xp || 0).toLocaleString()} XP, finished ${e.solvedCount}/${CTF_QUEST_CHAIN.length} challenge(s) (${topIds}${solvedArr.length > 6 ? ` +${solvedArr.length - 6} more` : ''}), and gained skills in: ${skillsTxt}.`
-            : `${e.callsign} entered the 150-Quest Big Arena at ${e.rankTitle} — ready to start solving real-world defensive challenges!`;
+        const groups = [
+          { key: 'gm', title: '🏆 TIER 1 // VERIFIED CISO GRANDMASTERS (150/150 • RANK 9)', cls: 'cmd-ctf-tier-sep cmd-ctf-tier-sep--gm' },
+          { key: 'elite', title: '🔥 TIER 2 // ELITE & HARD SPECIALISTS (RANK 4–8)', cls: 'cmd-ctf-tier-sep cmd-ctf-tier-sep--elite' },
+          { key: 'rising', title: '⚡ TIER 3 // RISING DEFENDERS & TRAINEES (RANK 0–3)', cls: 'cmd-ctf-tier-sep' }
+        ];
+        const dirLbl = lbSortMode === 'score-asc' ? 'LOW → HIGH SCORE' : 'HIGH → LOW SCORE';
+        let rankCounter = 0;
 
-          const detailBox = SEC.el('div', { className: 'cmd-ctf-lb-details is-hidden' });
-          if (solvedArr.length) {
-            solvedArr.slice(0, 30).forEach((sq) => {
-              detailBox.appendChild(SEC.el('div', { className: 'cmd-ctf-solved-card' }, [
-                SEC.el('div', { className: 'cmd-ctf-solved-card__head' }, [
-                  SEC.el('span', { text: `✓ ${sq.id} [${String(sq.tier || 'easy').toUpperCase()}]` }),
-                  SEC.el('span', { text: `+${sq.xp || 100} XP` })
-                ]),
-                SEC.el('div', { className: 'cmd-ctf-solved-card__title', text: sq.title || sq.id }),
-                SEC.el('div', { className: 'cmd-ctf-solved-card__meta', text: `Skill: ${sq.domain || 'Cyber Defense'}` }),
-                ...(sq.lesson ? [SEC.el('div', { className: 'cmd-ctf-solved-card__lesson', text: `🎓 ${sq.lesson}` })] : [])
-              ]));
-            });
-          } else {
-            detailBox.appendChild(SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'No finished quests logged yet.' }));
-          }
+        groups.forEach((grp) => {
+          const bucket = list.filter((e) => getLbTier(e) === grp.key);
+          if (!bucket.length) return;
+          lbListMount.appendChild(SEC.el('div', { className: grp.cls }, [
+            SEC.el('span', { text: grp.title }),
+            SEC.el('span', { text: `${bucket.length} CHALLENGER(S) • ${dirLbl}` })
+          ]));
+          bucket.forEach((e) => {
+            rankCounter += 1;
+            const isSelf = e.clientId === ctfQuestState.clientId;
+            const isWof = grp.key === 'gm';
+            const solvedArr = Array.isArray(e.solvedQuests) ? e.solvedQuests : [];
+            const topIds = solvedArr.slice(0, 6).map((s) => s.id).join(', ');
+            const skillsTxt = Array.isArray(e.skills) && e.skills.length ? e.skills.join(', ') : 'Starting Phase 1 Security Foundations';
+            const narrative = solvedArr.length
+              ? `${e.callsign} gained ${Number(e.xp || 0).toLocaleString()} XP, finished ${e.solvedCount}/${CTF_QUEST_CHAIN.length} challenge(s) (${topIds}${solvedArr.length > 6 ? ` +${solvedArr.length - 6} more` : ''}), and gained skills in: ${skillsTxt}.`
+              : `${e.callsign} entered the 150-Quest Big Arena at ${e.rankTitle} — ready to start solving real-world defensive challenges!`;
 
-          const toggleBtn = SEC.el('button', {
-            type: 'button',
-            className: 'cmd-ctf-dock-btn',
-            text: `INSPECT FINISHED QUESTS (${solvedArr.length}) ▾`,
-            onClick: () => {
-              const hiddenNow = detailBox.classList.toggle('is-hidden');
-              toggleBtn.textContent = hiddenNow ? `INSPECT FINISHED QUESTS (${solvedArr.length}) ▾` : `HIDE FINISHED QUESTS ▴`;
+            const detailBox = SEC.el('div', { className: 'cmd-ctf-lb-details is-hidden' });
+            if (solvedArr.length) {
+              solvedArr.slice(0, 30).forEach((sq) => {
+                detailBox.appendChild(SEC.el('div', { className: 'cmd-ctf-solved-card' }, [
+                  SEC.el('div', { className: 'cmd-ctf-solved-card__head' }, [
+                    SEC.el('span', { text: `✓ ${sq.id} [${String(sq.tier || 'easy').toUpperCase()}]` }),
+                    SEC.el('span', { text: `+${sq.xp || 100} XP` })
+                  ]),
+                  SEC.el('div', { className: 'cmd-ctf-solved-card__title', text: sq.title || sq.id }),
+                  SEC.el('div', { className: 'cmd-ctf-solved-card__meta', text: `Skill: ${sq.domain || 'Cyber Defense'}` }),
+                  ...(sq.lesson ? [SEC.el('div', { className: 'cmd-ctf-solved-card__lesson', text: `🎓 ${sq.lesson}` })] : [])
+                ]));
+              });
+            } else {
+              detailBox.appendChild(SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: 'No finished quests logged yet.' }));
             }
-          });
 
-          lbListMount.appendChild(
-            SEC.el('article', { className: `cmd-ctf-lb-card${isSelf ? ' is-self' : ''}${isWof ? ' cmd-ctf-wof-card' : ''}` }, [
-              SEC.el('div', { className: 'cmd-ctf-lb-top' }, [
-                SEC.el('div', { className: 'cmd-ctf-lb-who' }, [
-                  SEC.el('span', { className: 'cmd-ctf-lb-ranknum', text: isWof ? `🏆 #${idx + 1}` : `#${idx + 1}` }),
-                  SEC.el('span', { text: `${e.callsign}${isSelf ? ' (YOU)' : ''}` }),
-                  SEC.el('span', { className: 'cmd-ctf-lb-ip', text: `${e.maskedIp || 'Live-Node'} • ${e.location || 'Global'}` })
+            const toggleBtn = SEC.el('button', {
+              type: 'button',
+              className: 'cmd-ctf-dock-btn',
+              text: `INSPECT FINISHED QUESTS (${solvedArr.length}) ▾`,
+              onClick: () => {
+                const hiddenNow = detailBox.classList.toggle('is-hidden');
+                toggleBtn.textContent = hiddenNow ? `INSPECT FINISHED QUESTS (${solvedArr.length}) ▾` : `HIDE FINISHED QUESTS ▴`;
+              }
+            });
+
+            lbListMount.appendChild(
+              SEC.el('article', { className: `cmd-ctf-lb-card${isSelf ? ' is-self' : ''}${isWof ? ' cmd-ctf-wof-card' : ''}` }, [
+                SEC.el('div', { className: 'cmd-ctf-lb-top' }, [
+                  SEC.el('div', { className: 'cmd-ctf-lb-who' }, [
+                    SEC.el('span', { className: 'cmd-ctf-lb-ranknum', text: isWof ? `🏆 #${rankCounter}` : `#${rankCounter}` }),
+                    SEC.el('span', { text: `${e.callsign}${isSelf ? ' (YOU)' : ''}` }),
+                    SEC.el('span', { className: 'cmd-ctf-lb-ip', text: `🔒 IP Protected • ${e.location || 'Global Defender Node'}` })
+                  ]),
+                  SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
+                    SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `${e.rankTitle} • ${Number(e.xp || 0).toLocaleString()} XP` }),
+                    toggleBtn
+                  ])
                 ]),
-                SEC.el('div', { className: 'cmd-ctf-dock-group' }, [
-                  SEC.el('span', { className: 'cmd-ctf-skill-pill', text: `${e.rankTitle} • ${Number(e.xp || 0).toLocaleString()} XP` }),
-                  toggleBtn
-                ])
-              ]),
-              SEC.el('div', { className: 'cmd-ctf-lb-narrative', text: narrative }),
-              ...(Array.isArray(e.skills) && e.skills.length
-                ? [SEC.el('div', { className: 'cmd-ctf-skill-row' }, e.skills.map((sk) => SEC.el('span', { className: 'cmd-ctf-skill-pill', text: sk })))]
-                : []),
-              detailBox
-            ])
-          );
+                SEC.el('div', { className: 'cmd-ctf-lb-narrative', text: narrative }),
+                ...(Array.isArray(e.skills) && e.skills.length
+                  ? [SEC.el('div', { className: 'cmd-ctf-skill-row' }, e.skills.map((sk) => SEC.el('span', { className: 'cmd-ctf-skill-pill', text: sk })))]
+                  : []),
+                detailBox
+              ])
+            );
+          });
         });
       };
       lbSearch.addEventListener('input', () => drawEntries(lbSearch.value));
 
       ctfLbBodyEl.appendChild(
         SEC.el('div', { className: 'cmd-ctf-search-bar' }, [
-          SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: `LIVE CHALLENGERS (${entries.length} ACTIVE • IP PRIVACY PROTECTED • ZERO FAKE ENTRIES)` }),
-          lbSearch
+          SEC.el('div', { className: 'cmd-ctf-dock-group' }, lbCatBtns),
+          SEC.el('div', { className: 'cmd-ctf-dock-group' }, [lbSortSel, lbSearch])
         ])
       );
       ctfLbBodyEl.appendChild(lbListMount);
@@ -13383,7 +13482,7 @@
           SEC.el('div', { className: 'wof-card__identity' }, [
             SEC.el('span', { className: 'wof-card__name', text: `${isGm ? '🏆 ' : ''}#${idx + 1} ${e.callsign}${e.featured ? ' ★' : ''}` }),
             ...(e.roleTitle ? [SEC.el('span', { className: 'wof-card__role', text: e.roleTitle })] : []),
-            SEC.el('span', { className: 'wof-card__node', text: isGm ? `🔒 IP Privacy Protected • ${e.location || 'Global Defender Node'}` : `${e.maskedIp || 'Protected Node'} • ${e.location || 'Global Node'}` })
+            SEC.el('span', { className: 'wof-card__node', text: `🔒 IP Privacy Protected • ${e.location || 'Global Defender Node'}` })
           ]),
           SEC.el('span', { className: 'wof-card__rank-badge', text: `${Number(e.xp || 0).toLocaleString()} XP` })
         ]),
@@ -13405,67 +13504,130 @@
 
     mounts.forEach((mount) => {
       mount.textContent = '';
+      let pubCat = 'all';
+      let pubSort = 'score-desc';
+      const getPubTier = (e) => {
+        if (e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= 150 || Number(e.rank || 0) >= 9) return 'gm';
+        if (Number(e.rank || 0) >= 4) return 'elite';
+        return 'rising';
+      };
+      const sortPub = (arr) => arr.slice().sort((a, b) => {
+        const xa = Number(a.xp || 0); const xb = Number(b.xp || 0);
+        const sa = Number(a.solvedCount || 0); const sb = Number(b.solvedCount || 0);
+        const ra = Number(a.rank || 0); const rb = Number(b.rank || 0);
+        if (pubSort === 'score-asc') return (xa - xb) || (sa - sb) || (ra - rb);
+        if (pubSort === 'solved-desc') return (sb - sa) || (xb - xa) || (rb - ra);
+        if (pubSort === 'rank-desc') return (rb - ra) || (xb - xa) || (sb - sa);
+        return (xb - xa) || (sb - sa) || (rb - ra);
+      });
+
       const searchIn = SEC.el('input', {
         type: 'search',
         className: 'wof-search',
-        placeholder: 'Filter challengers by name, node IP, skill, or quest...'
+        placeholder: 'Search challenger, skill, quest...'
       });
-      const gmSlot = SEC.el('div');
-      const liveSlot = SEC.el('div');
+      const sortSel = SEC.el('select', {
+        className: 'wof-sort-select',
+        'aria-label': 'Sort Wall of Fame by score',
+        onChange: (e) => { pubSort = e.target.value; renderFiltered(searchIn.value); }
+      }, [
+        SEC.el('option', { value: 'score-desc', text: 'Score: High → Low (XP)' }),
+        SEC.el('option', { value: 'solved-desc', text: 'Most Quests Solved' }),
+        SEC.el('option', { value: 'rank-desc', text: 'Rank: High → Low' }),
+        SEC.el('option', { value: 'score-asc', text: 'Score: Low → High (XP)' })
+      ]);
+
+      const pubCatKeys = ['all', 'gm', 'elite', 'rising'];
+      const pubCatBtns = [
+        ['all', `ALL TIERS (${allEntries.length})`],
+        ['gm', `🏆 GRANDMASTERS (${grandmasters.length})`],
+        ['elite', `🔥 ELITE R4-8 (${allEntries.filter((e) => getPubTier(e) === 'elite').length})`],
+        ['rising', `⚡ RISING R0-3 (${allEntries.filter((e) => getPubTier(e) === 'rising').length})`]
+      ].map(([ck, lbl]) => SEC.el('button', {
+        type: 'button',
+        className: `wof-cat-pill${ck === 'all' ? ' is-active' : ''}`,
+        text: lbl,
+        onClick: () => {
+          pubCat = ck;
+          pubCatBtns.forEach((b, i) => b.classList.toggle('is-active', pubCatKeys[i] === ck));
+          renderFiltered(searchIn.value);
+        }
+      }));
+
+      const sectionsSlot = SEC.el('div', { className: 'wof-mount' });
 
       const renderFiltered = (qRaw) => {
         const q = String(qRaw || '').trim().toLowerCase();
         const matchFn = (e) => {
+          if (pubCat !== 'all' && getPubTier(e) !== pubCat) return false;
           if (!q) return true;
-          const hay = [e.callsign, e.roleTitle || '', e.bio || '', e.maskedIp, e.location, e.rankTitle, ...(e.skills || []), ...((e.solvedQuests || []).map((s) => `${s.id} ${s.title}`))].join(' ').toLowerCase();
+          const hay = [e.callsign, e.roleTitle || '', e.bio || '', e.location, e.rankTitle, ...(e.skills || []), ...((e.solvedQuests || []).map((s) => `${s.id} ${s.title}`))].join(' ').toLowerCase();
           return hay.includes(q);
         };
-        const gmList = grandmasters.filter(matchFn);
-        const entryList = allEntries.filter(matchFn);
+        const sortedAll = sortPub(allEntries).filter(matchFn);
+        const dirTag = pubSort === 'score-asc' ? 'SORTED: LOW → HIGH SCORE' : 'SORTED: HIGH → LOW SCORE';
+        sectionsSlot.textContent = '';
 
-        gmSlot.textContent = '';
-        gmSlot.appendChild(SEC.el('div', { className: 'wof-banner-title' }, [
-          SEC.el('span', { text: `🌟 VERIFIED CISO GRANDMASTERS — OFFICIAL WALL OF FAME (${gmList.length})` }),
-          SEC.el('span', { text: '150/150 MISSIONS • 41,500 XP' })
-        ]));
-        if (gmList.length) {
-          gmSlot.appendChild(SEC.el('div', { className: 'wof-grid' }, gmList.slice(0, 12).map((g, i) => buildCard(g, i, true))));
-        } else {
-          gmSlot.appendChild(SEC.el('div', { className: 'wof-empty' }, [
-            SEC.el('strong', { text: '🏆 The #1 Verified CISO Grandmaster Throne Is Open — Claim Your Spot!' }),
-            SEC.el('p', { text: 'Complete all 150 real-world defensive cybersecurity challenges inside TerminalDeck to unlock official submission of your Name/Callsign, Role, Bio, Masked Node Info & Skills Obtained right here on the public Wall of Fame.' }),
-            SEC.el('div', { className: 'hud-btn-row' }, [
-              SEC.el('button', { type: 'button', className: 'hud-btn hud-btn--primary hud-btn--sm', text: 'Launch 150-Quest Arena & Start Climbing →', onClick: () => openCommandDeck() })
+        const tierGroups = [
+          { key: 'gm', title: '🏆 TIER 1 // VERIFIED CISO GRANDMASTERS (150/150 • 41,500 XP)', headCls: 'wof-cat-head wof-cat-head--gm', alwaysShow: pubCat === 'all' || pubCat === 'gm' },
+          { key: 'elite', title: '🔥 TIER 2 // ELITE & HARD SPECIALISTS (RANK 4–8)', headCls: 'wof-cat-head wof-cat-head--elite', alwaysShow: pubCat === 'elite' },
+          { key: 'rising', title: '⚡ TIER 3 // RISING DEFENDERS & TRAINEES (RANK 0–3)', headCls: 'wof-cat-head', alwaysShow: pubCat === 'rising' }
+        ];
+
+        let globalRank = 0;
+        let renderedAny = false;
+        tierGroups.forEach((grp) => {
+          const bucket = sortedAll.filter((e) => getPubTier(e) === grp.key);
+          if (!bucket.length && !grp.alwaysShow) return;
+          renderedAny = true;
+          const groupBox = SEC.el('div', { className: 'wof-cat-group' }, [
+            SEC.el('div', { className: grp.headCls }, [
+              SEC.el('span', { text: `${grp.title} (${bucket.length})` }),
+              SEC.el('span', { text: dirTag })
             ])
-          ]));
-        }
+          ]);
+          if (bucket.length) {
+            groupBox.appendChild(SEC.el('div', { className: 'wof-grid' }, bucket.slice(0, 18).map((e) => {
+              const card = buildCard(e, globalRank, grp.key === 'gm');
+              globalRank += 1;
+              return card;
+            })));
+          } else if (grp.key === 'gm') {
+            groupBox.appendChild(SEC.el('div', { className: 'wof-empty' }, [
+              SEC.el('strong', { text: '🏆 The #1 Verified CISO Grandmaster Throne Is Open — Claim Your Spot!' }),
+              SEC.el('p', { text: 'Complete all 150 real-world defensive cybersecurity challenges inside TerminalDeck to unlock official submission of your Name/Callsign, Role, Biography & Skills Obtained right here (zero real IP leaked).' }),
+              SEC.el('div', { className: 'hud-btn-row' }, [
+                SEC.el('button', { type: 'button', className: 'hud-btn hud-btn--primary hud-btn--sm', text: 'Launch 150-Quest Arena & Start Climbing →', onClick: () => openCommandDeck() })
+              ])
+            ]));
+          } else {
+            groupBox.appendChild(SEC.el('div', { className: 'wof-empty' }, [
+              SEC.el('strong', { text: 'No challengers in this tier match your filter yet.' }),
+              SEC.el('p', { text: 'Climb ranks inside TerminalDeck to appear live in this verified category!' })
+            ]));
+          }
+          sectionsSlot.appendChild(groupBox);
+        });
 
-        liveSlot.textContent = '';
-        liveSlot.appendChild(SEC.el('div', { className: 'wof-banner-title' }, [
-          SEC.el('span', { text: `📊 LIVE PUBLIC CHALLENGERS RANKING BULLETIN (${entryList.length} ACTIVE)` }),
-          SEC.el('span', { text: 'REAL VERIFIED PROGRESS • ZERO SIMULATED PROFILES' })
-        ]));
-        if (entryList.length) {
-          liveSlot.appendChild(SEC.el('div', { className: 'wof-grid' }, entryList.slice(0, 12).map((e, i) => buildCard(e, i, Boolean(e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= 150 || Number(e.rank || 0) >= 9)))));
-        } else {
-          liveSlot.appendChild(SEC.el('div', { className: 'wof-empty' }, [
+        if (!renderedAny) {
+          sectionsSlot.appendChild(SEC.el('div', { className: 'wof-empty' }, [
             SEC.el('strong', { text: 'Live Challenger Telemetry Ready' }),
-            SEC.el('p', { text: 'Open TerminalDeck, set your Operator Callsign in "MY PROFILE & FINISHED", solve your first quest ("hop 1"), and watch your real verified rank appear live in this public bulletin!' })
+            SEC.el('p', { text: 'Open TerminalDeck, set your Operator Callsign in "MY PROFILE & FINISHED", solve your first quest ("hop 1"), and watch your verified rank appear live here!' })
           ]));
         }
       };
 
       searchIn.addEventListener('input', () => renderFiltered(searchIn.value));
       mount.appendChild(SEC.el('div', { className: 'wof-toolbar' }, [
-        SEC.el('span', { className: 'wof-toolbar__meta', text: `LIVE BULLETIN • ${grandmasters.length} GRANDMASTERS • ${allEntries.length} ACTIVE CHALLENGERS • PRIVACY-SAFE MASKED NODES` }),
+        SEC.el('div', { className: 'wof-cat-pills' }, pubCatBtns),
         SEC.el('div', { className: 'wof-toolbar__actions' }, [
+          sortSel,
           searchIn,
-          SEC.el('button', { type: 'button', className: 'hud-btn hud-btn--ghost hud-btn--sm', text: '↻ Refresh', onClick: () => hydratePublicWallOfFame() }),
-          SEC.el('button', { type: 'button', className: 'hud-btn hud-btn--primary hud-btn--sm', text: '👤 Track / Submit Profile', onClick: () => openCommandDeck() })
+          SEC.el('button', { type: 'button', className: 'hud-btn hud-btn--ghost hud-btn--sm', text: '↻', title: 'Refresh Live Bulletin', onClick: () => hydratePublicWallOfFame() }),
+          SEC.el('button', { type: 'button', className: 'hud-btn hud-btn--primary hud-btn--sm', text: '👤 Submit / Track Profile', onClick: () => openCommandDeck() })
         ])
       ]));
-      mount.appendChild(gmSlot);
-      mount.appendChild(liveSlot);
+      mount.appendChild(sectionsSlot);
       renderFiltered('');
     });
   }

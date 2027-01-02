@@ -15,7 +15,12 @@
     data: null,
     currentPage: 1,
     statsDrawer: null,
-    defenseDrawer: null
+    defenseDrawer: null,
+    statsTab: 'telemetry',
+    wofEntries: [],
+    wofCat: 'all',
+    wofSort: 'score-desc',
+    wofQuery: ''
   };
 
   function svgEl(tag, attrs, children) {
@@ -137,16 +142,74 @@
       });
     }, 420);
 
+    const setStatsTab = (tabKey) => {
+      state.statsTab = tabKey;
+      const tBtn = document.getElementById('dr-tab-telemetry');
+      const wBtn = document.getElementById('dr-tab-wof');
+      const tPane = document.getElementById('dr-pane-telemetry');
+      const wPane = document.getElementById('dr-pane-wof');
+      if (tBtn) tBtn.classList.toggle('is-active', tabKey === 'telemetry');
+      if (wBtn) wBtn.classList.toggle('is-active', tabKey === 'wof');
+      if (tPane) tPane.classList.toggle('is-hidden', tabKey !== 'telemetry');
+      if (wPane) wPane.classList.toggle('is-hidden', tabKey !== 'wof');
+      if (tabKey === 'wof') loadStatsWallOfFame();
+    };
+
+    const wofSearchIn = SEC.el('input', {
+      type: 'search',
+      id: 'dr-wof-search',
+      className: 'stats-wof-search',
+      placeholder: 'Search challenger, skill, quest...'
+    });
+    wofSearchIn.addEventListener('input', () => {
+      state.wofQuery = wofSearchIn.value;
+      renderStatsWallOfFame();
+    });
+
+    const wofSortSel = SEC.el('select', {
+      id: 'dr-wof-sort',
+      className: 'stats-wof-select',
+      'aria-label': 'Sort Wall of Fame profiles by score',
+      onChange: (e) => {
+        state.wofSort = e.target.value;
+        renderStatsWallOfFame();
+      }
+    }, [
+      SEC.el('option', { value: 'score-desc', text: 'Score: High → Low' }),
+      SEC.el('option', { value: 'solved-desc', text: 'Most Solved' }),
+      SEC.el('option', { value: 'rank-desc', text: 'Rank: High → Low' }),
+      SEC.el('option', { value: 'score-asc', text: 'Score: Low → High' })
+    ]);
+
+    const wofCatBtns = [
+      ['all', 'ALL'],
+      ['gm', '🏆 GRANDMASTERS'],
+      ['elite', '🔥 ELITE (R4-8)'],
+      ['rising', '⚡ RISING (R0-3)']
+    ].map(([catKey, lbl]) => SEC.el('button', {
+      type: 'button',
+      className: `stats-wof-cat-btn${catKey === 'all' ? ' is-active' : ''}`,
+      'data-wof-cat': catKey,
+      text: lbl,
+      onClick: () => {
+        state.wofCat = catKey;
+        drawer.querySelectorAll('.stats-wof-cat-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-wof-cat') === catKey);
+        });
+        renderStatsWallOfFame();
+      }
+    }));
+
     const drawer = SEC.el('aside', {
       id: 'hud-stats-drawer',
       className: 'hud-side-drawer',
       role: 'dialog',
-      'aria-label': 'Orbital Network Monitor Real-Time Stats'
+      'aria-label': 'Orbital Network Monitor Real-Time Stats & Wall of Fame'
     }, [
       SEC.el('div', { className: 'hud-window__titlebar' }, [
         SEC.el('div', { className: 'hud-window__titlegroup' }, [
           SEC.el('span', { className: 'hud-diode' }),
-          SEC.el('span', { text: 'ORBITAL NETWORK MONITOR // REAL-TIME STATS' })
+          SEC.el('span', { text: 'STATS // TELEMETRY & WALL OF FAME' })
         ]),
         SEC.el('button', {
           type: 'button',
@@ -156,60 +219,113 @@
         })
       ]),
       SEC.el('div', { className: 'hud-side-drawer__body' }, [
-        SEC.el('div', { className: 'drawer-compact-stats' }, [
-          SEC.el('div', { className: 'net-stat-card' }, [
-            SEC.el('div', { className: 'net-stat-card__label', text: 'TOTAL VISITS' }),
-            SEC.el('div', { id: 'dr-total-visits', className: 'net-stat-card__value', text: '0' })
+        SEC.el('div', { className: 'stats-tab-bar' }, [
+          SEC.el('button', {
+            type: 'button',
+            id: 'dr-tab-telemetry',
+            className: 'stats-tab-btn is-active',
+            text: '📡 NETWORK STATS',
+            onClick: () => setStatsTab('telemetry')
+          }),
+          SEC.el('button', {
+            type: 'button',
+            id: 'dr-tab-wof',
+            className: 'stats-tab-btn',
+            text: '🏆 WALL OF FAME',
+            onClick: () => setStatsTab('wof')
+          })
+        ]),
+        SEC.el('div', { id: 'dr-pane-telemetry', className: 'stats-pane' }, [
+          SEC.el('div', { className: 'stats-wof-strip' }, [
+            SEC.el('span', { id: 'dr-wof-preview', text: '🏆 WALL OF FAME: Syncing top cybersecurity challengers...' }),
+            SEC.el('button', {
+              type: 'button',
+              className: 'hud-btn hud-btn--ghost hud-btn--sm',
+              text: 'VIEW RANKS →',
+              onClick: () => setStatsTab('wof')
+            })
           ]),
-          SEC.el('div', { className: 'net-stat-card' }, [
-            SEC.el('div', { className: 'net-stat-card__label', text: 'UNIQUE VIEWER NODES' }),
-            SEC.el('div', { id: 'dr-unique-nodes', className: 'net-stat-card__value', text: '0' })
+          SEC.el('div', { className: 'drawer-compact-stats mt-xs' }, [
+            SEC.el('div', { className: 'net-stat-card' }, [
+              SEC.el('div', { className: 'net-stat-card__label', text: 'TOTAL VISITS' }),
+              SEC.el('div', { id: 'dr-total-visits', className: 'net-stat-card__value', text: '0' })
+            ]),
+            SEC.el('div', { className: 'net-stat-card' }, [
+              SEC.el('div', { className: 'net-stat-card__label', text: 'UNIQUE VIEWER NODES' }),
+              SEC.el('div', { id: 'dr-unique-nodes', className: 'net-stat-card__value', text: '0' })
+            ]),
+            SEC.el('div', { className: 'net-stat-card' }, [
+              SEC.el('div', { className: 'net-stat-card__label', text: 'YOUR ACTIVE IP' }),
+              SEC.el('div', { id: 'dr-viewer-ip', className: 'net-stat-card__value', text: 'SCANNING...' }),
+              SEC.el('div', { id: 'dr-viewer-dev', className: 'net-stat-card__sub', text: 'CLIENT' })
+            ]),
+            SEC.el('div', { className: 'net-stat-card' }, [
+              SEC.el('div', { className: 'net-stat-card__label', text: 'GITHUB.IO TARGET IP' }),
+              SEC.el('div', { id: 'dr-github-ip', className: 'net-stat-card__value', text: '185.199.108.153' }),
+              SEC.el('div', { id: 'dr-github-pool', className: 'net-stat-card__sub', text: '4 IPv4 NODES' })
+            ])
           ]),
-          SEC.el('div', { className: 'net-stat-card' }, [
-            SEC.el('div', { className: 'net-stat-card__label', text: 'YOUR ACTIVE IP' }),
-            SEC.el('div', { id: 'dr-viewer-ip', className: 'net-stat-card__value', text: 'SCANNING...' }),
-            SEC.el('div', { id: 'dr-viewer-dev', className: 'net-stat-card__sub', text: 'CLIENT' })
+          wave,
+          SEC.el('div', { className: 'hud-panel__bar' }, [
+            SEC.el('span', { text: 'RECENT VISITED VIEWER IP NODES' }),
+            SEC.el('span', { id: 'dr-live-utc', className: 'hud-panel__bar-meta', text: 'SYNCING UTC' })
           ]),
-          SEC.el('div', { className: 'net-stat-card' }, [
-            SEC.el('div', { className: 'net-stat-card__label', text: 'GITHUB.IO TARGET IP' }),
-            SEC.el('div', { id: 'dr-github-ip', className: 'net-stat-card__value', text: '185.199.108.153' }),
-            SEC.el('div', { id: 'dr-github-pool', className: 'net-stat-card__sub', text: '4 IPv4 NODES' })
+          SEC.el('div', { id: 'dr-visitor-list', className: 'diag-list' }),
+          SEC.el('div', { className: 'drawer-pager' }, [
+            SEC.el('button', {
+              type: 'button',
+              id: 'dr-prev-btn',
+              className: 'hud-btn hud-btn--ghost hud-btn--sm',
+              text: '← PREV',
+              onClick: () => {
+                if (state.currentPage > 1) {
+                  state.currentPage -= 1;
+                  renderPaginatedVisitors();
+                }
+              }
+            }),
+            SEC.el('span', { id: 'dr-page-indicator', text: 'PAGE 1 / 1' }),
+            SEC.el('button', {
+              type: 'button',
+              id: 'dr-next-btn',
+              className: 'hud-btn hud-btn--ghost hud-btn--sm',
+              text: 'NEXT →',
+              onClick: () => {
+                const totalRows = (state.data && state.data.recentVisitors && state.data.recentVisitors.length) || 0;
+                const maxPage = Math.max(1, Math.ceil(totalRows / PAGE_SIZE));
+                if (state.currentPage < maxPage) {
+                  state.currentPage += 1;
+                  renderPaginatedVisitors();
+                }
+              }
+            })
           ])
         ]),
-        wave,
-        SEC.el('div', { className: 'hud-panel__bar' }, [
-          SEC.el('span', { text: 'RECENT VISITED VIEWER IP NODES' }),
-          SEC.el('span', { id: 'dr-live-utc', className: 'hud-panel__bar-meta', text: 'SYNCING UTC' })
-        ]),
-        SEC.el('div', { id: 'dr-visitor-list', className: 'diag-list' }),
-        SEC.el('div', { className: 'drawer-pager' }, [
-          SEC.el('button', {
-            type: 'button',
-            id: 'dr-prev-btn',
-            className: 'hud-btn hud-btn--ghost hud-btn--sm',
-            text: '← PREV',
-            onClick: () => {
-              if (state.currentPage > 1) {
-                state.currentPage -= 1;
-                renderPaginatedVisitors();
+        SEC.el('div', { id: 'dr-pane-wof', className: 'stats-pane stats-wof-pane is-hidden' }, [
+          SEC.el('div', { className: 'hud-panel__bar' }, [
+            SEC.el('span', { text: '🏆 WALL OF FAME // HIGH → LOW RANKING' }),
+            SEC.el('button', {
+              type: 'button',
+              className: 'hud-btn hud-btn--ghost hud-btn--sm',
+              text: '↻ SYNC',
+              onClick: () => loadStatsWallOfFame()
+            })
+          ]),
+          SEC.el('div', { className: 'stats-wof-controls' }, [wofSearchIn, wofSortSel]),
+          SEC.el('div', { className: 'stats-wof-cats' }, wofCatBtns),
+          SEC.el('div', { id: 'dr-wof-list', className: 'stats-wof-pane' }),
+          SEC.el('div', { className: 'holo-card__actions' }, [
+            SEC.el('button', {
+              type: 'button',
+              className: 'hud-btn hud-btn--primary hud-btn--sm',
+              text: 'Enter 150-Quest Arena →',
+              onClick: () => {
+                toggleStatsDrawer(false);
+                if (global.FS_HUD && typeof global.FS_HUD.openCommandDeck === 'function') global.FS_HUD.openCommandDeck();
               }
-            }
-          }),
-          SEC.el('span', { id: 'dr-page-indicator', text: 'PAGE 1 / 1' }),
-          SEC.el('button', {
-            type: 'button',
-            id: 'dr-next-btn',
-            className: 'hud-btn hud-btn--ghost hud-btn--sm',
-            text: 'NEXT →',
-            onClick: () => {
-              const totalRows = (state.data && state.data.recentVisitors && state.data.recentVisitors.length) || 0;
-              const maxPage = Math.max(1, Math.ceil(totalRows / PAGE_SIZE));
-              if (state.currentPage < maxPage) {
-                state.currentPage += 1;
-                renderPaginatedVisitors();
-              }
-            }
-          })
+            }),
+            SEC.el('a', { href: 'stats.html#wall-of-fame-bulletin', className: 'hud-btn hud-btn--ghost hud-btn--sm', text: 'Full Bulletin' })
+          ])
         ])
       ])
     ]);
@@ -305,8 +421,155 @@
     if (nextBtn) nextBtn.disabled = state.currentPage >= totalPages;
   }
 
+  function getStatsWofCategory(e) {
+    if (e && (e.wallOfFameSubmitted || Number(e.solvedCount || 0) >= 150 || Number(e.rank || 0) >= 9)) return 'gm';
+    if (e && Number(e.rank || 0) >= 4) return 'elite';
+    return 'rising';
+  }
+
+  function sortStatsWofList(arr, mode) {
+    return arr.slice().sort((a, b) => {
+      const xa = Number(a.xp || 0); const xb = Number(b.xp || 0);
+      const sa = Number(a.solvedCount || 0); const sb = Number(b.solvedCount || 0);
+      const ra = Number(a.rank || 0); const rb = Number(b.rank || 0);
+      if (mode === 'score-asc') return (xa - xb) || (sa - sb) || (ra - rb);
+      if (mode === 'solved-desc') return (sb - sa) || (xb - xa) || (rb - ra);
+      if (mode === 'rank-desc') return (rb - ra) || (xb - xa) || (sb - sa);
+      return (xb - xa) || (sb - sa) || (rb - ra);
+    });
+  }
+
+  function renderStatsWallOfFame() {
+    const mount = document.getElementById('dr-wof-list');
+    const prevEl = document.getElementById('dr-wof-preview');
+    const allSorted = sortStatsWofList(state.wofEntries || [], state.wofSort);
+    const gmCount = allSorted.filter((e) => getStatsWofCategory(e) === 'gm').length;
+    if (prevEl) {
+      const top = allSorted[0];
+      prevEl.textContent = top
+        ? `🏆 WALL OF FAME: #1 ${top.callsign} (${Number(top.xp || 0).toLocaleString()} XP) • ${allSorted.length} Defenders`
+        : '🏆 WALL OF FAME: 150-Quest Grandmaster Throne Open!';
+    }
+    if (!mount) return;
+    mount.textContent = '';
+
+    const q = String(state.wofQuery || '').trim().toLowerCase();
+    const filtered = allSorted.filter((e) => {
+      if (state.wofCat !== 'all' && getStatsWofCategory(e) !== state.wofCat) return false;
+      if (!q) return true;
+      const hay = [
+        e.callsign, e.roleTitle || '', e.bio || '', e.location || '', e.rankTitle || '',
+        ...(e.skills || []), ...((e.solvedQuests || []).map((s) => `${s.id} ${s.title}`))
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!filtered.length) {
+      mount.appendChild(SEC.el('div', { className: 'stats-wof-card stats-wof-card--gm' }, [
+        SEC.el('div', { className: 'stats-wof-card__name', text: state.wofCat === 'gm' ? '🏆 #1 Verified CISO Grandmaster Spot Open!' : 'No Matching Challenger Profiles' }),
+        SEC.el('div', { className: 'stats-wof-card__sub', text: 'Conquer all 150 Big Arena challenges (41,500 XP • Rank 9) inside TerminalDeck to publish your verified Defender Biography & Skills Obtained here (zero real IP leaked).' })
+      ]));
+      return;
+    }
+
+    const tierGroups = [
+      { key: 'gm', title: `🏆 TIER 1 // CISO GRANDMASTERS (150/150 • R9)`, gmStyle: true },
+      { key: 'elite', title: `🔥 TIER 2 // ELITE & HARD SPECIALISTS (R4–R8)`, gmStyle: false },
+      { key: 'rising', title: `⚡ TIER 3 // RISING DEFENDERS & TRAINEES (R0–R3)`, gmStyle: false }
+    ];
+
+    let globalRankCounter = 0;
+    tierGroups.forEach((grp) => {
+      const bucket = filtered.filter((e) => getStatsWofCategory(e) === grp.key);
+      if (!bucket.length) return;
+      mount.appendChild(SEC.el('div', { className: `stats-wof-tier-hdr${grp.gmStyle ? ' stats-wof-tier-hdr--gm' : ''}` }, [
+        SEC.el('span', { text: grp.title }),
+        SEC.el('span', { text: `${bucket.length} • HIGH → LOW` })
+      ]));
+      bucket.forEach((e) => {
+        globalRankCounter += 1;
+        const isGm = grp.key === 'gm';
+        const solvedArr = Array.isArray(e.solvedQuests) ? e.solvedQuests : [];
+        const skillsArr = Array.isArray(e.skills) ? e.skills : [];
+        const regionLabel = e.location && !/^\d+\.\d+/.test(e.location) ? e.location : 'Global Defender Node';
+        const topIds = solvedArr.slice(0, 5).map((s) => s.id).join(', ');
+        const learnLine = solvedArr.length
+          ? `Solved ${e.solvedCount}/150 missions (${topIds}${solvedArr.length > 5 ? ` +${solvedArr.length - 5}` : ''}) • Skills Obtained: ${skillsArr.join(', ') || 'Cyber Defense'}.`
+          : `Active in the 150-Quest Big Arena at ${e.rankTitle}.`;
+
+        const mBox = SEC.el('div', { className: 'stats-wof-missions is-hidden' });
+        if (solvedArr.length) {
+          solvedArr.slice(0, 20).forEach((sq) => {
+            mBox.appendChild(SEC.el('div', {}, [
+              SEC.el('strong', { text: `✓ ${sq.id} (${sq.title || sq.id}) +${sq.xp || 100} XP` }),
+              SEC.el('div', { text: `🎓 Learned: ${sq.domain || 'Cyber Defense'}${sq.lesson ? ` — ${sq.lesson}` : ''}` })
+            ]));
+          });
+        } else {
+          mBox.appendChild(SEC.el('div', { text: 'No finished missions logged yet.' }));
+        }
+        const mBtn = SEC.el('button', {
+          type: 'button',
+          className: 'stats-wof-cat-btn',
+          text: `📖 Bio & Solved Quests (${solvedArr.length}) ▾`,
+          onClick: () => {
+            const h = mBox.classList.toggle('is-hidden');
+            mBtn.textContent = h ? `📖 Bio & Solved Quests (${solvedArr.length}) ▾` : 'Hide Quests ▴';
+          }
+        });
+
+        mount.appendChild(SEC.el('article', { className: `stats-wof-card${isGm ? ' stats-wof-card--gm' : ''}` }, [
+          SEC.el('div', { className: 'stats-wof-card__top' }, [
+            SEC.el('div', {}, [
+              SEC.el('div', { className: 'stats-wof-card__name', text: `${isGm ? '🏆 ' : ''}#${globalRankCounter} ${e.callsign}${e.featured ? ' ★' : ''}` }),
+              SEC.el('div', { className: 'stats-wof-card__sub', text: `${e.roleTitle || e.rankTitle} • 🔒 IP Protected • ${regionLabel}` })
+            ]),
+            SEC.el('span', { className: 'stats-wof-card__xp', text: `${Number(e.xp || 0).toLocaleString()} XP` })
+          ]),
+          ...(e.bio ? [SEC.el('div', { className: 'stats-wof-card__bio', text: `"${e.bio}"` })] : []),
+          SEC.el('div', { className: 'stats-wof-card__sub', text: learnLine }),
+          ...(skillsArr.length
+            ? [SEC.el('div', { className: 'stats-wof-card__skills' }, skillsArr.slice(0, 5).map((sk) => SEC.el('span', { className: 'stats-wof-pill', text: `✓ ${sk}` })))]
+            : []),
+          SEC.el('div', { className: 'stats-wof-controls' }, [
+            mBtn,
+            ...(e.socialUrl && /^https:\/\//i.test(e.socialUrl)
+              ? [SEC.el('a', { className: 'stats-wof-cat-btn', href: e.socialUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Profile ↗' })]
+              : [])
+          ]),
+          mBox
+        ]));
+      });
+    });
+  }
+
+  async function loadStatsWallOfFame() {
+    const host = String(global.location.hostname || '').toLowerCase();
+    const isDirect = host === '127.0.0.1' || host === 'localhost' || host === '::1' || /\.trycloudflare\.com$/i.test(host);
+    let apiUrl = '';
+    if (isDirect) {
+      apiUrl = '/api/public/ctf-leaderboard';
+    } else {
+      const pubCfg = global.FS_CMS_PUBLISHED || {};
+      const beacon = String((pubCfg.site && pubCfg.site.telemetryCollectorUrl) || pubCfg.publicBeaconUrl || '').trim();
+      if (beacon && /^https:\/\/[^/]+/i.test(beacon)) {
+        try { apiUrl = `${new URL(beacon).origin}/api/public/ctf-leaderboard`; } catch (_e) { apiUrl = ''; }
+      }
+    }
+    let data = null;
+    if (apiUrl) {
+      data = await fetch(apiUrl, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    }
+    if (!data || !Array.isArray(data.entries)) {
+      data = await fetch('assets/data/wall-of-fame.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    }
+    state.wofEntries = Array.isArray(data && data.entries) ? data.entries : [];
+    renderStatsWallOfFame();
+  }
+
   function hydrateStatsDrawer() {
     ensureStatsDrawer();
+    loadStatsWallOfFame();
     if (!state.data) return;
     const d = state.data;
     const ghIp = (d.githubIps && d.githubIps[0]) || '185.199.108.153';
