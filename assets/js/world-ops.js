@@ -9656,9 +9656,12 @@
 
   function drawSynchronizedOverlayFrame(rawNow, forceDraw) {
     if (!worldWin || !worldWin.classList.contains('is-open')) return;
+    if (document.hidden && !forceDraw) return;
     const perfNow = typeof rawNow === 'number' ? rawNow : performance.now();
     const softGl = detectSoftwareWebGL();
-    const minInterval = softGl ? 45 : 14;
+    const isMobileViewport = (global.innerWidth || 1280) <= 920 || (navigator.maxTouchPoints || 0) > 0;
+    const isMapMoving = Boolean(mapInstance && !offlineCanvasFallback && typeof mapInstance.isMoving === 'function' && mapInstance.isMoving());
+    const minInterval = softGl ? 45 : (isMobileViewport ? (isMapMoving ? 22 : 36) : 14);
     if (!forceDraw && (perfNow - lastOverlayDrawTs) < minInterval) return;
     lastOverlayDrawTs = perfNow;
 
@@ -9666,22 +9669,27 @@
     const overlay = document.getElementById('world-anim-overlay');
     if (!stage || !overlay) return;
 
-    const stageRect = stage.getBoundingClientRect();
-    const w = Math.max(260, stageRect.width);
-    const h = Math.max(220, stageRect.height);
-    const dpr = softGl ? 1 : Math.min(global.devicePixelRatio || 1, 2);
-
-    // Exact sub-pixel alignment between MapLibre WebGL canvas and Overlay canvas (ZERO DRIFT!)
-    let offX = 0;
-    let offY = 0;
-    if (mapInstance && !offlineCanvasFallback) {
-      const mapCanvas = mapInstance.getCanvas();
-      if (mapCanvas) {
-        const mr = mapCanvas.getBoundingClientRect();
-        offX = mr.left - stageRect.left;
-        offY = mr.top - stageRect.top;
+    // Cache layout rects for 420ms (or until forceDraw/resize) — eliminates 120x/sec layout reflow thrashing on Desktop & Mobile WebViews!
+    if (forceDraw || !stage._fsCachedRect || (perfNow - (stage._fsCachedRectTs || 0)) > 420) {
+      const sr = stage.getBoundingClientRect();
+      let ox = 0;
+      let oy = 0;
+      if (mapInstance && !offlineCanvasFallback) {
+        const mapCanvas = mapInstance.getCanvas();
+        if (mapCanvas) {
+          const mr = mapCanvas.getBoundingClientRect();
+          ox = mr.left - sr.left;
+          oy = mr.top - sr.top;
+        }
       }
+      stage._fsCachedRect = { w: Math.max(260, sr.width), h: Math.max(220, sr.height), offX: ox, offY: oy };
+      stage._fsCachedRectTs = perfNow;
     }
+    const w = stage._fsCachedRect.w;
+    const h = stage._fsCachedRect.h;
+    const offX = stage._fsCachedRect.offX;
+    const offY = stage._fsCachedRect.offY;
+    const dpr = softGl ? 1 : (isMobileViewport ? Math.min(global.devicePixelRatio || 1, 1.5) : Math.min(global.devicePixelRatio || 1, 2));
 
     if (animationsEnabled && typeof rawNow === 'number') frozenOverlayTime = rawNow;
     const now = frozenOverlayTime;
@@ -11841,20 +11849,22 @@
 
   function startSynchronizedOverlayLoop() {
     if (animHandle) return;
+    const softGl = detectSoftwareWebGL();
     function tick(now) {
       if (!worldWin || !worldWin.classList.contains('is-open')) { animHandle = null; return; }
-      const softGl = detectSoftwareWebGL();
-      const rotStepMs = softGl ? 75 : 22;
-      if (globeAutoRotate && animationsEnabled && isGlobeProjection && !offlineCanvasFallback && mapInstance && !mapInstance.isMoving() && mapInstance.getZoom() < 4.5) {
-        if ((now - lastAutoRotateTs) >= rotStepMs) {
-          lastAutoRotateTs = now;
-          const c = mapInstance.getCenter();
-          const stepDeg = softGl ? 0.16 : 0.08;
-          const nextLon = ((c.lng + stepDeg + 180) % 360) - 180;
-          mapInstance.jumpTo({ center: [nextLon, c.lat] });
+      if (!document.hidden) {
+        const rotStepMs = softGl ? 75 : 22;
+        if (globeAutoRotate && animationsEnabled && isGlobeProjection && !offlineCanvasFallback && mapInstance && !mapInstance.isMoving() && mapInstance.getZoom() < 4.5) {
+          if ((now - lastAutoRotateTs) >= rotStepMs) {
+            lastAutoRotateTs = now;
+            const c = mapInstance.getCenter();
+            const stepDeg = softGl ? 0.16 : 0.08;
+            const nextLon = ((c.lng + stepDeg + 180) % 360) - 180;
+            mapInstance.jumpTo({ center: [nextLon, c.lat] });
+          }
         }
+        drawSynchronizedOverlayFrame(now, false);
       }
-      drawSynchronizedOverlayFrame(now, false);
       animHandle = global.requestAnimationFrame(tick);
     }
     animHandle = global.requestAnimationFrame(tick);
@@ -13695,6 +13705,7 @@
       const softGl = detectSoftwareWebGL();
 
       if (!mapInstance) {
+        const isMobileTouch = (global.innerWidth || 1280) <= 920 || (navigator.maxTouchPoints || 0) > 0;
         const baseOpts = {
           container: mapDiv,
           style: styleDef,
@@ -13705,11 +13716,26 @@
           bearing: 0,
           maxZoom: 19,
           attributionControl: false,
-          antialias: !softGl,
-          fadeDuration: softGl ? 0 : 180,
-          maxTileCacheSize: softGl ? 20 : 64,
+          antialias: !softGl && !isMobileTouch,
+          fadeDuration: (softGl || isMobileTouch) ? 0 : 120,
+          maxTileCacheSize: softGl ? 24 : (isMobileTouch ? 48 : 96),
           failIfMajorPerformanceCaveat: false
         };
+        if (!global._fsWorldViewportBound) {
+          global._fsWorldViewportBound = true;
+          const syncMapViewport = () => {
+            const st = document.getElementById('world-stage');
+            if (st) st._fsCachedRectTs = 0;
+            if (mapInstance && worldWin && worldWin.classList.contains('is-open')) {
+              try { mapInstance.resize(); } catch (_e) { /* ignore */ }
+              drawSynchronizedOverlayFrame(performance.now(), true);
+            }
+          };
+          global.addEventListener('orientationchange', () => setTimeout(syncMapViewport, 180), { passive: true });
+          if (global.visualViewport) {
+            global.visualViewport.addEventListener('resize', () => setTimeout(syncMapViewport, 120), { passive: true });
+          }
+        }
         try {
           mapInstance = new ml.Map(baseOpts);
         } catch (_glErr) {

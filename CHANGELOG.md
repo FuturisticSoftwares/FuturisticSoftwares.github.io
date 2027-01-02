@@ -5,6 +5,25 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.16.26] — 2026-12-31 14:02:00 +08:00
+
+**Headline:** **TerminalDeck 3-Layer 18-Challenge CTF Labyrinth + Enigmatic Hacker Decoy Telemetry + Deep MITRE ATT&CK Forensic Analyzer in FS-VAULT Studio + Multi-Segment `.z1.trycloudflare.com` Tunnel Auto-Sync**
+
+### Added, Upgraded & Verified
+- **TerminalDeck 3-Layer, 18-Challenge Critical-Thinker CTF Labyrinth & 6-Panel Multi-HUD Animated Stage (`assets/js/hud-shell.js?v=13190`, `assets/css/hud.css?v=13190`, `index.html`):**
+  - Expanded TerminalDeck from 8 single-step tasks to **18 mathematically verified hard challenges across 3 mandatory clearance layers** (`Layer 1: Cryptanalysis & Multi-Encoding` → `Layer 2: Network & Web Attack Forensics` → `Layer 3: Linux Kernel, Binary Signatures & DFIR`), with at most 1 cryptic riddle nudge per layer and zero hints to hidden operator logins.
+  - Added a **6-Panel Staggered Holographic Multi-HUD CTF Stage** filling the left desktop column whenever TerminalDeck (`TTY0 // LOCKED`) opens—popping open one-by-one like CyberDeckOS's Multi-HUD boot sequence with continuous Linux terminal animations: `TTY1` (CTF Mechanics & 3-Layer Rules), `TTY2` (Interactive Playbook with Clickable Directives), `TTY3` (Live FS-SHIELD IDS Radar & Sweep Bar reacting live to every typed command), `TTY4` (Interactive Recon & Hacker Probe Lab), `TTY5` (Live 18-Module Dossier Cycling Readout), and `TTY6` (Classified Mystery Teaser of what waits behind the seal), plus a live **3-Seal Progress Bar** and a 1-tap scrollable **`ctf-hud` Mobile/WebView Drawer** supporting Portrait and Landscape on all phones and tablets.
+  - Added **Enigmatic Sealed-Labyrinth Decoy Responses** when visitors or hackers test SQLi, XSS, path traversal, shell injection, `ls`, `cat /etc/passwd`, `nmap`, `sqlmap`, `sudo`, or privilege-escalation keywords—teasing critical thinkers with mysterious mirage sectors while silently capturing every methodology in FS-VAULT Studio.
+  - Added a dedicated **TERMINALDECK // LIVE 3-LAYER CYBERSECURITY CTF LABYRINTH** challenge callout section on `index.html` inviting visitors, pentesters, and ethical hackers to press `Ctrl+K` and push their full skills to the limit.
+- **God's Eye Maps Blazing-Fast Render Loop & Mobile WebView Optimization (`assets/js/world-ops.js?v=13190`):**
+  - Eliminated 120×/sec per-frame `getBoundingClientRect()` layout thrashing inside `drawSynchronizedOverlayFrame()` via smart 420ms rect caching, added instant `document.hidden` pause, capped mobile overlay DPR (`1.5`), boosted tile cache (`96` desktop / `48` mobile), and wired `orientationchange` + `visualViewport` resize listeners so God's Eye 3D Globe, 2D Maps, Solar System, and Nav & Share GPS Navigator stay ultra-smooth across Desktop, Android WebView, and iOS Safari in Portrait and Landscape.
+- **FS-VAULT STUDIO v7.5 — Deep Forensic Attack Methodology & Actor Chain Intelligence (`backend/server.mjs`, `backend/admin-ui/admin.js`, `admin.css`):**
+  - Upgraded `classifyTerminalAttackMethod()` and the **LIVE ATTACK METHOD & ACTOR FORENSIC LOG STREAM** table (`Attack Method & Payload`) to render rich forensic intelligence per event: **MITRE ATT&CK ID & Technique**, **Skill/Threat Tier**, **Plain-English Forensic Analysis** (explaining what the attacker tried, how the technique works, and which website layer was targeted), **Evasion/Obfuscation Signals**, **Shield Defense Action**, and **Per-Actor Chronological Attack Chain Progression** (e.g., `Recon → Brute-Force → SQLi → RCE/CmdI`).
+- **Cloudflare `.z1.trycloudflare.com` Watchdog & CORS Support (`backend/fs-tunnel-watchdog.ps1`, `backend/server.mjs`, `assets/data/cms-published.js`):**
+  - Fixed the watchdog regex and server CORS allowlist to support multi-segment Cloudflare Quick Tunnel domains (`*.z1.trycloudflare.com` in addition to `*.trycloudflare.com`), and synced the live collector bridge to the active tunnel (`https://monte-september-ratio-distinct.z1.trycloudflare.com`).
+
+---
+
 ## [13.16.25] — 2026-12-31 13:52:00 +08:00
 
 **Headline:** **100% Own-Brand Original News (Zero Outbound Publisher Links), Full-Face Studio Portrait Framing & 16/16 Real Topic Photographs**

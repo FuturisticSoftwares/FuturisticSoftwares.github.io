@@ -1879,3 +1879,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- TerminalDeck 3-Layer CTF Labyrinth Arena Callout (index.html) ---------- */
+.ctf-arena-grid {
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.ctf-arena-card {
+  margin: 0;
+}
+
+.ctf-arena-list {
+  display: grid;
+  gap: 0.55rem;
+  padding-left: 1.15rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
