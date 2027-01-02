@@ -6,7 +6,47 @@
     <atom:link href="https://futuristicsoftwares.github.io/rss.xml" rel="self" type="application/rss+xml" />
     <description>Original hands-on CyberDeckOS Linux hardening diaries, TerminalDeck defensive walkthroughs, small-business ransomware playbooks, and real-time threat briefings by WhiteHatDev (Cabin Castle).</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 02 Jan 2027 12:04:28 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 12:37:22 GMT</lastBuildDate>
+    <item>
+      <title>How to Detect Ransomware on Ubuntu 24.04 Using auditd &amp; CYBERNOTES</title>
+      <link>https://futuristicsoftwares.github.io/guides/detect-ransomware-ubuntu-2404-auditd-cybernotes.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/detect-ransomware-ubuntu-2404-auditd-cybernotes.html</guid>
+      <pubDate>Sat, 02 Jan 2027 20:20:00 GMT</pubDate>
+      <category>Learn Defensive Security &amp; CYBERNOTES</category>
+      <description>Why Linux operators and small businesses in the Philippines need syscall-level ransomware detection today, 3 CyberDeckOS-tested auditd commands with real output, verification steps, and defensive CYBERNOTES incident logging.</description>
+    </item>
+    <item>
+      <title>Zero-Downtime Linux Firewall Hardening with UFW, nftables &amp; Fail2Ban</title>
+      <link>https://futuristicsoftwares.github.io/guides/zero-downtime-linux-firewall-ufw-fail2ban-hardening.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/zero-downtime-linux-firewall-ufw-fail2ban-hardening.html</guid>
+      <pubDate>Sat, 02 Jan 2027 20:22:00 GMT</pubDate>
+      <category>Learn Defensive Security &amp; CYBERNOTES</category>
+      <description>Lock down public Linux VPS and business servers without locking yourself out — tested UFW allowlisting, Fail2Ban recidive jails, live verification checks, and CYBERNOTES firewall change tracking.</description>
+    </item>
+    <item>
+      <title>Securing Small Business WordPress &amp; PHP Sites Against Supply-Chain Backdoors</title>
+      <link>https://futuristicsoftwares.github.io/guides/securing-small-business-wordpress-php-supply-chain.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/securing-small-business-wordpress-php-supply-chain.html</guid>
+      <pubDate>Sat, 02 Jan 2027 20:24:00 GMT</pubDate>
+      <category>Learn Defensive Security &amp; CYBERNOTES</category>
+      <description>Stop nulled-plugin web shells, file-editor abuse, and credential theft on PHP/WordPress servers with read-only permissions, disabled PHP execution in uploads, integrity checks, and CYBERNOTES plugin inventories.</description>
+    </item>
+    <item>
+      <title>Hardening Local Docker &amp; Containerized Web Apps on Linux Without Root</title>
+      <link>https://futuristicsoftwares.github.io/guides/hardening-rootless-docker-containers-linux-defense.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/hardening-rootless-docker-containers-linux-defense.html</guid>
+      <pubDate>Sat, 02 Jan 2027 20:26:00 GMT</pubDate>
+      <category>Learn Defensive Security &amp; CYBERNOTES</category>
+      <description>Prevent container escape attacks by running rootless containers, dropping all Linux capabilities, mounting read-only root filesystems, and auditing images cleanly in your CyberDeckOS lab.</description>
+    </item>
+    <item>
+      <title>Building Offline Encrypted Threat Notes &amp; Incident Runbooks with CYBERNOTES</title>
+      <link>https://futuristicsoftwares.github.io/guides/offline-encrypted-threat-notes-incident-runbooks-cybernotes.html</link>
+      <guid isPermaLink="true">https://futuristicsoftwares.github.io/guides/offline-encrypted-threat-notes-incident-runbooks-cybernotes.html</guid>
+      <pubDate>Sat, 02 Jan 2027 20:28:00 GMT</pubDate>
+      <category>Learn Defensive Security &amp; CYBERNOTES</category>
+      <description>Why SOC analysts and white-hat developers must never paste live IOCs, firewall rules, or breach timelines into cloud note apps — and how to structure an AES-encrypted local runbook vault in CYBERNOTES.</description>
+    </item>
     <item>
       <title>CyberDeckOS Hardening Diary #01: Tuning Debian KSPP Sysctl &amp; Stopping 142 Scans in 24 Hours</title>
       <link>https://futuristicsoftwares.github.io/guides/cyberdeckos-kspp-sysctl-hardening-diary.html</link>

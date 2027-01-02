@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { GUIDES_NICHE_1 } from '../assets/data/guides-niche-1.mjs';
 import { GUIDES_NICHE_2 } from '../assets/data/guides-niche-2.mjs';
 import { GUIDES_NICHE_3 } from '../assets/data/guides-niche-3.mjs';
+import { GUIDES_NICHE_4 } from '../assets/data/guides-niche-4.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -869,9 +870,21 @@ ${buildSharedHeaderHtml('../', 'news')}
               ${tags.map((t) => `<span class="hud-tag">${escHtml(t)}</span>`).join('\n              ')}
             </div>
 
+            <aside class="wp-author-card mt-md" aria-label="Recommended Linux Hosting Partner">
+              <span class="wp-author-card__kicker">RECOMMENDED INFRASTRUCTURE // OFFICIAL PARTNER</span>
+              <strong>Host Your Secure Linux Site &amp; Custom .dev Domain on Hostinger</strong>
+              <p>
+                Ready to deploy your hardened Linux web app, static security blog, or custom <code>.dev</code> domain with free SSL and Cloudflare WAF? Launch on our official partner Hostinger using our studio referral link to support FuturisticSoftwares at no extra cost.
+              </p>
+              <div class="hud-btn-row mt-xs">
+                <a href="https://www.hostinger.com/?REFERRALCODE=DPDCABINCEHM" target="_blank" rel="noopener noreferrer sponsored" class="hud-btn hud-btn--primary hud-btn--sm">Host Your Secure Linux Site on Hostinger →</a>
+                <a href="../store.html" class="hud-btn hud-btn--ghost hud-btn--sm">Explore CYBERNOTES &amp; Studio Tools</a>
+              </div>
+            </aside>
+
             <div class="hud-btn-row mt-md">
-              <a href="index.html" class="hud-btn hud-btn--primary hud-btn--sm">← All 20 Original Guides</a>
-              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 200-Quest TerminalDeck</a>
+              <a href="index.html" class="hud-btn hud-btn--primary hud-btn--sm">← All ${allGuides.length} Original Guides</a>
+              <a href="../terminal.html" class="hud-btn hud-btn--ghost hud-btn--sm">Practice in 210-Quest TerminalDeck</a>
               <a href="../cyberdeckos.html" class="hud-btn hud-btn--ghost hud-btn--sm">Explore CyberDeckOS</a>
             </div>
           </article>
@@ -915,9 +928,10 @@ ${buildSharedFooterHtml('../')}
 function renderGuidesIndexHtml(allGuides) {
   const canonicalUrl = `${BASE_ORIGIN}/guides/index.html`;
   const niches = [
-    { key: 'hardening', id: 'niche-hardening', heading: 'Niche 01 // CyberDeckOS Linux Hardening Diaries (7 Guides)', desc: 'Original terminal-recorded Debian kernel, KSPP sysctl, nftables Feodo C2, AppArmor, auditd, WireGuard & ZRAM/BFQ field diaries.' },
-    { key: 'walkthrough', id: 'niche-walkthrough', heading: 'Niche 02 // TerminalDeck Defensive Quest Walkthroughs (7 Guides)', desc: 'Deep-dive defensive methodology for JWT auditing, CIDR subnet math, strict CSP, SPF/DKIM/DMARC, SUID/Cron audits, CVSS v3.1 & SSRF defense.' },
-    { key: 'ransomware', id: 'niche-ransomware', heading: 'Niche 03 // Small Business & Local Linux Ransomware Defense (6 Guides)', desc: 'High-impact practical recovery guides for local retail, sari-sari stores, clinics & small offices — 10-minute POS backups, 3-2-1 WORM vaults, Cloudflare Free WAF, database hardening & Passkeys.' }
+    { key: 'defensive', id: 'niche-defensive', heading: 'Niche 01 // Learn Defensive Security & CYBERNOTES Field Labs (5 Guides)', desc: 'Ubuntu 24.04 auditd ransomware detection, zero-downtime UFW+Fail2Ban firewalls, WordPress/PHP backdoor defense, rootless Docker hardening & offline CYBERNOTES incident runbooks.' },
+    { key: 'hardening', id: 'niche-hardening', heading: 'Niche 02 // CyberDeckOS Linux Hardening Diaries (7 Guides)', desc: 'Original terminal-recorded Debian kernel, KSPP sysctl, nftables Feodo C2, AppArmor, auditd, WireGuard & ZRAM/BFQ field diaries.' },
+    { key: 'walkthrough', id: 'niche-walkthrough', heading: 'Niche 03 // TerminalDeck Defensive Quest Walkthroughs (7 Guides)', desc: 'Deep-dive defensive methodology for JWT auditing, CIDR subnet math, strict CSP, SPF/DKIM/DMARC, SUID/Cron audits, CVSS v3.1 & SSRF defense.' },
+    { key: 'ransomware', id: 'niche-ransomware', heading: 'Niche 04 // Small Business & Local Linux Ransomware Defense (6 Guides)', desc: 'High-impact practical recovery guides for local retail, sari-sari stores, clinics & small offices — 10-minute POS backups, 3-2-1 WORM vaults, Cloudflare Free WAF, database hardening & Passkeys.' }
   ];
 
   const blocks = niches.map((n) => {
@@ -956,8 +970,8 @@ function renderGuidesIndexHtml(allGuides) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="${STRICT_CSP}">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>20 Original Defensive Cybersecurity &amp; Linux Hardening Guides | FuturisticSoftwares</title>
-  <meta name="description" content="20 100%-original long-form guides authored by WhiteHatDev (Cabin Castle): CyberDeckOS Linux Hardening Diaries, TerminalDeck Defensive Walkthroughs, and Small Business Ransomware Defense.">
+  <title>${allGuides.length} Original Defensive Cybersecurity &amp; Linux Hardening Guides | FuturisticSoftwares</title>
+  <meta name="description" content="${allGuides.length} 100%-original long-form guides authored by WhiteHatDev (Cabin Castle): Learn Defensive Security &amp; CYBERNOTES Labs, CyberDeckOS Hardening Diaries, TerminalDeck Walkthroughs, and Small Business Ransomware Defense.">
   <meta name="author" content="WhiteHatDev (Cabin Castle) — Team White Hat">
   <meta name="theme-color" content="#03070e">
   <link rel="canonical" href="${escHtml(canonicalUrl)}">
@@ -979,7 +993,7 @@ function renderGuidesIndexHtml(allGuides) {
   <link rel="stylesheet" href="../assets/css/hud-widgets.css?v=13203">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to 20 Original Defense Guides</a>
+  <a class="skip-link" href="#main-content">Skip to ${allGuides.length} Original Defense Guides</a>
   <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
 
 ${buildSharedHeaderHtml('../', 'news')}
@@ -988,17 +1002,18 @@ ${buildSharedHeaderHtml('../', 'news')}
     <section class="page-banner">
       <div class="container">
         <div class="page-banner__box">
-          <div class="hud-eyebrow">Evergreen Field Library // 20 Original 700+ Word Guides • Zero Stock Images • 1200×630 Original WebP HUD Artwork</div>
+          <div class="hud-eyebrow">Learn Defensive Security // ${allGuides.length} Original 800-Word Guides • Zero Stock Images • 1200×630 Original WebP HUD Artwork</div>
           <h1>CyberDefense <span class="text-prism">Field Guides</span></h1>
           <p class="hud-section-desc">
             Every guide in this library is written from scratch by <strong>WhiteHatDev (Cabin Castle)</strong> using real
-            <strong>CyberDeckOS</strong> terminal logs, <strong>TerminalDeck</strong> blue-team drills, and practical
+            <strong>CyberDeckOS</strong> terminal logs, <strong>CYBERNOTES</strong> defensive runbooks, <strong>TerminalDeck</strong> blue-team drills, and practical
             small-business ransomware defense playbooks — zero copied press releases, zero stock thumbnails.
           </p>
           <div class="hud-btn-row mt-md">
-            <a href="#niche-hardening" class="hud-btn hud-btn--primary hud-btn--sm">01 // CyberDeckOS Diaries (7)</a>
-            <a href="#niche-walkthrough" class="hud-btn hud-btn--ghost hud-btn--sm">02 // TerminalDeck Walkthroughs (7)</a>
-            <a href="#niche-ransomware" class="hud-btn hud-btn--ghost hud-btn--sm">03 // SMB Ransomware Defense (6)</a>
+            <a href="#niche-defensive" class="hud-btn hud-btn--primary hud-btn--sm">01 // Learn Defensive Security (5)</a>
+            <a href="#niche-hardening" class="hud-btn hud-btn--ghost hud-btn--sm">02 // CyberDeckOS Diaries (7)</a>
+            <a href="#niche-walkthrough" class="hud-btn hud-btn--ghost hud-btn--sm">03 // TerminalDeck Walkthroughs (7)</a>
+            <a href="#niche-ransomware" class="hud-btn hud-btn--ghost hud-btn--sm">04 // SMB Ransomware Defense (6)</a>
           </div>
         </div>
       </div>
@@ -1138,7 +1153,7 @@ function main() {
     fs.writeFileSync(path.join(newsDir, `${post.slug}.html`), renderStandaloneNewsHtml(post, merged), 'utf8');
   }
 
-  const allGuides = [...GUIDES_NICHE_1, ...GUIDES_NICHE_2, ...GUIDES_NICHE_3];
+  const allGuides = [...GUIDES_NICHE_4, ...GUIDES_NICHE_1, ...GUIDES_NICHE_2, ...GUIDES_NICHE_3];
   const guidesDir = path.join(ROOT, 'guides');
   fs.mkdirSync(guidesDir, { recursive: true });
   fs.writeFileSync(path.join(guidesDir, 'index.html'), renderGuidesIndexHtml(allGuides), 'utf8');

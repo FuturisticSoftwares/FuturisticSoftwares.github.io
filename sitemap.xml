@@ -97,6 +97,36 @@
     <priority>0.65</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/guides/detect-ransomware-ubuntu-2404-auditd-cybernotes.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/zero-downtime-linux-firewall-ufw-fail2ban-hardening.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/securing-small-business-wordpress-php-supply-chain.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/hardening-rootless-docker-containers-linux-defense.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/guides/offline-encrypted-threat-notes-incident-runbooks-cybernotes.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/guides/cyberdeckos-kspp-sysctl-hardening-diary.html</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>

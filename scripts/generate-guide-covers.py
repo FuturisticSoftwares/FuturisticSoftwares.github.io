@@ -58,6 +58,13 @@ NICHE_THEMES = {
         "bg1": (16, 11, 6),
         "bg2": (8, 22, 34),
     },
+    "defensive": {
+        "tag": "LEARN DEFENSIVE SECURITY // CYBERNOTES LAB",
+        "accent": (52, 211, 153),
+        "accent2": (56, 236, 255),
+        "bg1": (4, 16, 20),
+        "bg2": (8, 28, 42),
+    },
 }
 
 GUIDES = [
@@ -166,6 +173,32 @@ GUIDES = [
      "Calm Step-by-Step Containment for Any Team",
      ["[MIN 01] Unplug LAN / Wi-Fi NOW", "[MIN 05] Do NOT power off RAM!", "[MIN 10] Isolate offline backups", "[MIN 18] Capture logs & ransom ID", "[MIN 25] Report to CERT / Police", "[RULE] Preserve clean evidence"],
      [90, 94, 96, 98, 95, 99, 98]),
+    # Niche 4: Learn Defensive Security & CYBERNOTES Field Playbooks (5 -> 25 Total Original Guides!)
+    ("detect-ransomware-ubuntu-2404-auditd-cybernotes", "defensive", "DEFENSE LAB #01",
+     ["DEFENSE:", "UBUNTU 24.04", "AUDITD + NOTES"],
+     "Detecting Linux Ransomware & Logging in CYBERNOTES",
+     ["$ sudo augenrules --load", "4 ransomware watches active [OK]", "$ sudo aureport --key --summary", "webroot_tamper: 14 | backup: 3", "[CYBERNOTES] SHA-256 log sealed", "[STATUS] EARLY CANARY ARMED"],
+     [94, 97, 92, 99, 96, 98, 99]),
+    ("zero-downtime-linux-firewall-ufw-fail2ban-hardening", "defensive", "DEFENSE LAB #02",
+     ["UFW + NFT", "+ FAIL2BAN", "ZERO-DOWNTIME"],
+     "Hardening VPS Firewalls Without SSH Lockout",
+     ["$ sudo ufw status numbered", "[1] 22/tcp LIMIT IN [OK]", "[2] 80/443 ALLOW IN [OK]", "$ fail2ban-client status sshd", "Backend: nftables-multiport", "[RECIDIVE] 7-day auto-ban ON"],
+     [91, 95, 94, 98, 96, 97, 99]),
+    ("securing-small-business-wordpress-php-supply-chain", "defensive", "DEFENSE LAB #03",
+     ["WORDPRESS &", "PHP BACKDOOR", "DEFENSE"],
+     "Stopping Nulled Plugins & Uploads Web Shells",
+     ["DISALLOW_FILE_EDIT = true [OK]", "location /uploads/*.php deny;", "$ wp core verify-checksums", "Success: checksums verified [OK]", "[SCAN] 0 rogue PHP shells found", "[LEDGER] CYBERNOTES plugin OK"],
+     [89, 94, 96, 95, 98, 97, 98]),
+    ("hardening-rootless-docker-containers-linux-defense", "defensive", "DEFENSE LAB #04",
+     ["ROOTLESS", "DOCKER", "ZERO-ESCAPE"],
+     "Read-Only Non-Root Containers & --cap-drop=ALL",
+     ["--read-only --cap-drop=ALL", "--security-opt=no-new-privileges", "--user 10001:10001 [NON-ROOT]", "Priv=false | RO=true [OK]", "Bind: 127.0.0.1:8080 [SAFE]", "[IMAGE] Pinned by SHA-256"],
+     [93, 96, 95, 98, 97, 99, 98]),
+    ("offline-encrypted-threat-notes-incident-runbooks-cybernotes", "defensive", "DEFENSE LAB #05",
+     ["OFFLINE", "CYBERNOTES", "IR RUNBOOKS"],
+     "Zero-Cloud-Leak Incident Logs & AES-256 Vaults",
+     ["[OPSEC] 0 cloud note exposure", "[VAULT] AES-256-GCM local sync", "$ sha256sum evidence.tar.gz", "[CODEC] 67 offline tools used", "[TIMELINE] UTC chain-of-custody", "[READY] Offline IR playbooks"],
+     [95, 98, 94, 99, 97, 99, 98]),
 ]
 
 def draw_cover(slug, niche_key, code_lbl, title_lines, subtitle, term_lines, bars):
