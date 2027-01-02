@@ -4292,13 +4292,70 @@
       }
       return { ok: false, base: '' };
     };
+    let cachedHardwareMachineId = '';
+    let ctfIdentityLockAlert = null;
+    async function getOrComputeMachineId() {
+      if (cachedHardwareMachineId) return cachedHardwareMachineId;
+      try {
+        let gpuInfo = 'gpu-std';
+        try {
+          const c = document.createElement('canvas');
+          const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+          if (gl) {
+            const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+            gpuInfo = dbg
+              ? `${gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || ''}|${gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || ''}`
+              : String(gl.getParameter(gl.RENDERER) || 'webgl');
+          }
+        } catch (_e) { /* ignore */ }
+        const scr = global.screen || {};
+        const tz = (Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
+        const hwRaw = [
+          navigator.platform || '',
+          navigator.hardwareConcurrency || 0,
+          navigator.deviceMemory || 0,
+          `${scr.width || 0}x${scr.height || 0}x${scr.colorDepth || 0}`,
+          navigator.maxTouchPoints || 0,
+          tz,
+          gpuInfo
+        ].join('||');
+        if (global.crypto && global.crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const buf = await global.crypto.subtle.digest('SHA-256', new TextEncoder().encode(`FS-HWID-2027|${hwRaw}`));
+          const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+          cachedHardwareMachineId = `HW-${hex.slice(0, 16).toUpperCase()}`;
+        } else {
+          let h = 2166136261;
+          for (let i = 0; i < hwRaw.length; i += 1) { h ^= hwRaw.charCodeAt(i); h = Math.imul(h, 16777619); }
+          cachedHardwareMachineId = `HW-${(h >>> 0).toString(16).padStart(8, '0').toUpperCase()}A1B2C3D4`;
+        }
+      } catch (_e) {
+        cachedHardwareMachineId = `HW-${String(ctfQuestState.clientId || '00000000').replace(/[^a-zA-Z0-9]/g, '').slice(0, 12).toUpperCase()}`;
+      }
+      return cachedHardwareMachineId;
+    }
+
+    function bindToExistingServerProfile(bp) {
+      if (!bp || !bp.clientId) return;
+      ctfQuestState.clientId = bp.clientId;
+      if (bp.callsign) ctfQuestState.callsign = bp.callsign;
+      if (Array.isArray(bp.solvedQuests)) {
+        const merged = new Set([...(ctfQuestState.solvedQuests || []), ...bp.solvedQuests]);
+        ctfQuestState.solvedQuests = [...merged];
+      }
+      recalcCtfProgress();
+      saveCtfQuestState();
+      ctfIdentityLockAlert = null;
+    }
+
     async function syncCtfLeaderboardProfile(extraOpts) {
       const apiBase = resolveCtfLeaderboardOrigin();
       if (!apiBase.ok) return null;
       try {
         const opts = extraOpts && typeof extraOpts === 'object' ? extraOpts : {};
+        const machineId = await getOrComputeMachineId();
         const payload = {
           clientId: ctfQuestState.clientId,
+          machineId,
           callsign: ctfQuestState.callsign,
           solvedQuests: ctfQuestState.solvedQuests,
           publicIp: (typeof ctfVisitorNet !== 'undefined' && ctfVisitorNet.ip) ? ctfVisitorNet.ip : '',
@@ -4315,15 +4372,32 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const data = resp.ok ? await resp.json() : null;
-        if (data && data.ok && data.entry) {
-          if (data.entry.wallOfFameSubmitted) {
-            ctfQuestState.wallOfFameSubmitted = true;
-            saveCtfQuestState();
-          }
+        const data = await resp.json().catch(() => null);
+        if (resp.ok && data && data.ok && data.entry) {
+          ctfIdentityLockAlert = null;
+          ctfQuestState.hwidTag = data.entry.hwidTag || machineId.slice(0, 9);
+          ctfQuestState.ipLockStatus = data.entry.ipLockStatus || 'VERIFIED_1IP_HWID';
+          if (data.entry.wallOfFameSubmitted) ctfQuestState.wallOfFameSubmitted = true;
+          saveCtfQuestState();
           if (typeof hydratePublicWallOfFame === 'function') hydratePublicWallOfFame();
+          return data;
         }
-        return data;
+        if (data && !data.ok) {
+          // If this computer/IP ALREADY owns a profile and local session has 0 solves, automatically bind seamlessly to prevent duplicate profiles!
+          if (data.code === 'PROFILE_ALREADY_EXISTS' && data.boundProfile && (ctfQuestState.solvedQuests || []).length === 0) {
+            bindToExistingServerProfile(data.boundProfile);
+            showToast(`🔒 Resumed your bound IP/Hardware profile: ${data.boundProfile.callsign}`);
+            if (typeof hydratePublicWallOfFame === 'function') hydratePublicWallOfFame();
+            return { ok: true, resumed: true, entry: data.boundProfile };
+          }
+          ctfIdentityLockAlert = {
+            code: data.code || 'IDENTITY_LOCK',
+            error: data.error || 'Identity / IP Lock rule rejected this update.',
+            boundProfile: data.boundProfile || null
+          };
+          return data;
+        }
+        return null;
       } catch (_e) {
         return null;
       }
@@ -11993,23 +12067,52 @@
       const csSaveBtn = SEC.el('button', {
         type: 'button',
         className: 'cmd-ctf-dock-btn is-on',
-        text: '💾 SAVE CALLSIGN & SYNC RANK',
+        text: '💾 SAVE UNIQUE NAME & SYNC',
         onClick: async () => {
           const cleanName = csInput.value.replace(/[^a-zA-Z0-9 _.-]/g, '').trim().slice(0, 28);
-          if (!cleanName) return;
+          if (!cleanName || cleanName.length < 2) { showToast('⚠ Enter at least 2 characters for your unique profile name.'); return; }
+          const prevName = ctfQuestState.callsign;
           ctfQuestState.callsign = cleanName;
+          const res = await syncCtfLeaderboardProfile();
+          if (res && res.ok === false) {
+            if (res.code === 'NAME_ALREADY_EXISTS') ctfQuestState.callsign = prevName;
+            saveCtfQuestState();
+            showToast(res.error || '⚠ Profile name or IP lock rejected this change.');
+            renderCtfProfileModal();
+            return;
+          }
           saveCtfQuestState();
-          await syncCtfLeaderboardProfile();
-          showToast(`Operator Callsign saved: ${cleanName}`);
+          showToast(`✅ Unique Operator Name locked & synced: ${ctfQuestState.callsign}`);
           renderCtfProfileModal();
         }
       });
 
+      if (ctfIdentityLockAlert) {
+        const alertChildren = [
+          SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: `🔒 1-IP • HARDWARE MACHINE ID • UNIQUE NAME RULE (${ctfIdentityLockAlert.code})` }),
+          SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: ctfIdentityLockAlert.error })
+        ];
+        if (ctfIdentityLockAlert.boundProfile) {
+          alertChildren.push(SEC.el('button', {
+            type: 'button',
+            className: 'cmd-ctf-dock-btn cmd-ctf-dock-btn--accent',
+            text: `🔗 RESUME BOUND PROFILE: ${ctfIdentityLockAlert.boundProfile.callsign}`,
+            onClick: () => {
+              bindToExistingServerProfile(ctfIdentityLockAlert.boundProfile);
+              showToast(`Resumed bound profile: ${ctfQuestState.callsign}`);
+              renderCtfProfileModal();
+            }
+          }));
+        }
+        ctfProfileBodyEl.appendChild(SEC.el('div', { className: 'cmd-ctf-wof-box' }, alertChildren));
+      }
+
       ctfProfileBodyEl.appendChild(
         SEC.el('div', { className: 'cmd-ctf-prof-grid' }, [
           SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
-            SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: 'OPERATOR CALLSIGN / HANDLE' }),
-            SEC.el('div', { className: 'cmd-ctf-callsign-row' }, [csInput, csSaveBtn])
+            SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: 'UNIQUE OPERATOR NAME (1 NAME • 1 IP • 1 HWID)' }),
+            SEC.el('div', { className: 'cmd-ctf-callsign-row' }, [csInput, csSaveBtn]),
+            SEC.el('span', { className: 'cmd-ctf-prof-card__sub', text: `🔒 Lock Status: ${ctfQuestState.ipLockStatus === 'VERIFIED_ISP_SWITCH' ? 'VERIFIED ISP SWITCH' : '1-IP & HARDWARE ID BOUND'} (${ctfQuestState.hwidTag || (cachedHardwareMachineId ? cachedHardwareMachineId.slice(0, 9) : 'HW-VERIFIED')})` })
           ]),
           SEC.el('div', { className: 'cmd-ctf-prof-card' }, [
             SEC.el('span', { className: 'cmd-ctf-prof-card__k', text: 'YOUR REAL NODE & NETWORK INFO' }),
@@ -12098,13 +12201,13 @@
             if (!wofConsentCb.checked) { wofStatusEl.textContent = '⚠ Please check the public listing consent box first.'; return; }
             const cleanUrl = wofUrlIn.value.trim();
             if (cleanUrl && !/^https:\/\//i.test(cleanUrl)) { wofStatusEl.textContent = '⚠ Profile link must start with https://'; return; }
+            const prevName = ctfQuestState.callsign;
             ctfQuestState.callsign = cleanName;
             ctfQuestState.roleTitle = wofRoleIn.value.trim().slice(0, 64);
             ctfQuestState.bio = wofBioIn.value.trim().slice(0, 260);
             ctfQuestState.socialUrl = cleanUrl.slice(0, 180);
-            saveCtfQuestState();
             wofSubmitBtn.disabled = true;
-            wofStatusEl.textContent = 'Verifying 150/150 completion & publishing to Wall of Fame...';
+            wofStatusEl.textContent = 'Verifying 1-IP + Hardware ID Lock, Unique Name & 150/150 completion...';
             const res = await syncCtfLeaderboardProfile({
               submitWallOfFame: true,
               roleTitle: ctfQuestState.roleTitle,
@@ -12115,11 +12218,17 @@
             if (res && res.ok && res.entry && res.entry.wallOfFameSubmitted) {
               ctfQuestState.wallOfFameSubmitted = true;
               saveCtfQuestState();
-              wofStatusEl.textContent = '✅ VERIFIED & PUBLISHED! Your profile is now live on the FuturisticSoftwares Public Wall of Fame!';
+              wofStatusEl.textContent = '✅ VERIFIED (1-IP & HWID LOCKED) & PUBLISHED to the Public Wall of Fame!';
               showToast('🏆 Published to the Official Wall of Fame!');
               playHudSfx('unlock');
               renderCtfProfileModal();
+            } else if (res && res.error) {
+              if (res.code === 'NAME_ALREADY_EXISTS') ctfQuestState.callsign = prevName;
+              saveCtfQuestState();
+              wofStatusEl.textContent = res.error;
+              showToast(res.error);
             } else {
+              saveCtfQuestState();
               wofStatusEl.textContent = '⚠ Could not reach live Wall of Fame API right now — try again when online.';
             }
           }

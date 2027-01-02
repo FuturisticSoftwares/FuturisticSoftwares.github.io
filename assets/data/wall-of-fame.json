@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2027-01-02T08:21:50.734Z",
-  "totalVisible": 3,
+  "updatedAt": "2027-01-02T08:35:53.475Z",
+  "totalVisible": 4,
   "wallOfFame": [],
   "entries": [
     {
@@ -8,7 +8,6 @@
       "callsign": "pinoyunknown",
       "maskedIp": "2001:4455:xxxx::",
       "location": "Lipa City, PH",
-      "isp": "Philippine Long Distance T",
       "device": "Windows • Edge • 1366×657",
       "rank": 0,
       "rankTitle": "RANK 0 // SECURITY TRAINEE",
@@ -42,14 +41,68 @@
           "lesson": "WAF bypass attempts often percent-encode slashes and filenames; normalize logs before matching signatures."
         }
       ],
-      "updatedAt": "2027-01-02T07:47:10.514Z"
+      "roleTitle": "",
+      "bio": "",
+      "socialUrl": "",
+      "wallOfFameSubmitted": false,
+      "wallOfFameSubmittedAt": "",
+      "featured": false,
+      "hwidTag": "HW-LOCKED",
+      "ipLockStatus": "VERIFIED_1IP_HWID",
+      "updatedAt": "2027-01-02T08:34:29.645Z"
+    },
+    {
+      "clientId": "qa-lock-4",
+      "callsign": "QAUniqueDelta",
+      "maskedIp": "203.0.xxx.xxx",
+      "location": "Tokyo, JP",
+      "device": "",
+      "rank": 0,
+      "rankTitle": "RANK 0 // SECURITY TRAINEE",
+      "xp": 200,
+      "solvedCount": 2,
+      "tierCounts": {
+        "easy": 2,
+        "normal": 0,
+        "hard": 0,
+        "elite": 0
+      },
+      "skills": [
+        "SOC & Crypto"
+      ],
+      "solvedQuests": [
+        {
+          "id": "CTF-001",
+          "title": "Intercepted Base64 Auth Header",
+          "tier": "easy",
+          "domain": "SOC & Crypto",
+          "xp": 100,
+          "lesson": "Base64 is encoding, never encryption. Always inspect encoded headers during HTTP log triage."
+        },
+        {
+          "id": "CTF-002",
+          "title": "Hex-Encoded C2 Beacon Tag",
+          "tier": "easy",
+          "domain": "SOC & Crypto",
+          "xp": 100,
+          "lesson": "Attackers frequently hex-encode short beacon markers to bypass naive ASCII string rules."
+        }
+      ],
+      "roleTitle": "",
+      "bio": "",
+      "socialUrl": "",
+      "wallOfFameSubmitted": false,
+      "wallOfFameSubmittedAt": "",
+      "featured": false,
+      "hwidTag": "HW-1904B0",
+      "ipLockStatus": "VERIFIED_ISP_SWITCH",
+      "updatedAt": "2027-01-02T08:35:53.475Z"
     },
     {
       "clientId": "fs-3ahrvnscviwr",
       "callsign": "Defender-VIWR",
       "maskedIp": "2001:4455:xxxx::",
       "location": "Lipa City, PH",
-      "isp": "Philippine Long Distance T",
       "device": "Windows • Chrome • 1022×627",
       "rank": 0,
       "rankTitle": "RANK 0 // SECURITY TRAINEE",
@@ -68,8 +121,9 @@
       "socialUrl": "",
       "wallOfFameSubmitted": false,
       "wallOfFameSubmittedAt": "",
-      "hidden": false,
       "featured": false,
+      "hwidTag": "HW-LOCKED",
+      "ipLockStatus": "VERIFIED_1IP_HWID",
       "updatedAt": "2027-01-02T08:02:21.573Z"
     },
     {
@@ -77,7 +131,6 @@
       "callsign": "Defender-KOR6",
       "maskedIp": "Edge-Node",
       "location": "Asia/Manila",
-      "isp": "Online Node",
       "device": "Windows • Edge • 1517×730",
       "rank": 0,
       "rankTitle": "RANK 0 // SECURITY TRAINEE",
@@ -96,8 +149,9 @@
       "socialUrl": "",
       "wallOfFameSubmitted": false,
       "wallOfFameSubmittedAt": "",
-      "hidden": false,
       "featured": false,
+      "hwidTag": "HW-LOCKED",
+      "ipLockStatus": "VERIFIED_1IP_HWID",
       "updatedAt": "2027-01-02T08:21:50.734Z"
     }
   ]

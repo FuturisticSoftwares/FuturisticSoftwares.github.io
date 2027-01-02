@@ -5,6 +5,24 @@ Format adheres to [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
 
 ---
 
+## [13.20.0] — 2027-01-02 16:34:00 +08:00
+
+**Headline:** **Anti-Cheat 1-IP + Hardware Machine ID Locking & Globally Unique Profile Name Rules for TerminalDeck & Official Wall of Fame Bulletin + FS-VAULT Studio Deduplication & IP-Lock Reset Controls + `CyberDeckOS.iso v3.6.0` Hybrid BIOS+UEFI Build Verified**
+
+### Added, Upgraded & Verified
+- **Server-Side Authoritative 1-IP + Hardware Machine ID Lock (`backend/server.mjs`, `assets/js/hud-shell.js?v=13200`):**
+  - **Deterministic Hardware Machine ID (`HW-...`):** Client computes a hardware-derived SHA-256 Machine ID (CPU cores, device memory, screen geometry, WebGL GPU renderer/vendor, OS platform, timezone) so clearing browser storage or opening a new browser profile on the same PC/laptop cannot spawn duplicate challengers.
+  - **1 Profile per IP & 1 Profile per Hardware ID (`HTTP 409 PROFILE_ALREADY_EXISTS`):** Blocks duplicate profile creation from the same IP address or hardware ID and lets the legitimate challenger seamlessly resume their existing bound profile.
+  - **Globally Unique Profile Names (`HTTP 409 NAME_ALREADY_EXISTS`):** Enforces case-insensitive alphanumeric uniqueness across the entire Wall of Fame & Challengers Bulletin so no two challengers can claim the same profile name.
+  - **Multi-IP Lock Violation Protection (`HTTP 403 MULTI_IP_LOCK_VIOLATION` / `HARDWARE_ID_MISMATCH`):** Locks each profile to its registered `boundIpHash` + `boundMachineHash` (never exposed publicly!) and rejects VPN/proxy IP hopping or multi-IP sharing — while legitimately permitting a verified **different-ISP connection switch** on the **same registered computer/laptop hardware ID** (with rate-limited cooldown & audit logging).
+  - **Zero Real IP Leak:** All hashes and raw ISP strings stay strictly inside gitignored `backend/.vault/ctf-leaderboard.json`; public responses expose only privacy-safe badges (`🔒 IP Privacy Protected`, `hwidTag`, `ipLockStatus`).
+- **Localhost FS-VAULT Studio Admin Controls (`backend/admin-ui/admin.html`, `backend/admin-ui/admin.js`, `backend/server.mjs`):**
+  - Added **🧹 Dedupe Same-IP / HWID** (`POST /api/admin/ctf-wall-of-fame/dedupe`) and per-profile **🔓 Reset IP/HW Lock** alongside Hide/Unhide/Feature/Delete controls.
+- **Verified Hybrid BIOS + UEFI `CyberDeckOS.iso v3.6.0`:**
+  - Repacked & boot-verified (`4,366,139,392` bytes / `4.07 GiB`, Volume ID `CYBERDECKOS_V3_6_0`, SHA-256 `415eb32065457df6cfb3bfb8f2a42108be2a4be537725ad3222ae370ba04cc51`) with **NEW App `#38 38 CyberWeb Server Studio`** and synced offline ecosystem bundle.
+
+---
+
 ## [13.19.1] — 2027-01-02 16:23:00 +08:00
 
 **Headline:** **Categorized High-Score → Low-Score Wall of Fame Bulletin Sorting Across All UIs + Minimal Tabbed `[STATS]` Edge UI Panel (`📡 NETWORK STATS` | `🏆 WALL OF FAME` Biographies & Solved Skills) + `stats.html` Wall of Fame Integration**
