@@ -2,68 +2,278 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://futuristicsoftwares.github.io/</loc>
-    <lastmod>2026-12-28</lastmod>
-    <changefreq>weekly</changefreq>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://futuristicsoftwares.github.io/gallery.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <loc>https://futuristicsoftwares.github.io/news.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.98</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/crafts/index.html</loc>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://futuristicsoftwares.github.io/gallery.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
     <loc>https://futuristicsoftwares.github.io/store.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://futuristicsoftwares.github.io/news.html</loc>
-    <lastmod>2026-12-31</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
     <loc>https://futuristicsoftwares.github.io/cyberdeckos.html</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.95</priority>
+    <priority>0.92</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/cyberdeckos-guide.html</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.95</priority>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/stats.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/defense.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/terminal.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/about.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/contact.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/security.html</loc>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://futuristicsoftwares.github.io/security.html</loc>
-    <lastmod>2026-12-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
     <loc>https://futuristicsoftwares.github.io/privacy-policy.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.60</priority>
+    <priority>0.65</priority>
   </url>
   <url>
     <loc>https://futuristicsoftwares.github.io/terms.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.60</priority>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/crafts/aegis-vuln-scanner.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/crafts/chrono-hud-engine.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/crafts/spectrenet-vpn-firewall.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/crafts/prism-chrome-suite.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/crafts/orbitatlas-worldmaps.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/crafts/ghost-telemetry-firmware.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/crafts/mailforge-qa-automation.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/crafts/cybercloud-workspace.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-tech-intelligence-microsoft-fixes-nearly-1-100-security-9364f9.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-lawmakers-probe-data-security-a-90ac76.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-anthropic-admits-sharing-claude-0897ee.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-security-advisory-gunra-ransomware-joint-advisory-cves-a-9caa04.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-anthropic-also-faced-cyberattack-sim-e18599.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-anthropic-confirms-failed-cyberattac-8270ff.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-princess-cruises-phishing-email-78977c.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-elon-musk-analysis-billionaire-elon-musk-says-tesla-reac-3cbeb1.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-zoho-confirms-hackers-stole-customer-f4e48a.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-ai-engineering-desk-i-m-calling-it-nvidia-will-be-a-very-f39555.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-security-advisory-microsoft-patches-1-300-flaws-warns-of-a1a225.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-tech-intelligence-usg-follow-up-joint-statement-on-post-ca3d14.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-cyber-crime-intelligence-anthropic-replaced-the-spyware-30b54b.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-jeff-bezos-analysis-jeff-bezos-backed-tesla-rival-gives-6f46f6.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-threat-intelligence-after-2026-year-marked-by-growing-di-9f61bc.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-ai-engineering-desk-how-to-get-the-ai-pop-ups-in-your-go-d790ec.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/auto-security-advisory-nsa-cisa-urge-immediate-action-on-3-cr-d5dcff.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/microblog-introducing-terminaldeck-ctf-challenge-gate.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/ransomware-double-extortion-defense-architecture-2026.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/ai-assisted-phishing-kits-and-residential-proxy-laundering.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/offline-local-llms-for-private-dfir-log-triage.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/linux-kernel-sysctl-and-apparmor-baseline-checklist.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://futuristicsoftwares.github.io/news/low-power-arm-and-mesh-radio-hardware-for-resilient-comms.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
   </url>
 </urlset>

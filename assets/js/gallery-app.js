@@ -357,16 +357,16 @@
           SEC.el('span', { className: 'hud-tag', text: t })
         )),
         SEC.el('div', { className: 'holo-card__actions' }, [
+          SEC.el('a', {
+            href: `crafts/${encodeURIComponent(project.id || '')}.html`,
+            className: 'hud-btn hud-btn--primary hud-btn--sm',
+            text: 'Blueprint Page →'
+          }),
           SEC.el('button', {
             type: 'button',
-            className: 'hud-btn hud-btn--primary hud-btn--sm',
-            text: 'Inspect Blueprint',
-            onClick: () => openProjectInspector(project)
-          }),
-          SEC.el('a', {
-            href: (project.links && project.links.store) || 'store.html',
             className: 'hud-btn hud-btn--ghost hud-btn--sm',
-            text: 'Store / Build'
+            text: 'Quick CAD Modal',
+            onClick: () => openProjectInspector(project)
           })
         ])
       ])
@@ -379,7 +379,7 @@
       ? (renderMediaPreviewNode(mediaList[0], project.title, false) || buildBlueprintSvg(project.blueprintType, project.code))
       : buildBlueprintSvg(project.blueprintType, project.code);
 
-    const targetHref = `gallery.html?focus=${encodeURIComponent(project.id || '')}`;
+    const targetHref = `crafts/${encodeURIComponent(project.id || '')}.html`;
     return SEC.el('a', {
       href: targetHref,
       className: `pile-card pile-card--${idx % 6}`,

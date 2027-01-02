@@ -1503,3 +1503,376 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* ---------- Interactive Upper Visitor Telemetry, Phase/XP Ribbon & Collapsible/Pop-Out Multi-HUD (v13.17.0) ---------- */
+.cmd-ctf-ops-ribbon {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.42);
+  background: linear-gradient(135deg, rgba(4, 16, 34, 0.94), rgba(6, 12, 26, 0.96));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 0 20px rgba(var(--deck-accent-rgb), 0.06);
+  padding: 0.5rem 0.72rem;
+  display: grid;
+  gap: 0.42rem;
+  overflow: hidden;
+}
+
+.cmd-ctf-ops-ribbon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--deck-accent), #2ef2a4, #f59e0b, transparent);
+  animation: cmdCtfSweep 4.2s linear infinite;
+}
+
+.cmd-ctf-ops-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.cmd-ctf-stat-cell {
+  padding: 0.34rem 0.52rem;
+  border-radius: 5px;
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.24);
+  background: rgba(2, 9, 20, 0.78);
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-width: 0;
+}
+
+.cmd-ctf-stat-cell--clickable {
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.cmd-ctf-stat-cell--clickable:hover {
+  border-color: var(--deck-accent);
+  background: rgba(var(--deck-accent-rgb), 0.12);
+  transform: translateY(-1px);
+}
+
+.cmd-ctf-stat-cell__k {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--deck-fg-dim);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+}
+
+.cmd-ctf-stat-cell__v {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--deck-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-ctf-stat-cell__v--ok { color: #6ee7b7; }
+.cmd-ctf-stat-cell__v--warn { color: #fcd34d; }
+
+.cmd-ctf-stat-cell__sub {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--deck-fg-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-ctf-xp-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(var(--deck-accent-rgb), 0.14);
+  overflow: hidden;
+  margin-top: 0.15rem;
+}
+
+.cmd-ctf-xp-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--deck-accent), #2ef2a4);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cmd-ctf-dock-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-top: 0.32rem;
+  border-top: 1px solid rgba(var(--deck-accent-rgb), 0.18);
+}
+
+.cmd-ctf-dock-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.cmd-ctf-dock-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: var(--deck-fg-dim);
+  margin-right: 0.15rem;
+}
+
+.cmd-ctf-dock-btn {
+  padding: 0.18rem 0.46rem;
+  border-radius: 4px;
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.34);
+  background: rgba(var(--deck-accent-rgb), 0.09);
+  color: var(--deck-fg);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, transform 0.16s ease;
+}
+
+.cmd-ctf-dock-btn:hover {
+  border-color: var(--deck-accent);
+  background: rgba(var(--deck-accent-rgb), 0.22);
+  transform: translateY(-1px);
+}
+
+.cmd-ctf-dock-btn.is-on {
+  border-color: rgba(46, 242, 164, 0.68);
+  background: rgba(46, 242, 164, 0.14);
+  color: #a7f3d0;
+}
+
+.cmd-ctf-dock-btn.is-off {
+  opacity: 0.48;
+  border-style: dashed;
+}
+
+.cmd-ctf-dock-btn--accent {
+  border-color: rgba(245, 158, 11, 0.72);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+}
+
+/* Titlebar Controls on Every Multi-Terminal Panel (Collapse, Pop-Out, Hide) */
+.cmd-ctf-mini-term__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  flex-shrink: 0;
+}
+
+.cmd-ctf-win-btn {
+  width: 20px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.36);
+  background: rgba(var(--deck-accent-rgb), 0.08);
+  color: var(--deck-fg);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.cmd-ctf-win-btn:hover {
+  background: rgba(var(--deck-accent-rgb), 0.28);
+  border-color: var(--deck-accent);
+  color: #ffffff;
+}
+
+.cmd-ctf-win-btn--close:hover {
+  background: rgba(244, 63, 94, 0.28);
+  border-color: rgba(244, 63, 94, 0.75);
+  color: #fecdd3;
+}
+
+/* Collapsible & Hidden Multi-Terminal States */
+.cmd-ctf-mini-term.is-collapsed {
+  flex: 0 0 auto;
+  min-height: 0;
+  align-self: start;
+}
+
+.cmd-ctf-mini-term.is-collapsed .cmd-ctf-mini-term__body,
+.cmd-ctf-mini-term.is-collapsed .cmd-ctf-sweep-track {
+  display: none;
+}
+
+.cmd-ctf-mini-term.is-hidden-slot {
+  display: none !important;
+}
+
+/* Sci-Fi Holographic Pop-Out Spotlight Mode for Any Multi-Terminal */
+.cmd-ctf-hud-stage {
+  position: relative;
+}
+
+.cmd-ctf-mini-term.is-popout {
+  position: absolute;
+  inset: 0.55rem;
+  z-index: 40;
+  max-height: none !important;
+  min-height: 0 !important;
+  border-color: var(--deck-accent);
+  box-shadow: 0 0 0 9999px rgba(2, 6, 15, 0.76), 0 22px 58px rgba(0, 0, 0, 0.85), 0 0 28px rgba(var(--deck-accent-rgb), 0.28);
+  animation: cmdCtfPopOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cmd-ctf-mini-term.is-popout .cmd-ctf-mini-term__body {
+  font-size: 0.78rem;
+  padding: 0.85rem 1rem;
+}
+
+/* Interactive 100-Quest Pop-Out Explorer Overlay */
+.cmd-ctf-explorer-pop {
+  position: absolute;
+  inset: 0.55rem;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  border: 1px solid var(--deck-accent);
+  background: linear-gradient(180deg, rgba(4, 14, 28, 0.98), rgba(2, 8, 18, 0.99));
+  box-shadow: 0 0 0 9999px rgba(2, 6, 15, 0.78), 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 28px rgba(var(--deck-accent-rgb), 0.25);
+  overflow: hidden;
+  animation: cmdCtfPopOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cmd-ctf-explorer-pop.is-hidden {
+  display: none !important;
+}
+
+.cmd-ctf-explorer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid rgba(var(--deck-accent-rgb), 0.28);
+  background: rgba(6, 18, 36, 0.92);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--deck-accent);
+}
+
+.cmd-ctf-explorer-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.7rem 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  align-content: start;
+}
+
+.cmd-ctf-qitem {
+  padding: 0.48rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid rgba(var(--deck-accent-rgb), 0.26);
+  background: rgba(3, 11, 24, 0.82);
+  color: var(--deck-fg);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.cmd-ctf-qitem:hover:not(:disabled) {
+  border-color: var(--deck-accent);
+  background: rgba(var(--deck-accent-rgb), 0.14);
+  transform: translateY(-1px);
+}
+
+.cmd-ctf-qitem.is-solved {
+  border-color: rgba(46, 242, 164, 0.52);
+  background: rgba(46, 242, 164, 0.08);
+}
+
+.cmd-ctf-qitem.is-active {
+  border-color: rgba(245, 158, 11, 0.75);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.cmd-ctf-qitem:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+.cmd-ctf-qitem__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-weight: 700;
+  color: var(--deck-accent);
+}
+
+.cmd-ctf-qitem.is-solved .cmd-ctf-qitem__top {
+  color: #6ee7b7;
+}
+
+.cmd-ctf-qitem__title {
+  color: var(--deck-fg);
+  font-weight: 600;
+}
+
+.cmd-ctf-qitem__meta {
+  font-size: 0.58rem;
+  color: var(--deck-fg-dim);
+}
+
+@keyframes cmdCtfPopOut {
+  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (max-width: 1180px) {
+  .cmd-ctf-ops-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .cmd-ctf-ops-metrics,
+  .cmd-ctf-explorer-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmd-ctf-ops-ribbon::before,
+  .cmd-ctf-sweep-fill,
+  .cmd-ctf-cursor {
+    animation: none;
+  }
+}

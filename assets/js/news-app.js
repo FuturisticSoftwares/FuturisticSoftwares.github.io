@@ -144,6 +144,9 @@
 
   function getNewsData() {
     const pub = global.FS_CMS_PUBLISHED && global.FS_CMS_PUBLISHED.newsBlog;
+    const evergreenFeed = global.FS_EVERGREEN_TUTORIALS && Array.isArray(global.FS_EVERGREEN_TUTORIALS.posts)
+      ? global.FS_EVERGREEN_TUTORIALS.posts
+      : [];
     const autoFeed = global.FS_AUTO_NEWS_FEED && Array.isArray(global.FS_AUTO_NEWS_FEED.posts)
       ? global.FS_AUTO_NEWS_FEED.posts
       : [];
@@ -154,34 +157,43 @@
     const merged = [];
     const pushPost = (p) => {
       if (!p || p.status === 'draft' || !p.title) return;
-      const key = String(p.slug || p.id || p.title).toLowerCase();
-      if (seen.has(key)) return;
-      seen.add(key);
-      merged.push(p);
+      const slugVal = String(p.slug || p.id || p.title)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80);
+      if (!slugVal || seen.has(slugVal)) return;
+      seen.add(slugVal);
+      merged.push({ ...p, slug: slugVal, pageUrl: `news/${slugVal}.html` });
     };
+    evergreenFeed.forEach(pushPost);
     autoFeed.forEach(pushPost);
     manualPosts.forEach(pushPost);
     merged.sort((a, b) => Date.parse(b.publishedAt || b.createdAt || 0) - Date.parse(a.publishedAt || a.createdAt || 0));
 
-    const catSet = new Set(
-      (pub && Array.isArray(pub.categories) && pub.categories.length)
+    const catSet = new Set([
+      'Linux Tutorials',
+      'Tool Guides',
+      'AI Security',
+      ...((pub && Array.isArray(pub.categories) && pub.categories.length)
         ? pub.categories
-        : ['Tech Leaders', 'Cyber Attacks', 'Cyber Crime', 'Zero-Day & Advisories', 'AI & Software', 'Tech News', 'Micro-Blog']
-    );
+        : ['Tech Leaders', 'Cyber Attacks', 'Cyber Crime', 'Zero-Day & Advisories', 'AI & Software', 'Tech News', 'Micro-Blog'])
+    ]);
     merged.forEach((p) => { if (p.category) catSet.add(p.category); });
 
     return {
       settings: (pub && pub.settings) || {
-        headline: 'Cyber Crime, Cyber Attacks & Tech Intelligence',
-        subheadline: 'Original hourly briefings on tech leaders, AI breakthroughs, cyber-crime investigations, zero-day advisories, and developer security engineering.',
+        headline: 'Defensive Linux Tutorials, Cyber Attacks & Tech Intelligence',
+        subheadline: 'Original hands-on Linux hardening tutorials, ethical tool comparisons, AI security engineering, and hourly real-time cyber threat briefings.',
         template: 'magazine',
         showBreakingTicker: true,
-        authorName: 'WhiteHatDev | FuturisticSoftwares',
-        authorBio: 'White-hat security developer, systems architect & digital forensics engineer publishing original advisories on cyber crime, threat defense, AI, and modern software.'
+        authorName: 'PinoyUnknown (Cabin Castle) | FuturisticSoftwares',
+        authorBio: 'Lead white-hat security developer, Linux systems architect & digital forensics engineer behind CyberDeckOS and CYBERNOTES.'
       },
       categories: [...catSet],
       posts: merged,
       autoCount: autoFeed.length,
+      evergreenCount: evergreenFeed.length,
       autoUpdatedAt: global.FS_AUTO_NEWS_FEED?.updatedAt || ''
     };
   }
@@ -335,38 +347,56 @@
 
   function renderStructuredArticleBody(post) {
     const contentDiv = el('div', { className: 'wp-reader__content' });
-    const raw = String(post.content || post.excerpt || '').trim();
-    const blocks = raw.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+    const raw = String(post.content || post.excerpt || '').replace(/\r\n/g, '\n').trim();
+    const codeRe = /```[a-z0-9_-]*\n([\s\S]*?)```/gi;
+    let lastIdx = 0;
+    let match;
+    let hasHeading = false;
+    let blockCount = 0;
 
-    blocks.forEach((blk) => {
-      if (blk.startsWith('## ')) {
-        contentDiv.appendChild(el('h3', { className: 'wp-reader__h3', text: blk.replace(/^##\s+/, '') }));
-        return;
-      }
-      if (blk.startsWith('### ')) {
-        contentDiv.appendChild(el('h4', { className: 'wp-reader__h4', text: blk.replace(/^###\s+/, '') }));
-        return;
-      }
-      const lines = blk.split(/\n/).map((l) => l.trim()).filter(Boolean);
-      const isBulletList = lines.length > 0 && lines.every((l) => /^[-•*]\s+/.test(l));
-      if (isBulletList) {
-        const ul = el('ul', { className: 'wp-reader__list' });
-        lines.forEach((l) => {
-          ul.appendChild(el('li', { text: l.replace(/^[-•*]\s+/, '') }));
-        });
-        contentDiv.appendChild(ul);
-        return;
-      }
-      contentDiv.appendChild(el('p', { text: blk }));
-    });
+    const pushProse = (seg) => {
+      const blocks = seg.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+      blocks.forEach((blk) => {
+        blockCount += 1;
+        if (blk.startsWith('## ')) {
+          hasHeading = true;
+          contentDiv.appendChild(el('h3', { className: 'wp-reader__h3', text: blk.replace(/^##\s+/, '') }));
+          return;
+        }
+        if (blk.startsWith('### ')) {
+          contentDiv.appendChild(el('h4', { className: 'wp-reader__h4', text: blk.replace(/^###\s+/, '') }));
+          return;
+        }
+        const lines = blk.split(/\n/).map((l) => l.trim()).filter(Boolean);
+        const isBulletList = lines.length > 0 && lines.every((l) => /^[-•*]\s+/.test(l));
+        if (isBulletList) {
+          const ul = el('ul', { className: 'wp-reader__list' });
+          lines.forEach((l) => {
+            ul.appendChild(el('li', { text: l.replace(/^[-•*]\s+/, '') }));
+          });
+          contentDiv.appendChild(ul);
+          return;
+        }
+        contentDiv.appendChild(el('p', { text: blk }));
+      });
+    };
 
-    const hasHeading = blocks.some((b) => b.startsWith('## '));
-    if (!hasHeading && blocks.length <= 3) {
+    while ((match = codeRe.exec(raw)) !== null) {
+      if (match.index > lastIdx) pushProse(raw.slice(lastIdx, match.index));
+      const pre = el('pre', { className: 'wp-reader__code', tabindex: '0', role: 'region', 'aria-label': 'Code example' }, [
+        el('code', { text: match[1].replace(/\n$/, '') })
+      ]);
+      contentDiv.appendChild(pre);
+      lastIdx = codeRe.lastIndex;
+    }
+    if (lastIdx < raw.length) pushProse(raw.slice(lastIdx));
+
+    if (!hasHeading && blockCount <= 3) {
       contentDiv.appendChild(el('h3', { className: 'wp-reader__h3', text: 'Key Operational Takeaways' }));
       const ul = el('ul', { className: 'wp-reader__list' }, [
         el('li', { text: `Primary Focus: ${post.category || 'Technology & Security'} — tagged across ${(post.tags || ['FuturisticSoftwares']).slice(0, 4).join(', ')}.` }),
         el('li', { text: 'Apply defense-in-depth engineering principles: verify software checksums, enforce least-privilege controls, and monitor telemetry continuously.' }),
-        el('li', { text: 'Bookmark or copy this article link to revisit this FuturisticSoftwares technical briefing anytime.' })
+        el('li', { text: 'Open the permanent standalone URL below to bookmark or share this FuturisticSoftwares technical briefing.' })
       ]);
       contentDiv.appendChild(ul);
     }
@@ -488,31 +518,32 @@
       bodyMount.appendChild(tagBar);
     }
 
-    // Strictly on-site actions (Zero external news publisher redirects!)
+    // Strictly on-site actions + Standalone Permanent URL (Zero external news publisher redirects!)
+    const permanentPath = post.pageUrl || `news/${encodeURIComponent(post.slug || post.id)}.html`;
     const actions = el('div', { className: 'hud-btn-row mt-md' }, [
+      el('a', {
+        href: permanentPath,
+        className: 'hud-btn hud-btn--primary hud-btn--sm',
+        text: 'Open Standalone Article Page →'
+      }),
       el('button', {
         type: 'button',
         className: 'hud-btn hud-btn--ghost hud-btn--sm',
-        text: 'Copy Article Link',
+        text: 'Copy Permanent URL',
         onClick: () => {
-          const shareUrl = `${global.location.origin}${global.location.pathname}#post=${encodeURIComponent(post.slug || post.id)}`;
+          const shareUrl = `${global.location.origin}/${permanentPath.replace(/^\/+/, '')}`;
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(shareUrl).catch(() => {});
           }
           if (global.FS_HUD && global.FS_HUD.showToast) {
-            global.FS_HUD.showToast('Article link copied to clipboard!');
+            global.FS_HUD.showToast('Permanent article URL copied to clipboard!');
           }
         }
       }),
       el('a', {
-        href: 'cyberdeckos.html',
-        className: 'hud-btn hud-btn--primary hud-btn--sm',
-        text: 'Explore CyberDeckOS →'
-      }),
-      el('a', {
-        href: 'store.html',
+        href: 'terminal.html',
         className: 'hud-btn hud-btn--ghost hud-btn--sm',
-        text: 'Official Store →'
+        text: '100-Quest CTF Lab →'
       })
     ]);
     bodyMount.appendChild(actions);
@@ -601,7 +632,7 @@
           relAge ? el('span', { className: 'wp-age-pill', text: relAge }) : null
         ]),
         el('h2', { className: 'wp-hero-post__title' }, [
-          el('button', { type: 'button', text: post.title, onClick: () => openArticleReader(post) })
+          el('a', { href: post.pageUrl || `news/${post.slug}.html`, text: post.title })
         ]),
         el('p', { className: 'wp-hero-post__excerpt', text: post.excerpt || '' }),
         Array.isArray(post.tags) && post.tags.length
@@ -615,8 +646,11 @@
             ))
           : null,
         el('div', { className: 'wp-hero-post__foot' }, [
-          el('span', { className: 'wp-post-meta', text: `FuturisticSoftwares Desk • ${post.readTime || '4 min read'}` }),
-          el('button', { type: 'button', className: 'wp-read-btn', text: 'Read Full Article →', onClick: () => openArticleReader(post) })
+          el('span', { className: 'wp-post-meta', text: `PinoyUnknown Editorial • ${post.readTime || '5 min read'}` }),
+          el('div', { className: 'hud-btn-row' }, [
+            el('a', { href: post.pageUrl || `news/${post.slug}.html`, className: 'wp-read-btn', text: 'Full Page →' }),
+            el('button', { type: 'button', className: 'wp-read-btn', text: 'Quick Read', onClick: () => openArticleReader(post) })
+          ])
         ])
       ])
     ]);
@@ -643,12 +677,15 @@
           relAge ? el('span', { className: 'wp-age-pill', text: relAge }) : null
         ]),
         el('h3', { className: 'wp-card__title' }, [
-          el('button', { type: 'button', text: post.title, onClick: () => openArticleReader(post) })
+          el('a', { href: post.pageUrl || `news/${post.slug}.html`, text: post.title })
         ]),
         el('p', { className: 'wp-card__excerpt', text: post.excerpt || '' }),
         el('div', { className: 'wp-card__foot' }, [
-          el('span', { text: `WhiteHatDev Editorial • ${post.readTime || '4 min read'}` }),
-          el('button', { type: 'button', className: 'wp-read-btn', text: 'Read →', onClick: () => openArticleReader(post) })
+          el('span', { text: `${post.readTime || '5 min read'}` }),
+          el('div', { className: 'hud-btn-row' }, [
+            el('a', { href: post.pageUrl || `news/${post.slug}.html`, className: 'wp-read-link', text: 'Open →' }),
+            el('button', { type: 'button', className: 'wp-read-btn', text: 'Quick Read', onClick: () => openArticleReader(post) })
+          ])
         ])
       ])
     ]);
@@ -675,7 +712,7 @@
           el('span', { text: `• ${post.readTime || '4 min read'}` })
         ]),
         el('h3', { className: 'wp-stream-item__title' }, [
-          el('button', { type: 'button', text: post.title, onClick: () => openArticleReader(post) })
+          el('a', { href: post.pageUrl || `news/${post.slug}.html`, text: post.title })
         ]),
         el('p', { className: 'wp-card__excerpt', text: post.excerpt || '' }),
         el('div', { className: 'wp-hero-post__foot mt-sm' }, [
@@ -687,7 +724,10 @@
               onClick: () => { state.tag = t; state.category = 'all'; renderAll(); }
             })
           )),
-          el('button', { type: 'button', className: 'wp-read-btn', text: 'Open Post →', onClick: () => openArticleReader(post) })
+          el('div', { className: 'hud-btn-row' }, [
+            el('a', { href: post.pageUrl || `news/${post.slug}.html`, className: 'wp-read-link', text: 'Full Page →' }),
+            el('button', { type: 'button', className: 'wp-read-btn', text: 'Quick Read', onClick: () => openArticleReader(post) })
+          ])
         ])
       ])
     ]);

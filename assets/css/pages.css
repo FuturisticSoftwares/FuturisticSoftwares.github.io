@@ -1897,3 +1897,207 @@
   font-size: 0.9rem;
   line-height: 1.55;
 }
+
+
+/* ---------- Accessible Contact Form, Editorial Mission & Standalone Reference Pages (v13.17.0) ---------- */
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.stack-gap {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.contact-form-stack {
+  display: grid;
+  gap: 1.15rem;
+  margin-top: 1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+}
+
+.form-field .hud-input {
+  font-size: max(1rem, 1em);
+  min-height: 48px;
+  line-height: 1.45;
+}
+
+.form-field textarea.hud-input {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.form-field .hud-input:user-invalid {
+  border-color: #f87171;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.25);
+}
+
+.form-field .hud-input:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.form-hint {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.prose-hud pre {
+  margin: 0.75rem 0 1.25rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(3, 10, 22, 0.9);
+  color: #cffafe;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.prose-hud pre:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.prose-hud figure {
+  margin: 1rem 0 1.35rem;
+}
+
+.prose-hud figcaption {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.35rem;
+}
+
+.editorial-mission-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.editorial-track-card {
+  padding: 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(5, 14, 28, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.editorial-track-card h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--accent-primary);
+}
+
+.editorial-track-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  flex: 1 1 auto;
+}
+
+.editorial-link-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.editorial-link-tile {
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(4, 12, 24, 0.68);
+  text-decoration: none;
+  color: var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.editorial-link-tile:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-2px);
+}
+
+.editorial-link-tile strong {
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.editorial-link-tile span {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.digest-strip {
+  padding: 1.15rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 236, 255, 0.35);
+  background: linear-gradient(135deg, rgba(6, 22, 42, 0.86), rgba(10, 18, 36, 0.86));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.digest-strip p {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  max-width: 62ch;
+}
+
+[data-hud-theme="light"] .editorial-track-card,
+[data-hud-theme$="-light"] .editorial-track-card,
+[data-hud-theme="light"] .editorial-link-tile,
+[data-hud-theme$="-light"] .editorial-link-tile,
+[data-hud-theme="light"] .digest-strip,
+[data-hud-theme$="-light"] .digest-strip {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+[data-hud-theme="light"] .prose-hud pre,
+[data-hud-theme$="-light"] .prose-hud pre {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+@media (max-width: 960px) {
+  .editorial-mission-grid,
+  .editorial-link-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -3,32 +3,282 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://tiles.openfreemap.org; img-src 'self' data: blob: https: https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://tilecache.rainviewer.com https://images.data.gov.sg; media-src 'self' blob: https:; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://tiles.openfreemap.org https://api.wheretheiss.at https://nominatim.openstreetmap.org https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://tilecache.rainviewer.com https://images.data.gov.sg https://api.data.gov.sg https://api.rainviewer.com https://celestrak.org https://isc.sans.edu https://api.ransomware.live https://feodotracker.abuse.ch https://ipwho.is https://*.workers.dev https://*.trycloudflare.com https://en.wikipedia.org https://hn.algolia.com https://api.github.com https://router.project-osrm.org https://dns.google https://api.open-meteo.com https://stat.ripe.net https://internetdb.shodan.io https://onionoo.torproject.org https://api.llama.fi https://data.austintexas.gov https://data.calgary.ca https://epic.gsfc.nasa.gov https://r.jina.ai https://api.duckduckgo.com https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="refresh" content="0; url=about.html#contact-sector">
-  <title>Redirecting to About — FuturisticSoftwares</title>
-  <link rel="canonical" href="https://futuristicsoftwares.github.io/about.html#contact-sector">
+  <title>Contact &amp; Responsible Disclosure — FuturisticSoftwares</title>
+  <meta name="description" content="Contact FuturisticSoftwares (Cabin Castle / Team White Hat x PinoyUnknown) for software commissions, editorial corrections, copyright notices, privacy requests, and responsible security disclosure.">
+  <meta name="author" content="Cabin Castle — Team White Hat x PinoyUnknown">
+  <meta name="theme-color" content="#03070e">
+  <link rel="canonical" href="https://futuristicsoftwares.github.io/contact.html">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="FuturisticSoftwares Cyber &amp; Tech Feed" href="rss.xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css?v=13174">
   <link rel="stylesheet" href="assets/css/hud.css?v=13190">
+  <link rel="stylesheet" href="assets/css/components.css?v=13186">
+  <link rel="stylesheet" href="assets/css/pages.css?v=13192">
+  <link rel="stylesheet" href="assets/css/universal-devices.css?v=13174">
+  <link rel="stylesheet" href="assets/css/hud-widgets.css?v=13174">
 </head>
 <body>
-  <main class="site-main">
-    <section class="section">
+  <a class="skip-link" href="#main-content">Skip to contact portal</a>
+  <canvas id="holo-bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="hud-topbar" role="region" aria-label="System telemetry status">
+    <div class="container hud-topbar__inner">
+      <div class="hud-topbar__group">
+        <button type="button" class="hud-pill hud-pill--shield" data-open-security>
+          <span class="hud-diode" aria-hidden="true"></span>
+          <span>SHIELD: ZERO-LEAK</span>
+        </button>
+        <span id="hud-stardate-clock" class="hud-topbar__hide-sm">SYS // SYNCING UTC</span>
+        <span id="hud-fps-readout" class="hud-topbar__hide-sm">60 FPS</span>
+      </div>
+      <div class="hud-topbar__group">
+        <span class="hud-topbar__hide-sm">COMMUNICATIONS // EDITORIAL &amp; DISCLOSURE DESK</span>
+      </div>
+    </div>
+    <div id="hud-scroll-gauge" class="hud-scroll-gauge" aria-hidden="true"></div>
+  </div>
+
+  <header class="hud-header">
+    <div class="container hud-header__inner">
+      <a class="hud-brand" href="index.html">
+        <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="38" height="38">
+        <span class="hud-brand__text">
+          <span class="hud-brand__name">FuturisticSoftwares</span>
+          <span class="hud-brand__sub">White Hat Developer</span>
+        </span>
+      </a>
+
+      <nav id="hud-primary-nav" class="hud-nav" aria-label="Primary navigation">
+        <a class="hud-nav__link" href="index.html"><span class="hud-nav__code">01</span> Command Deck</a>
+        <a class="hud-nav__link" href="gallery.html"><span class="hud-nav__code">02</span> Crafts &amp; Gallery</a>
+        <a class="hud-nav__link" href="store.html"><span class="hud-nav__code">03</span> Store</a>
+        <a class="hud-nav__link" href="security.html"><span class="hud-nav__code">04</span> Security</a>
+        <a class="hud-nav__link" href="about.html"><span class="hud-nav__code">05</span> About</a>
+        <a class="hud-nav__link" href="cyberdeckos.html"><span class="hud-nav__code">06</span> CyberDeckOS</a>
+        <a class="hud-nav__link" href="news.html"><span class="hud-nav__code">07</span> News</a>
+        <button type="button" class="hud-nav__link hud-nav__link--navshare" data-open-navshare aria-label="Open GPS Voice Navigator and Live Location Share"><span class="hud-nav__code">08</span> Nav &amp; Share</button>
+      </nav>
+
+      <div class="hud-header__actions">
+        <button type="button" id="hud-menu-toggle" class="hud-menu-toggle" aria-expanded="false" aria-controls="hud-primary-nav" aria-label="Toggle navigation menu">≡</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <section class="page-banner">
       <div class="container">
-        <article class="hud-panel hud-panel--prism">
-          <div class="hud-panel__bar">
-            <span>UNIFIED STUDIO DOSSIER &amp; CONTACT PORTAL</span>
-            <span class="hud-tag hud-tag--accent">REDIRECT</span>
-          </div>
-          <h1>Combined into About</h1>
-          <p>
-            Bio Data, Studio Dossier, and Direct Communications are now unified on <strong>about.html</strong>.
+        <div class="page-banner__box">
+          <div class="hud-eyebrow">Direct Communications // Studio Desk • Security Disclosure • Privacy Requests</div>
+          <h1>Contact <span class="text-prism">FuturisticSoftwares</span></h1>
+          <p class="hud-section-desc">
+            Reach <strong>Cabin Castle (PinoyUnknown)</strong> and <strong>Team White Hat</strong> directly for software
+            engineering commissions, editorial corrections, technical questions on our Linux security tutorials, privacy or
+            GDPR/CCPA inquiries, and responsible vulnerability disclosure.
           </p>
-          <a href="about.html#contact-sector" class="hud-btn hud-btn--primary">Continue to About →</a>
-        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="contact-form-heading">
+      <div class="container">
+        <div class="grid-2">
+          <!-- Accessible Zero-Leak Dispatch Composer -->
+          <article class="hud-panel hud-panel--prism">
+            <div class="hud-panel__bar">
+              <span>DIRECT MESSAGE COMPOSER // ZERO-DB PRIVACY</span>
+              <span class="hud-tag hud-tag--emerald">CLIENT-SIDE SAFE</span>
+            </div>
+            <h2 id="contact-form-heading">Send a Direct Inquiry</h2>
+            <p>
+              To protect visitor privacy, this contact page does not store your email address or message in a third-party
+              marketing database. Submitting the form formats a clean inquiry addressed directly to the studio mailbox
+              (<code>n0ns3ns31988@gmail.com</code>) via your mail client, Gmail Web, or clipboard.
+            </p>
+
+            <form id="fs-contact-form" class="contact-form-stack" action="mailto:n0ns3ns31988@gmail.com" method="POST" aria-labelledby="contact-form-heading" novalidate>
+              <!-- Accessible honeypot field hidden from keyboard and assistive technology -->
+              <div class="visually-hidden" aria-hidden="true">
+                <label for="contact-website-hp">Leave this field empty</label>
+                <input id="contact-website-hp" name="website_hp" type="text" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="contact-sender-email">Your Email Address <span aria-hidden="true">*</span></label>
+                <input
+                  id="contact-sender-email"
+                  name="sender_email"
+                  type="email"
+                  class="hud-input"
+                  autocomplete="email"
+                  inputmode="email"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="next"
+                  aria-describedby="contact-email-help"
+                  placeholder="you@domain.com"
+                  required
+                >
+                <span id="contact-email-help" class="form-hint">Used only as the Reply-To header so Team White Hat can respond directly.</span>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="contact-topic">Inquiry Category <span aria-hidden="true">*</span></label>
+                <select id="contact-topic" name="topic" class="hud-input" required>
+                  <option value="Software & Website Commission">Software, Website &amp; HUD Commission</option>
+                  <option value="CyberDeckOS & Linux Support">CyberDeckOS &amp; Linux Tutorial Support</option>
+                  <option value="Security Disclosure (RFC 9116)">Responsible Security Vulnerability Report</option>
+                  <option value="Editorial Feedback & Corrections">News Desk Feedback, Tips &amp; Corrections</option>
+                  <option value="Privacy / GDPR / CCPA Request">Privacy Policy, GDPR / CCPA or Cookie Request</option>
+                  <option value="Partnership & Sponsorship">Hardware, Cloud &amp; Brand Partnership</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="contact-message">Message Details <span aria-hidden="true">*</span></label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  class="hud-input"
+                  rows="6"
+                  minlength="10"
+                  maxlength="1800"
+                  enterkeyhint="done"
+                  aria-describedby="contact-msg-help"
+                  placeholder="Share project scope, article feedback, or technical reproduction steps (minimum 10 characters)..."
+                  required
+                ></textarea>
+                <span id="contact-msg-help" class="form-hint">Do not include passwords, private keys, or sensitive customer credentials.</span>
+              </div>
+
+              <div class="hud-btn-row mt-sm">
+                <button type="submit" class="hud-btn hud-btn--primary">Launch Mail Client →</button>
+                <button type="button" id="contact-gmail-btn" class="hud-btn hud-btn--ghost">Open in Gmail Web</button>
+                <button type="button" id="contact-copy-btn" class="hud-btn hud-btn--ghost">Copy Message</button>
+              </div>
+
+              <div class="mt-sm" role="status" aria-live="polite">
+                <span id="contact-status-box" class="hud-tag">READY // DIRECT STUDIO DISPATCH</span>
+              </div>
+            </form>
+          </article>
+
+          <!-- Official Channels, Editorial Policy & Responsible Disclosure -->
+          <div class="stack-gap">
+            <article class="hud-panel">
+              <div class="hud-panel__bar">
+                <span>OFFICIAL CHANNELS // VERIFIED CONTACTS</span>
+                <span class="hud-tag hud-tag--accent">RESPONSE 24–48H</span>
+              </div>
+              <h2>Verified Studio &amp; Editorial Contacts</h2>
+              <p>
+                Every software project, defensive Linux tutorial, and breaking cybersecurity briefing on
+                <strong>FuturisticSoftwares</strong> is independently authored, tested, and maintained by
+                <strong>PinoyUnknown (Cabin Castle)</strong> under the <strong>Team White Hat</strong> banner.
+              </p>
+              <ul class="inspector-list">
+                <li><strong>Primary Studio Email:</strong> <a href="mailto:n0ns3ns31988@gmail.com">n0ns3ns31988@gmail.com</a> (Commissions, Press, Partnerships, Privacy &amp; DMCA/Editorial Notices)</li>
+                <li><strong>Official Domain Roadmap:</strong> Currently serving on <code>futuristicsoftwares.github.io</code> with planned custom domain migration to <code>futuristicsoftwares.dev</code> protected by Cloudflare SSL &amp; DNSSEC.</li>
+                <li><strong>Security Policy (RFC 9116):</strong> Review our standardized security disclosure metadata at <a href=".well-known/security.txt">/.well-known/security.txt</a> and full posture at <a href="security.html">security.html</a>.</li>
+                <li><strong>Open-Source &amp; Builds:</strong> Inspect published software releases on our <a href="crafts/index.html">Software Crafts Directory</a> and <a href="store.html">Official Store</a>.</li>
+              </ul>
+            </article>
+
+            <article class="hud-panel">
+              <div class="hud-panel__bar">
+                <span>RESPONSIBLE DISCLOSURE // ETHICAL CHARTER</span>
+                <span class="hud-tag hud-tag--emerald">WHITE-HAT ONLY</span>
+              </div>
+              <h2>Reporting Vulnerabilities &amp; Editorial Corrections</h2>
+              <p>
+                If you discover a broken link, technical inaccuracy in one of our Linux hardening commands, a copyright
+                attribution question, or a security issue affecting any FuturisticSoftwares property, please notify us
+                immediately with clear reproduction steps and the affected URL.
+              </p>
+              <p class="mb-0">
+                We commit to acknowledging good-faith reports within <strong>48 hours</strong>, publishing verified fixes
+                transparently in our changelog, and crediting researchers who request attribution. For full legal and data
+                handling disclosures, review our <a href="privacy-policy.html">Privacy Policy</a> and
+                <a href="terms.html">Terms of Service</a>.
+              </p>
+            </article>
+          </div>
+        </div>
       </div>
     </section>
   </main>
+
+  <footer class="hud-footer">
+    <div class="container">
+      <div class="hud-footer__grid">
+        <div>
+          <a class="hud-brand" href="index.html">
+            <img class="hud-brand__logo" src="assets/img/logo-mark.svg" alt="FuturisticSoftwares HUD emblem" width="36" height="36">
+            <span class="hud-brand__text">
+              <span class="hud-brand__name">FuturisticSoftwares</span>
+              <span class="hud-brand__sub">White Hat Developer</span>
+            </span>
+          </a>
+          <p class="mt-sm mb-0">
+            Independent full-package software developer studio crafting Websites, Desktop Software, Mobile Apps &amp;
+            Defensive Security Guides — <strong>Team White Hat x PinoyUnknown</strong> (Owner: <strong>Cabin Castle</strong>).
+          </p>
+          <div class="hud-social-strip" data-hud-social-mount aria-label="Official FuturisticSoftwares social links"></div>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Navigation Sectors</div>
+          <ul class="hud-footer__list">
+            <li><a href="index.html">01 // Command Deck</a></li>
+            <li><a href="crafts/index.html">02 // Crafts &amp; Blueprints</a></li>
+            <li><a href="news.html">03 // News &amp; Linux Tutorials</a></li>
+            <li><a href="stats.html">04 // Telemetry &amp; Stats</a></li>
+            <li><a href="defense.html">05 // Zero-Leak Defense</a></li>
+            <li><a href="terminal.html">06 // TerminalDeck CTF Lab</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Trust &amp; Legal</div>
+          <ul class="hud-footer__list">
+            <li><a href="about.html">About FuturisticSoftwares</a></li>
+            <li><a href="contact.html">Contact &amp; Disclosure</a></li>
+            <li><a href="privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="security.html">Security Posture &amp; Audit</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="hud-footer__heading">Feeds &amp; Controls</div>
+          <ul class="hud-footer__list">
+            <li><a href="rss.xml">RSS 2.0 Cyber &amp; Tutorials Feed</a></li>
+            <li><a href="sitemap.xml">XML Sitemap Index</a></li>
+            <li><a href=".well-known/security.txt">RFC 9116 security.txt</a></li>
+            <li><button type="button" class="hud-pill mt-xs" data-reset-consent>Cookie / Privacy Settings</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hud-footer__bottom">
+        <span>© 2013 - 2026 FuturisticSoftwares • Owned by Cabin Castle • Engineered by Team White Hat.</span>
+        <span>BUILD FS-OS REV 5.1 // DIRECT COMMUNICATIONS PORTAL</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/data/site-config.js" defer></script>
+  <script src="assets/data/cms-published.js?v=13186" defer></script>
+  <script src="assets/js/security-core.js?v=13164" defer></script>
+  <script src="assets/js/holo-engine.js" defer></script>
+  <script src="assets/js/hud-shell.js?v=13191" defer></script>
+  <script src="assets/js/contact-app.js" defer></script>
+  <script src="assets/js/source-guard.js" defer></script>
 </body>
 </html>
